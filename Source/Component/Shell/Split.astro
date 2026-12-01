@@ -1,0 +1,101 @@
+---
+/**
+ * Split - the site's one seam-and-two-tracks composition.
+ *
+ * ─── ONE GEOMETRY, SEVERAL COMPOSITIONS ──────────────────────────────────
+ * The keeper hero pair is `49fr 1px 51fr`: two panels with one hairline that
+ * is a TRACK, not a border on either of them. The contact route is
+ * `4fr 1px 8fr` and the workspace panes are `5fr 1px 7fr` (or `7/5`, or
+ * `1/1`). Those are not three designs; they are one construction at three
+ * proportions. The two tracks, the seam, the capacity threshold, the narrow
+ * separation and the reading order are the construction, and they live here
+ * so a fourth proportion is a word rather than a fourth grid.
+ *
+ * ─── WHAT THIS FILE DOES NOT OWN ─────────────────────────────────────────
+ * A cell's head, its state word, its rail, its pin, its field, its article,
+ * its drawer. Those are the composition's, and they stay in the block that
+ * means them: a contact record is not a workspace pane, and a blog margin is
+ * not a form. The split owns two cells and the rule between them.
+ *
+ * ─── THE READING ORDER IS THE DOCUMENT'S ─────────────────────────────────
+ * The cells print in the order the caller authored them - `order="leading"`
+ * puts the leading cell first, `order="trailing"` the trailing one - and the
+ * wide arm places the leading cell in the first track and the trailing cell
+ * in the third, whatever the document order. That is how a caller can put its
+ * instrument first on a phone (the contact form) while the wide composition
+ * still prints the record on the left: one DOM order, no CSS `order`, and a
+ * keyboard reader meets the cells in the order the page states them.
+ *
+ * ─── THE THRESHOLD IS THE BOX, NOT THE WINDOW ────────────────────────────
+ * The split is a query container and it opens on the width the composition
+ * actually has, so a workspace inside a narrow pane stacks where it would if
+ * it were full width at the same measure.
+ *
+ * No script and no hydration: a split is structure.
+ */
+interface Props {
+	/**
+	 * The wide-screen proportion of the leading cell to the trailing one.
+	 * `4/8` is a record beside a form, `5/7` two panes with the instrument
+	 * wider, `7/5` its mirror, `1/1` two genuinely equal cells.
+	 */
+	ratio?: "4/8" | "8/4" | "5/7" | "7/5" | "1/1";
+
+	/**
+	 * `split` prints two tracks with the seam between them at the threshold;
+	 * `stack` prints one column at every width, with the seam rotated to a
+	 * rule between the cells. `stack` is a composition, not the narrow
+	 * fallback: it is for a pair whose halves are not two comparable readings.
+	 */
+	layout?: "split" | "stack";
+
+	/**
+	 * The capacity at which the split opens. `pane` is two comparable readings
+	 * of one subject (44rem); `page` is a record beside a form at a page's own
+	 * measure (59rem).
+	 */
+	threshold?: "pane" | "page";
+
+	/**
+	 * Which cell comes first in the document. `leading` (the default) puts the
+	 * leading cell first; `trailing` puts the trailing cell first, for a
+	 * composition whose instrument is the trailing cell and whose phone
+	 * reading order puts it first.
+	 */
+	order?: "leading" | "trailing";
+
+	/** Extra classes from the caller, appended after the block's own. */
+	class?: string;
+}
+
+const {
+	ratio = "5/7",
+	layout = "split",
+	threshold = "pane",
+	order = "leading",
+	class: Class,
+} = Astro.props;
+---
+
+<div
+	class:list={["ShellSplit", Class]}
+	data-ratio={ratio}
+	data-layout={layout}
+	data-threshold={threshold}
+>
+	<div class="ShellSplit__grid">
+		{order === "trailing" ? (
+			<>
+				<div class="ShellSplit__trail"><slot name="trailing" /></div>
+				<div class="ShellSplit__seam" aria-hidden="true"></div>
+				<div class="ShellSplit__lead"><slot name="leading" /></div>
+			</>
+		) : (
+			<>
+				<div class="ShellSplit__lead"><slot name="leading" /></div>
+				<div class="ShellSplit__seam" aria-hidden="true"></div>
+				<div class="ShellSplit__trail"><slot name="trailing" /></div>
+			</>
+		)}
+	</div>
+</div>

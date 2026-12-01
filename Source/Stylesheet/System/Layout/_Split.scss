@@ -1,0 +1,141 @@
+// ShellSplit - the site's one seam-and-two-tracks composition.
+//
+// Publishes:
+//   .ShellSplit              the query container and the ratio's owner
+//   .ShellSplit__grid        the tracks: two cells and the 1px seam between them
+//   .ShellSplit__lead        the leading cell (the record, the context, the list)
+//   .ShellSplit__seam        the 1px `--Divider` between the cells
+//   .ShellSplit__trail       the trailing cell (the instrument, the surface)
+//
+// ─── THE SEAM IS A TRACK ──────────────────────────────────────────────────
+// A 1px column in `--Divider` ink. Two cells with a `gap` are two cards that
+// happen to be near each other; two cells with a seam are one instrument
+// divided - the whole difference between a workspace and a dashboard of
+// dashboards. The gap is `--split-gap` (one `--space-group` by default), so
+// the distance between the cells is `gap | 1px | gap`: the same distance the
+// workspace panes have always paid and the same one the contact route pays.
+//
+// ─── THE THRESHOLD IS THE BOX, NOT THE WINDOW ─────────────────────────────
+// `.ShellSplit` is the query container, and the split opens on the width the
+// composition actually has. A contact workspace inside a narrower specimen
+// pane stacks at the same point a full-width one does at its own measure,
+// because the query reads the pane, not the window. Two thresholds exist
+// because two real compositions open at different capacities:
+//
+//   pane   44rem  two comparable readings of one subject (the workspace panes)
+//   page   59rem  a record beside a form at the contact route's measure:
+//                 64rem less two 2.5rem gutters, which is the width the
+//                 route's own 1024px viewport threshold gave the workspace
+//
+// ─── THE NARROW SEPARATION IS A RULE, NOT A BORDER ────────────────────────
+// Below the threshold the seam rotates: the two cells stack in their authored
+// order and the seam becomes the horizontal rule between them, at the same
+// ink. It pays `--split-seam-before` above and `--split-seam-after` below, so
+// a composition that opened its second cell as a new subject (the contact
+// record) keeps its chapter of air, and one that opened it as the next part of
+// one instrument (the panes) keeps its group. Both default to one
+// `--space-group`.
+//
+// ─── THE RATIOS ARE VALUES, NOT TEMPLATES ─────────────────────────────────
+// One `grid-template-columns` reads `--split-lead` and `--split-trail`, so a
+// proportion is two custom properties rather than a fourth grid. The wide arm
+// is one mixin emitted at two thresholds, and the placement is explicit
+// (`grid-column: 1 | 2 | 3`) so the document order and the wide order are
+// independent - the reading-order contract the component documents.
+
+.ShellSplit {
+	container: split / inline-size;
+	min-inline-size: 0;
+}
+
+.ShellSplit__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: start;
+}
+
+.ShellSplit__lead,
+.ShellSplit__trail {
+	min-inline-size: 0;
+}
+
+/* The narrow separation: the seam is the rule between two stacked cells. */
+.ShellSplit__seam {
+	block-size: 1px;
+	margin-block-start: var(--split-seam-before, var(--space-group));
+	margin-block-end: var(--split-seam-after, var(--space-group));
+	background: var(--Divider);
+}
+
+/* ─── THE RATIO TABLE ────────────────────────────────────────────────────── */
+.ShellSplit[data-ratio="4/8"] {
+	--split-lead: 4fr;
+	--split-trail: 8fr;
+}
+
+.ShellSplit[data-ratio="8/4"] {
+	--split-lead: 8fr;
+	--split-trail: 4fr;
+}
+
+.ShellSplit[data-ratio="5/7"] {
+	--split-lead: 5fr;
+	--split-trail: 7fr;
+}
+
+.ShellSplit[data-ratio="7/5"] {
+	--split-lead: 7fr;
+	--split-trail: 5fr;
+}
+
+.ShellSplit[data-ratio="1/1"] {
+	--split-lead: 1fr;
+	--split-trail: 1fr;
+}
+
+/* ─── STACK: ONE COLUMN AT EVERY WIDTH ───────────────────────────────────── */
+/* The seam stays the default horizontal rule; the wide arm never fires because
+   it is gated on `data-layout="split"`. */
+.ShellSplit[data-layout="stack"] .ShellSplit__grid {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+/* ─── THE WIDE ARM ───────────────────────────────────────────────────────── */
+@mixin SplitOpen($Threshold) {
+	.ShellSplit[data-layout="split"][data-threshold="#{$Threshold}"]
+		.ShellSplit__grid {
+		grid-template-columns:
+			minmax(0, var(--split-lead, 5fr)) 1px
+			minmax(0, var(--split-trail, 7fr));
+		column-gap: var(--split-gap, var(--space-group));
+	}
+
+	.ShellSplit[data-layout="split"][data-threshold="#{$Threshold}"]
+		.ShellSplit__lead {
+		grid-row: 1;
+		grid-column: 1;
+	}
+
+	.ShellSplit[data-layout="split"][data-threshold="#{$Threshold}"]
+		.ShellSplit__seam {
+		grid-row: 1;
+		grid-column: 2;
+		align-self: stretch;
+		block-size: auto;
+		margin-block: 0;
+	}
+
+	.ShellSplit[data-layout="split"][data-threshold="#{$Threshold}"]
+		.ShellSplit__trail {
+		grid-row: 1;
+		grid-column: 3;
+	}
+}
+
+@container split (min-width: 44rem) {
+	@include SplitOpen("pane");
+}
+
+@container split (min-width: 59rem) {
+	@include SplitOpen("page");
+}

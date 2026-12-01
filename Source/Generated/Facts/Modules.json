@@ -430,7 +430,7 @@
 			"Path": "Component/Contact/ContactShell.astro",
 			"Kind": "component",
 			"Carries": "ContactShell - one request route: its document chrome, its opening, and its workspace.",
-			"Lines": 70,
+			"Lines": 71,
 			"Readers": 13,
 			"ReadBy": [
 				"pages/Contact/Amend.astro",
@@ -446,7 +446,7 @@
 			"Path": "Component/Contact/ContactWorkspace.astro",
 			"Kind": "component",
 			"Carries": "ContactWorkspace - one request route, composed as a record beside its form.",
-			"Lines": 225,
+			"Lines": 89,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Contact/ContactShell.astro",
@@ -461,8 +461,19 @@
 			"Lines": 118,
 			"Readers": 2,
 			"ReadBy": [
-				"Component/Contact/ContactWorkspace.astro",
+				"Component/Contact/RequestContext.astro",
 				"pages/Contact/index.astro"
+			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Contact/RequestContext.astro",
+			"Kind": "component",
+			"Carries": "RequestContext - a request route's record: its facts, its process, its margin note and its folded aside, in reading order.",
+			"Lines": 186,
+			"Readers": 1,
+			"ReadBy": [
+				"Component/Contact/ContactWorkspace.astro"
 			],
 			"Reached": true
 		},
@@ -1660,7 +1671,7 @@
 			"Path": "Component/Home/StampRun.astro",
 			"Kind": "component",
 			"Carries": "StampRun - one run of a mono stamp line: its text in its inks, and the grammar's punctuation as marks.",
-			"Lines": 49,
+			"Lines": 56,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Home/Band.astro",
@@ -1890,7 +1901,7 @@
 			"Kind": "component",
 			"Carries": "Mark - the site's small set of signs, rendered once.",
 			"Lines": 186,
-			"Readers": 42,
+			"Readers": 43,
 			"ReadBy": [
 				"Component/Auth/AuthShell.astro",
 				"Component/Brand/FieldRecord.astro",
@@ -2223,7 +2234,7 @@
 			"Path": "Component/Record/Band.ts",
 			"Kind": "component",
 			"Carries": "Band - the one place a band's identity is composed.",
-			"Lines": 91,
+			"Lines": 98,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Home/Band.astro",
@@ -2275,7 +2286,7 @@
 			"Readers": 5,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
-				"Component/Contact/ContactWorkspace.astro",
+				"Component/Contact/RequestContext.astro",
 				"Component/Specimen/SpecimenNarrative.astro",
 				"pages/Account/index.astro",
 				"pages/Download.astro"
@@ -2402,7 +2413,7 @@
 			"Readers": 41,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
-				"Component/Contact/ContactWorkspace.astro",
+				"Component/Contact/RequestContext.astro",
 				"Component/Download/Record.astro",
 				"Component/Download/Requirements.astro",
 				"Component/Download/Verify.astro",
@@ -2418,7 +2429,7 @@
 			"Readers": 6,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
-				"Component/Contact/ContactWorkspace.astro",
+				"Component/Contact/RequestContext.astro",
 				"Component/Specimen/SpecimenNarrative.astro",
 				"pages/Doc/[...Slug].astro",
 				"pages/Glossary.astro",
@@ -2488,7 +2499,7 @@
 			"Lines": 252,
 			"Readers": 7,
 			"ReadBy": [
-				"Component/Contact/ContactWorkspace.astro",
+				"Component/Contact/RequestContext.astro",
 				"Component/Specimen/SpecimenComposition.astro",
 				"Component/Specimen/SpecimenNarrative.astro",
 				"pages/Contact/index.astro",
@@ -2579,7 +2590,7 @@
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Blog/BlogIndex.astro",
-				"Component/Contact/ContactWorkspace.astro",
+				"Component/Contact/RequestContext.astro",
 				"Component/Dashboard/PrivacyRequests.astro",
 				"Component/Detail/Leader.astro",
 				"Component/Doc/DocContents.astro"
@@ -2595,7 +2606,7 @@
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Blog/Data.ts",
-				"Component/Contact/ContactWorkspace.astro",
+				"Component/Contact/RequestContext.astro",
 				"Component/Detail/Leader.astro",
 				"Component/Doc/DocArticle.astro",
 				"Component/Doc/Type.ts"
@@ -2664,10 +2675,21 @@
 			"Reached": true
 		},
 		{
+			"Path": "Component/Shell/ShellPane.astro",
+			"Kind": "component",
+			"Carries": "ShellPane - one pane of a workspace: its head, its note, its body.",
+			"Lines": 124,
+			"Readers": 1,
+			"ReadBy": [
+				"Component/Shell/ShellPanes.astro"
+			],
+			"Reached": true
+		},
+		{
 			"Path": "Component/Shell/ShellPanes.astro",
 			"Kind": "component",
 			"Carries": "ShellPanes - the workspace's panes: two instruments side by side with the site's hairline between them, and a drawer for what does not fit either.",
-			"Lines": 297,
+			"Lines": 206,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/Specimen/SpecimenFrame.astro",
@@ -2733,6 +2755,18 @@
 				"pages/Account/index.astro",
 				"pages/Compare.astro",
 				"pages/Contact/Sale.astro"
+			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Shell/Split.astro",
+			"Kind": "component",
+			"Carries": "Split - the site's one seam-and-two-tracks composition.",
+			"Lines": 102,
+			"Readers": 2,
+			"ReadBy": [
+				"Component/Contact/ContactWorkspace.astro",
+				"Component/Shell/ShellPanes.astro"
 			],
 			"Reached": true
 		},
@@ -3115,7 +3149,7 @@
 				"Component/Auth/AuthShell.astro",
 				"Component/Brand/FieldRecordStatus.tsx",
 				"Component/Brand/SemanticLedger.tsx",
-				"Component/Contact/ContactWorkspace.astro",
+				"Component/Contact/RequestContext.astro",
 				"Component/Dynamic/DynamicStateReport.tsx",
 				"Component/Home/Tone.ts"
 			],
@@ -3253,7 +3287,7 @@
 			"Readers": 5,
 			"ReadBy": [
 				"Component/Auth/AuthShell.astro",
-				"Component/Contact/ContactWorkspace.astro",
+				"Component/Contact/RequestContext.astro",
 				"Component/Portal/TierRecord.astro",
 				"Component/Specimen/SpecimenFrame.astro",
 				"Component/Surface/SurfaceHead.astro"
@@ -5302,7 +5336,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6453,
+			"Lines": 6477,
 			"Readers": 1,
 			"ReadBy": [
 				"Library/Index/Register.ts"
@@ -5435,14 +5469,14 @@
 			"Kind": "library",
 			"Carries": "Exports IncomeCode, FormField, RequestConfig, Requests.",
 			"Lines": 1547,
-			"Readers": 9,
+			"Readers": 10,
 			"ReadBy": [
 				"Component/Contact/ContactShell.astro",
 				"Component/Contact/ContactWorkspace.astro",
 				"Component/Contact/Register.ts",
+				"Component/Contact/RequestContext.astro",
 				"Component/Dashboard/Data.ts",
-				"Component/Dynamic/DynamicContactForm.tsx",
-				"Function/OpenGraph/PageMetadata.ts"
+				"Component/Dynamic/DynamicContactForm.tsx"
 			],
 			"Reached": true
 		},
@@ -6463,14 +6497,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2478,
+		"Files": 2482,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
 		"Elements": 15,
 		"Blocks": 21,
-		"Modules": 513,
-		"Read": 445,
+		"Modules": 516,
+		"Read": 448,
 		"Declared": 20
 	}
 }

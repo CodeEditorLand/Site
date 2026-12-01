@@ -26,14 +26,21 @@
  *   the record band's     the caller's `/LABEL` printed verbatim, the heading,
  *                         one sentence, and a strip of index links
  *
- * Their materials differ the same way - `paper` / `canvas` / `flush` / `bare`
- * belong to the record band, and the homepage's bands take the page's canvas
- * and paint nothing of their own - and their framing differs with the material:
- * a `turn` on the homepage paints the boundary rule while the ladder pays its
- * interval, and a record band's `--chapter` pays the page-boundary distance as
- * well as drawing the same rule. Sharing either would flatten two chapter
- * treatments into one, which is the defect this block exists to avoid while it
- * shares the parts that ARE one fact.
+ * Their MATERIALS differ: `paper` / `canvas` / `flush` / `bare` belong to the
+ * record band, and the homepage's bands take the page's canvas and paint nothing
+ * of their own - a shared surface would repaint one of them.
+ *
+ * Their FRAMING is one rule stated twice, and the measurement says the two
+ * statements already agree. A `turn` draws the boundary at `--Divider` in both
+ * shells - `.record-band--chapter` through the `chapter-boundary` mixin,
+ * `.home-band[data-interval="turn"]` as a literal - and the ladder pays the
+ * interval in both. The record band's mixin also asks `--space-chapter` for its
+ * padding, but the ladder's payment rule
+ * (`.record-band:not(.record-band--bare)`, (0,2,0)) outranks the chapter class
+ * ((0,1,0)) in the compiled sheet, so that number never lands: a turn pays
+ * `--interval-turn` in both shells. It is left as written rather than collapsed
+ * here because a cascade change has to be read against a running page, and this
+ * slice had none.
  */
 import type { Interval } from "./Type.js";
 

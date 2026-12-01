@@ -34,9 +34,10 @@
 //
 // ─── NARROW IS RE-COMPOSITION ─────────────────────────────────────────────
 // No track shrinks into ellipses. The rail becomes a ruled register above the
-// main track; the panes stack and their gutter rotates; the ledger column goes
-// under the matrix; the caption channel goes under the plate. Nothing is hidden
-// and nothing is folded away except a pane the reader opens themselves.
+// main track; a split's cells stack and its seam rotates (`Layout/_Split`); the
+// ledger column goes under the matrix; the caption channel goes under the plate.
+// Nothing is hidden and nothing is folded away except a pane the reader opens
+// themselves.
 //
 // ─── WHAT THIS LAYER DOES NOT DO ──────────────────────────────────────────
 // It paints no surface (the field is creme and the blocks own their fills), it
@@ -44,6 +45,7 @@
 // never chooses a page's language (the route register does, once).
 @use "Shell";
 @use "Rail";
+@use "Split";
 @use "Panes";
 @use "Plate";
 @use "State";

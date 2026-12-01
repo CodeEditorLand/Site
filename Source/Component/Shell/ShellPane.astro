@@ -1,0 +1,123 @@
+---
+/**
+ * ShellPane - one pane of a workspace: its head, its note, its body.
+ *
+ * ─── WHY THIS IS A BLOCK AND NOT HALF OF `ShellPanes` ────────────────────
+ * The panes' primary and secondary cells printed the same nine elements twice:
+ * the head's marker, name and value, the note under it, the body, and the two
+ * adverse arms - an absence in the register's grammar, or the keys the pane
+ * will print with their values barred. Two copies of one construction is the
+ * defect this block removes; the pane is the construction, and the pair is the
+ * composition (`ShellPanes`).
+ *
+ * ─── WHAT THE PANE OWNS, AND WHAT IT DOES NOT ────────────────────────────
+ * The pane owns its head, its note and its body. It does not own the seam, the
+ * tracks or the ratio - those are `Shell/Split`'s - and it does not own the
+ * drawer, which spans both panes at the foot and belongs to `ShellPanes`.
+ *
+ * The classes stay in the `ShellPanes__` family: a pane is the panes' own
+ * element, and the stylesheet keeps one owner for the family (`Layout/_Panes`).
+ *
+ * ─── THE STATE IS THE COMPOSITION'S DECISION ─────────────────────────────
+ * `state` is resolved by `ShellPanes`, because only the composition knows
+ * whether the caller supplied a body slot: a pane with no slot and no state is
+ * `empty`, not a pane with an empty body. The pane renders the arm it is
+ * handed, so the two panes cannot disagree about how an absence looks.
+ *
+ * No script and no hydration.
+ */
+import Mark from "../Mark/Mark.astro";
+
+interface Pane {
+	/** `# PANE_01` - the pane's marker, printed verbatim. */
+	readonly mark: string;
+
+	/** The pane's `h2`/`h3`-level name, printed at heading weight. */
+	readonly label: string;
+
+	/** The value cell at the pane head: a count, a state, a source. */
+	readonly meta?: string;
+
+	/** One sentence under the pane's head, when the pane needs its scope stated. */
+	readonly note?: string;
+}
+
+interface Props {
+	/** The pane's own record. */
+	pane: Pane;
+
+	/** Which side of the split the pane prints on. */
+	side: "primary" | "secondary";
+
+	/**
+	 * The state the composition resolved. `rest` prints the body slot;
+	 * `empty` and `loading` print the composed absence under the same head.
+	 */
+	state: "rest" | "empty" | "loading";
+
+	/** The `empty` arm's one sentence: what the pane would hold, and why it does not. */
+	empty?: string;
+
+	/** The `loading` arm's keys. The values are unknown; the schema is not. */
+	keys?: readonly string[];
+}
+
+const { pane, side, state, empty, keys } = Astro.props;
+
+/** The status word a pane's absent arm prints. */
+const WordOf = (State: "rest" | "empty" | "loading"): string =>
+	State === "loading" ? "LOADING" : "UNAVAILABLE";
+
+/** The tone the pane's absent arm prints: loading is quiet, absent is ink. */
+const ToneOf = (State: "rest" | "empty" | "loading"): "quiet" | "ink" =>
+	State === "loading" ? "quiet" : "ink";
+
+/** The keys the skeleton prints when the caller names none. */
+const SkeletonKeys = keys?.length ? keys : ["RECORD", "ROUTE", "STATE"];
+---
+
+<section
+	class:list={["ShellPanes__pane", `ShellPanes__pane--${side}`]}
+	data-state={state}
+>
+	<header class="ShellPanes__head">
+		<p class="ShellPanes__mark">{pane.mark}</p>
+		<p class="ShellPanes__label">{pane.label}</p>
+		{pane.meta ? <p class="ShellPanes__meta">{pane.meta}</p> : null}
+	</header>
+	{pane.note ? <p class="ShellPanes__note">{pane.note}</p> : null}
+	<div class="ShellPanes__body">
+		{state === "rest" ? (
+			<slot />
+		) : (
+			<div class="ShellPanes__absent" data-state={state}>
+				<p
+					class:list={[
+						"ShellPanes__status",
+						`ShellPanes__status--${ToneOf(state)}`,
+					]}
+				>
+					<Mark kind="square" tone={ToneOf(state)} />
+					<span class="ShellPanes__status-key">STATUS:</span>
+					{WordOf(state)}
+				</p>
+
+				{state === "loading" ? (
+					<div class="ShellPanes__skeleton" aria-hidden="true">
+						{SkeletonKeys.map((Key, Index) => (
+							<p class="ShellPanes__skeleton-row">
+								<span class="ShellPanes__skeleton-key">{Key}:</span>
+								<span
+									class="ShellPanes__bar"
+									style={`--bar:${[64, 42, 78, 55, 36, 70][Index % 6]}%`}
+								/>
+							</p>
+						))}
+					</div>
+				) : (
+					<p class="ShellPanes__sentence">{empty ?? "UNAVAILABLE"}</p>
+				)}
+			</div>
+		)}
+	</div>
+</section>

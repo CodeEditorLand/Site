@@ -30,14 +30,14 @@
 // the row is dropped.
 //
 // ─── THE INSTRUMENT IS STACKED AND BLED ───────────────────────────────────
-// `ShellPanes--stack`: the register is the band, the frame is the surface, and
-// the seam between them is the gutter rotated. The surface is the half that
-// needs the column - rustdoc lays out its own 200px sidebar and its own content
-// column, and its own breakpoint is 701px - so the seam and the surface take the
-// column's whole width (from the workspace spine to the page's right gutter)
-// while the register keeps the text edge it shares with the `h1` above it. The
-// bleed is one negative gutter on two grid items: the band's own padding is what
-// it consumes, so nothing overflows the page.
+// `ShellPanes layout="stack"`: the register is the band, the frame is the
+// surface, and the seam between them is the split's rotated seam. The surface is
+// the half that needs the column - rustdoc lays out its own 200px sidebar and
+// its own content column, and its own breakpoint is 701px - so the seam and the
+// surface take the column's whole width (from the workspace spine to the page's
+// right gutter) while the register keeps the text edge it shares with the `h1`
+// above it. The bleed is one negative gutter on two grid items: the band's own
+// padding is what it consumes, so nothing overflows the page.
 //
 // Above the rail's breakpoint the spine is the surface's left edge, and the
 // frame's own 1px border there would print a second rule 1px from the spine's
@@ -78,7 +78,7 @@
 
 /* The instrument. Two grid items carry the bleed - the seam and the surface -
    so the register stays on the page's text edge. See the file's head. */
-.doc-rust__instrument .ShellPanes__gutter,
+.doc-rust__instrument .ShellSplit__seam,
 .doc-rust__instrument .ShellPanes__pane--secondary {
 	margin-inline: calc(var(--Gutter) * -1);
 }
@@ -182,7 +182,7 @@
    The three fixed columns are 156px, so a 326px band (a phone) would leave the
    note 21ch - a description printed as a column of fragments again. The row
    keeps its three cells; only the axis of the note changes. */
-@container panes (max-width: 31.99rem) {
+@container split (max-width: 31.99rem) {
 	.doc-crate {
 		row-gap: var(--space-tight);
 	}
@@ -223,7 +223,7 @@
    848px surface the bleed gives at a 48rem instrument (768px of container, the
    1280 window). Below that it wraps to two or three rows, and a pinned 86-120px
    bar over a 70vh frame is the frame's own obstruction. */
-@container panes (min-width: 48rem) {
+@container split (min-width: 48rem) {
 	.doc-rust__bar {
 		position: sticky;
 		inset-block-start: calc(var(--HeaderHeight) + var(--space-tight));

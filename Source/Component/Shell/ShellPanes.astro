@@ -3,13 +3,21 @@
  * ShellPanes - the workspace's panes: two instruments side by side with the
  * site's hairline between them, and a drawer for what does not fit either.
  *
- * ─── WHY A GUTTER AND NOT A GAP ───────────────────────────────────────────
+ * ─── THE SPLIT IS `Shell/Split`'S ─────────────────────────────────────────
+ * The two tracks, the 1px `--Divider` seam, the container threshold, the
+ * narrow rotation and the reading order are the site's one split construction
+ * (`Component/Shell/Split.astro`). This file authors the pane's proportion
+ * (`5/7`, `7/5`, `1/1`) and the composition's second shape (`stack`), and it
+ * owns the two things a split does not: the pane's own head/note/body
+ * (`ShellPane`) and the drawer.
+ *
+ * ─── WHY A SEAM AND NOT A GAP ─────────────────────────────────────────────
  * The endorsed hero pair is 49fr / 1px / 51fr: two panels with one hairline
- * gutter that is a *track*, not a border on one of them. At pane scale the same
- * object holds: `5fr 1px 7fr`, asymmetric, one 1px track in `--Divider` ink. Two
- * panes with a `gap` read as two cards that happen to be near each other; two
- * panes with a gutter read as one instrument divided - which is the whole
- * difference between a workspace and a dashboard of dashboards.
+ * gutter that is a *track*, not a border on one of them. At pane scale the
+ * same object holds: `5fr 1px 7fr`, asymmetric, one 1px track in `--Divider`
+ * ink. Two panes with a `gap` read as two cards that happen to be near each
+ * other; two panes with a seam read as one instrument divided - which is the
+ * whole difference between a workspace and a dashboard of dashboards.
  *
  * ─── THE DRAWER ───────────────────────────────────────────────────────────
  * A pane holds one instrument. When the workspace has a third thing - the
@@ -19,10 +27,9 @@
  * found by the browser's own in-page search when closed.
  *
  * ─── NARROW ───────────────────────────────────────────────────────────────
- * The seam rotates: the two panes stack, and the rule runs across between them at
- * the same ink - on the secondary pane's leading edge, since the gutter track is
- * not laid out at one column. The panes keep their heads, their marks and their
- * order - the primary pane stays first, because on a phone the reader meets the
+ * The seam rotates: the two panes stack, and the rule runs across between them
+ * at the same ink. The panes keep their heads, their marks and their order -
+ * the primary pane stays first, because on a phone the reader meets the
  * instrument they came for before the context beside it.
  *
  * ─── STACKED BY CHOICE: AN INDEX ABOVE A SURFACE ──────────────────────────
@@ -47,11 +54,14 @@
  * Both keep the mark, the label and the meta, because the head is what names
  * the thing that is not there - and the seam between the panes stays drawn, so
  * a pair with one absent half is still one instrument divided rather than a
- * pane and a hole.
+ * pane and a hole. The arms are `ShellPane`'s; this file resolves which one a
+ * pane prints.
  *
  * No script and no hydration.
  */
 import Mark from "../Mark/Mark.astro";
+import ShellPane from "./ShellPane.astro";
+import Split from "./Split.astro";
 
 interface Pane {
 	/** `# PANE_01` - the pane's marker, printed verbatim. */
@@ -96,7 +106,7 @@ interface Props {
 
 	/**
 	 * The composition. `panes` (the default) is two columns with the hairline
-	 * gutter between them - the right instrument when both halves are readable
+	 * seam between them - the right instrument when both halves are readable
 	 * at a column width. `stack` puts the primary above the secondary with the
 	 * seam rotated at every width: the composition for an index above a
 	 * surface, where the primary is a list of N whose rows carry a note and the
@@ -143,141 +153,40 @@ const HasSecondary = Astro.slots.has("secondary");
 const StateOf = (Pane: Pane, HasSlot: boolean): "rest" | "empty" | "loading" =>
 	Pane.state ?? (HasSlot ? "rest" : "empty");
 
-/** The status word a pane's absent arm prints. */
-const WordOf = (State: "rest" | "empty" | "loading"): string =>
-	State === "loading" ? "LOADING" : "UNAVAILABLE";
-
-/** The tone the pane's absent arm prints: loading is quiet, absent is ink. */
-const ToneOf = (State: "rest" | "empty" | "loading"): "quiet" | "ink" =>
-	State === "loading" ? "quiet" : "ink";
-
 const PrimaryState = StateOf(primary, HasPrimary);
 const SecondaryState = StateOf(secondary, HasSecondary);
 ---
 
 <div
-	class:list={[
-		"ShellPanes",
-		layout === "stack"
-			? "ShellPanes--stack"
-			: `ShellPanes--${ratio.replace("/", "-")}`,
-		dense ? "ShellPanes--dense" : null,
-		ClassName,
-	]}
+	class:list={["ShellPanes", dense ? "ShellPanes--dense" : null, ClassName]}
 >
-	<div class="ShellPanes__grid">
-		<section
-			class="ShellPanes__pane ShellPanes__pane--primary"
-			data-state={PrimaryState}
+	<Split
+		ratio={ratio}
+		layout={layout === "stack" ? "stack" : "split"}
+		threshold="pane"
+	>
+		<ShellPane
+			slot="leading"
+			side="primary"
+			pane={primary}
+			state={PrimaryState}
+			empty={primary.empty}
+			keys={primary.keys}
 		>
-			<header class="ShellPanes__head">
-				<p class="ShellPanes__mark">{primary.mark}</p>
-				<p class="ShellPanes__label">{primary.label}</p>
-				{primary.meta ? (
-					<p class="ShellPanes__meta">{primary.meta}</p>
-				) : null}
-			</header>
-			{primary.note ? (
-				<p class="ShellPanes__note">{primary.note}</p>
-			) : null}
-			<div class="ShellPanes__body">
-				{PrimaryState === "rest" ? (
-					<slot name="primary" />
-				) : (
-					<div class="ShellPanes__absent" data-state={PrimaryState}>
-						<p
-							class:list={[
-								"ShellPanes__status",
-								`ShellPanes__status--${ToneOf(PrimaryState)}`,
-							]}
-						>
-							<Mark kind="square" tone={ToneOf(PrimaryState)} />
-							<span class="ShellPanes__status-key">STATUS:</span>
-							{WordOf(PrimaryState)}
-						</p>
+			<slot name="primary" />
+		</ShellPane>
 
-						{PrimaryState === "loading" ? (
-							<div class="ShellPanes__skeleton" aria-hidden="true">
-								{(primary.keys?.length
-									? primary.keys
-									: ["RECORD", "ROUTE", "STATE"]
-								).map((Key, Index) => (
-									<p class="ShellPanes__skeleton-row">
-										<span class="ShellPanes__skeleton-key">{Key}:</span>
-										<span
-											class="ShellPanes__bar"
-											style={`--bar:${[64, 42, 78, 55, 36, 70][Index % 6]}%`}
-										/>
-									</p>
-								))}
-							</div>
-						) : (
-							<p class="ShellPanes__sentence">
-								{primary.empty ?? "UNAVAILABLE"}
-							</p>
-						)}
-					</div>
-				)}
-			</div>
-		</section>
-
-		<div class="ShellPanes__gutter" aria-hidden="true"></div>
-
-		<section
-			class="ShellPanes__pane ShellPanes__pane--secondary"
-			data-state={SecondaryState}
+		<ShellPane
+			slot="trailing"
+			side="secondary"
+			pane={secondary}
+			state={SecondaryState}
+			empty={secondary.empty}
+			keys={secondary.keys}
 		>
-			<header class="ShellPanes__head">
-				<p class="ShellPanes__mark">{secondary.mark}</p>
-				<p class="ShellPanes__label">{secondary.label}</p>
-				{secondary.meta ? (
-					<p class="ShellPanes__meta">{secondary.meta}</p>
-				) : null}
-			</header>
-			{secondary.note ? (
-				<p class="ShellPanes__note">{secondary.note}</p>
-			) : null}
-			<div class="ShellPanes__body">
-				{SecondaryState === "rest" ? (
-					<slot name="secondary" />
-				) : (
-					<div class="ShellPanes__absent" data-state={SecondaryState}>
-						<p
-							class:list={[
-								"ShellPanes__status",
-								`ShellPanes__status--${ToneOf(SecondaryState)}`,
-							]}
-						>
-							<Mark kind="square" tone={ToneOf(SecondaryState)} />
-							<span class="ShellPanes__status-key">STATUS:</span>
-							{WordOf(SecondaryState)}
-						</p>
-
-						{SecondaryState === "loading" ? (
-							<div class="ShellPanes__skeleton" aria-hidden="true">
-								{(secondary.keys?.length
-									? secondary.keys
-									: ["RECORD", "ROUTE", "STATE"]
-								).map((Key, Index) => (
-									<p class="ShellPanes__skeleton-row">
-										<span class="ShellPanes__skeleton-key">{Key}:</span>
-										<span
-											class="ShellPanes__bar"
-											style={`--bar:${[64, 42, 78, 55, 36, 70][Index % 6]}%`}
-										/>
-									</p>
-								))}
-							</div>
-						) : (
-							<p class="ShellPanes__sentence">
-								{secondary.empty ?? "UNAVAILABLE"}
-							</p>
-						)}
-					</div>
-				)}
-			</div>
-		</section>
-	</div>
+			<slot name="secondary" />
+		</ShellPane>
+	</Split>
 
 	{drawer && HasDrawer ? (
 		<details class="ShellPanes__drawer" open={drawer.open}>

@@ -812,7 +812,7 @@ export const Rows: readonly Row[] = [
 
 		file: "COMPONENT/SHELL/SHELLPANES.ASTRO",
 
-		note: "The workspace's two instruments: `5fr 1px 7fr`, the seam, and the drawer for what neither holds.",
+		note: "The workspace's two instruments: a `5fr 1px 7fr` split (the shared `Shell/Split`), the seam, and the drawer for what neither holds.",
 
 		cells: {
 			disabled: NotAControl("pane pair"),
@@ -854,7 +854,7 @@ export const Rows: readonly Row[] = [
 			incard: Built("`dense` is the pair inside a card"),
 
 			at640: Built(
-				"`@container panes (max-width: 43.99rem)` rotates the seam: the panes stack and the 1px vertical track becomes a 1px horizontal rule at the same ink",
+				"`@container split (max-width: 43.99rem)` rotates the seam: the cells stack and the 1px vertical track becomes a 1px horizontal rule at the same ink",
 			),
 		},
 	},

@@ -1,57 +1,47 @@
-// ShellPanes - the workspace's two panes, their gutter, and the drawer.
+// ShellPanes - the workspace's two panes: their heads, their bodies, and the
+// drawer at the foot.
 //
 // Publishes:
-//   .ShellPanes                  the query container
-//   .ShellPanes__grid            `5fr 1px 7fr` at the wide container, one column below
-//   .ShellPanes--stack           the seam rotated at every width: an index above a surface
-//   .ShellPanes__gutter          the 1px track in `--Divider` ink
+//   .ShellPanes                  the pair (the split's tracks are `ShellSplit`'s)
 //   .ShellPanes__pane            one pane: head, note, body
 //   .ShellPanes__head            `# PANE_01  NAME  META`
+//   .ShellPanes__mark            the pane's marker
+//   .ShellPanes__label           the pane's name
+//   .ShellPanes__meta            the head's value cell
+//   .ShellPanes__note            one sentence under the head
+//   .ShellPanes__body            the pane's instrument
 //   .ShellPanes__drawer          the `<details>` at the foot
+//   .ShellPanes__absent          a pane's composed absence
+//   .ShellPanes__skeleton        its loading schema
 //
-// ─── THE GUTTER IS A TRACK ────────────────────────────────────────────────
-// The keeper hero pair is `49fr 1px 51fr` and the hairline between the panels is
-// the middle track, not a border on either panel. At pane scale the same object
-// holds at `5fr 1px 7fr`. Two panes with a `gap` are two cards near each other;
-// two panes with a gutter are one instrument divided - and that is the whole
-// difference between a workspace and a dashboard of dashboards.
+// ─── THE SEAM AND THE TRACKS ARE NOT THIS FILE'S ─────────────────────────
+// The two tracks, the 1px `--Divider` seam, the container threshold, the
+// narrow rotation and the reading order are `Layout/_Split.scss`'s - the one
+// split construction the site composes at `4/8`, `5/7`, `7/5` and `1/1`. This
+// partial owns the pane: its head, its note, its body, its adverse arms, and
+// the drawer that spans the pair.
 //
-// ─── THE SEAM ROTATES ─────────────────────────────────────────────────────
-// Below the panes' own container width the two panes stack, and the seam runs
-// across instead of down, at the same ink. In that arm it is drawn on the
-// secondary pane's leading edge, because the gutter track is not laid out at a
-// single column; `--stack` keeps the gutter element and rotates it (below).
-// The seam exists in every arm - only its axis, and here its owner, changes.
+// ─── THE PANE HEAD ────────────────────────────────────────────────────────
+// A pane opens on its marker, its name and one value - the same three cells a
+// rail row carries, one scale up. The hairline under it is the pane's own top
+// rule, so the head reads as a plate's caption bar rather than a card's title.
 //
-// `--stack` is that axis chosen, not fallen back to. It is the panes' second
-// composition, and it is for a different instrument: an INDEX above a SURFACE.
-// A pane pair is the right instrument when both halves are readable at a column
-// width - two comparable readings of one subject. It is the wrong instrument
-// when one half is a list of N and the other is an embedded application: the
-// list's notes are squeezed into whatever the 5fr track leaves (19px of text,
-// two and a half characters at 13px, on the doc-rust page), and the application
-// becomes a frame inside a frame - rustdoc is a two-column UI itself, and at
-// 415px it renders its own phone layout inside the pane. Stacked, the notes get
-// the band's full measure and the surface gets the column.
+// ─── A PANE'S OWN ADVERSE ARMS ────────────────────────────────────────────
+// A pane whose instrument has not arrived states it under the same head, in the
+// same grammar, at the pane's own measure - and the seam stays drawn, so a pair
+// with one absent half is still one instrument divided rather than a pane and a
+// hole. The skeleton prints the schema; the bars are static, `aria-hidden`, and
+// never a shimmer, because the site has no gradient to shimmer with.
 //
-// Nothing else about the pair changes: the same two panes, the same heads at the
-// same three ranks, the same drawer, and the same 1px seam in `--Divider` -
-// running across instead of down.
+// ─── THE DRAWER ───────────────────────────────────────────────────────────
+// A `<details>`: CSS-only, works with JavaScript off, openable by the browser's
+// own in-page search. The summary is a register line; the mark turns 90 degrees
+// when it opens, because `→` is the grammar's only progression mark and the site
+// has no chevron.
 @use "../Mixin" as *;
 
 .ShellPanes {
-	container: panes / inline-size;
 	min-inline-size: 0;
-}
-
-.ShellPanes__grid {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	align-items: start;
-}
-
-.ShellPanes__gutter {
-	display: none;
 }
 
 .ShellPanes__pane {
@@ -59,9 +49,6 @@
 }
 
 // ─── THE PANE HEAD ────────────────────────────────────────────────────────
-// A pane opens on its marker, its name and one value - the same three cells a
-// rail row carries, one scale up. The hairline under it is the pane's own top
-// rule, so the head reads as a plate's caption bar rather than a card's title.
 
 .ShellPanes__head {
 	display: flex;
@@ -113,84 +100,7 @@
 	min-inline-size: 0;
 }
 
-// ─── THE WIDE PANES ───────────────────────────────────────────────────────
-
-@container panes (min-width: 44rem) {
-	.ShellPanes--5-7 .ShellPanes__grid {
-		grid-template-columns: minmax(0, 5fr) 1px minmax(0, 7fr);
-	}
-
-	.ShellPanes--7-5 .ShellPanes__grid {
-		grid-template-columns: minmax(0, 7fr) 1px minmax(0, 5fr);
-	}
-
-	.ShellPanes--1-1 .ShellPanes__grid {
-		grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
-	}
-
-	.ShellPanes__gutter {
-		display: block;
-		align-self: stretch;
-		background: var(--Divider);
-	}
-
-	.ShellPanes__pane--primary {
-		padding-inline-end: var(--space-group);
-	}
-
-	.ShellPanes__pane--secondary {
-		padding-inline-start: var(--space-group);
-	}
-}
-
-// ─── THE NARROW PANES ─────────────────────────────────────────────────────
-// The seam rotates to a horizontal rule on the secondary pane's leading edge,
-// and the secondary pane keeps its own head so the reader still knows which
-// pane they are in.
-
-@container panes (max-width: 43.99rem) {
-	.ShellPanes__pane--secondary {
-		margin-block-start: var(--space-group);
-		padding-block-start: var(--space-group);
-		border-block-start: 1px solid var(--Divider);
-	}
-}
-
-// ─── THE STACKED INSTRUMENT ───────────────────────────────────────────────
-// One track at every width. The gutter is the seam here - it stays visible and
-// becomes the 1px horizontal rule between the band and the surface - so neither
-// pane is inset from the other and the secondary pane draws no border of its
-// own. `margin-block` on the seam is the chapter step: the band's last rule and
-// the surface's head are each one `--space-group` away from it.
-
-.ShellPanes--stack .ShellPanes__grid {
-	grid-template-columns: minmax(0, 1fr);
-}
-
-.ShellPanes--stack .ShellPanes__gutter {
-	display: block;
-	align-self: auto;
-	block-size: 1px;
-	margin-block: var(--space-group);
-	background: var(--Divider);
-}
-
-.ShellPanes--stack .ShellPanes__pane--primary,
-.ShellPanes--stack .ShellPanes__pane--secondary {
-	padding-inline: 0;
-}
-
-.ShellPanes--stack .ShellPanes__pane--secondary {
-	margin-block-start: 0;
-	padding-block-start: 0;
-	border-block-start: 0;
-}
-
 // ─── THE DRAWER ───────────────────────────────────────────────────────────
-// A `<details>`: CSS-only, works with JavaScript off, openable by the browser's
-// own in-page search. The summary is a register line; the mark turns 90 degrees
-// when it opens, because `→` is the grammar's only progression mark and the site
-// has no chevron.
 
 .ShellPanes__drawer {
 	margin-block-start: var(--space-group);
@@ -240,12 +150,8 @@
 	padding-block: var(--space-reading) var(--space-group);
 }
 
-/* ─── A PANE'S OWN ADVERSE ARMS ──────────────────────────────────────────── */
-// A pane whose instrument has not arrived states it under the same head, in the
-// same grammar, at the pane's own measure - and the seam stays drawn, so a pair
-// with one absent half is still one instrument divided rather than a pane and a
-// hole. The skeleton prints the schema; the bars are static, `aria-hidden`, and
-// never a shimmer, because the site has no gradient to shimmer with.
+// ─── A PANE'S OWN ADVERSE ARMS ────────────────────────────────────────────
+
 .ShellPanes__absent {
 	display: grid;
 	gap: var(--space-tight);
@@ -311,10 +217,10 @@
 	border: 1px solid var(--Border);
 }
 
-/* ─── DENSE: A PAIR INSIDE A CARD ────────────────────────────────────────── */
-// The heads take the tight step and the notes lose one step of air. The gutter,
-// the two heads and the drawer stay: a dense pair is the same instrument in less
-// room, which is the only version of it that can live inside a card.
+// ─── DENSE: A PAIR INSIDE A CARD ──────────────────────────────────────────
+// The heads take the tight step and the notes lose one step of air. The seam,
+// the two heads and the drawer stay: a dense pair is the same instrument in
+// less room, which is the only version of it that can live inside a card.
 .ShellPanes--dense .ShellPanes__head {
 	margin-block-end: calc(var(--space-tight) / 2);
 	padding-block-end: calc(var(--space-tight) / 2);
