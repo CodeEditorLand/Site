@@ -2275,8 +2275,8 @@
 // below; the white frame reads them directly through `.CardMaterial__Body`. A
 // family that needs a different fill or a tighter inset sets ONE of the five on
 // its own class (`--card-fill: var(--Mute)`), never the six Jelly properties -
-// that was the duplication this replaced: the same six-property style string
-// was written into ten files, and a card that took a caller's `style` lost all
+// that was the duplication this replaced: every card host restated the same
+// six-property style string, and a card that took a caller's `style` lost all
 // six at once (`UI/Card` spread the caller's `style` over its defaults).
 //
 // The inset is the same pair `FieldRecordDataCard` has always published and

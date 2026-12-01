@@ -203,20 +203,18 @@ export const JellyBadgeMapped = (Label: string): boolean => {
 };
 
 /**
- * Shared jelly-card surface: per-card fill from the element id, flat
- * radius 0, the site hairline (--Border) via Jelly's canvas border, and
- * zero internal padding - the hosts keep their Tailwind `p-5` on the
- * element, and the canvas fill spans the whole card (the jelly box is the
- * host's full border-box).
+ * Shared jelly-card surface: the per-card fill from the element id, as the
+ * card contract's own knob.
+ *
+ * The rest of the surface - flat radius, the `--Border` hairline through Jelly's
+ * canvas, zero internal padding so the canvas spans the whole border-box, and the
+ * inherited type - is `CardMaterial`'s (`UI/_Display.scss`, THE MATERIAL). A host
+ * that mounts this style must carry that class; it is one name, and the six Jelly
+ * properties are not restated here for a second owner to drift from.
  */
 export const JellyCardStyle = (Id: string): CSSProperties =>
 	({
-		"--jelly-fill": JellyCardFill(Id),
-		"--jelly-radius": "0",
-		"--jelly-color-border-default": "var(--Border)",
-		"--jelly-card-padding-block": "0",
-		"--jelly-card-padding-inline": "0",
-		"--jelly-card-font-size": "inherit",
+		"--card-fill": JellyCardFill(Id),
 	}) as CSSProperties;
 
 /**

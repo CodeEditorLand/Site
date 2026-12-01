@@ -16,10 +16,13 @@ import type SimpleProperty from "./Interface/Property/Card/Simple.js";
 /**
  * Dynamic Card - a Jelly card with three optional sections.
  *
- * The surface is Jelly's: `UI/Card` renders the `jelly-card` host and pins the
- * four properties the site's cards share (`--jelly-fill`, radius 0, no internal
- * padding, inherited type). This adapter only composes a header, a body and a
- * footer into it.
+ * The surface is Jelly's: `UI/Card` renders the `jelly-card` host and carries
+ * the card contract (`CardMaterial` - the fill, the rule, the flat corner, the
+ * zero internal padding and the inherited type, published once in
+ * `UI/_Display.scss`, THE MATERIAL). This adapter only composes a header, a body
+ * and a footer into it, and the `Style` it forwards is a caller's deviation: it
+ * overrides exactly the properties it names instead of replacing the surface
+ * with a single one.
  *
  * The body's prose carries no `StaccatoBreath`. The class is the noise system's
  * live-opacity hook, and on static prose it resolves to a constant `opacity:

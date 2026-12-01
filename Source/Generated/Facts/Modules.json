@@ -233,7 +233,7 @@
 			"Path": "Component/Brand/FieldRecordDataCard.astro",
 			"Kind": "component",
 			"Carries": "FieldRecordDataCard - the frame every field record is printed in: a white card, picture-frame corner marks at the card level, and one padded body.",
-			"Lines": 44,
+			"Lines": 61,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/Brand/FieldRecord.astro",
@@ -247,7 +247,7 @@
 			"Path": "Component/Brand/FieldRecordDataCard/Type.ts",
 			"Kind": "component",
 			"Carries": "Type - the published shape of a record data card.",
-			"Lines": 18,
+			"Lines": 27,
 			"Readers": 1,
 			"ReadBy": [
 				"Component/Brand/FieldRecordDataCard.astro"
@@ -1024,7 +1024,7 @@
 			"Path": "Component/Dynamic/DynamicCard.tsx",
 			"Kind": "component",
 			"Carries": "Exports SimpleCard.",
-			"Lines": 120,
+			"Lines": 123,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Specimen/SpecimenComposition.astro",
@@ -1122,7 +1122,7 @@
 			"Path": "Component/Dynamic/DynamicHeroSection.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 717,
+			"Lines": 714,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Specimen/SpecimenComposition.astro",
@@ -1513,7 +1513,7 @@
 			"Path": "Component/Home/ElementCard.astro",
 			"Kind": "component",
 			"Carries": "ElementCard - one of the fifteen element records in the architecture band.",
-			"Lines": 178,
+			"Lines": 180,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Home/ArchitectureBand.astro",
@@ -1538,7 +1538,7 @@
 			"Path": "Component/Home/FeatureCard.astro",
 			"Kind": "component",
 			"Carries": "FeatureCard - one of the six records in the features band.",
-			"Lines": 71,
+			"Lines": 74,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Home/FeatureBand.astro",
@@ -1550,7 +1550,7 @@
 			"Path": "Component/Home/PlatformBand.astro",
 			"Kind": "component",
 			"Carries": "PlatformBand - `# ACTION_01`: the three platform artefacts, as one manifest.",
-			"Lines": 86,
+			"Lines": 92,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenComposition.astro",
@@ -1599,7 +1599,7 @@
 			"Path": "Component/Home/RoadmapBand.astro",
 			"Kind": "component",
 			"Carries": "RoadmapBand - `# CONDITIONS_01`: the two release records, as one manifest.",
-			"Lines": 63,
+			"Lines": 65,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Specimen/SpecimenComposition.astro",
@@ -5163,7 +5163,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6311,
+			"Lines": 6338,
 			"Readers": 1,
 			"ReadBy": [
 				"Library/Index/Register.ts"
@@ -6324,7 +6324,7 @@
 		}
 	],
 	"Totals": {
-		"Files": 2457,
+		"Files": 2460,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
