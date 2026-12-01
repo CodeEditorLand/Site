@@ -1,0 +1,301 @@
+// Set - the set of element records on the shell's capacity row, and the two
+// lines that state a set: its extent and its absence.
+//
+// Publishes:
+//   .feature-set                    the collection's box: the seam's query container
+//   .feature-set__row               the capacity row of records, one seam
+//   .feature-set__item              a list arm's item, where the row is a <ul>
+//   .feature-set__empty             the set's empty arm - a set of none
+//   .feature-set__empty-key         `RECORDS:`
+//   .feature-set__empty-value       `UNAVAILABLE`
+//   .feature-set__empty-note        the sentence saying what would be here
+//   .feature-set__subset            a set that is a selection, and its figure
+//   .feature-set__subset-register   `# RECORDS / 03`
+//   .feature-set__subset-row        `SELECTION: 03 OF 06`
+//
+// This partial owns the collection. `Component/Home/_Feature.scss` owns the
+// observation strip the homepage files under it, and the two are siblings
+// because the collection and the observation are: the plate is the page's
+// subject, the strip is the hero record's second metadata block.
+//
+// THE MATRIX. Six element records in the shell's capacity row
+// (`.PageShell__row`, `Layout/_Shell.scss`), flush, with a 1px seam of the creme
+// field between the cells instead of a group gap. The seam is the composition:
+// six records read as one filed plate, the way a patch panel's cells are one
+// panel and not six boxes. It is also why the cells lose their border where the
+// matrix exists: the paper is the rule, and a hairline on top of a 1px seam draws
+// two.
+//
+// At one track the cells stack and take a real gap and their border back: a
+// single column of tinted cells 1px apart is one tinted block with no seams in
+// it, which is not a matrix, it is a smear.
+//
+// The cards are the element's own tint, not white: `FeatureCard` hands each
+// card its `--card-fill` from `JellyCardFill(card.SealName)`, the semantic
+// per-element fill that carries the element's identity. The contract's own
+// default (`UI/_Display.scss`, THE MATERIAL) is the white insert, and it stays
+// the fallback for a card whose seal resolves to no fill; the inline property is
+// what lets the per-element identity win.
+//
+// ─── THE TRACK COUNT IS THE RECORD'S CAPACITY, NOT THE WINDOW'S ───────────
+//
+// This was `repeat(2, ...)` from `bp(768px)` and `repeat(var(--feature-tracks), ...)`
+// from `bp(1024px)`: a column count decided by the viewport, for cards whose
+// content has a floor. The record's floor is measured in
+// `Component/Home/_Record.scss` (THE CARD'S MEASURED FLOOR) - 316.66px of content,
+// 356.66px a card - and the window never asked whether a card could hold it:
+//
+//   1024 viewport   3 tracks in a 942px row   273.36px of content  - 43px under
+//   1280+ viewport  3 tracks in a 1072px row  316.67px of content  - exactly at it,
+//                                                                   no air either way
+//
+// That is what "shrunken" was. A card at its floor has no air, and a card under
+// its floor has a ledger whose value column is narrower than the 19 characters
+// the row is set to hold. The fix is the one the doc index and the blog index
+// took before it: the count is a capacity.
+//
+// `--row-floor` is one record's measured floor, 23rem (368px) - the 22.29rem the
+// ledger asks, rounded up to the next half rem, because a floor is a MINIMUM and
+// not a target. `--row-tracks` is the authored ceiling the component publishes
+// from the set (`data-tracks`), exactly as `--row-tracks` is the authored ceiling
+// on the blog index. The row prints three tracks while three shares clear the
+// floor, two while two do, one when none does, and no breakpoint declares any of
+// them:
+//
+//   three  3 x 23rem + 2 x 1px = 69.125rem (1106px) of row. The band's measure is
+//          72rem INCLUDING its gutters - 67rem (1072px) of row - so three is
+//          2.125rem (34px) short and does not print at any viewport. The ceiling
+//          stays three because the set divides three and a wider band would hold
+//          it; this band cannot.
+//   two    2 x 23rem + 1px = 46.0625rem (737px) of row, which is 801px of viewport
+//          under the gutter clamp (`--Gutter` is 4vw below 1000px), and every
+//          width above it. At the homepage's 67rem row the card is 535.5px, so the
+//          ledger's value column is 371.5px: the 19 characters the row asks, and
+//          the air around them.
+//   one    below 801px. The card is the row's full width, so the ledger's key
+//          column is a small part of it and the record reads as a wide record -
+//          which is what one column of six is.
+//
+// The type stays at its tier at every count. The card is dense because it carries
+// a marker and a seal, two stamps, a route, a link, a status and a four-row
+// ledger - and the answer to that is room, never a smaller size (`DESIGN-BRIEF`
+// §5.1: enhance, never simplify).
+//
+// ─── THE SEAM IS DECIDED BY THE SAME NUMBER ───────────────────────────────
+//
+// The seam belongs to the two- and three-track form and the border to the
+// one-track form, and CSS cannot read a flex line's track count. So the
+// collection's own box is a query container and the seam fires at the row width
+// where two tracks first clear the floor - `$feature-pair`, the same number the
+// capacity line derives from `$feature-floor`, so the seam and the count cannot
+// disagree.
+//
+// The container is the set and not the row: an element cannot query itself, and
+// the set's content box IS the row's width, because the row is a block child
+// with no inline inset. It used to be the band's body, gated by
+// `:has(> .home-feature__grid)` - which meant the seam existed only inside a
+// band, and a set filed anywhere else lost the plate it was composed for. The
+// set carries its own query now, so the composition travels with the
+// composition.
+//
+// ─── THE SHORT LAST ROW ANSWERS ITSELF ────────────────────────────────────
+//
+// `--feature-tracks` and the `[data-remainder="1"] > :last-child` span rule are
+// gone. A capacity row shares its free space with `flex-grow`, so a line that ends
+// short closes at full width: a plate of three at two tracks prints 2 + 1 and the
+// lone record takes the whole seam, and a plate of five prints 2 + 2 + 1 with the
+// same closing line. A remainder of two was never answered at all - the span rule
+// only knew a remainder of one - and the row answers it as a pair at half each,
+// because growth counts whatever is on the line. The component still publishes
+// `data-count`, `data-tracks` and `data-remainder`: they are facts about the set,
+// and the layout no longer has to be told.
+//
+// ─── THREE COMPOSITIONS, ONE ROW ──────────────────────────────────────────
+//
+// `seamed` is the plate above. `separated` is the same set as cards: the group
+// step between them and each card keeping its own edge, which is what a run of
+// related records wants - they are not cells of one plate, they are neighbours.
+// It is expressed by the row taking the shell's own group gap and cross-axis
+// rule back, and by the set not being a query container at all, so no seam rule
+// can reach it.
+//
+// `leading` gives the first record the whole first line. The lead's own floor is
+// the full measure - `--row-floor: 100%` on the first child, the idiom
+// `Blog/_Listing.scss` already uses for its lead article - so the record takes
+// the line through the same arithmetic that sizes every other cell, and no
+// second layout mechanism is introduced. The supporting records seam beneath it
+// as the plate does, because a lead over a plate is still one plate.
+
+@use "../../Mixin" as *;
+
+/// One record's measured floor: a card that holds its four-row ledger at a
+/// readable value column, plus its own inset. The arithmetic is
+/// `Component/Home/_Record.scss` (THE CARD'S MEASURED FLOOR):
+/// 112 + 12 + 192.66 = 316.66px of content, + 2 x 20px of inset = 356.66px =
+/// 22.29rem, rounded up to 23rem so the floor is a minimum and not the exact fit.
+$feature-floor: 23rem;
+
+/// The row width at which two tracks clear the floor - the seam's threshold and
+/// the capacity line's, from one number. The 1px is the seam itself.
+$feature-pair: $feature-floor * 2 + 0.0625rem;
+
+/* The query container: the collection's box, which is exactly as wide as the row
+   it holds. Named only where the seam can print, so a separated set - which has
+   no seam to decide - pays for no containment at all. */
+.feature-set:not([data-layout="separated"]) {
+	container: feature-set / inline-size;
+}
+
+/* The row's three knobs and its cross-axis rule. The ceiling is the set's
+   (`data-tracks`, inline from the component) and 3 is the fallback for a caller
+   that passes none - the same fallback shape the row itself uses.
+
+   The selector is two classes deep on purpose: `Layout/_Shell.scss` loads after
+   the Component layer, so a single class here would lose the row's own
+   `align-items: flex-start` to source order. */
+.feature-set .feature-set__row {
+	--row-tracks: 3;
+	--row-floor: #{$feature-floor};
+
+	/* The one-track form: a card to a card is the reading step. The seam is
+	   declared below, where two tracks exist to be seamed. */
+	--row-gap: var(--space-reading);
+
+	/* A matrix's cells are one plate: the tallest cell of a line sets the height
+	   of every cell beside it, so the seam runs unbroken. The row's own
+	   `flex-start` is for a ragged run of artifacts, not for a divided plate. */
+	align-items: stretch;
+}
+
+/* Two tracks or more: the seam, and the cells' border gone. The set's box is the
+   container and its width is the row's width, so this fires exactly where the
+   second track prints - the contact sale's one-track query is the same idiom, on
+   the same reasoning. The selector is the one-track rule's, and it comes after
+   it, so the seam is not out-ranked by the gap it replaces.
+   `[data-tracks="1"]` is the one ceiling that can never print a second track: a
+   set of one is one card at every width, and a lone tinted card with its border
+   turned off is a card that lost its edge. */
+@container feature-set (min-width: #{$feature-pair}) {
+	.feature-set__row:not([data-tracks="1"]) {
+		--row-gap: 1px;
+	}
+
+	/* The cell has no frame of its own inside the matrix: its tint is its edge,
+	   and the seam is the paper. The Jelly border property is set to transparent
+	   rather than to `none` so the element keeps its declared border box and the
+	   cells stay the same size whether or not the matrix is on. */
+	.feature-set__row:not([data-tracks="1"]) .home-feature {
+		--jelly-color-border-default: transparent;
+	}
+}
+
+/* ─── SEPARATED: THE SAME SET AS CARDS ──────────────────────────────────── */
+//
+// The shell's own group gap and its `flex-start` cross axis, restored: a
+// neighbour keeps its frame and its own height. No seam rule can reach it - the
+// set is not a container in this composition - so this is the row's defaults
+// plus the set's measured floor, and nothing else.
+.feature-set[data-layout="separated"] .feature-set__row {
+	--row-gap: var(--space-group);
+
+	align-items: flex-start;
+}
+
+/* ─── LEADING: THE FIRST RECORD TAKES THE LINE ──────────────────────────── */
+//
+// The full measure as a floor, on the first child only: the row's arithmetic
+// then gives the lead its own line and the supporting records the line beneath
+// it, from one rule and no second mechanism.
+.feature-set[data-layout="leading"] .feature-set__row > :first-child {
+	--row-floor: 100%;
+}
+
+/* A list arm's item: the row's cell is the `<li>`, because that is the element
+   the collection's semantics live on, and the card fills it. A grid of one
+   column stretches the card on both axes, so a seamed line stays unbroken. */
+.feature-set__item {
+	display: grid;
+
+	list-style: none;
+}
+
+/* ─── THE PLATE'S EMPTY ARM ─────────────────────────────────────────────── */
+//
+// A set of none is stated, not drawn: the band prints the vocabulary's word and
+// one sentence where the matrix would be. No grid with no cells - an empty grid
+// is a layout that has failed quietly, and the brief's empty rule is that the
+// surface says what would be here, why it is not, and what to do.
+.feature-set__empty {
+	margin-block: 0 var(--space-group);
+
+	@include hairline(top);
+	padding-block-start: var(--space-tight);
+
+	font-family: var(--FontMono);
+	font-size: var(--type-meta);
+	line-height: var(--type-meta-line);
+}
+
+.feature-set__empty-key {
+	color: var(--MuteForeground);
+}
+
+.feature-set__empty-value {
+	color: var(--Foreground);
+	letter-spacing: var(--track-row);
+}
+
+.feature-set__empty-note {
+	display: block;
+
+	margin-block-start: var(--space-tight);
+
+	max-inline-size: 68ch;
+
+	color: var(--MuteForeground);
+}
+
+/* ─── THE SELECTION'S FIGURE ────────────────────────────────────────────── */
+//
+// A plate that files three of six says so, under the grid, in the record's own
+// voice: the register line `# RECORDS / 03` and, beside it, `SELECTION: 03 OF 06`.
+// The line is `Register`'s - the block that owns a register's four parts - and the
+// row is the ledger's shape, because `RecordLedger` recomposes a register's count
+// from its own rows and a one-row ledger would have printed `# RECORDS / 01` over
+// a plate of three.
+//
+// It prints only where the figure is true: a proper subset of a whole the caller
+// named, every record of which that whole holds. A whole set prints no line, and
+// neither does a set that was not drawn from the named whole - the derivation is
+// `FeatureSet.astro`'s, and this partial only sets the two facts it produces.
+.feature-set__subset {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	column-gap: clamp(1.5rem, 3vw, 3rem);
+	row-gap: var(--space-tight);
+
+	margin-block-start: var(--space-group);
+	padding-block-start: var(--space-tight);
+
+	@include hairline(top);
+}
+
+.feature-set__subset-register {
+	margin: 0;
+
+	@include mono-meta;
+	@include track;
+}
+
+.feature-set__subset-row {
+	margin: 0;
+
+	font-family: var(--FontMono);
+	font-size: var(--type-meta);
+	line-height: var(--type-meta-line);
+}
+
+.feature-set__subset-key {
+	color: var(--MuteForeground);
+}

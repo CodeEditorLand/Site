@@ -1,0 +1,273 @@
+---
+/**
+ * FeatureSet - a set of element records on the shell's capacity row: the
+ * collection, the figure that states its extent, and the arm that states its
+ * absence. No page around it.
+ *
+ * ─── WHAT IT OWNS, AND WHAT IT DOES NOT ───────────────────────────────────
+ * `FeatureBand` prints the homepage's `# OBSERVATION_01`: a band head, this
+ * collection, and the specimen strip filed under it. Only the middle of that is
+ * a collection - a head belongs to a page's chapter and the observation belongs
+ * to the hero's record - so the collection is its own block and the band
+ * composes it as a sibling of its observation. Nothing here reads `HomeBands`,
+ * `HeroBandFor` or `Sequence`: a set that imported the homepage's chapter head
+ * could not be filed on any other page.
+ *
+ * ─── THE SET HAS NO IMPLIED UNIVERSE ──────────────────────────────────────
+ * `cards` is required, and `of` is absent unless the caller states it. The
+ * band's own props keep their legacy defaults (its six records, for both), but
+ * a set that defaulted to the homepage's six would make a caller's unrelated
+ * seven records read as a selection from a page they never came from - and
+ * `07 OF 06` is not a selection, it is a claim that cannot be true. The same
+ * length is not the same set either: two sets of six that share no record are
+ * not one set in two windows.
+ *
+ * So the figure is derived from identity, never from a count:
+ *
+ *   whole set      every record's identity appears in `of`, and the lengths are
+ *                  equal - no line. A plate that states the obvious doubts it.
+ *   proper subset  every record's identity appears in `of`, and the set is
+ *                  shorter - `# RECORDS / 03` and `SELECTION: 03 OF 06`.
+ *   neither        a record the caller filed is not in the set they named, so
+ *                  this is not a selection from it and no figure is printed.
+ *                  Dropping the extra records, or printing `07 OF 06`, would
+ *                  both be the same lie told two ways.
+ *
+ * Identity is `SealName` - the element's own name, as `Content/Record/*.ts`
+ * files it - and not `Index`, which is a position in a list, and not `Title`,
+ * which a caller may re-set for a wider cell without changing which record it
+ * is. A caller that renames a card still gets its own subset's figure.
+ *
+ * ─── THE COUNT IS THE SET'S CAPACITY, NOT THE WINDOW'S ────────────────────
+ * The grid is the shell's capacity row (`.PageShell__row`, `Layout/_Shell.scss`)
+ * whose floor is one record's measured 23rem (`_Set.scss` states the switches,
+ * `_Record.scss` the measurement). The set publishes three facts about itself:
+ *
+ *   data-count      how many records the plate holds
+ *   data-tracks     the CEILING the set asks for (`--row-tracks`) - three for a
+ *                   set that divides three, two for a set that divides two but
+ *                   not three, one for a set that is one
+ *   data-remainder  count % ceiling - or, where one record leads, the supporting
+ *                   records' count % ceiling, because the lead is not a cell of
+ *                   the row beneath it
+ *
+ * The ceiling is not the count. A capacity row prints as many tracks as its own
+ * width can hold records for: the homepage's six print TWO at every desktop
+ * width (three tracks need 1106px of row and the band's measure is 1072px) and
+ * one below 801px. A short last line needs no rule and no attribute: the row
+ * shares its free space with `flex-grow`, so a plate of three at two tracks
+ * prints 2 + 1 and the lone record takes the whole seam. `data-remainder` stays
+ * published because it is a fact about the set, not because the layout reads it.
+ *
+ * ─── THREE AUTHORED COMPOSITIONS ──────────────────────────────────────────
+ * `layout` is the composition the caller authored, chosen at development time
+ * because the set's subject decides it - never a breakpoint's decision:
+ *
+ *   seamed     the default, and the homepage's: one filed plate, flush cells,
+ *              a 1px seam of the creme field between them. The seam is the
+ *              composition - six records read as one plate the way a patch
+ *              panel's cells are one panel - and it is why the cells carry no
+ *              border of their own: the paper is the rule.
+ *   separated  cards, not cells: the group step between them and each card
+ *              keeping its own edge. For a set that is a run of related
+ *              records rather than one divided plate.
+ *   leading    one record takes the whole first line and the rest support it,
+ *              for a set whose first record is the subject and whose others
+ *              are context. The lead's own floor is the full measure - the
+ *              idiom `Blog/_Listing.scss` already uses - so no second layout
+ *              mechanism is introduced. The supporting row's ceiling is
+ *              computed from the records that share it, because a lead that
+ *              takes a line is not a cell of the row beneath it.
+ *
+ * All three keep the record order the caller passed: a lead is the first record
+ * of the set, not a record the component promoted.
+ *
+ * ─── THE ELEMENT, THE LIST, AND THE SLOT ──────────────────────────────────
+ * `as` renders the row as the content already is: a division, or the list it
+ * is. The list arm wraps each card in its own `<li>`, because a `<ul>` whose
+ * children are `<jelly-card>` elements is not a list - the item element is what
+ * carries the semantics. The default division arm prints the cards directly,
+ * which is the DOM the homepage has always had.
+ *
+ * The default slot, when a caller supplies one, replaces the mapped cards: a
+ * caller whose records need a different leaf - or a mixed band whose sections
+ * hold different families - composes its children here and the set keeps the
+ * geometry. `cards` stays the data, and therefore the count: a count with no
+ * data behind it is a claim, and this block does not make claims.
+ *
+ * The empty arm's words are the caller's (`empty`), because "no records" is a
+ * sentence about a page's subject rather than about a collection: the band says
+ * what it was handed, and a set printed with a generic absence would be the
+ * component writing the page's copy. A set of none is stated, not drawn - an
+ * empty grid is a layout that has failed quietly.
+ */
+import type { CardRecord } from "../../Content/Home/Type.js";
+
+import Register from "../Record/Register.astro";
+import { RegisterOf } from "../Record/RegisterLine.js";
+
+import FeatureCard from "./FeatureCard.astro";
+
+/** The arm a set of none prints, in the caller's own domain voice. */
+interface Empty {
+	/** The vocabulary's key - `RECORDS:`. Absent, the value stands alone. */
+	readonly key?: string;
+
+	/** The state's word - `UNAVAILABLE`, `NONE`. */
+	readonly value: string;
+
+	/** The sentence saying what would be here, and why it is not. */
+	readonly note?: string;
+}
+
+interface Props {
+	/**
+	 * The records the set files, in the order the caller wants them read. It is
+	 * required: a set with no caller has no implied universe.
+	 */
+	cards: readonly CardRecord[];
+
+	/**
+	 * The whole set these records are drawn from, where the caller knows it.
+	 * Used for the extent figure only - the row never renders a record from it.
+	 */
+	of?: readonly CardRecord[];
+
+	/** The authored composition. See the header; `seamed` is the plate. */
+	layout?: "seamed" | "separated" | "leading";
+
+	/** The element the collection already is: a division, or the list it is. */
+	as?: "div" | "ul" | "ol";
+
+	/** The arm a set of none prints. The words are the page's, not this block's. */
+	empty: Empty;
+
+	/** The set's name on the extent figure: `# RECORDS / 03`. */
+	label?: string;
+
+	/** Extra classes from the caller - the band's own, in practice. */
+	class?: string;
+}
+
+const {
+	cards,
+	of,
+	layout = "seamed",
+	as: Tag = "div",
+	empty,
+	label = "RECORDS",
+	class: ClassName,
+} = Astro.props;
+
+/** One record's identity: the element's own name, never its position. */
+const IdentityOf = (Card: CardRecord): string => Card.SealName;
+
+/**
+ * The ceiling the set asks for: how many tracks the plate is COMPOSED for, never
+ * how many it prints.
+ *
+ * Three is the matrix's own count and the one the band was drawn for; two is the
+ * count that divides four; one is a set that is one. A set that divides neither
+ * takes three and prints a short last row, because a short row is a fact about
+ * the set. The layout takes this as `--row-tracks` and prints the most tracks its
+ * own width can hold a record for, up to it.
+ */
+const Ceiling = (Count: number): number => {
+	if (Count <= 1) return 1;
+
+	if (Count % 3 === 0) return 3;
+
+	if (Count % 2 === 0) return 2;
+
+	return 3;
+};
+
+/**
+ * The records that share the capacity row: all of them, unless one leads. A lead
+ * takes the first line at the full measure, so the ceiling beneath it is the
+ * ceiling of what is actually beneath it.
+ */
+const Support = layout === "leading" ? Math.max(cards.length - 1, 0) : cards.length;
+
+const CeilingOf = Ceiling(Support);
+
+const Remainder = CeilingOf === 0 ? 0 : Support % CeilingOf;
+
+/** The set's identities, where the caller stated the whole it drew from. */
+const Universe = of === undefined ? undefined : new Set(of.map(IdentityOf));
+
+/**
+ * Whether every record filed here is in the set the caller named. `false` when
+ * the caller named no set - which is not a subset, it is a set.
+ */
+const Drawn = Universe !== undefined && cards.every((Card) => Universe.has(IdentityOf(Card)));
+
+/**
+ * The extent figure, printed only where it is true: a set drawn from a known
+ * whole, shorter than that whole, and made of records that whole holds. A whole
+ * set prints nothing, and neither does a set the caller did not draw from `of`.
+ */
+const Selection =
+	of !== undefined && Drawn && cards.length < of.length
+		? { register: RegisterOf(label, cards), total: of.length }
+		: undefined;
+
+/** A set of none is stated rather than drawn. */
+const Absent = cards.length === 0;
+---
+
+{
+	Absent ? (
+		<p class:list={["feature-set__empty", ClassName]}>
+			{empty.key && <span class="feature-set__empty-key">{empty.key}</span>}
+			{empty.key && " "}
+			<span class="feature-set__empty-value">{empty.value}</span>
+			{empty.note && <span class="feature-set__empty-note">{empty.note}</span>}
+		</p>
+	) : (
+		<div class:list={["feature-set", ClassName]} data-layout={layout}>
+			<Tag
+				class="PageShell__row feature-set__row"
+				data-count={cards.length}
+				data-remainder={Remainder}
+				data-tracks={CeilingOf}
+				style={`--row-tracks:${CeilingOf}`}
+			>
+				{Astro.slots.has("default") ? (
+					<slot />
+				) : (
+					cards.map((Card) =>
+						Tag === "div" ? (
+							<FeatureCard card={Card} />
+						) : (
+							<li class="feature-set__item">
+								<FeatureCard card={Card} />
+							</li>
+						),
+					)
+				)}
+			</Tag>
+
+			{Selection && (
+				<div class="feature-set__subset">
+					{/*
+					 * The register line and the selection's figure are two facts
+					 * and are printed as two: `Register` is the only renderer of
+					 * a register and it takes the `Register` object, whose count
+					 * is `cards.length` - while `SELECTION:` states the set the
+					 * plate was drawn from. They are not one ledger, because
+					 * `RecordLedger` recomposes a register's count from its own
+					 * rows, and a one-row ledger would have printed
+					 * `# RECORDS / 01` over a plate of three.
+					 */}
+					<Register register={Selection.register} class="feature-set__subset-register" />
+
+					<p class="feature-set__subset-row">
+						<span class="feature-set__subset-key">SELECTION:</span>{" "}
+						{`${String(cards.length).padStart(2, "0")} OF ${String(Selection.total).padStart(2, "0")}`}
+					</p>
+				</div>
+			)}
+		</div>
+	)
+}

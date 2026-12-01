@@ -1,81 +1,61 @@
 ---
 /**
- * FeatureBand - `# OBSERVATION_01`: the six element records that carry the claim.
+ * FeatureBand - `# OBSERVATION_01`: the six element records that carry the
+ * claim, and the specimen observation filed under them.
  *
- * The six are one **matrix**, not six cards: two tracks at every desktop width,
- * one below 801px, flush against each other with a 1px seam of the creme field
- * between them. The count is the record's capacity, not a breakpoint - the band
- * is the shell's capacity row and one record measures 23rem (`_Feature.scss`) -
- * so the matrix prints as many tracks as its own width can hold records for. The
- * seam is the whole composition - six records read as one filed plate, the way a
- * patch panel's cells are one panel and not six boxes - and it is why the cells
- * carry no border of their own: the paper is the rule.
+ * ─── WHAT THE BAND IS NOW ─────────────────────────────────────────────────
+ * Three parts, and only one of them is the band's own:
  *
- * The runtime rail is the hero's foot (`RUNTIME PATH`, under the pair), not a
- * band's: it is the proof of the claim the hero makes and it belongs under that
- * claim. The four steps are printed once, in one place - two copies of one rail
- * on one page is a habit, not a proof.
+ *   the head         `Band` prints it - `# OBSERVATION_01 / FEATURES`, the
+ *                    claim, the sentence that qualifies it
+ *   the collection   `FeatureSet` prints it - the capacity row, the seam, the
+ *                    extent figure, the empty arm
+ *   the observation  this file prints it - `SPECIES:` / `TEMP:` / `WIND:`
  *
- * The specimen observation stays here. `DESIGN-COMPLETE.md` §2.3 H11 files it
- * under the features grid and it is a `keep`: `SPECIES:` / `TEMP:` / `WIND:` are
- * the second metadata block the field record has always carried, and the hero
- * card is capped at three rows (`TARGET:` / `LICENSE:` / `SIGNAL:`), so the
- * observation is filed below the matrix as a strip in the ledger's own voice.
+ * The collection used to live here, which made the plate a homepage block: a
+ * second page with related records would have had to copy a grid, a subset
+ * figure and an empty arm out of a band that also carried this page's heading
+ * and this page's hero record. `FeatureSet` is that collection without the
+ * page, and this band composes it as a sibling of its observation - the two are
+ * adjacent, not nested, because neither owns the other.
+ *
+ * The band's props are unchanged, defaults included: a caller that passes
+ * nothing still gets the page's six records, and `of` still defaults to the
+ * same six so a caller that hands in a subset of them still prints its figure.
+ * What changed is where the answer comes from: `FeatureSet` derives the figure
+ * from the records' identities, so a caller with unrelated records and no `of`
+ * is no longer read as a selection from this page's six, and a set of seven is
+ * no longer printed as `07 OF 06`.
+ *
+ * ─── THE RUNTIME RAIL IS NOT HERE ─────────────────────────────────────────
+ * It is the hero's foot (`RUNTIME PATH`, under the pair), not a band's: it is
+ * the proof of the claim the hero makes and it belongs under that claim. The
+ * four steps are printed once, in one place - two copies of one rail on one page
+ * is a habit, not a proof.
+ *
+ * ─── THE SPECIMEN OBSERVATION STAYS HERE ──────────────────────────────────
+ * `DESIGN-COMPLETE.md` §2.3 H11 files it under the features grid and it is a
+ * `keep`: `SPECIES:` / `TEMP:` / `WIND:` are the second metadata block the field
+ * record has always carried, and the hero card is capped at three rows
+ * (`TARGET:` / `LICENSE:` / `SIGNAL:`), so the observation is filed below the
+ * matrix as a strip in the ledger's own voice.
  *
  * It is a *block import*, not a class copy: `RecordLedger` is the block that
  * owns the ledger's anatomy, and a borrowed class is not a block.
- *
- * ─── THE BAND IS A SET, AND THE COUNT IS ITS CAPACITY ─────────────────────
- * The matrix was written for exactly six records: three columns from `lg` and
- * two from `md` is a distribution that divides six and nothing else. A plate
- * that files three answered with a 2 + 1 grid and a hole in the seam where the
- * sixth cell should be - and a plate with a gap in it reads as a plate that
- * lost three, not as one that files three.
- *
- * The count is now the RECORD's, not the window's: the grid is the shell's
- * capacity row (`.PageShell__row`), whose floor is one record's measured 23rem
- * (`_Feature.scss` states the switches, `_Record.scss` the measurement). The band
- * publishes three facts about the set:
- *
- *   data-count      how many records the plate holds
- *   data-tracks     the CEILING the set asks for (`--row-tracks`) - three for a
- *                   set that divides three, two for a set that divides two but
- *                   not three, one for a set that is one
- *   data-remainder  count % ceiling
- *
- * The ceiling is not the count. A capacity row prints as many tracks as its own
- * width can hold records for: the homepage's six print TWO at every desktop width
- * (three tracks need 1106px of row and the band's measure is 1072px) and one
- * below 801px. A short last line needs no rule and no attribute: the row shares
- * its free space with `flex-grow`, so a plate of three at two tracks prints 2 + 1
- * and the lone record takes the whole seam, and a plate of five prints 2 + 2 + 1
- * with the same closing line. `data-remainder` stays published because it is a
- * fact about the set, not because the layout reads it.
- *
- * ─── AND A SUBSET PRINTS ITS FIGURE ───────────────────────────────────────
- * A plate holding three of six records must not look like a plate holding six:
- * the register line `# RECORDS / 03` and, beside it, `SELECTION: 03 OF 06` are
- * printed under the grid whenever `cards` is a proper subset. The register is
- * built from the arrays themselves - so the figure cannot outlive the set it
- * counts - and the selection states the whole the plate was drawn from. The
- * full six print no line, because a plate that states the obvious is a plate
- * that doubts it.
  */
 import { BandOf, HomeBands, Sequence } from "../../Content/Home/Band.js";
-import { FeatureCards } from "../../Content/Home/Feature.js";
+import { FeatureCards, FeatureEmpty } from "../../Content/Home/Feature.js";
 import { GetI18n } from "../../Library/I18n/Server";
 
 import { HeroBandFor } from "../Dynamic/Hero/Data.js";
 import { ObservationLabel } from "../Dynamic/Properties/Data.js";
 
 import RecordLedger from "../Record/RecordLedger.astro";
-import Register from "../Record/Register.astro";
-import { RegisterOf } from "../Record/RegisterLine.js";
 
 import type { CardRecord } from "../../Content/Home/Type.js";
 
 import Band from "./Band.astro";
-import FeatureCard from "./FeatureCard.astro";
+import FeatureSet from "./FeatureSet.astro";
 
 interface Props {
 	/**
@@ -86,13 +66,21 @@ interface Props {
 
 	/**
 	 * The whole set the plate is a selection from, where it is a selection.
-	 * Used only for the `RECORDS: 03 / 06` figure; the grid never renders a
-	 * record from it.
+	 * Defaults to the page's six, so this band's own props keep the signature
+	 * they had before the collection was extracted. Used only for the extent
+	 * figure; the grid never renders a record from it.
 	 */
 	of?: readonly CardRecord[];
+
+	/**
+	 * The composition of the collection: the plate (`seamed`), separate cards
+	 * (`separated`), or a lead over its supporting records (`leading`). The
+	 * homepage authors the plate; a band assembled elsewhere states its own.
+	 */
+	layout?: "seamed" | "separated" | "leading";
 }
 
-const { cards = FeatureCards, of = FeatureCards } = Astro.props;
+const { cards = FeatureCards, of = FeatureCards, layout } = Astro.props;
 
 const T = GetI18n();
 
@@ -100,81 +88,10 @@ const Head = BandOf(HomeBands(T), "features");
 
 /** The hero record's specimen observation: `SPECIES:` / `TEMP:` / `WIND:`. */
 const Observation = HeroBandFor(T).observation;
-
-/**
- * The ceiling the set asks for: how many tracks the plate is COMPOSED for, never
- * how many it prints.
- *
- * Three is the matrix's own count and the one the band was drawn for; two is the
- * count that divides four; one is a set that is one. A set that divides neither
- * takes three and prints a short last row, because a short row is a fact about
- * the set. The layout takes this as `--row-tracks` and prints the most tracks its
- * own width can hold a record for, up to it.
- */
-const Ceiling = (Count: number): number => {
-	if (Count <= 1) return 1;
-
-	if (Count % 3 === 0) return 3;
-
-	if (Count % 2 === 0) return 2;
-
-	return 3;
-};
-
-const CeilingOf = Ceiling(cards.length);
-
-const Remainder = CeilingOf === 0 ? 0 : cards.length % CeilingOf;
-
-/** The subset's figure, or `undefined` when the plate is the whole set. */
-const Subset =
-	cards.length === 0 || cards.length === of.length
-		? undefined
-		: RegisterOf("RECORDS", cards);
 ---
 
 <Band head={Head} series="OBSERVATION" rhythm={Sequence.features}>
-	{cards.length === 0 ? (
-		<p class="home-feature__empty">
-			<span class="home-feature__empty-key">RECORDS:</span>{" "}
-			<span class="home-feature__empty-value">UNAVAILABLE</span>
-			<span class="home-feature__empty-note">
-				The plate files no record: the band was handed an empty set, and
-				an empty plate is stated rather than drawn as an empty grid.
-			</span>
-		</p>
-	) : (
-		<div
-			class="home-feature__grid PageShell__row"
-			data-count={cards.length}
-			data-remainder={Remainder}
-			data-tracks={CeilingOf}
-			style={`--row-tracks:${CeilingOf}`}
-		>
-			{cards.map((Card) => (
-				<FeatureCard card={Card} />
-			))}
-		</div>
-	)}
-
-	{Subset && (
-		<div class="home-feature__subset">
-			{/*
-			 * The register line and the selection's figure are two facts and are
-			 * printed as two: `Register` is the only renderer of a register and
-			 * it takes the `Register` object, whose count is `cards.length` -
-			 * while `SELECTION:` states the set the plate was drawn from. They
-			 * are not one ledger, because `RecordLedger` recomposes a register's
-			 * count from its own rows, and a one-row ledger would have printed
-			 * `# RECORDS / 01` over a plate of three.
-			 */}
-			<Register register={Subset} class="home-feature__subset-register" />
-
-			<p class="home-feature__subset-row">
-				<span class="home-feature__subset-key">SELECTION:</span>{" "}
-				{`${String(cards.length).padStart(2, "0")} OF ${String(of.length).padStart(2, "0")}`}
-			</p>
-		</div>
-	)}
+	<FeatureSet cards={cards} of={of} layout={layout} empty={FeatureEmpty} />
 
 	<div class="home-feature__specimen">
 		<p class="home-feature__specimen-label">{ObservationLabel}</p>

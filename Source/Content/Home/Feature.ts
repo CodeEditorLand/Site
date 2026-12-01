@@ -79,3 +79,20 @@ export const FeatureCards: readonly CardRecord[] = [
 
 	Echo,
 ].map(CardOf);
+
+/**
+ * The arm the plate prints when it is handed no record.
+ *
+ * It lives with the records because it is a sentence about this set, not about
+ * collections: `FeatureSet` takes the words from its caller, and a set of none
+ * printed with a generic absence would be the block writing the page's copy.
+ * The band passes this; a set assembled on another page states its own absence
+ * in that page's voice.
+ */
+export const FeatureEmpty = {
+	key: "RECORDS:",
+
+	value: "UNAVAILABLE",
+
+	note: "The plate files no record: the band was handed an empty set, and an empty plate is stated rather than drawn as an empty grid.",
+} as const;
