@@ -98,6 +98,9 @@ interface MatrixControlProps {
 /** The facet field's sentinel: no column, no value. */
 const All = "all";
 
+/** The event one control raises so every other control on the page agrees. */
+const DensityEvent = "land:density-change";
+
 /**
  * The role a body row earns, or `null` for a row the control owns itself.
  *
@@ -179,6 +182,15 @@ const MatrixControl = ({
 	/** The schema, read from the head row - not the facet list. */
 	const [Head, SetHead] = React.useState<string[]>([]);
 
+	/**
+	 * Whether the table has actually been read.
+	 *
+	 * `Rows.length > 0` cannot tell "a table with no rows" from "not read yet",
+	 * so an empty hydrated matrix and a pending one printed the same thing. The
+	 * scan either ran or it did not, and that is the honest flag.
+	 */
+	const [Scanned, SetScanned] = React.useState(false);
+
 	/** The total row(s), kept so a narrowed view can hide them honestly. */
 	const [Totals, SetTotals] = React.useState<HTMLTableRowElement[]>([]);
 
@@ -191,17 +203,19 @@ const MatrixControl = ({
 
 	// ── the table, read once ────────────────────────────────────────────────
 	React.useEffect(() => {
-		const Scanned = ScanMatrix(Target);
+		const Found = ScanMatrix(Target);
 
-		SetRows(Scanned.Rows.filter((Row) => Row.Role === "data"));
+		SetRows(Found.Rows.filter((Row) => Row.Role === "data"));
 
 		SetTotals(
-			Scanned.Rows.filter((Row) => Row.Role === "total").map(
+			Found.Rows.filter((Row) => Row.Role === "total").map(
 				(Row) => Row.Element,
 			),
 		);
 
-		SetHead(Scanned.Head);
+		SetHead(Found.Head);
+
+		SetScanned(true);
 	}, [Target]);
 
 	// ── density, remembered ────────────────────────────────────────────────
@@ -220,6 +234,23 @@ const MatrixControl = ({
 		SetDensity(Next);
 
 		document.documentElement.dataset["density"] = Next;
+
+		/*
+		 * A page can mount more than one matrix, and density is one
+		 * document-wide preference. A control that changes it has to tell its
+		 * siblings, or their switches keep printing the old value while the CSS
+		 * has already moved. Listening for the change - rather than re-reading
+		 * storage - closes the loop without a second source of truth.
+		 */
+		const Agree = (Event: Event): void => {
+			const Value = (Event as CustomEvent<MatrixDensity>).detail;
+
+			if (Value === "compact" || Value === "comfortable") SetDensity(Value);
+		};
+
+		window.addEventListener(DensityEvent, Agree);
+
+		return () => window.removeEventListener(DensityEvent, Agree);
 	}, []);
 
 	const ChooseDensity = React.useCallback((Next: MatrixDensity) => {
@@ -234,6 +265,8 @@ const MatrixControl = ({
 		} catch {
 			SetRemembered(false);
 		}
+
+		window.dispatchEvent(new CustomEvent(DensityEvent, { detail: Next }));
 	}, []);
 
 	// ── the facet's own values, from the rows ──────────────────────────────
@@ -304,9 +337,11 @@ const MatrixControl = ({
 	 * Before the island hydrates - and for a reader with JS off - the control has
 	 * no rows to count, so it prints the figure the page measured. A bar that
 	 * printed `00 OF 13` until a script ran would be stating a fact it does not
-	 * have, which is the one thing this site does not do.
+	 * have, which is the one thing this site does not do. `Scanned` rather than
+	 * `Rows.length > 0`, because a table that really has no rows must read as
+	 * empty, not as still pending.
 	 */
-	const Live = Rows.length > 0;
+	const Live = Scanned;
 
 	// ── apply: hide what is not shown, compose the void row ────────────────
 	React.useEffect(() => {
@@ -439,13 +474,15 @@ const MatrixControl = ({
 	// A standing receipt describes a payload that no longer exists once the
 	// filter moves, so the filter resets it. That is the contact form's lesson
 	// applied to a control: a receipt outlives its subject is a receipt that lies.
+	// The page window is part of the payload too - SHOW MORE changes which rows
+	// a copy would carry - so the receipt has to go with it as well.
 	React.useEffect(() => {
 		Reset();
-	}, [Facet, Query, Reset]);
+	}, [Facet, Query, Reset, Shown]);
 
 	/** The note line: one state at a time, in the order a reader needs them. */
 	const Note = (() => {
-		if (Total === 0 || (Rows.length === 0 && Total === 0))
+		if (Scanned ? Rows.length === 0 : Total === 0)
 			return {
 				Kind: "empty",
 				Mark: MatrixCopy.EmptyMark,

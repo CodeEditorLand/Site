@@ -57,6 +57,15 @@ const DynamicInput = ({ Content, Id: PropertyIdentifier }: Property) => {
 	return (
 		<div className="StaccatoInput flex flex-col gap-2">
 			<Input
+				/*
+				 * The caller's own props spread FIRST, so the attributes this
+				 * adapter is responsible for - the id, the described-by pair,
+				 * the invalid state, the error ink and the change handler -
+				 * cannot be silently replaced by a passthrough. A caller that
+				 * could override `onChange` here would take the form's only
+				 * update path with it.
+				 */
+				{...props}
 				id={Identifier}
 				type={Type}
 				placeholder={Placeholder}
@@ -69,15 +78,14 @@ const DynamicInput = ({ Content, Id: PropertyIdentifier }: Property) => {
 				className={Error ? "border-destructive" : ClassName}
 				{...(AutoComplete ? { autoComplete: AutoComplete } : {})}
 				onChange={(Event) => {
-					if (OnChange) {
-						OnChange(Event.target.value);
-					}
-
-					if (Content.OnChange) {
-						Content.OnChange(Event.target.value);
-					}
+					/*
+					 * ONE call. `OnChange` was destructured out of `Content`
+					 * above, so `Content.OnChange` is the same function - the
+					 * handler used to fire twice per keystroke, which doubled
+					 * every write it performed.
+					 */
+					OnChange?.(Event.target.value);
 				}}
-				{...props}
 			/>
 			{LabelText && (
 				<Label

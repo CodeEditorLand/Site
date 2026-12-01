@@ -52,6 +52,18 @@ export const useCopyReceipt = (
 
 	const Timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
+	/*
+	 * The generation of the payload this receipt currently describes.
+	 *
+	 * A clipboard write is a promise, and the payload can change while it is in
+	 * flight: the reader moves the filter, the page window advances, the control
+	 * unmounts. Without a token the old promise still settles and stamps
+	 * `✓ COPIED  24 ROWS` onto a table that now shows six - a receipt that
+	 * outlives its subject is a receipt that lies. Every start bumps the
+	 * generation; every settlement checks it still owns the current one.
+	 */
+	const Generation = React.useRef(0);
+
 	const Clear = React.useCallback(() => {
 		if (Timer.current) clearTimeout(Timer.current);
 
@@ -59,6 +71,9 @@ export const useCopyReceipt = (
 	}, []);
 
 	const Reset = React.useCallback(() => {
+		// Invalidate anything in flight before clearing what is on screen.
+		Generation.current += 1;
+
 		Clear();
 
 		SetState("idle");
@@ -66,15 +81,39 @@ export const useCopyReceipt = (
 		SetMeta("");
 	}, [Clear]);
 
-	React.useEffect(() => Clear, [Clear]);
+	React.useEffect(
+		() => () => {
+			Generation.current += 1;
+
+			Clear();
+		},
+		[Clear],
+	);
 
 	const Copy = React.useCallback(() => {
+		Generation.current += 1;
+
+		const Mine = Generation.current;
+
+		/** Settle the receipt, but only if this press still owns the payload. */
+		const Settle = (Next: CopyState, NextMeta: string): boolean => {
+			if (Generation.current !== Mine) return false;
+
+			SetState(Next);
+
+			SetMeta(NextMeta);
+
+			return true;
+		};
+
+		// A second press supersedes the first: the earlier receipt's timer must
+		// not retire the state this press is about to set.
+		Clear();
+
 		const Next = Payload();
 
 		if (Next === null) {
-			SetState("empty");
-
-			SetMeta("");
+			Settle("empty", "");
 
 			return;
 		}
@@ -82,22 +121,18 @@ export const useCopyReceipt = (
 		const Clipboard = navigator.clipboard;
 
 		if (!Clipboard || typeof Clipboard.writeText !== "function") {
-			SetState("denied");
-
-			SetMeta(CopyCopy.denied.Meta);
+			Settle("denied", CopyCopy.denied.Meta);
 
 			return;
 		}
 
 		Clipboard.writeText(Next.Text).then(
 			() => {
-				SetState("copied");
-
-				SetMeta(Next.Meta);
-
-				Clear();
+				if (!Settle("copied", Next.Meta)) return;
 
 				Timer.current = setTimeout(() => {
+					if (Generation.current !== Mine) return;
+
 					SetState("idle");
 
 					SetMeta("");
@@ -109,9 +144,10 @@ export const useCopyReceipt = (
 					Reason instanceof DOMException &&
 					Reason.name === "NotAllowedError";
 
-				SetState(Denied ? "denied" : "error");
-
-				SetMeta(Denied ? CopyCopy.denied.Meta : CopyCopy.error.Meta);
+				Settle(
+					Denied ? "denied" : "error",
+					Denied ? CopyCopy.denied.Meta : CopyCopy.error.Meta,
+				);
 			},
 		);
 	}, [Clear, Payload]);
