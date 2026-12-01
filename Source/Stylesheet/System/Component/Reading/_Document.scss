@@ -293,6 +293,15 @@
 	margin-block-start: var(--space-group);
 }
 
+/* The facts stay the document's, not the track's. In the full arm the article
+   takes the whole track so its grids can read across it, and a ledger stretched
+   to that width would print two 500px columns of `KEY: value` - a table wearing
+   a ledger's grammar. The measure is what a ledger is read at, so it keeps it
+   and stays at the paper's left edge with the prose under it. */
+.reading-document--full .reading-document__ledger {
+	max-width: var(--Measure);
+}
+
 .reading-document--full .reading-document__part p {
 	max-width: var(--Measure);
 }

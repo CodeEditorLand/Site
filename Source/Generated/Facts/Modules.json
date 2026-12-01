@@ -2240,7 +2240,7 @@
 			"Path": "Component/Reading/ReadingDocument.astro",
 			"Kind": "component",
 			"Carries": "ReadingDocument - the reading surface: the facts that date and scope a document, an index into it, and one measure to read it on.",
-			"Lines": 234,
+			"Lines": 250,
 			"Readers": 5,
 			"ReadBy": [
 				"Component/Specimen/SpecimenReading.astro",
@@ -2252,18 +2252,30 @@
 			"Reached": true
 		},
 		{
+			"Path": "Component/Reading/ReadingRail.astro",
+			"Kind": "component",
+			"Carries": "ReadingRail - the reading page's rail: the document's own index, in the two forms the reading language gives a rail.",
+			"Lines": 87,
+			"Readers": 2,
+			"ReadBy": [
+				"pages/Contributing.astro",
+				"pages/License.astro"
+			],
+			"Reached": true
+		},
+		{
 			"Path": "Component/Reading/Type.ts",
 			"Kind": "component",
 			"Carries": "Reading - the shapes the reading surface renders.",
 			"Lines": 36,
-			"Readers": 9,
+			"Readers": 10,
 			"ReadBy": [
 				"Component/Reading/ReadingDocument.astro",
+				"Component/Reading/ReadingRail.astro",
 				"Component/Specimen/SpecimenReading.astro",
 				"Component/Specimen/SpecimenSmall.astro",
 				"Component/Trust/TrustContents.astro",
-				"Component/Trust/TrustContentsList.astro",
-				"Library/Document/Contributing/Data.ts"
+				"Component/Trust/TrustContentsList.astro"
 			],
 			"Reached": true
 		},
@@ -2735,15 +2747,15 @@
 			"Path": "Component/Shell/PageShell.astro",
 			"Kind": "component",
 			"Carries": "PageShell - the shell every composed page wears, in one of four languages.",
-			"Lines": 303,
-			"Readers": 11,
+			"Lines": 324,
+			"Readers": 13,
 			"ReadBy": [
 				"Component/Specimen/SpecimenFrame.astro",
 				"pages/404.astro",
 				"pages/Account/index.astro",
 				"pages/Compare.astro",
 				"pages/Contact/Sale.astro",
-				"pages/Doc/Rust.astro"
+				"pages/Contributing.astro"
 			],
 			"Reached": true
 		},
@@ -3426,9 +3438,10 @@
 			"Kind": "component",
 			"Carries": "TrustContents - the clause rail: the document's own index, beside the text rather than above it, and marked as the reader moves.",
 			"Lines": 149,
-			"Readers": 2,
+			"Readers": 3,
 			"ReadBy": [
 				"Component/Reading/ReadingDocument.astro",
+				"Component/Reading/ReadingRail.astro",
 				"Component/Specimen/SpecimenSmall.astro"
 			],
 			"Reached": true
@@ -6137,7 +6150,7 @@
 			"Path": "pages/Contributing.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 673,
+			"Lines": 681,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6209,7 +6222,7 @@
 			"Path": "pages/Legal/Privacy.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 916,
+			"Lines": 922,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6218,7 +6231,7 @@
 			"Path": "pages/Legal/Term.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 993,
+			"Lines": 999,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6227,7 +6240,7 @@
 			"Path": "pages/License.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 459,
+			"Lines": 465,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6610,14 +6623,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2491,
+		"Files": 2493,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
 		"Elements": 15,
 		"Blocks": 21,
-		"Modules": 525,
-		"Read": 457,
+		"Modules": 526,
+		"Read": 458,
 		"Declared": 20
 	}
 }
