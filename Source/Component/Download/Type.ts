@@ -17,7 +17,7 @@
  * data it is handed and never sorts, splices or pushes it.
  */
 
-import type { LedgerRow, MatrixColumn, Well } from "../../Record/Type.js";
+import type { LedgerRow, MatrixColumn, Well } from "../Record/Type.js";
 
 /**
  * The i18n resolver the page hands to `Data.ts`.

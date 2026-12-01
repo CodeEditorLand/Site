@@ -1,16 +1,26 @@
 {
 	"_Generated": {
 		"By": "Source/Script/Register.ts",
-		"From": ["Source/pages/**", "Source/Component/Record/**"],
-		"Transform": ["Facts"],
+		"From": [
+			"Source/pages/**",
+			"Source/Component/Record/**"
+		],
+		"Transform": [
+			"Facts"
+		],
 		"Note": "The artifact set, measured: for each of the fourteen blocks, the routes whose import tree mounts it.",
 		"Rule": "Generated. Change the tree or the page, then run `node Source/Script/Register.ts` - never this file."
 	},
 	"Forms": [
 		{
 			"Block": "RecordHero",
-			"Routes": ["/404", "/Compare", "/Contents"],
-			"Count": 3
+			"Routes": [
+				"/404",
+				"/Compare",
+				"/Contents",
+				"/Specimen"
+			],
+			"Count": 4
 		},
 		{
 			"Block": "RecordBand",
@@ -21,14 +31,19 @@
 				"/Glossary",
 				"/Motion",
 				"/Specimen",
+				"/Specimen/Reference",
+				"/Specimen/States",
 				"/Status"
 			],
-			"Count": 7
+			"Count": 9
 		},
 		{
 			"Block": "RecordPair",
-			"Routes": ["/Download"],
-			"Count": 1
+			"Routes": [
+				"/Download",
+				"/Specimen"
+			],
+			"Count": 2
 		},
 		{
 			"Block": "RecordAside",
@@ -48,14 +63,19 @@
 				"/Contact/Query",
 				"/Contact/Reach",
 				"/Contact/Scout",
-				"/Download"
+				"/Download",
+				"/Specimen"
 			],
-			"Count": 16
+			"Count": 17
 		},
 		{
 			"Block": "RecordArchive",
-			"Routes": ["/Contents", "/Doc"],
-			"Count": 2
+			"Routes": [
+				"/Contents",
+				"/Doc",
+				"/Specimen"
+			],
+			"Count": 3
 		},
 		{
 			"Block": "RecordMatrix",
@@ -65,14 +85,20 @@
 				"/Dashboard",
 				"/Download",
 				"/Motion",
+				"/Specimen",
 				"/Verify"
 			],
-			"Count": 6
+			"Count": 7
 		},
 		{
 			"Block": "RecordCompare",
-			"Routes": ["/Compare", "/Download", "/Status"],
-			"Count": 3
+			"Routes": [
+				"/Compare",
+				"/Download",
+				"/Specimen",
+				"/Status"
+			],
+			"Count": 4
 		},
 		{
 			"Block": "RecordStage",
@@ -93,23 +119,36 @@
 				"/Contact/Reach",
 				"/Contact/Scout",
 				"/Contents",
+				"/Specimen",
 				"/Status"
 			],
-			"Count": 17
+			"Count": 18
 		},
 		{
 			"Block": "RecordInstrument",
-			"Routes": ["/Contents", "/Download", "/Status"],
-			"Count": 3
+			"Routes": [
+				"/Contents",
+				"/Download",
+				"/Specimen",
+				"/Status"
+			],
+			"Count": 4
 		},
 		{
 			"Block": "RecordPlateSet",
-			"Routes": ["/Contents", "/Download"],
-			"Count": 2
+			"Routes": [
+				"/Contents",
+				"/Download",
+				"/Specimen"
+			],
+			"Count": 3
 		},
 		{
 			"Block": "RecordEntry",
-			"Routes": ["/Doc", "/Specimen"],
+			"Routes": [
+				"/Doc",
+				"/Specimen"
+			],
 			"Count": 2
 		},
 		{
@@ -155,20 +194,30 @@
 				"/OAuth/Success",
 				"/Portal",
 				"/Specimen",
+				"/Specimen/Reference",
+				"/Specimen/States",
 				"/Status",
 				"/Verify"
 			],
-			"Count": 42
+			"Count": 44
 		},
 		{
 			"Block": "RecordTrace",
-			"Routes": ["/", "/Compare", "/Status"],
-			"Count": 3
+			"Routes": [
+				"/",
+				"/Compare",
+				"/Specimen",
+				"/Status"
+			],
+			"Count": 4
 		},
 		{
 			"Block": "RecordFailure",
-			"Routes": ["/"],
-			"Count": 1
+			"Routes": [
+				"/",
+				"/Specimen"
+			],
+			"Count": 2
 		},
 		{
 			"Block": "RecordWell",
@@ -176,15 +225,20 @@
 				"/Compare",
 				"/Download",
 				"/License",
+				"/Specimen",
 				"/Status",
 				"/Verify"
 			],
-			"Count": 5
+			"Count": 6
 		},
 		{
 			"Block": "RecordFigure",
-			"Routes": ["/404", "/Blog"],
-			"Count": 2
+			"Routes": [
+				"/404",
+				"/Blog",
+				"/Specimen"
+			],
+			"Count": 3
 		},
 		{
 			"Block": "RecordMargin",
@@ -205,29 +259,48 @@
 				"/Contact/Scout",
 				"/Doc/:Slug",
 				"/Glossary",
-				"/Motion"
+				"/Motion",
+				"/Specimen"
 			],
-			"Count": 17
+			"Count": 18
 		},
 		{
 			"Block": "RecordPlate",
-			"Routes": ["/Doc", "/Doc/:Slug", "/Doc/Rust", "/Download"],
-			"Count": 4
+			"Routes": [
+				"/Doc",
+				"/Doc/:Slug",
+				"/Doc/Rust",
+				"/Download",
+				"/Specimen"
+			],
+			"Count": 5
 		},
 		{
 			"Block": "RecordStamp",
-			"Routes": ["/Contents", "/Download"],
-			"Count": 2
+			"Routes": [
+				"/Contents",
+				"/Download",
+				"/Specimen"
+			],
+			"Count": 3
 		},
 		{
 			"Block": "RecordInset",
-			"Routes": ["/Blog/:Slug", "/Doc/:Slug"],
-			"Count": 2
+			"Routes": [
+				"/Blog/:Slug",
+				"/Doc/:Slug",
+				"/Specimen"
+			],
+			"Count": 3
 		},
 		{
 			"Block": "RecordTranscript",
-			"Routes": ["/Doc/:Slug", "/Download"],
-			"Count": 2
+			"Routes": [
+				"/Doc/:Slug",
+				"/Download",
+				"/Specimen"
+			],
+			"Count": 3
 		}
 	]
 }

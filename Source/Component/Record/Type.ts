@@ -728,6 +728,88 @@ export interface MatrixColumn {
 	align?: "left" | "center";
 }
 
+/**
+ * One row of a matrix: the label in the first column, then one value per column.
+ *
+ * The row is a CONTRACT, not markup, which is why it is published here. The
+ * block's own header used to say `Type.ts` carries no row shape and that a local
+ * declaration was the honest answer - true while there was one carrier. There
+ * are two now (`RecordMatrix` prints it, `MatrixControl` reads it back out of
+ * the DOM), and a shape two carriers describe is a shape with one owner.
+ *
+ * `cells` is a list of VALUES, never blocks. That is deliberate and it is the
+ * line between this shape and the React frame's `Data`/`Render` model: a
+ * comparison cell that needs a block is not a comparison cell, it is a different
+ * artifact. A short row is legal - the block prints the absence in the
+ * vocabulary's own word rather than shifting the columns.
+ *
+ * ─── A BODY IS NOT A LIST OF FACTS ────────────────────────────────────────
+ * Three of the rows a matrix prints come from this shape and one of them is not
+ * a fact: a DATA row carries the comparison, a TOTAL row sums it, and a SECTION
+ * row names the run beneath it. The block prints two more it composes itself -
+ * the three skeletons a loading matrix prints and the one row an empty matrix
+ * prints - and a control adds a sixth, its own void row. So every `<tr>` in the
+ * body carries `data-role` (`data` | `total` | `section` | `loading` | `empty` |
+ * `void`) and a consumer reads the role rather than guessing from a class name.
+ * Only `data` is a fact: only it may enter a facet, a count, a copy or a filter.
+ * The role vocabulary is `UI/Matrix/Type.ts`'s `MatrixRowRole`, so the writer
+ * and every reader name the same six words once.
+ */
+export interface MatrixRow {
+	/** The row's key, printed in the first column as the row's header. */
+	label: string;
+
+	/**
+	 * One value per column, in the order the columns are given. Absent for a
+	 * section row, which names a run of rows and carries no values of its own.
+	 */
+	cells?: readonly string[];
+
+	/**
+	 * The row is the set's total. It prints under the divider's ink at the sub
+	 * role, and a total that carries a single figure spans every value column -
+	 * one sum of the set rather than one sum per column. A total that carries a
+	 * value per column prints one cell each, because a comparison's total is a
+	 * total per column.
+	 */
+	total?: boolean;
+
+	/**
+	 * The row is a SECTION: it names the run of rows beneath it, in one cell
+	 * spanning the table, instead of carrying a value per column.
+	 *
+	 * A long comparison read as several runs (`THE SURFACE`, `THE CONTRACT`)
+	 * needs a row that says where a run begins without becoming a column. It is
+	 * structure, not a fact: a control must not offer it as a row to narrow by,
+	 * must not count it, and must hide it when every row it names has been
+	 * narrowed away - a heading over a hole is worse than no heading.
+	 */
+	section?: boolean;
+
+	/**
+	 * The row's own stable identity, when the caller has one (`"rust"`, a
+	 * record's id, an edition's tag).
+	 *
+	 * It prints as `data-row-key` and is read back by a consumer that needs to
+	 * correlate a row across reads; absent, the row element is the identity,
+	 * which is stable for as long as the printed table is. It is optional
+	 * because most matrices have no key to give: the block does not invent an id
+	 * for a row whose data never had one, and a matrix is not asked to grow ids
+	 * on every row to serve one reader.
+	 */
+	key?: string;
+}
+
+/**
+ * A matrix's own state: the rows, or the shape of the rows.
+ *
+ * The same three words every set on this site uses - `RegisterState` names them
+ * for the register line, `Band.state` and `Archive.state` for their blocks - and
+ * the block prints the head in all three, because the head is the schema and the
+ * schema is still true when the values are not.
+ */
+export type MatrixState = "rest" | "loading" | "empty";
+
 /** One step on a stage's rail. */
 export interface Stage {
 	/** The rail number, `01`-prefixed as the page writes it. */

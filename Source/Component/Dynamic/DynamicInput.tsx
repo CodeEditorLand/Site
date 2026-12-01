@@ -1,14 +1,45 @@
 import { useId } from "react";
 
-import { Input } from "../UI/Input";
+import { Field } from "../UI/Field";
 
-import { Label } from "../UI/Label";
+import { Input } from "../UI/Input";
 
 import type Property from "./Interface/Property/Input.js";
 
 /**
- * Dynamic Input component that accepts content schema
- * Composes Label + Input with proper error/helper text states
+ * Dynamic Input - the content-schema adapter over `UI/Field` + `UI/Input`.
+ *
+ * ─── WHY THE FIELD OWNS THE ANATOMY ──────────────────────────────────────
+ * This adapter used to draw its own six parts: a box, a label printed AFTER it,
+ * an error paragraph, a helper paragraph that disappeared the moment an error
+ * appeared, and two ids it picked by hand. That is the field anatomy, and it
+ * already has an owner - `UI/Field` prints the name, the box, the sentences, the
+ * counter and the state, and wires the ids it prints to the control it is given.
+ * So the adapter's whole job is now translation: schema in, one `Field` around
+ * one `Input` out.
+ *
+ * ─── WHAT THE ADAPTER STILL DECIDES, AND WHY ─────────────────────────────
+ *  - The id. `Id` is the schema's; absent, `useId()` is stable across server and
+ *    client (a random id caused React #418). It is passed as the field's id, so
+ *    the label, the sentences and the control all name the same thing.
+ *  - The hint's visibility. The schema says `HelperText` is the format before the
+ *    reader gets it wrong and `Error` is the refusal; the older adapter printed
+ *    them as alternatives and existing forms (recovery, verification) depend on
+ *    that shape. `Field` can print both - and new callers should - but this
+ *    adapter keeps the alternative so a migrated form does not gain a sentence
+ *    its layout was not composed for.
+ *  - `ClassName` stays on the control, where the schema always put it. The
+ *    block's own class is additive and inert.
+ *  - `OnChange` fires ONCE. The handler used to be invoked twice per keystroke
+ *    (the destructured `OnChange` and `Content.OnChange` are the same function),
+ *    which doubled every write it performed. The control's own props are not
+ *    spread after the handler, so a passthrough cannot replace the form's only
+ *    update path.
+ *
+ * ─── WHAT IT DOES NOT DO ─────────────────────────────────────────────────
+ * No native form submission, no auth, no validation timing: the form owns those
+ * and the adapter only reports the value up. `value`/`defaultValue` pass through
+ * as given - a caller that hands a default value keeps an uncontrolled control.
  */
 const DynamicInput = ({ Content, Id: PropertyIdentifier }: Property) => {
 	const {
@@ -35,83 +66,36 @@ const DynamicInput = ({ Content, Id: PropertyIdentifier }: Property) => {
 		OnChange,
 
 		AutoComplete,
-		...props
 	} = Content;
 
-	// useId() generates a stable ID that is identical on server and client,
-	// preventing the React #418 hydration mismatch that Math.random() caused.
 	const AutoId = useId();
 
 	const Identifier = PropertyIdentifier || AutoId;
 
-	const ErrorIdentifier = `${Identifier}-error`;
-
-	const HelperIdentifier = `${Identifier}-helper`;
-
-	const DescribedBy = Error
-		? ErrorIdentifier
-		: HelperText
-			? HelperIdentifier
-			: undefined;
-
 	return (
-		<div className="StaccatoInput flex flex-col gap-2">
+		<Field
+			Id={Identifier}
+			Label={LabelText}
+			Hint={Error ? undefined : HelperText}
+			Error={Error}
+			Required={Required}
+			Disabled={Disabled}
+			ClassName="StaccatoInput"
+		>
 			<Input
-				/*
-				 * The caller's own props spread FIRST, so the attributes this
-				 * adapter is responsible for - the id, the described-by pair,
-				 * the invalid state, the error ink and the change handler -
-				 * cannot be silently replaced by a passthrough. A caller that
-				 * could override `onChange` here would take the form's only
-				 * update path with it.
-				 */
-				{...props}
-				id={Identifier}
 				type={Type}
 				placeholder={Placeholder}
 				value={Value}
 				defaultValue={DefaultValue}
 				disabled={Disabled}
 				required={Required}
-				aria-invalid={!!Error}
-				aria-describedby={DescribedBy}
-				className={Error ? "border-destructive" : ClassName}
+				className={ClassName}
 				{...(AutoComplete ? { autoComplete: AutoComplete } : {})}
 				onChange={(Event) => {
-					/*
-					 * ONE call. `OnChange` was destructured out of `Content`
-					 * above, so `Content.OnChange` is the same function - the
-					 * handler used to fire twice per keystroke, which doubled
-					 * every write it performed.
-					 */
 					OnChange?.(Event.target.value);
 				}}
 			/>
-			{LabelText && (
-				<Label
-					htmlFor={Identifier}
-
-					className="block text-muted-foreground"
-				>
-					{LabelText}
-				</Label>
-			)}
-			{Error && (
-				<p
-					id={ErrorIdentifier}
-
-					className="text-destructive"
-					role="alert"
-				>
-					{Error}
-				</p>
-			)}
-			{!Error && HelperText && (
-				<p id={HelperIdentifier} className="text-muted-foreground">
-					{HelperText}
-				</p>
-			)}
-		</div>
+		</Field>
 	);
 };
 

@@ -41,7 +41,7 @@ import { Badge, type BadgeTone } from "../UI/Badge";
 
 import { RichText } from "../UI/RichText";
 
-import type Property from "./Interface/Property/Transparency.js";
+import type Property from "../Dynamic/Interface/Property/Transparency.js";
 
 const TransparencyIconRegistry: Record<string, LucideIcon> = {
 	Shield: Shield,

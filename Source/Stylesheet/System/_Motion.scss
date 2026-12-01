@@ -642,7 +642,7 @@ details[open] > :not(summary) {
    (`COMMIT_INTERVAL`) with a `document.hidden` guard, each commit bridged by
    the partial's own 1.6s transition. The engine is mounted by
    `Dynamic/DynamicPortal.tsx` (`Staccato.Start()`, :1487) and by
-   `Dynamic/DynamicTransparency.tsx:204`, so the channels move on `/Portal` and
+   `Download/DynamicTransparency.tsx:204`, so the channels move on `/Portal` and
    in the transparency block, and sit at their `:root` 0 everywhere else - where
    every `calc()` on them resolves to a constant and the class is a static
    declaration named after motion.

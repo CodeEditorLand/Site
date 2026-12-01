@@ -10,6 +10,7 @@
 //                   .record-matrix__caption         caption under the matrix
 //                   .record-matrix__head            the header row
 //                   .record-matrix__corner          the header's first cell - the seam's corner
+//                   .record-matrix__corner--named   ... carrying the row-label column's name
 //                   .record-matrix__column          one header cell
 //                   .record-matrix__column--center  a header cell centred over its column
 //                   .record-matrix__row             one data row
@@ -23,8 +24,10 @@
 //                   .record-matrix__cell--quiet     ... in the vocabulary's quiet tone
 //                   .record-matrix__state           the square and the word, as one inline pair
 //                   .record-matrix__row--total      the row that sums the column above it
+//                   .record-matrix__row--section    a row that names the run of rows beneath it
 //                   .record-matrix__row--skeleton   a row whose values have not arrived
 //                   .record-matrix__row--empty      the one row a matrix with no rows prints
+//                   .record-matrix__section         the spanning label a section row prints
 //                   .record-matrix__empty           what it says: what, why, where
 //                   .record-matrix__empty-mark      the `◎` that opens that sentence
 //                   .record-matrix__bar             a value's stand-in, in the record grammar
@@ -49,6 +52,14 @@
 //                 over a see-through fill would show the cells sliding beneath
 //                 it, which is worse than not pinning at all.
 //
+// ─── WHAT IS SHARED, AND WITH WHOM ────────────────────────────────────────
+// The frame rule, the dense rhythm, the pinned label and the paper releases are
+// the `Mixin/table-*` set (`Stylesheet/System/_Mixin.scss`), included here and
+// by `UI/Table`'s own partial (`UI/_Display.scss`) and its print block
+// (`Print/_Table.scss`). This file owns only what a MATRIX says that a framed
+// table does not: the column ink, the fill behind the pinned label, the total
+// row's rank, and the square a state word carries.
+//
 // THE TABLE IS THE THING THAT OVERFLOWS, NOT THE PAGE. Every cell refuses to
 // wrap, so a wide matrix grows the table and the shell scrolls it. There is no
 // collapse rule below 640, because a comparison folded into cards is no longer a
@@ -71,7 +82,7 @@
 
 .record-matrix__table {
 	width: 100%;
-	border-collapse: collapse;
+	@include table-collapse;
 	@include hairline(top);
 }
 
@@ -107,9 +118,12 @@
 	@include hairline(bottom);
 }
 
-// The row's name, pinned. `position: sticky` on a table cell works inside the
-// shell's own scroll container; the fill is what keeps the cells from reading
-// through it, and the right-edge hairline is the seam they pass under.
+// The row's name, pinned. The pin is `Mixin/table-pin-label` - the same rule the
+// React frame's `pinFirst` uses - so a matrix and a framed table keep the
+// reader's place the same way. Only the fill is this block's own: a matrix lies
+// on the page's field, not on a card, and `--MatrixFill` is how the page says
+// which field that is. The right-edge hairline is the seam the columns pass
+// under.
 .record-matrix__label {
 	@include mono-meta;
 	// The mixin's face and size, but a row label is a key rather than a caption,
@@ -120,28 +134,35 @@
 	vertical-align: baseline;
 	white-space: nowrap;
 
-	position: sticky;
-	inset-inline-start: 0;
-	z-index: 1;
-
-	background-color: var(--MatrixFill, var(--Background));
-	@include hairline(right);
+	@include table-pin-label(var(--MatrixFill, var(--Background)));
 
 	padding: var(--space-tight) var(--space-reading) var(--space-tight) 0;
 }
 
-// The corner the header row and the label column share. It is empty, so it
+// The corner the header row and the label column share. Empty by default, so it
 // carries no ink - only the same fill and the same seam, so the two pinned
 // edges do not meet in a notch.
+//
+// `--named` is the same cell when the matrix knows what its row-label column is
+// CALLED (`corner="ASPECT"`). A comparison whose first column has no head is a
+// table whose first column has no name in the accessibility tree: every cell
+// under it is labelled by a header that says nothing. The name prints in the
+// column head's own type and ink, so the corner reads as a head rather than as
+// a label that drifted into the header row.
 .record-matrix__corner {
-	position: sticky;
-	inset-inline-start: 0;
-	z-index: 2;
-
-	background-color: var(--MatrixFill, var(--Background));
-	@include hairline(right);
+	@include table-pin-label(var(--MatrixFill, var(--Background)), 2);
 
 	padding: 0 var(--space-reading) 0 0;
+}
+
+.record-matrix__corner--named {
+	@include mono-meta;
+	@include track(var(--track-row));
+
+	color: var(--col-ink, var(--Foreground));
+	text-align: left;
+	vertical-align: bottom;
+	padding: var(--space-tight) var(--space-reading) var(--space-tight) 0;
 }
 
 .record-matrix__cell {
@@ -178,16 +199,18 @@
 
 // ─── THE DENSE MATRIX ─────────────────────────────────────────────────────
 // A long comparison is scanned, not read: the row rhythm halves and nothing
-// else moves. `--space-tight` is the resting row rhythm; a quarter of it is the
-// dense one, so the two steps stay on the token rather than inventing a value.
+// else moves. The halving is `Mixin/table-dense`, the same declaration the React
+// frame's `density="dense"` and the reader's document-wide switch make, because
+// the three are one rhythm.
 
 .record-matrix--dense .record-matrix__label,
 .record-matrix--dense .record-matrix__cell {
-	padding-block: calc(var(--space-tight) / 2);
+	@include table-dense;
 }
 
-.record-matrix--dense .record-matrix__column {
-	padding-block: calc(var(--space-tight) / 2) calc(var(--space-tight) / 2);
+.record-matrix--dense .record-matrix__column,
+.record-matrix--dense .record-matrix__corner--named {
+	@include table-dense;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -228,11 +251,7 @@
 // so a skeleton in a matrix and a skeleton in a ledger are the same skeleton -
 // the site has one way of drawing a value that has not arrived, not two.
 .record-matrix__bar {
-	display: block;
-	block-size: 0.5rem;
-	inline-size: 62%;
-	margin-block: 0.3rem;
-	background: color-mix(in srgb, var(--Foreground) 8%, transparent);
+	@include value-bar;
 }
 
 .record-matrix__row--skeleton .record-matrix__label {
@@ -258,6 +277,16 @@
 	color: var(--MuteForeground);
 }
 
+// The attested tone. `Tone()` gives ACTIVE and VERIFIED the specimen tone, and
+// the mark layer already grows their square (`Mark/_Square.scss`); the cell
+// states the same ink so the word and its square are one claim rather than a
+// checked square beside a fact-coloured word. It resolves to `--Foreground`
+// today, and it is stated as the semantic token so a change to the attested ink
+// reaches the matrix instead of leaving it behind.
+.record-matrix__cell--specimen {
+	color: var(--state-ink-attested);
+}
+
 // ─── THE TOTAL ROW ────────────────────────────────────────────────────────
 // The divider's ink above it, the sub role in its cells: a total is a different
 // rank of figure, and it says so with the one thing the identity allows - the
@@ -275,4 +304,27 @@
 	font-size: var(--type-sub);
 	line-height: var(--type-sub-line);
 	letter-spacing: var(--track-join);
+}
+
+// ─── THE SECTION ROW ──────────────────────────────────────────────────────
+// A section row names the run beneath it and carries no values, so it prints
+// one cell across the table and keeps the row's own hairline under it - the
+// run's first fact is what the rule separates it from, not a second rule.
+//
+// Its label takes the COLUMN HEAD's type and tracking and the quieter ink: a
+// section is a rank between the head and the rows, not a row that got bolder.
+// It is never the divider's heavier ink, because that rank belongs to the
+// total - a heading that borrowed it would read as a sum of the rows it names.
+.record-matrix__row--section {
+	border-block-end: 0;
+}
+
+.record-matrix__section {
+	@include mono-meta;
+	@include track(var(--track-row));
+
+	color: var(--MuteForeground);
+	text-align: left;
+	white-space: normal;
+	padding: var(--space-tight) var(--space-reading) var(--space-tight) 0;
 }

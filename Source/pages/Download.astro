@@ -35,7 +35,7 @@
  * regions are parts of one subject, so they separate at `--space-group` and the
  * chapter distance is spent once, between the masthead and the record.
  *
- * Every row, label and figure lives in `Component/Dynamic/Download/Data.ts`,
+ * Every row, label and figure lives in `Component/Download/Data.ts`,
  * every block is a component, and this page owns the artifact order and nothing
  * else (BRIDGE §2.1).
  *
@@ -47,12 +47,12 @@
  * `download-transparency` class so `Download/_Page.scss` can take off the
  * padding it gives itself - the record's own rhythm owns the distance.
  */
-import DownloadMasthead from "../Component/Dynamic/DownloadMasthead.astro";
-import Install from "../Component/Dynamic/Download/Install.astro";
-import PlatformMatrix from "../Component/Dynamic/Download/PlatformMatrix.astro";
-import PreviousReleases from "../Component/Dynamic/Download/PreviousReleases.astro";
-import Record from "../Component/Dynamic/Download/Record.astro";
-import Region from "../Component/Dynamic/Download/Region.astro";
+import DownloadMasthead from "../Component/Download/DownloadMasthead.astro";
+import Install from "../Component/Download/Install.astro";
+import PlatformMatrix from "../Component/Download/PlatformMatrix.astro";
+import PreviousReleases from "../Component/Download/PreviousReleases.astro";
+import Record from "../Component/Download/Record.astro";
+import Region from "../Component/Download/Region.astro";
 import RecordAside from "../Component/Record/RecordAside.astro";
 import RecordCompare from "../Component/Record/RecordCompare.astro";
 import BandFoot from "../Component/Detail/BandFoot.astro";
@@ -60,12 +60,12 @@ import RecordPlate from "../Component/Record/RecordPlate.astro";
 import RecordPlateSet from "../Component/Record/RecordPlateSet.astro";
 import RecordStamp from "../Component/Record/RecordStamp.astro";
 import RecordTranscript from "../Component/Record/RecordTranscript.astro";
-import Requirements from "../Component/Dynamic/Download/Requirements.astro";
-import Verify from "../Component/Dynamic/Download/Verify.astro";
+import Requirements from "../Component/Download/Requirements.astro";
+import Verify from "../Component/Download/Verify.astro";
 import { ReleasePlate, ReleasePlateSet } from "../Content/Artifact/Plate.js";
 import { BuildSession } from "../Content/Artifact/Session.js";
 import { ReleaseStamp } from "../Content/Artifact/Stamp.js";
-import { DynamicTransparency } from "../Component/Dynamic/DynamicTransparency";
+import { DynamicTransparency } from "../Component/Download/DynamicTransparency";
 import {
 	BuildSteps,
 	InstallAction,
@@ -76,6 +76,7 @@ import {
 	Platforms,
 	PlatformTable,
 	PreviousReleases as PreviousReleasesData,
+	PublishedArtifacts,
 	Regions,
 	ReleaseCaption,
 	ReleaseColumns,
@@ -86,7 +87,7 @@ import {
 	Transparency,
 	Verification,
 	VerificationWell,
-} from "../Component/Dynamic/Download/Data";
+} from "../Component/Download/Data";
 import { Header } from "../Component/Layout/Header";
 import { SurfaceLives } from "../Content/Surface/Life.js";
 import Base from "../Layout/Base.astro";
@@ -134,7 +135,7 @@ const MetaDescription = T("meta.downloads.description", {
 		</Region>
 
 		<Region region={RegionCopy.Platforms}>
-			<PlatformMatrix matrix={PlatformTable(T)} />
+			<PlatformMatrix matrix={PlatformTable(T)} artifacts={PublishedArtifacts} />
 		</Region>
 
 		{/* The evidence spread: one verified plate beside the set of screens the
@@ -240,8 +241,8 @@ const MetaDescription = T("meta.downloads.description", {
 					reason: "the index: where this record sits in the document, and what else is in it",
 				},
 			]}
-			figure={{ value: "0", unit: "ARTIFACTS" }}
-			source="SOURCE/COMPONENT/DYNAMIC/DOWNLOAD/DATA.TS"
+			figure={{ value: String(PublishedArtifacts), unit: "ARTIFACTS" }}
+			source="SOURCE/COMPONENT/DOWNLOAD/DATA.TS"
 		/>
 	</Record>
 </Base>

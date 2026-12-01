@@ -55,6 +55,117 @@
 	color: var(--MuteForeground);
 }
 
+/// value-bar - a value that has not arrived: one hairline bar where the figure
+/// will print. The matrix's skeleton and the framed table's skeleton are the
+/// same skeleton, so the two renderers include this rather than restating five
+/// declarations and drifting a tenth of a rem apart. `--Foreground` at 8 % is
+/// the ink the ledger uses for the same stand-in; the bar is never a shimmer,
+/// because a static route must not pretend to be loading.
+@mixin value-bar {
+	display: block;
+	block-size: 0.5rem;
+	inline-size: 62%;
+	margin-block: 0.3rem;
+	background: color-mix(in srgb, var(--Foreground) 8%, transparent);
+}
+
+// ─── TABLE ────────────────────────────────────────────────────────────────
+//
+// The table grammar has two carriers and one grammar. `UI/Table` is the React
+// frame keyed on `data-slot`; `Record/RecordMatrix` is the Astro matrix keyed on
+// `.record-matrix`. Both print the same object - a head that names its columns,
+// a rule between rows, a leading column that pins to the frame's edge, a dense
+// rhythm, an absence that keeps the head. Before these mixins each carrier
+// stated that object for itself in its own partial, which is how `value-bar`
+// came to exist: the two skeletons were one skeleton written twice.
+//
+// What is shared here is only what the two carriers state IDENTICALLY. Their
+// inks are not shared - a framed table's head is quiet ink on white, a matrix
+// column's head is the column's own ink on the page's field - and a mixin that
+// carried an ink would be a decision the caller cannot see. So each partial
+// keeps its own ink, type and rhythm values, and includes the RULE.
+
+/// table-collapse - a table's rules are the rows' own edges, never the gap
+/// between two borders. `separate` draws every hairline twice, once on each
+/// cell, and the ledger treatment stops reading as one run of rows.
+@mixin table-collapse {
+	border-collapse: collapse;
+}
+
+/// table-dense - density is RHYTHM, never size. The whole of the site's density
+/// axis at a table: the row's block padding, halved from `--space-tight`. The
+/// type, the rules and the inks do not move, because a dense table is a tighter
+/// ledger and not a smaller one.
+///
+/// Three callers mean the same thing by it - the React frame's
+/// `data-density="dense"`, the matrix's own `--dense`, and the document-wide
+/// switch the reader sets in `UI/_Matrix.scss` - so it is stated once.
+@mixin table-dense {
+	padding-block: calc(var(--space-tight) / 2);
+}
+
+/// table-pin-label - the leading column stays on the frame's edge while the
+/// columns scroll under it: a five-column comparison on a phone is read one row
+/// at a time, with the row's name still attached to its cells.
+///
+/// `$fill` is the surface behind the pinned cell, and it is the caller's
+/// because the two carriers lie on different fields: a framed table is white
+/// (`--Card`), and a matrix is on whatever page composed it (`--MatrixFill`,
+/// `--Background` by default). A pinned cell over a see-through fill shows the
+/// columns sliding beneath it, which is worse than not pinning at all.
+///
+/// `$z` is the cell's layer. A matrix's corner is both a head and a label, so
+/// it pins above the body cells in its own column. `$rule` is the seam's edge,
+/// so a partial that spells its hairline in tokens keeps that spelling.
+@mixin table-pin-label(
+	$fill: var(--Card),
+	$z: 1,
+	$rule: 1px solid var(--Border)
+) {
+	position: sticky;
+	inset-inline-start: 0;
+	z-index: $z;
+
+	background: $fill;
+
+	border-inline-end: $rule;
+}
+
+/// table-print-scroll - paper has no scroll, so the frame stops being a window.
+/// `$force` is for the later-loaded Print layer, where the release has to beat a
+/// scroll declared in a block partial rather than merely follow it.
+@mixin table-print-scroll($force: false) {
+	@if $force {
+		overflow: visible !important;
+	} @else {
+		overflow: visible;
+	}
+}
+
+/// table-print-unpin - the pin is a scroll behaviour and paper does not scroll:
+/// the head and the label column become ordinary cells again, in their rows.
+@mixin table-print-unpin($force: false) {
+	@if $force {
+		position: static !important;
+	} @else {
+		position: static;
+	}
+}
+
+/// table-print-wrap - a cell that refuses to wrap pushes the last column off
+/// the sheet, and a printed reader has no way to see what is missing. On paper
+/// every cell wraps, and a token longer than its column breaks inside itself
+/// rather than widening the table past the measure.
+@mixin table-print-wrap($force: false) {
+	@if $force {
+		white-space: normal !important;
+	} @else {
+		white-space: normal;
+	}
+
+	overflow-wrap: anywhere;
+}
+
 /// chapter-boundary - the page-level boundary of a genuinely new subject: the
 /// chapter rhythm and the one rule that marks it. Included by `.band--chapter`
 /// and `.record-band--chapter`, so the two blocks that can open a chapter draw

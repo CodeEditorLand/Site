@@ -147,6 +147,7 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 			<RecordMatrix
 				id="substitution-matrix"
 				columns={Columns}
+				corner="ASPECT"
 				rows={RowCells}
 				caption="SOURCE: SOURCE/CONTENT/DOC/COCOON.MD. Both columns are that document's table, verbatim."
 			/>
@@ -221,6 +222,7 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 			<RecordMatrix
 				class="more-measured"
 				columns={MeasureColumns}
+				corner="MEASURE"
 				rows={MeasureCells}
 				caption={`${Measured} of ${Measurements.length} measures exist. The one that does is weighted coverage across the measured \`vscode.*\` namespaces; the four that do not are stated as \`UNAVAILABLE\` in both columns, because this site does not measure other people's software.`}
 			/>

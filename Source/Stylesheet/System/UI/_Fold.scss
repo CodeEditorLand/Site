@@ -74,6 +74,13 @@
 	display: none;
 }
 
+/* The printed run is wrapped so the summary can carry a spoken line beside it
+   (`Register`'s method). `display: contents` keeps the flex row's children as
+   the summary's own children - the wrapper is for the ear, not the eye. */
+.Fold__Printed {
+	display: contents;
+}
+
 .Fold__Summary:focus-visible {
 	outline: 2px solid var(--Accent);
 	outline-offset: 2px;
@@ -123,6 +130,21 @@
 // gave it a 150ms transition - the site's third spelling of the same gesture.
 .Fold__Disclosure {
 	/* the fold's own alignment: at the row's end, after the word */
+}
+
+// ─── the body, when it is not a list ──────────────────────────────────────
+
+// A caller hands in a body through the `Body` slot when the thing behind the
+// summary is a matrix or a register rather than a list of sections. It is not
+// windowed: the summary's count already says how much is behind it, and a table
+// inside a 60vh scroller would be a second scroll inside the page's own. The
+// rhythm is the old release panel's - one gap between the sentence and the table.
+.Fold__Body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-group);
+
+	padding-block: var(--space-reading) var(--space-tight);
 }
 
 // ─── the list ─────────────────────────────────────────────────────────────

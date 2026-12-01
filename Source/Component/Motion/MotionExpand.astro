@@ -36,7 +36,11 @@
  */
 import type { ExpandRecord } from "./Type.js";
 
+import LedgerValue from "../Record/LedgerValue.astro";
+
 import Mark from "../Mark/Mark.astro";
+
+import type { LedgerRow } from "../Record/Type.js";
 
 interface Props {
 	/** The set's register line: `# EXPAND / 04`. Printed above the records. */
@@ -59,8 +63,41 @@ const {
 	class: Class,
 } = Astro.props;
 
-/** A value the record does not have is an absence, and the site has a word for it. */
-const Unknown = (Value: string): boolean => Value.trim() === "UNAVAILABLE";
+/** The vocabulary's eight state words, in the ledger's own closed union. */
+const StateWords = new Set([
+	"ready",
+	"active",
+	"loading",
+	"preparing",
+	"verified",
+	"unavailable",
+	"interrupted",
+	"archived",
+]);
+
+/**
+ * One fact, as the ledger's row.
+ *
+ * The body used to print its own `<dl>` and decide "is this value unknown?" by
+ * comparing the string to `UNAVAILABLE` - a second renderer of the same
+ * vocabulary, one keystroke from disagreeing with the ledger about what a state
+ * word looks like. `LedgerValue` owns that decision: a row whose value is one of
+ * the eight words carries `state`, and the value renders with the vocabulary's
+ * square and tone. A value outside the eight stays plain ink, exactly as it does
+ * one level up in any ledger.
+ */
+const AsFact = (Fact: ExpandRecord["rows"][number]): LedgerRow => {
+	const Word = Fact.value.trim().toLowerCase();
+
+	return {
+		key: Fact.key,
+		value: Fact.value,
+		note: Fact.note,
+		...(StateWords.has(Word)
+			? { state: Word as LedgerRow["state"] }
+			: {}),
+	};
+};
 ---
 
 <div class:list={["MotionExpand", Class]} data-motion="expand">
@@ -118,14 +155,8 @@ const Unknown = (Value: string): boolean => Value.trim() === "UNAVAILABLE";
 										<dt class="MotionExpand__Key">
 											{Fact.key}
 										</dt>
-										<dd
-											class:list={[
-												"MotionExpand__Value",
-												Unknown(Fact.value) &&
-													"MotionExpand__Value--unknown",
-											]}
-										>
-											{Fact.value}
+										<dd class="MotionExpand__Value">
+											<LedgerValue row={AsFact(Fact)} />
 											{Fact.note ? (
 												<span class="MotionExpand__Note">
 													<span class="MarkRelation" aria-hidden="true"></span>

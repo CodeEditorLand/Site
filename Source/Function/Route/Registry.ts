@@ -174,7 +174,7 @@ const Declared: readonly RouteEntry[] = [
 
 		Baseline: true,
 
-		Heading: "Component/Dynamic/DownloadMasthead.astro",
+		Heading: "Component/Download/DownloadMasthead.astro",
 
 		Card: "4",
 	},

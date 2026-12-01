@@ -34,7 +34,7 @@
  *   (`Content/blog/TauriDesktopIntegration.md`). The editor is the same binary
  *   in three different browsers, and that is worth one row.
  * - `MINIMUM:` is the OS floor the Download page's own supported-OS strip prints
- *   (`Dynamic/Download/Data.ts` § OperatingSystems) - the same words, not a
+ *   (`Download/Data.ts` § OperatingSystems) - the same words, not a
  *   second phrasing of them.
  * - `CHECKSUM:` is `UNAVAILABLE` because there is no published artifact to
  *   digest. It is printed rather than omitted: a manifest that leaves the row

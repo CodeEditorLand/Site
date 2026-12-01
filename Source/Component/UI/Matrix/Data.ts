@@ -76,6 +76,17 @@ export const MatrixCopy = {
 
 	EmptyNext: "READ THE BAND ABOVE IT FOR WHAT WOULD BE HERE",
 
+	/**
+	 * The loading state: the matrix is printing the shape of its rows - the
+	 * labels are the schema and the values have not arrived. It is the third
+	 * absence, and it is not the empty one: "not yet" and "none" are two
+	 * different facts and the bar must not print the second for the first.
+	 */
+	LoadingMark: "LOADING",
+
+	LoadingLine:
+		"This matrix is still being read, so its rows have not arrived yet.",
+
 	/** The void state: rows exist, the reader's own filter matched none. */
 	VoidMark: "NO ROW MATCHES",
 
@@ -98,6 +109,12 @@ export const MatrixCopy = {
 
 	/** The denied state: the preference cannot be remembered past this visit. */
 	StorageMark: "NOT REMEMBERED",
+
+	/**
+	 * The narrowed state: the register is counting a slice, not the matrix.
+	 * Printed on screen and on paper, because paper drops the filter field.
+	 */
+	NarrowedMark: "FILTERED",
 
 	StorageLine:
 		"This browser refuses local storage, so the density holds for this visit only.",

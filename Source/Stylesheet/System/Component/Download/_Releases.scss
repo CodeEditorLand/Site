@@ -1,13 +1,20 @@
 // PreviousReleases - the releases before this one, as a disclosure.
 //
+// The frame is `UI/Fold`'s (`Fold.astro`): summary, OPEN/CLOSE, the turning fold
+// mark and the native `<details>`. This file used to publish all four as
+// `.download-releases__*` - a third spelling of the same disclosure - and now
+// scopes the frame's own classes to this record instead. What it still owns is
+// what is genuinely a release record: the region's hairline, the coded state
+// label's ink, the sentence under it, and the matrix.
+//
 // Publishes:
-//   .download-releases           the <details> block: one rule, one closed row
-//   .download-releases__summary  the closed row: `RECORD: EMPTY` and the way in
-//   .download-releases__label    §7's coded label, `RECORD: EMPTY`
-//   .download-releases__marker   the disclosure glyph - the only motion here
-//   .download-releases__body     the opened panel
-//   .download-releases__sentence the plain-language sentence under the label
-//   .download-releases__matrix   the empty (or populated) matrix under it
+//   .download-releases                   the block: one rule, one closed row
+//   .download-releases .Fold__Summary    the closed row, at this region's rhythm
+//   .download-releases .Fold__Name       §7's coded label, `RECORD: EMPTY`
+//   .download-releases .Fold__Disclosure the disclosure glyph - the only motion here
+//   .download-releases .Fold__Body       the opened panel
+//   .download-releases__sentence         the plain-language sentence under the label
+//   .download-releases__matrix           the empty (or populated) matrix under it
 //
 // The disclosure is one row when closed: a hairline above and below, the coded
 // label at the reading edge, and the mark layer's arrow (`Mark/_Arrow.scss`) at
@@ -30,47 +37,22 @@
 
 	border-block-end: 1px solid var(--Border);
 	inline-size: 100%;
+
+	// The fold's own page-contents rhythm is for a list between bands; this
+	// disclosure is a region's last row, so the region owns the space below it.
+	margin-block-end: 0;
 }
 
-.download-releases__summary {
-	display: flex;
-	align-items: baseline;
+.download-releases .Fold__Summary {
 	gap: var(--space-group);
-	padding-block: var(--space-tight);
-	list-style: none;
-	cursor: pointer;
-
-	// The native marker is the platform's triangle; the record's is a `→` that
-	// turns. Both are removed here rather than by a wrapper element, so the
-	// summary is the whole control and the whole row is clickable.
-	&::-webkit-details-marker {
-		display: none;
-	}
-
-	&::marker {
-		content: "";
-	}
-
-	// The control's two states: the ink answers the pointer, and the focus ring
-	// is the site's one ring token - 2px of the accent at the identity's offset.
-	// A 1px ring is a rule's width, not a ring's.
-	&:hover .download-releases__marker {
-		color: var(--Foreground);
-	}
-
-	&:focus-visible {
-		outline: var(--state-ring-width) solid var(--state-ring);
-		outline-offset: var(--state-ring-offset);
-	}
 }
 
 // The label is the meta role at wide tracking, in the ink: it classifies the
-// state, and it is the row's key rather than its caption.
-.download-releases__label {
-	@include mono-meta;
+// state, and it is the row's key rather than its caption. The register form of
+// the same slot (`# RELEASES / 03`) keeps the fold's own name ink.
+.download-releases .Fold__Name {
 	@include track;
 
-	margin: 0;
 	color: var(--Foreground);
 }
 
@@ -80,15 +62,8 @@
 // The marker is the mark layer's fold (`Mark/_Arrow.scss`): one glyph, one
 // quarter turn, opened by the `<details open>` above. No rule here rotates an
 // arbitrary glyph, and no second description of the mark exists beside this one.
-.download-releases__marker {
+.download-releases .Fold__Disclosure {
 	margin-inline-start: auto;
-}
-
-.download-releases__body {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-group);
-	padding-block: var(--space-reading) var(--space-tight);
 }
 
 .download-releases__sentence {

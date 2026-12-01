@@ -26,6 +26,9 @@ import { cn } from "./Utility";
  *   TableEmpty   the empty state: the head stays (the head is the schema, and the
  *                schema is still true when there are no rows) and the body prints
  *                what would be here, why it is not, and where to go
+ *   TableLoading the busy state: the same head, and a row of bars where the
+ *                values will print - a table that waits is not a table that
+ *                found nothing
  *   TableRegister  the line above a table: `# TIERS / 04`
  *
  * ─── THE EMPTY ROW KEEPS THE HEAD ────────────────────────────────────────
@@ -47,6 +50,16 @@ interface TableProps extends React.ComponentProps<"table"> {
 	/** The row rhythm. Omitted means the kit's own padding, untouched. */
 	density?: TableDensity;
 
+	/**
+	 * A class for the FRAME - the scroll container - rather than for the table.
+	 * A page that places a table in its own grid or gives it its own spacing is
+	 * styling the box the table scrolls inside, and before this prop the only
+	 * class the frame could carry was the kit's own. `RecordMatrix` has always
+	 * taken its page class on the shell for exactly this reason; the React frame
+	 * now answers the same way.
+	 */
+	frameClassName?: string;
+
 	/** Whether the head pins to the top of the frame. */
 	sticky?: boolean;
 
@@ -66,6 +79,7 @@ interface TableProps extends React.ComponentProps<"table"> {
 
 function Table({
 	className,
+	frameClassName,
 	density,
 	sticky,
 	pinFirst,
@@ -81,7 +95,7 @@ function Table({
 			data-pin-first={pinFirst ? "true" : undefined}
 			data-bordered={bordered ? "true" : undefined}
 			style={height === undefined ? undefined : { maxBlockSize: height }}
-			className="relative w-full overflow-x-auto"
+			className={cn("relative w-full overflow-x-auto", frameClassName)}
 		>
 			<table
 				data-slot="table"
@@ -271,6 +285,50 @@ function TableEmpty({
 	);
 }
 
+interface TableLoadingProps {
+	/** How many columns the skeleton spans - one bar per column. */
+	columns: number;
+
+	/** How many placeholder rows. Three is the shape of a set that has not arrived. */
+	rows?: number;
+
+	/** Extra classes from the caller. */
+	className?: string;
+}
+
+/**
+ * TableLoading - the rows a table prints before its values arrive.
+ *
+ * A table that prints nothing while it waits is indistinguishable from a table
+ * whose answer is nothing, and the head alone says the schema without saying
+ * whether it is being read. So the busy state is ROWS: one bar per column, at
+ * the same geometry the matrix and the ledger draw (`Mixin.value-bar`), because
+ * the site has one way of drawing a value that has not arrived.
+ *
+ * It is a real row in the body, so the head keeps its column widths and the
+ * frame keeps its rules. It prints three rows by default: a set that has not
+ * arrived is a set, and one bar is a value, not a set. `data-state="loading"`
+ * is the row state the frame already answers with the quiet ink.
+ *
+ * It never animates. A static page that shimmered would be claiming work it is
+ * not doing, and the site's busy geometry is the bar, not a spinner.
+ */
+function TableLoading({ columns, rows = 3, className }: TableLoadingProps) {
+	return (
+		<>
+			{Array.from({ length: rows }, (_, RowIndex) => (
+				<TableRow key={RowIndex} data-state="loading" className={className}>
+					{Array.from({ length: columns }, (_, ColumnIndex) => (
+						<TableCell key={ColumnIndex}>
+							<span className="TableBar" aria-hidden="true" />
+						</TableCell>
+					))}
+				</TableRow>
+			))}
+		</>
+	);
+}
+
 interface TableRegisterProps {
 	/** The set's name. `TIERS` prints as `# TIERS / 04`. */
 	label: string;
@@ -318,5 +376,6 @@ export {
 	TableCell,
 	TableCaption,
 	TableEmpty,
+	TableLoading,
 	TableRegister,
 };

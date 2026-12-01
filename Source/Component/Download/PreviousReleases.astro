@@ -10,6 +10,24 @@
  * exist yet should not take a screen - and the open state is the shape of the
  * record the day it does exist.
  *
+ * ─── THE FRAME IS `UI/Fold`'s, NOT A SECOND DISCLOSURE ────────────────────
+ * This block used to print its own `<details>`/`<summary>`, which made it the
+ * third spelling of the site's one disclosure: a summary row, an OPEN/CLOSE
+ * pair, a turning fold mark. `UI/Fold` owns that construction now (summary,
+ * open/default behaviour, stable mark, native semantics, additive class), and
+ * this block hands it a matrix through the `Body` slot. What stays here is what
+ * is genuinely a release record: the rows, the caption, the empty sentence and
+ * the coded state label. The list API of Fold is untouched - a page's contents
+ * still passes `Items`.
+ *
+ * THE STATE LABEL FOLLOWS THE ROWS. `label` is the page's coded state for a
+ * record with no rows (`RECORD: EMPTY`); it is printed only while the list is
+ * empty. The moment the list carries a release the summary prints the register
+ * instead - `# RELEASES / 03` - because a label that says EMPTY over three rows
+ * is a false statement, and a count the block can derive from the rows it
+ * prints cannot disagree with them. The same rule governs the sentence: it
+ * explains the empty state, so it is printed in the empty state only.
+ *
  * CSS only, no script: `<details>` works with JavaScript off, and it prints open
  * when the page is printed, which is what a dossier does.
  *
@@ -22,11 +40,11 @@
  * release row exists to carry them and this page may not invent a size, a
  * checksum or a date.
  */
-import RecordMatrix from "../../Record/RecordMatrix.astro";
+import Fold from "../UI/Fold/Fold.astro";
 
-import Mark from "../../Mark/Mark.astro";
+import RecordMatrix from "../Record/RecordMatrix.astro";
 
-import type { MatrixColumn } from "../../Record/Type.js";
+import type { MatrixColumn } from "../Record/Type.js";
 
 import type { Release } from "./Type.js";
 
@@ -37,7 +55,10 @@ interface Props {
 	/** The matrix columns after the version column. */
 	columns: readonly MatrixColumn[];
 
-	/** §7's label for a record with no rows: `RECORD: EMPTY`. */
+	/**
+	 * §7's label for a record with no rows: `RECORD: EMPTY`. Printed only while
+	 * `releases` is empty; a populated record prints its register instead.
+	 */
 	label: string;
 
 	/** What an empty release list says instead of rendering nothing. */
@@ -56,20 +77,26 @@ const Rows = releases.map((release) => ({
 }));
 ---
 
-<details class="download-releases">
-	<summary class="download-releases__summary">
-		<span class="download-releases__label">{label}</span>
-		<Mark kind="fold" class="download-releases__marker" />
-	</summary>
-
-	<div class="download-releases__body">
-		<p class="download-releases__sentence">{empty}</p>
+<Fold
+	Name="RELEASES"
+	Count={releases.length}
+	Label={releases.length === 0 ? label : undefined}
+	Wide
+	Empty={empty}
+	class="download-releases"
+>
+	<Fragment slot="Body">
+		{
+			releases.length === 0 ? (
+				<p class="download-releases__sentence">{empty}</p>
+			) : null
+		}
 
 		<RecordMatrix
 			columns={columns}
-			rows={releases.length === 0 ? [] : Rows}
+			rows={Rows}
 			caption={caption}
 			class="download-releases__matrix"
 		/>
-	</div>
-</details>
+	</Fragment>
+</Fold>

@@ -43,15 +43,23 @@ const Tint = Row.state === undefined ? undefined : (Tone(Row.state) ?? "ink");
 /**
  * The mark a state row's square takes, from the mark layer's own adverse arms:
  * a loading word gets the bar, a word for a fact that has gone or has not come
- * gets the quiet square, and every other state word gets the hollow one - an
- * unknown fact is never the filled square of a measured one.
+ * gets the quiet square, a fact the surface cannot state gets the hollow one -
+ * and a fact the surface IS asserting (`READY`, `ACTIVE`, `VERIFIED`,
+ * `INTERRUPTED`) gets the filled square.
+ *
+ * The last arm used to be missing: every recognised state except `loading`
+ * printed the hollow square, so a row that said `VERIFIED` printed the mark that
+ * means "not known". The vocabulary has eight words and two of them mean the
+ * opposite of unknown; a resolver that cannot tell them apart is not resolving.
  */
 const Fill =
 	Row.state === "loading"
 		? "loading"
 		: Row.state === "archived" || Row.state === "preparing"
 			? "stale"
-			: "unknown";
+			: Row.state === "unavailable"
+				? "unknown"
+				: "known";
 ---
 
 {

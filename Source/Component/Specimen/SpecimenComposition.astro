@@ -49,14 +49,14 @@ import { GetI18n } from "../../Library/I18n/Server";
 
 import { DynamicHeroSection } from "../Dynamic/DynamicHeroSection";
 import { HeroBandFor } from "../Dynamic/Hero/Data.js";
-import { Marks } from "../Dynamic/Download/Data.js";
+import { Marks } from "../Download/Data.js";
 import { DynamicBadge } from "../Dynamic/DynamicBadge";
 import { DynamicBlogCard } from "../Dynamic/DynamicBlogCard";
 import { DynamicCard } from "../Dynamic/DynamicCard";
 import { DynamicRichText } from "../Dynamic/DynamicRichText";
 import { DynamicStateReport, StateLabel } from "../Dynamic/DynamicStateReport";
 import { DynamicTable } from "../Dynamic/DynamicTable";
-import DownloadMasthead from "../Dynamic/DownloadMasthead.astro";
+import DownloadMasthead from "../Download/DownloadMasthead.astro";
 
 import ArchitectureBand from "../Home/ArchitectureBand.astro";
 import Arrow from "../Home/Arrow.astro";
@@ -203,15 +203,15 @@ const MetadataSix = [
 /* ─── THE LAB ────────────────────────────────────────────────────────────── */
 
 /**
- * The table's head: two columns. The body under it is empty, so the head is the
- * whole specimen.
+ * The table's head: two columns. The body under it is empty, so the head and the
+ * one row that states the absence are the whole specimen.
  */
 const TierColumns = [
 	{ Header: "TIER", Key: "tier" },
 	{ Header: "PROTOCOL", Key: "protocol" },
 ];
 
-/** A table with no rows: its head prints and its body does not. */
+/** A table with no rows: its head prints and one row states what is missing. */
 const TierRows: Record<string, unknown>[] = [];
 
 /** The blog card's post, from the record the site files. */

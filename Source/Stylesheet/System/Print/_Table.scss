@@ -27,9 +27,14 @@
 // without its `NN OF NN` would be a table that quietly claimed to be the whole
 // set.
 
+// The releases below are `Mixin/table-print-*`, shared with `UI/Table`'s own
+// print block: paper releases the scroll, the pin and the nowrap the same way
+// for a framed table and for a matrix, because both are the same object.
+@use "../Mixin" as *;
+
 @media print {
 	.record-matrix {
-		overflow: visible !important;
+		@include table-print-scroll(true);
 		padding-block-end: 0;
 	}
 
@@ -38,7 +43,7 @@
 	   row, and the seam it drew would be a second rule beside the row's own. */
 	.record-matrix__label,
 	.record-matrix__corner {
-		position: static !important;
+		@include table-print-unpin(true);
 
 		background: #ffffff !important;
 		border-inline-end: 0;
@@ -52,8 +57,7 @@
 	.record-matrix__column,
 	.record-matrix__cell,
 	.record-matrix__label {
-		white-space: normal !important;
-		overflow-wrap: anywhere;
+		@include table-print-wrap(true);
 	}
 
 	/* A caption belongs to its table: it never opens a page alone. */
@@ -64,6 +68,44 @@
 	/* The band's inputs are dropped; its register and its note print. The
 	   register line is the head of the table, so it stays with it. */
 	.MatrixControl__Tools {
+		display: none !important;
+	}
+
+	/* ─── THE SHEET PRINTS THE REGISTER, NOT THE WINDOW ───────────────────
+	 *
+	 * On screen the control hides rows (`row.hidden`) and the bar counts what
+	 * is left: `06 OF 08`. The filter field and the step control are dropped
+	 * here, so those two figures would be the only scope on the sheet and would
+	 * read as the register of the matrix. They are not. Paper has no window
+	 * (`_State.scss`), so every real row prints and the register prints the
+	 * whole set - the same law the print layer already states for scroll
+	 * containers, applied to the one place a script was doing the hiding.
+	 *
+	 * The screen state is untouched: this is a print rule, and removing the
+	 * attribute is not how it is done. The control's own void row is a composed
+	 * screen shape - a filter that matched nothing - and does not print. */
+	.MatrixControl__Register,
+	.MatrixControl__Note {
+		display: none !important;
+	}
+
+	.MatrixControl__Print {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-tight) var(--space-reading);
+
+		margin: 0;
+
+		/* The printed register is the head of the table, so it stays with it. */
+		break-after: avoid;
+	}
+
+	.record-matrix tbody tr[hidden] {
+		display: table-row !important;
+	}
+
+	.MatrixControl__Void {
 		display: none !important;
 	}
 

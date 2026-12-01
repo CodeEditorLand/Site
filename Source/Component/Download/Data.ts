@@ -16,7 +16,7 @@
  * whole of the recomposition - the baseline printed the same six fields on
  * three cards.
  */
-import type TransparencyContent from "../Interface/Content/Transparency.js";
+import type TransparencyContent from "../Dynamic/Interface/Content/Transparency.js";
 
 import type {
 	Aside,
@@ -24,7 +24,7 @@ import type {
 	LedgerRow,
 	MatrixColumn,
 	Well,
-} from "../../Record/Type.js";
+} from "../Record/Type.js";
 
 import type {
 	ManifestRecord,
@@ -1143,6 +1143,20 @@ export const ReleaseColumns: readonly MatrixColumn[] = [
 /** The caption the empty matrix prints: the shape of the record to come. */
 export const ReleaseCaption =
 	"One row per release, newest first: the date it published, the platform it shipped for, and what changed.";
+
+// ─── Published artifacts: the figure the manifest prints ──────────────────
+/**
+ * The number of artifact files the release manifest publishes - a file a
+ * reader can download, not a platform the release targets.
+ *
+ * It is `0` because the manifest carries none: no public release exists yet.
+ * The platform region's instrument and the edition's foot both print this
+ * figure and both read it here, so two places on the page cannot state
+ * different counts. When the first artifact is published this constant is the
+ * one place that changes; the matrix's target rows are a different set, counted
+ * from the rows themselves.
+ */
+export const PublishedArtifacts = 0;
 
 // ─── The record's regions ─────────────────────────────────────────────────
 // The `# RELEASE_01` artifact continues past its own head into these six

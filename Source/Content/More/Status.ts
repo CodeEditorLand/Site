@@ -598,7 +598,7 @@ export const Reading: Trace = {
 		{
 			index: "04",
 
-			path: "Source/Component/Dynamic/Download/Data.ts",
+			path: "Source/Component/Download/Data.ts",
 
 			note: "THE ABSENT ARTIFACT, AND WHY IT IS ABSENT",
 		},

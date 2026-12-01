@@ -19,6 +19,8 @@ import Auth0Provider from "../Provider/Auth0Provider.js";
 
 import { FormSummary } from "../UI/FormSummary";
 
+import { Field as FieldFrame } from "../UI/Field";
+
 // ── Exported wrapper (Auth0 context) ──────────────────────────────────────
 
 export default ({
@@ -605,28 +607,31 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 							}
 
 							if (Field.type === "textarea") {
+								/*
+								 * THE FIELD FRAME, NOT A FOURTH COPY OF IT.
+								 *
+								 * This arm used to print its own label, hint, refusal and
+								 * described-by list - the same four parts `UI/Field` owns,
+								 * wired by hand and one edit away from disagreeing with the
+								 * field on the sign-in route. `Field` now prints the name
+								 * before the control, the hint and the refusal together,
+								 * and the ids it prints on the control it is given. The
+								 * request schema, the values, the handlers and the
+								 * mailto/receipt path are untouched.
+								 */
 								return (
-									<div
+									<FieldFrame
 										key={Field.id}
-										className="contact-form__field"
+										Id={Field.id}
+										Label={Field.label}
+										Hint={Field.hint}
+										Error={Error}
+										Required={Field.required}
+										ClassName="contact-form__field"
 									>
-										<label
-											htmlFor={Field.id}
-											className="contact-form__label"
-										>
-											{Field.label}
-											{Field.required && <RequiredMark />}
-										</label>
 										<textarea
-											id={Field.id}
 											rows={4}
 											className="contact-form__input"
-											aria-invalid={
-												Error ? true : undefined
-											}
-											aria-describedby={
-												DescribedBy || undefined
-											}
 											placeholder={Field.placeholder}
 											value={(Value as string) || ""}
 											onChange={(E) =>
@@ -637,47 +642,24 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 												)
 											}
 										/>
-										{Field.hint && (
-											<p
-												className="contact-form__hint"
-												id={`${Field.id}-hint`}
-											>
-												{Field.hint}
-											</p>
-										)}
-										{Error && (
-											<p
-												className="contact-form__error"
-												id={`${Field.id}-error`}
-											>
-												{Error}
-											</p>
-										)}
-									</div>
+									</FieldFrame>
 								);
 							}
 
 							// text / email
 							return (
-								<div
+								<FieldFrame
 									key={Field.id}
-									className="contact-form__field"
+									Id={Field.id}
+									Label={Field.label}
+									Hint={Field.hint}
+									Error={Error}
+									Required={Field.required}
+									ClassName="contact-form__field"
 								>
-									<label
-										htmlFor={Field.id}
-										className="contact-form__label"
-									>
-										{Field.label}
-										{Field.required && <RequiredMark />}
-									</label>
 									<input
-										id={Field.id}
 										type={Field.type}
 										className="contact-form__input"
-										aria-invalid={Error ? true : undefined}
-										aria-describedby={
-											DescribedBy || undefined
-										}
 										placeholder={Field.placeholder}
 										value={(Value as string) || ""}
 										onChange={(E) =>
@@ -688,23 +670,7 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 											)
 										}
 									/>
-									{Field.hint && (
-										<p
-											className="contact-form__hint"
-											id={`${Field.id}-hint`}
-										>
-											{Field.hint}
-										</p>
-									)}
-									{Error && (
-										<p
-											className="contact-form__error"
-											id={`${Field.id}-error`}
-										>
-											{Error}
-										</p>
-									)}
-								</div>
+								</FieldFrame>
 							);
 						})}
 					</div>

@@ -15,7 +15,7 @@
  *
  * ABOVE IT IS THE REGION'S `RecordInstrument`. The page's claim is
  * `STATUS: NO PUBLIC ARTIFACTS`; the instrument is that claim as figures -
- * `ARTIFACTS: 0` and `TARGETS: 3` - each with the source it was counted from. A
+ * `ARTIFACTS: 0` and `TARGETS: 3` - each with the source it came from. A
  * status is a word and a count is a figure, and the reader deciding whether the
  * thing is real is owed both: the word in the record's head, the figures over
  * the table they can check them against.
@@ -27,38 +27,52 @@
  *
  * No `<script>` and no `client:*`: the matrix is static.
  */
-import RecordInstrument from "../../Record/RecordInstrument.astro";
-import RecordMatrix from "../../Record/RecordMatrix.astro";
+import RecordInstrument from "../Record/RecordInstrument.astro";
+import RecordMatrix from "../Record/RecordMatrix.astro";
 
-import type { Instrument } from "../../Record/Type.js";
+import type { Instrument } from "../Record/Type.js";
 
 import type { PlatformMatrix } from "./Type.js";
 
 interface Props {
 	/** The resolved matrix: columns, rows and the provenance caption. */
 	matrix: PlatformMatrix;
+
+	/**
+	 * The release manifest's published artifact count - a file that exists and
+	 * can be downloaded, not a target row. Omitted, the block prints `0`, which
+	 * is the manifest's own figure while no public release exists.
+	 */
+	artifacts?: number;
 }
 
-const { matrix } = Astro.props;
+const { matrix, artifacts = 0 } = Astro.props;
 
 /**
- * The region's figures, counted from the matrix this component is about to
- * print. `TARGETS` is its row count; `ARTIFACTS` is the number of published
- * artifact rows it carries, which today is none - and that is a known zero, not
- * an unknown figure: the release exists, its artifacts do not.
+ * The region's figures. `TARGETS` is counted from the matrix this component is
+ * about to print, so the figure and the rows cannot disagree. `ARTIFACTS` is
+ * not a row count and is never derived from one: it is the release manifest's
+ * published artifact count, passed in by the page that owns the manifest - a
+ * target row is a platform the release is prepared for, and an artifact is a
+ * file a reader can download. Today the manifest publishes none, and that is a
+ * known zero rather than an unknown figure: the release exists, its artifacts
+ * do not.
  *
- * The two provenance lines name where each number came from, so a reader can
- * check the figure against the table directly under it.
+ * Each figure names where it came from, so a reader can check `TARGETS` against
+ * the table directly under it and `ARTIFACTS` against the manifest that
+ * carries the release.
  */
 const Measured: Instrument = {
 	label: "/MEASURED",
 	measures: [
 		{
 			label: "ARTIFACTS",
-			value: "0",
+			value: String(artifacts),
 			unit: "PUBLISHED",
 			provenance:
-				"NO PUBLIC RELEASE EXISTS; THE RELEASE MANIFEST CARRIES NONE",
+				artifacts === 0
+					? "NO PUBLIC RELEASE EXISTS; THE RELEASE MANIFEST CARRIES NONE"
+					: "THE RELEASE MANIFEST'S PUBLISHED ARTIFACT COUNT",
 			lead: true,
 		},
 		{
@@ -69,7 +83,7 @@ const Measured: Instrument = {
 		},
 	],
 	caption:
-		"Both figures are counted from the table under them, so a count and the rows it counts cannot disagree.",
+		"TARGETS is counted from the rows under it, so the figure and the rows cannot disagree. ARTIFACTS is the release manifest's published count - the files a reader can download - not a count of targets.",
 };
 ---
 

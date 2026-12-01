@@ -42,9 +42,9 @@ import RecordInstrument from "../../Component/Record/RecordInstrument.astro";
 
 import RecordPair from "../../Component/Record/RecordPair.astro";
 
-import PlatformMatrix from "../../Component/Dynamic/Download/PlatformMatrix.astro";
+import PlatformMatrix from "../../Component/Download/PlatformMatrix.astro";
 
-import Requirements from "../../Component/Dynamic/Download/Requirements.astro";
+import Requirements from "../../Component/Download/Requirements.astro";
 
 const Root = process.cwd();
 

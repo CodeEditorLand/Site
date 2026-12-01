@@ -189,12 +189,20 @@
 	--SlipMaxBlock: 20rem;
 }
 
-// ─── the note line ─────────────────────────────────────────────────────────
+// ─── the note line ───────────────────────────────────────────────────────
 //
 // The band's adverse states, in the same grammar as the register line above
 // them: a mark, a word, a sentence, then the way out. It is not a toast and it
 // is not an alert: it is a row of the bar, so a state that appears does not
 // move the table and a state that clears does not leave a hole.
+
+// The register paper prints. On screen the bar's own register already counts
+// the visible slice and the note says how the slice was made; the sheet has
+// neither the filter field nor the step control, so it prints the whole
+// register instead (`Print/_Table.scss` swaps the two and releases `hidden`).
+.MatrixControl__Print {
+	display: none;
+}
 
 .MatrixControl__Note {
 	display: flex;
@@ -258,20 +266,22 @@
 // compact matrix is a tighter ledger, which is the density axis the Record layer
 // already named (`record-matrix--dense` halves the same token); this control is
 // that axis exposed to the reader and applied to the whole document at once.
+// The halving itself is `Mixin/table-dense`, so the switch, the block's own
+// `--dense` arm and the React frame's `data-density="dense"` cannot drift.
 //
 // `comfortable` needs no rule: it is the site as built.
 
 :root[data-density="compact"] .record-matrix__label,
 :root[data-density="compact"] .record-matrix__cell {
-	padding-block: calc(var(--space-tight) / 2);
+	@include table-dense;
 }
 
 :root[data-density="compact"] .record-matrix__column {
-	padding-block: calc(var(--space-tight) / 2);
+	@include table-dense;
 }
 
 :root[data-density="compact"] .record-ledger__row {
-	padding-block: calc(var(--space-tight) / 2);
+	@include table-dense;
 }
 
 // The archive's and the board's padding lives on the link, not on the row: the

@@ -91,7 +91,7 @@
 }
 
 [data-slot="table"] {
-	border-collapse: collapse;
+	@include table-collapse;
 }
 
 // The frame's own type: the caption register at 13px, which is the floor and the
@@ -149,18 +149,19 @@
 
 // The first column pins too, and for the same reason the block states: a
 // five-column table in a narrow frame is read one row at a time, with the row's
-// name still attached to its cells.
+// name still attached to its cells. The rule is `RecordMatrix`'s as well -
+// `Mixin/table-pin-label` - so the two carriers pin the same way; only the fill
+// behind the cell is each carrier's own (this one is white, the matrix's is the
+// page it was composed into).
 [data-slot="table-container"][data-pin-first="true"] {
 	[data-slot="table-head"]:first-child,
 	[data-slot="table-cell"]:first-child,
 	[data-slot="table-row"] > th:first-child {
-		position: sticky;
-		inset-inline-start: 0;
-		z-index: 1;
-
-		background: var(--Card);
-
-		border-inline-end: var(--BorderWidth) var(--BorderStyle) var(--Border);
+		@include table-pin-label(
+			var(--Card),
+			1,
+			var(--BorderWidth) var(--BorderStyle) var(--Border)
+		);
 	}
 }
 
@@ -239,6 +240,14 @@
 	}
 }
 
+// The value that has not arrived. It is the matrix's own bar (`Mixin.value-bar`),
+// included rather than restated: a table waiting for its rows and a matrix
+// waiting for its values are the same absence, and two skeletons that drifted
+// apart would be two ways of saying "not yet".
+.TableBar {
+	@include value-bar;
+}
+
 // The frame's cell rhythm: the row interval on the reading space, aligned to the
 // baseline so a cell holding a figure and a cell holding a sentence sit on the same
 // line. Scoped, like the head's, so an unframed table keeps the kit's `p-2`.
@@ -253,15 +262,17 @@
 // `dense` halves the row rhythm. It touches the padding of a cell and the height
 // of a head, and nothing else - the type stays at the floor, the rules stay at
 // their ink, the head keeps its register. That is the whole definition, and it is
-// why a dense table is still readable at 13px.
+// why a dense table is still readable at 13px. The halving itself is
+// `Mixin/table-dense`, shared with `RecordMatrix`'s own dense arm and with the
+// document-wide density switch, because it is one rhythm and not three.
 
 [data-slot="table-container"][data-density="dense"] {
 	[data-slot="table-head"] {
-		padding-block: calc(var(--space-tight) / 2);
+		@include table-dense;
 	}
 
 	[data-slot="table-cell"] {
-		padding-block: calc(var(--space-tight) / 2);
+		@include table-dense;
 	}
 }
 
@@ -344,6 +355,31 @@
 	text-underline-offset: 3px;
 }
 
+// A row's action is a BUTTON in the row, never the row itself. A `<tr>` with a
+// click handler is a row the keyboard cannot reach and the screen reader cannot
+// name, and a row that also holds a link would fire twice. It prints in the
+// grammar's action ink at the mono meta register - the same treatment
+// `TableEmpty__Next` gives the one way out of an absence - so a reader can see
+// that the row has a destination before touching it.
+.TableRow__Action {
+	@include mono-meta;
+	@include track(var(--track-name));
+
+	color: var(--state-ink);
+
+	text-decoration: underline;
+	text-underline-offset: 3px;
+
+	&:hover {
+		color: var(--Foreground);
+	}
+
+	&:focus-visible {
+		outline: var(--state-ring-width) solid var(--state-ring);
+		outline-offset: var(--state-ring-offset);
+	}
+}
+
 // One row is a legal table and the one state where the head carries the whole
 // reading: the row is not a special case, so nothing is drawn for it. What the
 // state earns is the FOOT - the figure the table is a slice of - which is a
@@ -410,13 +446,14 @@
 @media print {
 	[data-slot="table-container"] {
 		max-block-size: none;
-		overflow: visible;
+
+		@include table-print-scroll;
 
 		border: 0;
 	}
 
 	[data-slot="table-head"] {
-		position: static;
+		@include table-print-unpin;
 	}
 
 	[data-slot="table"] thead {

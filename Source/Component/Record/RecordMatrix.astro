@@ -10,7 +10,17 @@
  *                   of records (that is an Archive).
  * RANK              set.
  * SLOT CONTRACT     columns[] -> one header cell per column: label, ink token
- *                   rows[]    -> the row label, then one cell per column
+ *                   rows[]    -> the row label, then one cell per column. A row
+ *                                that declares `section` prints one cell
+ *                                spanning the table instead (it names the run
+ *                                beneath it), a row that declares `total` is the
+ *                                set's sum, and a row that carries `key` prints
+ *                                it as `data-row-key` - the identity a consumer
+ *                                reads back, because a row is not always a fact.
+ *                   corner?   -> the row-label column's own head. Absent, the
+ *                                corner is empty, because most matrices have no
+ *                                name for their first column; present, the
+ *                                column has a head like every other column.
  *                   caption?  -> the provenance line under the matrix
  *                   density?  -> `rest` (default) or `dense` (halved row rhythm
  *                                for a long comparison)
@@ -47,6 +57,19 @@
  * two-value union, so it travels as a modifier class and the stylesheet owns
  * it.
  *
+ * ─── ONE GRAMMAR, TWO CARRIERS ────────────────────────────────────────────
+ * This block and the React frame `UI/Table` print the same object, and they now
+ * say so in one place: the frame rule, the density, the pinned leading column
+ * and the paper releases are the `Mixin/table-*` set in
+ * `Stylesheet/System/_Mixin.scss`, included by both partials. What is NOT shared
+ * is what each carrier owns - the ink a matrix heads its columns with, the fill
+ * behind a pinned label, the total row's rank - because a rule that carried one
+ * of those would be a decision the other carrier could not see.
+ *
+ * The absence is shared as well: an empty matrix prints `TableEmpty`'s own
+ * classes, so a head over nothing says the same four things - the mark and the
+ * word, what would be here, why it is not, where to read it - on both carriers.
+ *
  * ─── THE THREE STATES A TABLE MUST PRINT ──────────────────────────────────
  * A matrix can be asked to print a head over nothing in three different ways,
  * and each one is a shape rather than a hole:
@@ -59,7 +82,10 @@
  *   values are, so the skeleton is the comparison's own shape.
  * - a cell whose value is a state word (`UNAVAILABLE`, `PREPARING`) prints the
  *   vocabulary's mark and takes its tone. A comparison whose one honest answer is
- *   "not measured" must not read as a value that happens to be a word.
+ *   "not measured" must not read as a value that happens to be a word. The
+ *   square's FILL follows the word rather than the tone - a checked state
+ *   (`ACTIVE`, `VERIFIED`) prints filled and `UNAVAILABLE` prints hollow - because
+ *   tone says how the word is inked and fill says whether the surface has it.
  *
  * ─── THE TOTAL ROW ────────────────────────────────────────────────────────
  * `MatrixRow.total` marks the row that sums the column above it. It prints
@@ -70,6 +96,26 @@
  * a comparison's total is a total per column.
  *
  * No script, no hydration: a printed table that happens to be markup.
+ *
+ * ─── THE ROWS DECLARE WHAT THEY ARE ───────────────────────────────────────
+ * A matrix body holds six kinds of row and only one of them is a fact: a data
+ * row carries the comparison, a total row sums it, a section row names the run
+ * beneath it, three skeletons state what a loading matrix is waiting for, one
+ * row states an empty matrix's absence, and a control adds a void row when its
+ * filter matches nothing. Before the role existed, a consumer read the row's
+ * CLASS NAME and guessed - and the class was a styling decision, so a row that
+ * was styled like a fact was read as one.
+ *
+ * So every `<tr>` in the body declares `data-role` from `MatrixRowRole`
+ * (`UI/Matrix/Type.ts`, the one vocabulary the writer and the readers share) and
+ * a row whose page supplied an identity prints `data-row-key`. The classes stay
+ * exactly as they were - they are the stylesheet's, not the contract's - and the
+ * table keeps its native semantics: real `<th scope>`, a real `<tbody>`, and a
+ * section row that is a `<th>` spanning the table rather than a styled div.
+ *
+ * The total is not computed here and is not narrowed here either: the block
+ * prints the figure it was given, and a control that narrows the body decides
+ * what a whole-set total means beside a slice.
  */
 import Mark from "../Mark/Mark.astro";
 
@@ -77,35 +123,28 @@ import { MatrixCopy } from "../UI/Matrix/Data.js";
 
 import { Tone } from "../Surface/State.js";
 
-import type { MatrixColumn, MatrixDensity } from "./Type.js";
+import type { MarkFill } from "../Mark/Type.js";
+
+import type {
+	MatrixColumn,
+	MatrixDensity,
+	MatrixRow,
+	MatrixState,
+} from "./Type.js";
+
+import type { MatrixRowRole } from "../UI/Matrix/Type.js";
 
 /**
- * One row: the label in the first column, then one value per column.
+ * The row and the state are `Type.ts`'s, not this file's.
  *
- * `Type.ts` publishes `MatrixColumn` but no row shape, so the row is declared
- * here rather than forced into the shared module - its own header says a block
- * that needs a shape the module does not carry declares a local type. A short
- * row is legal: a missing value renders as an empty cell.
+ * The block used to declare both locally, and its own header said why: the
+ * module published `MatrixColumn` and no row shape, so a local type was the
+ * honest answer. There are two carriers of a matrix now - this block prints one,
+ * `MatrixControl` reads one back out of the DOM - and a shape two carriers
+ * describe belongs to the module. Nothing about the rendering changed: the row
+ * is still `label`, `cells`, `total`, and a short row still prints the absence
+ * rather than shifting the columns.
  */
-interface MatrixRow {
-	/** The row's key, printed in the first column. */
-	label: string;
-
-	/** One value per column, in the order the columns are given. */
-	cells: readonly string[];
-
-	/**
-	 * The row is the set's total. It prints under the divider's ink at the sub
-	 * role, and a total that carries a single figure spans every value column -
-	 * one sum of the set rather than one sum per column. A total that carries a
-	 * value per column prints one cell each, because a comparison's total is a
-	 * total per column.
-	 */
-	total?: boolean;
-}
-
-/** The matrix's own state: the rows, or the shape of the rows. */
-type MatrixState = "rest" | "loading" | "empty";
 
 interface Props {
 	/** The columns: header label, optional ink token name, optional align. */
@@ -116,6 +155,19 @@ interface Props {
 
 	/** A caption under the matrix. Absent means no caption element. */
 	caption?: string;
+
+	/**
+	 * The row-label column's own header, when the matrix knows what the column is
+	 * called (`ASPECT`, `MEASURE`, `TARGET`).
+	 *
+	 * Most matrices print an empty corner, and an empty corner is honest: the
+	 * first column is a name, not a measurement, and inventing a word for it
+	 * would be inventing content. But an empty corner is also a header cell that
+	 * says nothing, so every cell in the column is labelled by silence - and a
+	 * comparison that has a real name for its subject column should print it.
+	 * Absent, the corner stays the empty cell it has always been.
+	 */
+	corner?: string;
 
 	/**
 	 * A class the page adds to the shell, for its own spacing or grid slot.
@@ -158,17 +210,40 @@ interface Props {
 	 * not print.
 	 */
 	empty?: string;
+
+	/**
+	 * Why the matrix has no rows, when the caller knows.
+	 *
+	 * The framed table states an absence in three parts (`TableEmpty`: what
+	 * would be here, why it is not, where to read it) and a matrix with no rows
+	 * is the same absence. The block used to print the first part alone, which
+	 * left a head over nothing and no way out. Absent, it prints the one cause
+	 * it can state without inventing one: the matrix was given its columns and
+	 * no rows, so the head is the only part of it that is still true.
+	 */
+	emptyCause?: string;
+
+	/**
+	 * Where to read the thing itself, when there is a destination. Printed as
+	 * the absence's one action, in the `↳` line the grammar uses for a next
+	 * step. Absent, no action prints - a destination the block invented would be
+	 * a dead link, and a dead link is worse than a stated end.
+	 */
+	emptyNext?: { label: string; href: string };
 }
 
 const {
 	columns,
 	rows,
 	caption,
+	corner,
 	density = "rest",
 	class: Class,
 	id,
 	state = "rest",
 	empty,
+	emptyCause,
+	emptyNext,
 } = Astro.props;
 
 /** The shell's classes: the block's own, its density, then whatever the page adds. */
@@ -200,7 +275,7 @@ const shellClass = [
  */
 const valueAt = (row: MatrixRow, index: number): string =>
 	index < (row.cells?.length ?? 0)
-		? (row.cells[index] ?? "")
+		? (row.cells?.[index] ?? "")
 		: MatrixCopy.Unavailable;
 
 /**
@@ -247,6 +322,37 @@ const cellClass = (column: MatrixColumn, value: string): string =>
 const stateTone = (value: string) => Tone(value) ?? "ink";
 
 /**
+ * The state word's fill: whether the square is filled, hollow or a bar.
+ *
+ * The tone decides the word's INK; it does not decide whether the surface HAS
+ * the thing. A filled square says the fact is known; a hollow one says it is
+ * not, and the two must not be derived from the same three tones, because
+ * `UNAVAILABLE` and `VERIFIED` share neither meaning nor shape.
+ *
+ * - `LOADING` prints the mark's own stand-in - a bar in the square's column.
+ * - `UNAVAILABLE` (not measured), `PREPARING` (not yet) and `ARCHIVED` (not
+ *   now) are hollow: the surface does not have the thing, or does not know it.
+ * - every other recognised state - `READY`, `ACTIVE`, `VERIFIED`,
+ *   `INTERRUPTED` - is a fact the surface is asserting, so the square is filled.
+ *   An interruption is known even though it is adverse; hollowness would say
+ *   the state was unknown, which is the one thing an incident is not.
+ *
+ * Before this resolver, every recognised state except `LOADING` printed
+ * `unknown`, so `ACTIVE` and `VERIFIED` - the two words whose whole point is
+ * that they were checked - printed the hollow square that means "not known".
+ */
+const stateFill = (value: string): MarkFill => {
+	const word = value.trim().toUpperCase();
+
+	if (word === "LOADING") return "loading";
+
+	if (word === "UNAVAILABLE" || word === "PREPARING" || word === "ARCHIVED")
+		return "unknown";
+
+	return "known";
+};
+
+/**
  * The empty matrix's composed default. A caller that hands no sentence still
  * gets a sentence: a head over a blank body is the one thing a comparison must
  * not print, and a blank cell is an excuse rather than a fact.
@@ -264,6 +370,23 @@ const Span = columns.length + 1;
 const Busy = state === "loading";
 
 const Empty = state === "empty" || (!Busy && rows.length === 0);
+
+/**
+ * The role a row of the body declares.
+ *
+ * `section` wins over `total` because a row cannot be both: a section names the
+ * run beneath it and a total sums it, and a caller that set both meant the row
+ * to be a heading (the louder claim) rather than a sum with a heading's shape.
+ * The two absences are not rows of this shape at all - the block composes them -
+ * so they declare their own role at their own `<tr>`.
+ *
+ * The value is the union `UI/Matrix/Type.ts` publishes, so this writer and the
+ * control that reads the table back cannot drift apart by a typo in a class
+ * name: a misspelled role would not compile, where a misspelled class silently
+ * made a summary row look like a fact.
+ */
+const RoleOf = (row: MatrixRow): MatrixRowRole =>
+	row.section ? "section" : row.total ? "total" : "data";
 ---
 
 <div class={shellClass} id={id}>
@@ -271,7 +394,16 @@ const Empty = state === "empty" || (!Busy && rows.length === 0);
 		{caption && <caption class="record-matrix__caption">{caption}</caption>}
 		<thead>
 			<tr class="record-matrix__head">
-				<td class="record-matrix__corner"></td>
+				{corner === undefined ? (
+					<td class="record-matrix__corner" />
+				) : (
+					<th
+						scope="col"
+						class="record-matrix__corner record-matrix__corner--named"
+					>
+						{corner}
+					</th>
+				)}
 				{columns.map((column) => (
 					<th
 						scope="col"
@@ -290,7 +422,10 @@ const Empty = state === "empty" || (!Busy && rows.length === 0);
 		<tbody>
 			{Busy ? (
 				Skeleton.map((Index) => (
-					<tr class="record-matrix__row record-matrix__row--skeleton">
+					<tr
+						class="record-matrix__row record-matrix__row--skeleton"
+						data-role="loading"
+					>
 						<th scope="row" class="record-matrix__label">
 							FACT_{String(Index + 1).padStart(2, "0")}
 						</th>
@@ -305,75 +440,130 @@ const Empty = state === "empty" || (!Busy && rows.length === 0);
 					</tr>
 				))
 			) : Empty ? (
-				<tr class="record-matrix__row record-matrix__row--empty">
+				<tr
+					class="record-matrix__row record-matrix__row--empty"
+					data-role="empty"
+				>
 					<td class="record-matrix__empty" colspan={Span}>
-						<span
-							class="record-matrix__empty-mark"
-							aria-hidden="true"
-						>
-							◎
-						</span>{" "}
-						{EmptyText}
+						{/*
+							THE SAME ABSENCE THE FRAMED TABLE PRINTS. `TableEmpty` states an
+							absence in four parts - the mark and the word, what would be
+							here, why it is not, and where to read it - and the classes
+							below are that block's own, so the two carriers of the table
+							grammar print one absence and not two. The cause and the next
+							step print only when the caller gave them: a block that composed
+							a cause would be inventing one, and a destination it made up
+							would be a dead link. The mark keeps the record layer's own ink
+							class beside the shared one, because a matrix lies on the page's
+							field and not on a card.
+						*/}
+						<div class="TableEmpty">
+							<p class="TableEmpty__Head">
+								<span
+									class="TableEmpty__Mark record-matrix__empty-mark"
+									aria-hidden="true"
+								>
+									◎
+								</span>
+								<span class="TableEmpty__Word">NO ROW</span>
+							</p>
+
+							<p class="TableEmpty__Statement">{EmptyText}</p>
+
+							{emptyCause === undefined ? null : (
+								<p class="TableEmpty__Cause">{emptyCause}</p>
+							)}
+
+							{emptyNext === undefined ? null : (
+								<a class="TableEmpty__Next" href={emptyNext.href}>
+									<span class="MarkRelation" aria-hidden="true" />
+									{emptyNext.label}
+								</a>
+							)}
+						</div>
 					</td>
 				</tr>
 			) : (
-				rows.map((row) => (
-					<tr
-						class:list={[
-							"record-matrix__row",
-							row.total && "record-matrix__row--total",
-						]}
-					>
-						<th scope="row" class="record-matrix__label">
-							{row.label}
-						</th>
-						{/*
-							THE TOTAL ROW'S ONE FIGURE. A total that carries a value per
-							column is a total per column and prints one cell each; a total
-							that carries a single figure is the sum of the whole set, so it
-							prints once, across every value column - a sum printed in the
-							first column would read as the total of that column alone.
-						*/}
-						{row.total === true &&
-						row.cells.length === 1 &&
-						columns.length > 1 ? (
-							<td
-								class="record-matrix__cell"
-								colspan={columns.length}
-							>
-								{valueAt(row, 0)}
-							</td>
-						) : (
-							columns.map((column, index) => {
-								const value = valueAt(row, index);
+				rows.map((row) => {
+					const Role = RoleOf(row);
 
-								return (
-									<td class={cellClass(column, value)}>
-										{isState(value) ? (
-											<span class="record-matrix__state">
-												<Mark
-													kind="square"
-													fill={
+					return (
+						<tr
+							class:list={[
+								"record-matrix__row",
+								row.section && "record-matrix__row--section",
+								row.total &&
+									!row.section &&
+									"record-matrix__row--total",
+							]}
+							data-role={Role}
+							data-row-key={row.key}
+						>
+							{/*
+								THE SECTION ROW. One cell spanning the table, and a
+								`th` rather than a styled row: the run it names is a
+								heading, and a heading is what a table has for one.
+								No `scope` is written - the cell spans every column,
+								and the HTML algorithm already scopes a spanning `th`
+								in a row group's first row as a column group, so a
+								written scope would restate the algorithm and could
+								contradict it.
+							*/}
+							{row.section ? (
+								<th class="record-matrix__section" colspan={Span}>
+									{row.label}
+								</th>
+							) : (
+								<>
+									<th scope="row" class="record-matrix__label">
+										{row.label}
+									</th>
+									{/*
+										THE TOTAL ROW'S ONE FIGURE. A total that
+										carries a value per column is a total per
+										column and prints one cell each; a total that
+										carries a single figure is the sum of the
+										whole set, so it prints once, across every
+										value column - a sum printed in the first
+										column would read as the total of that column
+										alone.
+									*/}
+									{row.total === true &&
+									(row.cells?.length ?? 0) === 1 &&
+									columns.length > 1 ? (
+										<td
+											class="record-matrix__cell"
+											colspan={columns.length}
+										>
+											{valueAt(row, 0)}
+										</td>
+									) : (
+										columns.map((column, index) => {
+											const value = valueAt(row, index);
+
+											return (
+												<td class={cellClass(column, value)}>
+													{isState(value) ? (
+														<span class="record-matrix__state">
+															<Mark
+																kind="square"
+																fill={stateFill(value)}
+																tone={stateTone(value)}
+															/>
+															{value}
+														</span>
+													) : (
 														value
-															.trim()
-															.toLowerCase() ===
-														"loading"
-															? "loading"
-															: "unknown"
-													}
-													tone={stateTone(value)}
-												/>
-												{value}
-											</span>
-										) : (
-											value
-										)}
-									</td>
-								);
-							})
-						)}
-					</tr>
-				))
+													)}
+												</td>
+											);
+										})
+									)}
+								</>
+							)}
+						</tr>
+					);
+				})
 			)}
 		</tbody>
 	</table>

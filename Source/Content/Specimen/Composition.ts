@@ -4141,7 +4141,7 @@ export const Rows: readonly Row[] = [
 
 		file: "COMPONENT/DYNAMIC/DYNAMICTABLE.TSX",
 
-		note: "A table from a column list and a row list. LAB ONLY - the specimen sheet is its only importer, and `RecordMatrix` is the layer's own matrix.",
+		note: "A table from a column list and a row list, drawn by `UI/Table`'s frame. LAB ONLY - the specimen sheet and its composition plate are its importers, and `RecordMatrix` is the layer's own matrix.",
 
 		cells: {
 			...Printed(
@@ -4151,15 +4151,15 @@ export const Rows: readonly Row[] = [
 			),
 
 			empty: B(
-				"a table with no rows prints its head and no body - the honest arm for a set of none, and the one a `RecordMatrix` improves on with a stated absence",
+				"a table with no rows keeps its head and states the absence in one row - what would be here, why it is not - because a head over a blank body is the one thing a table must not print",
 			),
 
 			partial: B(
-				"a cell whose value is unknown prints `UNAVAILABLE`; the block prints what the row carries",
+				"a cell the row does not carry prints `UNAVAILABLE` in the frame's quiet ink; `0`, `false` and an explicit empty string are values and print as themselves",
 			),
 
 			dense: B(
-				"`Compact` is the block's own tight arm, and `Striped` is its second reading",
+				"`Compact` is the frame's dense rhythm - halved padding, never smaller type - and `Striped` is the caller's own row wash",
 			),
 
 			one: B("one row prints one row under the head"),
@@ -4169,11 +4169,11 @@ export const Rows: readonly Row[] = [
 			),
 
 			long: B(
-				"a long cell wraps; the table's `overflow-x-auto` keeps a wide set scrollable rather than squashed",
+				"a long cell wraps when its column asks it to (`wrap`); otherwise the frame scrolls a wide set rather than squashing it",
 			),
 
 			narrow: B(
-				"the table scrolls horizontally inside its own frame - the arm the specimen sheet prints",
+				"the table scrolls horizontally inside the frame the kit owns - one scroll container, not a second one around it",
 			),
 
 			wide: B("the table takes its host's width"),
@@ -4193,7 +4193,7 @@ export const Rows: readonly Row[] = [
 			lone: B("a table of one row is a table"),
 
 			noaction: B(
-				"`OnRowClick` is optional: a table with no handler prints its rows as facts",
+				"`OnRowClick` is optional: with no handler the rows print as facts, and with one the row prints a real button rather than becoming a click target itself",
 			),
 
 			inband: B("the table is a band's body"),

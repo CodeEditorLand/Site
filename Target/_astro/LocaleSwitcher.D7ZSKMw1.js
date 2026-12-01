@@ -1,0 +1,1 @@
+import{t}from"./LocaleSwitcher.DaoA7qWz.js";export{t as LocaleSwitcher,t as default};

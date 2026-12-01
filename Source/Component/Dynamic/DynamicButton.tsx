@@ -61,6 +61,29 @@ const ButtonIconRegistry: Record<string, lucide.LucideIcon> = {
  * `LOADING` beside it - drawn from the skeleton layer's two tokens so a busy
  * button and a loading record are the same object at two scales. See
  * `Stylesheet/System/State/_Busy.scss`.
+ *
+ * ─── A NAVIGATION IS A LINK ───────────────────────────────────────────────
+ * `Href` used to be `window.location.href` inside a click handler, which makes
+ * a navigation that does not exist without JavaScript, cannot be opened in a new
+ * tab, cannot be copied as a destination, and is announced as a button. When the
+ * control's only job is to go somewhere - `Href` with no `OnAction` and no
+ * `OnClick` - it now renders a real `<a>` through `Button`'s `asChild` path, so
+ * the browser owns the navigation and the link semantics survive JS-off.
+ *
+ * The trade is stated rather than hidden: `asChild` renders the anchor directly,
+ * so a FILLED variant loses its Jelly host on the link path (Jelly mounts a host
+ * element, and putting an anchor inside it would nest two interactive elements).
+ * A filled navigation therefore prints the button's own type and spacing on an
+ * anchor. A button that also has an action keeps the Jelly surface and composes
+ * the handler first, then the navigation.
+ *
+ * ─── PENDING IS A GATE, NOT A COSMETIC FLAG ───────────────────────────────
+ * `disabled` is the ARMED gate, not the wait: a busy control keeps its box and
+ * its authority. But a busy control must also not do the thing twice, and a
+ * `type="submit"` button submits the form from the click handler's default
+ * action whether or not the handler ran - so the busy arm calls
+ * `preventDefault()` on a submit, which is what actually stops the second
+ * submission (including the keyboard's implicit one).
  */
 const DynamicButton = ({ Content, OnAction, IsLoading = false }: Property) => {
 	const {
@@ -83,67 +106,20 @@ const DynamicButton = ({ Content, OnAction, IsLoading = false }: Property) => {
 		Href,
 
 		OnClick,
+
 		...props
 	} = Content;
 
 	const IconComponent = Icon ? ButtonIconRegistry[Icon] || null : null;
 
-	// ─── THE FOUR THINGS THIS ADAPTER STATES ──────────────────────────────
-	//
-	// `disabled` is the ARMED gate, not the wait. A busy control keeps its box and
-	// its authority: it is working, not unarmed, and a reader who sees a filled
-	// button flatten the moment they press it reads the flattening as a refusal.
-	// The second press is refused by the handler below and by
-	// `[aria-busy="true"]`'s progress cursor, which is the honest pair - the state
-	// says "in progress", not "not allowed".
-	//
-	// `aria-busy` is the state. The label shows it, the handler refuses it, and the
-	// stylesheet gives it the cursor.
-	//
-	// `aria-label` keeps the action's NAME while the label is showing the state, so
-	// a reader who tabs to the control during the wait is still told what it does.
-	// It is spread conditionally rather than assigned, so a caller's own
-	// `aria-label` is untouched at rest.
-	//
-	// The props are spread before the three, so a caller can style and describe the
-	// control but cannot make it claim to be idle while it is working.
-	return (
-		<Button
-			variant={Variant}
-			size={Size}
-			type={Type}
-			className={`${FullWidth ? "w-full" : ""} ${ClassName || ""}`}
-			onClick={() => {
-				if (IsLoading) return;
+	const Shape = `${FullWidth ? "w-full" : ""} ${ClassName || ""}`;
 
-				if (OnAction) OnAction();
-
-				if (OnClick) OnClick();
-
-				if (Href) window.location.href = Href;
-			}}
-			{...props}
-			disabled={Disabled}
-			aria-busy={IsLoading || undefined}
-			{...(IsLoading ? { "aria-label": Text } : {})}
-		>
+	/** The label, the busy readout and the icon - identical in both elements. */
+	const Inside = (
+		<>
 			{Text}
 
 			{IsLoading ? (
-				// ─── NO SPINNER, AND THE LABEL STAYS ───────────────────────────
-				// A spinner is a loop that says "something is happening" for as
-				// long as it spins and nothing else. The busy arm is printed
-				// instead, in the record grammar and from the skeleton layer's own
-				// two tokens - a bar whose value is not known yet, and the
-				// vocabulary's own word.
-				//
-				// The action's label is NOT withdrawn: replacing "Sign In" with
-				// "Loading" shrinks the button under the reader's cursor at the exact
-				// moment they pressed it, and it takes away the one word that says
-				// what is being waited for. So the label stays and the readout joins
-				// it, which is why the state is additive here and not a substitution.
-				// The button's own `uppercase` register prints it as LOADING, so it
-				// is written in sentence case here like every other label's source.
 				<>
 					{"\u2001"}
 
@@ -162,6 +138,60 @@ const DynamicButton = ({ Content, OnAction, IsLoading = false }: Property) => {
 					<IconComponent className="h-5 w-5" aria-hidden="true" />
 				</>
 			) : null}
+		</>
+	);
+
+	/*
+	 * The link arm: a destination and nothing else to run. `asChild` hands the
+	 * button's own classes to the anchor, and the anchor keeps `href` in the
+	 * markup - so the destination is copyable, the page works with JS off, and
+	 * the element is announced as a link because it is one.
+	 */
+	if (Href && !OnAction && !OnClick) {
+		return (
+			<Button
+				asChild
+				variant={Variant}
+				size={Size}
+				className={Shape}
+				aria-busy={IsLoading || undefined}
+				{...(IsLoading ? { "aria-label": Text } : {})}
+			>
+				<a href={Href}>{Inside}</a>
+			</Button>
+		);
+	}
+
+	return (
+		<Button
+			variant={Variant}
+			size={Size}
+			type={Type}
+			className={Shape}
+			onClick={(Event) => {
+				/*
+				 * The busy arm. A click during the wait does nothing - and on a
+				 * submit button it must also stop the form's default action,
+				 * because returning from a click handler does not.
+				 */
+				if (IsLoading) {
+					if (Type === "submit") Event.preventDefault();
+
+					return;
+				}
+
+				if (OnAction) OnAction();
+
+				if (OnClick) OnClick();
+
+				if (Href) window.location.href = Href;
+			}}
+			{...props}
+			disabled={Disabled}
+			aria-busy={IsLoading || undefined}
+			{...(IsLoading ? { "aria-label": Text } : {})}
+		>
+			{Inside}
 		</Button>
 	);
 };

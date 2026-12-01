@@ -16,7 +16,7 @@ import {
 	SelectValue,
 } from "../Select";
 
-import { DensityItems, DensityKey, MatrixCopy, Pad } from "./Data";
+import { DensityItems, DensityKey, MatrixCopy, Pad, Quad } from "./Data";
 
 import type {
 	MatrixDensity,
@@ -102,17 +102,36 @@ const All = "all";
 const DensityEvent = "land:density-change";
 
 /**
- * The role a body row earns, or `null` for a row the control owns itself.
+ * The role a body row declares, or the role its class names when the markup
+ * predates the attribute.
  *
- * The classes are `RecordMatrix`'s own, and reading them is how this control
- * stays a reader of the printed table rather than a second renderer of it.
+ * `RecordMatrix` writes `data-role` on every row it prints and this control
+ * writes it on the void row it composes, so the attribute is the contract and
+ * the six words are `Type.ts`'s. The class fallback stays for markup that was
+ * printed before the attribute existed: a reader that only understood the new
+ * shape would treat an old total as a fact, which is the defect this exists to
+ * close.
  */
-const RoleOf = (Row: Element): MatrixRowRole | null => {
-	if (Row.classList.contains("MatrixControl__Void")) return null;
+const RoleOf = (Row: Element): MatrixRowRole => {
+	const Declared = Row.getAttribute("data-role");
+
+	if (
+		Declared === "data" ||
+		Declared === "total" ||
+		Declared === "section" ||
+		Declared === "loading" ||
+		Declared === "empty" ||
+		Declared === "void"
+	)
+		return Declared;
+
+	if (Row.classList.contains("MatrixControl__Void")) return "void";
 
 	if (Row.classList.contains("record-matrix__row--skeleton")) return "loading";
 
 	if (Row.classList.contains("record-matrix__row--empty")) return "empty";
+
+	if (Row.classList.contains("record-matrix__row--section")) return "section";
 
 	if (Row.classList.contains("record-matrix__row--total")) return "total";
 
@@ -122,46 +141,54 @@ const RoleOf = (Row: Element): MatrixRowRole | null => {
 /**
  * Read the table once, on mount: what each row is, and what the schema is.
  *
- * `Head` is the schema - the `<th scope="col">` labels - and it is deliberately
- * NOT the facet list. `Facets` says which columns a reader may narrow by, and
- * that may be a subset of what the table prints; the copy control promises the
- * visible columns and the void row has to span the whole schema, so both read
- * the head rather than counting filters.
+ * `Head` is the schema - the value columns' `<th scope="col">` labels - and it
+ * is deliberately NOT the facet list. `Facets` says which columns a reader may
+ * narrow by, and that may be a subset of what the table prints; the copy control
+ * promises the visible columns and the void row has to span the whole schema, so
+ * both read the head rather than counting filters.
+ *
+ * The ROW-LABEL column is not a value column, and it is read out separately.
+ * A matrix with a named corner (`ASPECT`, `MEASURE`) prints a real
+ * `<th scope="col">` for it, and counting that head as schema made the copied
+ * header one field longer than every row under it - a TSV whose columns shifted
+ * by one. `Corner` is the row-label column's own head, or the empty string for
+ * the matrices that print an unnamed corner.
  */
 const ScanMatrix = (
 	Target: string,
-): { Rows: MatrixRow[]; Head: string[] } => {
+): { Rows: MatrixRow[]; Head: string[]; Corner: string } => {
 	const Shell = document.getElementById(Target);
 
 	const Body = Shell?.querySelector("tbody");
 
-	const Head = [
-		...(Shell?.querySelectorAll("thead th[scope=col]") ?? []),
-	].map((Cell) => Cell.textContent?.trim() ?? "");
+	let Corner = "";
 
-	if (!Body) return { Rows: [], Head };
+	const Head: string[] = [];
 
-	const Rows = [...Body.querySelectorAll("tr")].flatMap((Row) => {
-		const Role = RoleOf(Row);
+	for (const Cell of Shell?.querySelectorAll("thead th[scope=col]") ?? []) {
+		const Label = Cell.textContent?.trim() ?? "";
 
-		if (Role === null) return [];
+		if (Cell.classList.contains("record-matrix__corner")) Corner = Label;
+		else Head.push(Label);
+	}
 
-		return [
-			{
-				Element: Row as HTMLTableRowElement,
+	if (!Body) return { Rows: [], Head, Corner };
 
-				Label: Row.querySelector("th")?.textContent?.trim() ?? "",
+	const Rows = [...Body.querySelectorAll("tr")].map((Row) => ({
+		Element: Row as HTMLTableRowElement,
 
-				Cells: [...Row.querySelectorAll("td")].map(
-					(Cell) => Cell.textContent?.trim() ?? "",
-				),
+		Label: Row.querySelector("th")?.textContent?.trim() ?? "",
 
-				Role,
-			},
-		];
-	});
+		Cells: [...Row.querySelectorAll("td")].map(
+			(Cell) => Cell.textContent?.trim() ?? "",
+		),
 
-	return { Rows, Head };
+		Role: RoleOf(Row),
+
+		Key: Row.getAttribute("data-row-key") || null,
+	}));
+
+	return { Rows, Head, Corner };
 };
 
 const MatrixControl = ({
@@ -182,6 +209,9 @@ const MatrixControl = ({
 	/** The schema, read from the head row - not the facet list. */
 	const [Head, SetHead] = React.useState<string[]>([]);
 
+	/** The row-label column's own head (`ASPECT`), or empty when unnamed. */
+	const [Corner, SetCorner] = React.useState("");
+
 	/**
 	 * Whether the table has actually been read.
 	 *
@@ -194,6 +224,22 @@ const MatrixControl = ({
 	/** The total row(s), kept so a narrowed view can hide them honestly. */
 	const [Totals, SetTotals] = React.useState<HTMLTableRowElement[]>([]);
 
+	/** The section rows, kept so a section that lost every row can be hidden. */
+	const [Sections, SetSections] = React.useState<HTMLTableRowElement[]>([]);
+
+	/**
+	 * Whether the body is a set of facts, a skeleton or one statement of
+	 * absence.
+	 *
+	 * `Rows.length === 0` cannot tell those apart, and the bar used to print
+	 * `◎ NO ROW` over a table that was still being read. The roles can: a
+	 * loading body is a body waiting for values, and it must not be told it has
+	 * none.
+	 */
+	const [TableState, SetTableState] = React.useState<
+		"rest" | "loading" | "empty"
+	>("rest");
+
 	const [Page, SetPage] = React.useState(1);
 
 	const [Remembered, SetRemembered] = React.useState(true);
@@ -201,10 +247,20 @@ const MatrixControl = ({
 	/** The void row, created once and re-used, so it cannot accumulate. */
 	const VoidRef = React.useRef<HTMLTableRowElement | null>(null);
 
+	/** The application of the rows that owns the DOM right now. */
+	const ApplyGeneration = React.useRef(0);
+
 	// ── the table, read once ────────────────────────────────────────────────
 	React.useEffect(() => {
 		const Found = ScanMatrix(Target);
 
+		/*
+		 * A body is split by what each row IS, not by what it looks like. Only
+		 * `data` enters the set the facets, the counts, the filter and the copy
+		 * are built from; `total` and `section` are kept as structure the table
+		 * still means, and the three absences are read as a state of the body
+		 * rather than as rows.
+		 */
 		SetRows(Found.Rows.filter((Row) => Row.Role === "data"));
 
 		SetTotals(
@@ -213,7 +269,23 @@ const MatrixControl = ({
 			),
 		);
 
+		SetSections(
+			Found.Rows.filter((Row) => Row.Role === "section").map(
+				(Row) => Row.Element,
+			),
+		);
+
+		SetTableState(
+			Found.Rows.some((Row) => Row.Role === "loading")
+				? "loading"
+				: Found.Rows.some((Row) => Row.Role === "empty")
+					? "empty"
+					: "rest",
+		);
+
 		SetHead(Found.Head);
+
+		SetCorner(Found.Corner);
 
 		SetScanned(true);
 	}, [Target]);
@@ -332,7 +404,7 @@ const MatrixControl = ({
 	const Shown = Math.min(Matched.length, Page * PageSize);
 
 	/**
-	 * Whether the table has been read yet.
+	 * Whether the bar has read facts it can count.
 	 *
 	 * Before the island hydrates - and for a reader with JS off - the control has
 	 * no rows to count, so it prints the figure the page measured. A bar that
@@ -340,8 +412,12 @@ const MatrixControl = ({
 	 * have, which is the one thing this site does not do. `Scanned` rather than
 	 * `Rows.length > 0`, because a table that really has no rows must read as
 	 * empty, not as still pending.
+	 *
+	 * A LOADING body is the same case: the scan ran and found no fact, because
+	 * the facts have not arrived. Counting that as `00` would turn "not yet" into
+	 * "none", so the bar keeps the page's figure and the note says LOADING.
 	 */
-	const Live = Scanned;
+	const Live = Scanned && TableState !== "loading";
 
 	// ── apply: hide what is not shown, compose the void row ────────────────
 	React.useEffect(() => {
@@ -351,10 +427,36 @@ const MatrixControl = ({
 
 		if (!Body) return;
 
-		const Apply = () => {
-			const Visible = new Set(Matched.slice(0, Shown));
+		/*
+		 * Which application of the rows is current.
+		 *
+		 * A view transition applies its mutation from a queued callback, and the
+		 * reader can move the filter again before that callback runs - in which
+		 * case the newer state has already been applied directly and the older
+		 * callback must not paint its snapshot over it. The generation is bumped
+		 * on every run of this effect; a stale callback sees it is not the owner
+		 * and leaves the table alone.
+		 */
+		const Mine = (ApplyGeneration.current += 1);
 
-			for (const Row of Rows) Row.Element.hidden = !Visible.has(Row);
+		const Apply = () => {
+			if (ApplyGeneration.current !== Mine) return;
+
+			/*
+			 * Which rows are on screen, by identity.
+			 *
+			 * A row's identity is the key its page supplied, and the printed
+			 * `<tr>` when it supplied none - the element is stable for as long
+			 * as the table is, so no matrix has to grow ids to be read. This is
+			 * the same rule `MatrixRow.Key` states: identity comes from the
+			 * data when the data has it, and from the printed row otherwise.
+			 */
+			const Visible = new Set<string | HTMLTableRowElement>(
+				Matched.slice(0, Shown).map((Row) => Row.Key ?? Row.Element),
+			);
+
+			for (const Row of Rows)
+				Row.Element.hidden = !Visible.has(Row.Key ?? Row.Element);
 
 			/*
 			 * A total is the total of the WHOLE matrix. Once the reader has
@@ -365,11 +467,55 @@ const MatrixControl = ({
 			 */
 			for (const Total of Totals) Total.hidden = Narrowed;
 
+			/*
+			 * A SECTION names the run beneath it, and a run that has been
+			 * narrowed away is not a run. A section keeps its label while at
+			 * least one of its rows is on screen and is hidden the moment the
+			 * last of them goes - a heading over a hole states a group that is
+			 * not there, which is the one thing a filter must not invent.
+			 *
+			 * The section a row belongs to is the nearest section row ABOVE it
+			 * in the body, so this reads the printed order rather than keeping
+			 * a second grouping beside it that could disagree with the table.
+			 */
+			if (Sections.length > 0) {
+				const Kept = new Set<HTMLTableRowElement>();
+
+				for (const Row of Rows) {
+					if (Row.Element.hidden) continue;
+
+					let Above = Row.Element.previousElementSibling;
+
+					while (Above) {
+						if (
+							Above instanceof HTMLTableRowElement &&
+							RoleOf(Above) === "section"
+						) {
+							Kept.add(Above);
+
+							break;
+						}
+
+						Above = Above.previousElementSibling;
+					}
+				}
+
+				for (const Section of Sections) Section.hidden = !Kept.has(Section);
+			}
+
 			if (Matched.length === 0 && Rows.length > 0) {
 				if (!VoidRef.current) {
 					const Void = document.createElement("tr");
 
 					Void.className = "MatrixControl__Void";
+
+					/*
+					 * The void row declares its role like every other row in
+					 * the body. It is the control's own row and has no printed
+					 * shape, so the attribute is the only thing that says a
+					 * seventh read of the table would not count it as a fact.
+					 */
+					Void.setAttribute("data-role", "void");
 
 					const Cell = document.createElement("td");
 
@@ -422,7 +568,7 @@ const MatrixControl = ({
 		).LandMotion;
 
 		if (!Bridge?.Sort(Shell, Apply)) Apply();
-	}, [Facets.length, Head.length, Matched, Narrowed, Rows, Shown, Target, Totals]);
+	}, [Facets.length, Head.length, Matched, Narrowed, Rows, Sections, Shown, Target, Totals]);
 
 	// A new question is a new page, and a new payload for the copy control.
 	const Narrow = React.useCallback(() => {
@@ -455,7 +601,15 @@ const MatrixControl = ({
 					? Head
 					: Facets.map((FacetColumn) => FacetColumn.Label);
 
-			const Header = ["", ...Columns];
+			/*
+			 * The header's first cell is the row-label column's own head, so the
+			 * copy is the table: `ASPECT` over the labels, then one field per
+			 * value column. It used to be a blank cell, which was right while
+			 * the corner was unnamed and wrong the moment a page named it - and
+			 * it put the corner's word in the same list as the value columns,
+			 * shifting every field one to the right.
+			 */
+			const Header = [Field(Corner), ...Columns];
 
 			const Lines = Matched.slice(0, Shown).map((Row) =>
 				[
@@ -468,7 +622,7 @@ const MatrixControl = ({
 				Text: [Header.join("	"), ...Lines].join("\n"),
 				Meta: `${Pad(Shown)} ROWS`,
 			};
-		}, [Facets, Head, Matched, Shown]),
+		}, [Corner, Facets, Head, Matched, Shown]),
 	);
 
 	// A standing receipt describes a payload that no longer exists once the
@@ -482,6 +636,20 @@ const MatrixControl = ({
 
 	/** The note line: one state at a time, in the order a reader needs them. */
 	const Note = (() => {
+		/*
+		 * A body being read is not a body with nothing in it. The two printed
+		 * the same `◎ NO ROW` before the roles were read, which told a reader
+		 * waiting for values that there were none - the opposite of what the
+		 * three skeleton rows beneath the bar are saying.
+		 */
+		if (Scanned && TableState === "loading")
+			return {
+				Kind: "loading",
+				Mark: MatrixCopy.LoadingMark,
+				Line: MatrixCopy.LoadingLine,
+				Next: "",
+			};
+
 		if (Scanned ? Rows.length === 0 : Total === 0)
 			return {
 				Kind: "empty",
@@ -494,6 +662,29 @@ const MatrixControl = ({
 		// the same sentence is never printed twice in one band.
 		if (Rows.length > 0 && Matched.length === 0)
 			return { Kind: "void", Mark: "", Line: "", Next: "" };
+
+		/*
+		 * A NARROWED register describes a slice, and it has to say so.
+		 *
+		 * `FILTER / 02 OF 02` is true of the rows on screen and false about the
+		 * matrix: eight rows exist and six are behind the filter. The filter
+		 * field carries the reader's words, so the scope is legible - but the
+		 * register alone would read as the size of the set, and the bar's whole
+		 * job is to state a count honestly. Paper goes further and prints the
+		 * full register (`Print/_Table.scss`), because a sheet has no filter
+		 * field at all.
+		 */
+		if (Narrowed && Matched.length > 0)
+			return {
+				Kind: "narrowed",
+				Mark: MatrixCopy.NarrowedMark,
+				Line:
+					`${Pad(Shown)} OF ${Pad(Rows.length)} ROWS SHOWN` +
+					(Shown < Matched.length
+						? `${Quad}${Pad(Matched.length - Shown)} MATCHING BEYOND THIS PAGE`
+						: ""),
+				Next: "",
+			};
 
 		if (Shown < Matched.length)
 			return {
@@ -638,6 +829,34 @@ const MatrixControl = ({
 					/>
 				</div>
 			</div>
+
+			{/*
+				THE REGISTER PAPER PRINTS.
+
+				On screen the register counts the slice and the note says how the
+				slice was made - the filter field is on the bar, so the reader can
+				see both. Paper drops the tools, so a `06 OF 08` from a paged
+				screen would be the only figure on the sheet and would read as the
+				register of the matrix. It is not: eight rows exist. So the
+				printout prints every real row (`Print/_Table.scss` releases
+				`hidden`) and this line counts them. It is hidden on screen,
+				where it would be a second register beside the first.
+			*/}
+			<p className="MatrixControl__Print">
+				<span className="MatrixControl__Mark" aria-hidden="true">
+					#
+				</span>
+				<span className="MatrixControl__Name">
+					{MatrixCopy.Register}
+				</span>
+				<span className="MatrixControl__Rule" aria-hidden="true">
+					/
+				</span>
+				<span className="MatrixControl__Count">
+					{Pad(Scanned ? Rows.length : Total)}
+				</span>
+				<span className="MatrixControl__RegisterEnd">{Name}</span>
+			</p>
 
 			{Note.Kind !== "none" ? (
 				<p className="MatrixControl__Note" data-kind={Note.Kind}>

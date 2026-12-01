@@ -40,6 +40,61 @@ const Cap = 60;
 /** One sort at a time: two concurrent transitions would fight over the names. */
 let Running = false;
 
+/**
+ * Which transition owns the names right now.
+ *
+ * A finished promise can settle after the control has already applied a newer
+ * state directly (the control falls back to one frame when this module refuses),
+ * and the older callback must not then clear names it no longer owns. Every
+ * transition takes a number, and only the owner retires them.
+ */
+let Owner = 0;
+
+/**
+ * Whether a body row is one of the three absences rather than a row.
+ *
+ * `RecordMatrix` declares every row's role as `data-role` and the control
+ * declares the void row it composes the same way, so this reads the contract
+ * the table publishes instead of guessing from a class name - a class is a
+ * styling decision, and a row styled like a fact is not one. The class test
+ * stays for markup printed before the attribute existed.
+ */
+const NotARow = (Row: HTMLElement): boolean => {
+	const Declared = Row.getAttribute("data-role");
+
+	if (Declared)
+		return (
+			Declared === "void" ||
+			Declared === "loading" ||
+			Declared === "empty"
+		);
+
+	return (
+		Row.classList.contains("MatrixControl__Void") ||
+		Row.classList.contains("record-matrix__row--skeleton") ||
+		Row.classList.contains("record-matrix__row--empty")
+	);
+};
+
+/**
+ * The rows a sort may name.
+ *
+ * `tbody tr` includes the shapes that are not facts: the skeleton a loading
+ * matrix prints, the one row an empty matrix prints, and the void row the
+ * control composes when a filter matches nothing. Naming those would animate
+ * placeholders, and counting them against the cap would let a page of sixty
+ * real rows pass as sixty-four. The cap is about the reader's rows, so the
+ * test counts the same rows the reader is looking at - a total and a section
+ * row are still rows of the table and keep their place.
+ */
+const Eligible = (Shell: HTMLElement): HTMLElement[] =>
+	[...Shell.querySelectorAll("tbody tr")].filter(
+		(Row): Row is HTMLElement =>
+			Row instanceof HTMLElement &&
+			!Row.hidden &&
+			!NotARow(Row),
+	);
+
 /** Tables that have already had their mount pass, so it is never animated. */
 const Seen = new WeakSet<HTMLElement>();
 
@@ -108,33 +163,56 @@ export const Sort = (
 
 	if (typeof Document.startViewTransition !== "function") return false;
 
-	const Rows = [...Shell.querySelectorAll("tbody tr")].slice(
-		0,
+	const Rows = Eligible(Shell);
 
-		Cap,
-	) as HTMLElement[];
+	/*
+	 * The cap is a REFUSAL, not a slice. Taking the first sixty rows and naming
+	 * them animated half of a long table while the other half jumped - which is
+	 * worse than no animation, because it draws the eye to a boundary that means
+	 * nothing. Past the cap the table still changes; it changes in one frame.
+	 */
+	if (Rows.length > Cap) return false;
 
 	const Named: HTMLElement[] = [];
 
 	Rows.forEach((Row, Position) => {
-		/* A hidden row has no box, so naming it would create a group with nothing
-		   in it. The rows that are visible now are the ones that can travel. */
-		if (Row.hidden) return;
-
 		Row.style.viewTransitionName = `LandRow${Position}`;
 
 		Named.push(Row);
 	});
 
+	const Mine = (Owner += 1);
+
 	Running = true;
 
 	document.documentElement.dataset["sort"] = "running";
 
-	const Transition = Document.startViewTransition(() => {
-		Mutate();
-	});
+	let Transition: ReturnType<NonNullable<TransitionDocument["startViewTransition"]>>;
+
+	/*
+	 * `startViewTransition` is a young API and the call itself can throw (a
+	 * document without a view transition, a browser that ships the method and
+	 * refuses the call). If it does, the names are already written - so they are
+	 * retired here and the caller applies the mutation itself, in one frame.
+	 */
+	try {
+		Transition = Document.startViewTransition(() => {
+			Mutate();
+		});
+	} catch {
+		Running = false;
+
+		if (Owner === Mine) delete document.documentElement.dataset["sort"];
+
+		for (const Row of Named) Row.style.viewTransitionName = "";
+
+		return false;
+	}
 
 	const Done = (): void => {
+		/* A newer transition owns the names now; this one retires nothing. */
+		if (Owner !== Mine) return;
+
 		Running = false;
 
 		delete document.documentElement.dataset["sort"];

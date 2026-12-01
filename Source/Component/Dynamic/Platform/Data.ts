@@ -12,7 +12,7 @@
  * signature exactly when that file is signed.
  *
  * The three column inks are the ones the Download page's own availability
- * matrix uses (`Source/Component/Dynamic/Download/Data.ts`), so the two
+ * matrix uses (`Source/Component/Download/Data.ts`), so the two
  * surfaces read as one statement rather than two opinions.
  */
 import type { MatrixColumn } from "../../Record/Type.js";

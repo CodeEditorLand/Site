@@ -79,8 +79,10 @@ export interface FieldProps {
 	/** The control's id. The label points at it and the sentences hang off it. */
 	Id: string;
 
-	/** The field's name, as printed. Never shortened, never re-cased. */
-	Label: string;
+	/** The field's name, as printed. Never shortened, never re-cased. Absent, no
+	 * label is printed - a control with no name in the caller's data is not
+	 * given a blank one here; its accessible name comes from the caller. */
+	Label?: string | undefined;
 
 	/** The format, before the reader gets it wrong. */
 	Hint?: string | undefined;
@@ -304,8 +306,13 @@ export const Field = ({
 	/* The name. A `<label for>` is the association the platform has always had:
 	   it focuses the control on a click and it names it to a screen reader, and
 	   neither of those needs a second attribute. A set's name is the `FieldSet`'s
-	   legend, because a label pointing at a `<div>` is not a name at all. */
-	const Name = (
+	   legend, because a label pointing at a `<div>` is not a name at all.
+
+	   A field with no `Label` prints no label element. An empty `<label>` is a
+	   name that says nothing and still takes the head's row; a control whose
+	   caller supplies its own accessible name (an adapter preserving an older
+	   schema) keeps the head for its counter and its meta, not for a blank. */
+	const Name = Label ? (
 		<label className="Field__Label" htmlFor={Id}>
 			{Label}
 			{Required ? (
@@ -315,7 +322,7 @@ export const Field = ({
 				</span>
 			) : null}
 		</label>
-	);
+	) : null;
 
 	return (
 		<div
@@ -328,8 +335,9 @@ export const Field = ({
 			)}
 			data-state={Declared}
 		>
-			<div className="Field__Head">
-				{Name}
+			{Name || IsReadOnly || Meta || Limit !== undefined || HeadAction ? (
+				<div className="Field__Head">
+					{Name}
 
 				{IsReadOnly || Meta || Limit !== undefined ? (
 					<p className="Field__Meta">
@@ -353,7 +361,8 @@ export const Field = ({
 				{HeadAction ? (
 					<Slot className="Field__HeadAction">{HeadAction}</Slot>
 				) : null}
-			</div>
+				</div>
+			) : null}
 
 			<div className="Field__Row">
 				<div className="Field__Control">
