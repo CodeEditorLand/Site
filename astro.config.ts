@@ -175,6 +175,26 @@ export default (await import("astro/config")).defineConfig({
 						HTML: {
 							"html-minifier-terser": {
 								minifyCSS: false,
+
+								/*
+								 * Whitespace is React's, not the minifier's.
+								 *
+								 * `collapseWhitespace` rewrites text nodes in
+								 * the SSR output: `<span>/</span> <span>FEATURES</span>`
+								 * comes out as one `/FEATURES` node, and the
+								 * island then hydrates against a tree that no
+								 * longer matches the vdom React rendered on the
+								 * server. React 19 reports that as error #418
+								 * ("the server rendered text didn't match the
+								 * client") and regenerates the subtree on the
+								 * client - on every page that carries an island,
+								 * which is all of them.
+								 *
+								 * Measured: with this off, a production build of
+								 * `/` and `/Download/` logs zero console errors;
+								 * with it on, both log #418.
+								 */
+								collapseWhitespace: false,
 							},
 						},
 
