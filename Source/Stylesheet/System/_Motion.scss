@@ -66,17 +66,19 @@
 // frame is the corner marks (C19), which own it in their own partial.
 //
 // ── FIRST PAINT ───────────────────────────────────────────────────────────
-// The file's three `@keyframes` - the interrupt's, the reveal's and the
-// margin's conversion - cannot fire at first paint. The interrupt is bound to
-// `[aria-invalid="true"]:not(:focus)`, an attribute no control carries when the
-// document is parsed; the reveal to `details[open] > :not(summary)`, where no
-// `<details>` on the site carries `open` in its markup; and the conversion to a
-// container query the page has to enter before its rule exists at all. Every
-// other rule is a `transition`, and a transition cannot fire at first paint
-// either - the element is created with the computed value it will keep, so
-// there is no change for an interval to run between. "Motion must not decorate
-// static content" and "do not animate anything on page load" are the same rule,
-// and both are satisfied by there being no entrance animation to skip.
+// Two of the file's three `@keyframes` cannot fire at first paint: the
+// interrupt is bound to `[aria-invalid="true"]:not(:focus)`, an attribute no
+// control carries when the document is parsed, and the margin's conversion to a
+// container query the page has to enter before its rule exists at all. The
+// reveal is the one that can, because `details[open] > :not(summary)` matches a
+// disclosure that carries `open` at parse time - and on a page that is the doc
+// rail's folded head, which stands the reveal down (`Fold--still`), so a page's
+// content never animates on load. Every other rule is a `transition`, and a
+// transition cannot fire at first paint either - the element is created with the
+// computed value it will keep, so there is no change for an interval to run
+// between. "Motion must not decorate static content" and "do not animate
+// anything on page load" are the same rule, and both are satisfied by there
+// being no entrance animation to skip.
 //
 // ── REDUCED MOTION ────────────────────────────────────────────────────────
 // First-class, in two layers. Every mixin in `System/_Mixin.scss` carries both
@@ -491,10 +493,10 @@ jelly-icon-button[data-copy][label="Copied"] {
    OWN opacity (1), and if it never runs at all the body is simply there. The
    interval is a courtesy; the body is the design.
 
-   It cannot fire at first paint either, which is the other half of the law: no
-   `<details>` on the site carries `open` in its markup (the Download matrix
-   prints open, and print is not a paint), so the selector cannot match until a
-   reader opens one. */
+   On a page it cannot fire at first paint either, which is the other half of
+   the law: the doc rail's folded head is the one disclosure that carries `open`
+   in its markup, and it stands the reveal down (`Fold--still`), so the selector
+   only matches a disclosure a reader opened. */
 
 @keyframes reveal-in {
 	from {

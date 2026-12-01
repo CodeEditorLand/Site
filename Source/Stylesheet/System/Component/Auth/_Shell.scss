@@ -237,11 +237,12 @@
 	border-top-color: var(--Accent);
 }
 
-.auth-shell__actions {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-reading);
-}
+// The failure's two ways out are a group of two, and how a group is arranged is
+// `.ActionRail`'s (`UI/_Action.scss`): `layout="stack"` is the column this
+// partial wrote, and `space="none"` is the absence of an interval above it,
+// because the report already spaces its own children. `.auth-shell__alternate`
+// keeps its `align-self: flex-start` - that is the link's own reading in a
+// stretched group, not the group's arrangement.
 
 /* "Or" between the credential form and the provider buttons: one hairline
    drawn by the two pseudo-elements, with the label sitting in the gap. */

@@ -10,6 +10,7 @@ import SurfaceAbsent from "../Component/Surface/SurfaceAbsent.astro";
 import SurfaceBadge from "../Component/Surface/SurfaceBadge.astro";
 import SurfaceHead from "../Component/Surface/SurfaceHead.astro";
 import SurfaceRegion from "../Component/Surface/SurfaceRegion.astro";
+import ActionRail from "../Component/UI/ActionRail.astro";
 import { RichText } from "../Component/UI/RichText";
 import { Row } from "../Component/Surface/State";
 import { DashboardPage } from "../Content/Surface/Dashboard.js";
@@ -243,13 +244,13 @@ const MatrixRows = [
 					<p class="surface-region__standfirst">
 						{Page.downloads.line}
 					</p>
-					<div class="surface__actions">
+					<ActionRail align="stretch">
 						<a class="surface__action" href={Page.downloads.href}>
 							{Page.downloads.label}
 							{"\u2001"}
 							<span aria-hidden="true">→</span>
 						</a>
-					</div>
+					</ActionRail>
 				</div>
 			</SurfaceRegion>
 
@@ -469,7 +470,7 @@ const MatrixRows = [
 							}}
 						/>
 
-						<div class="surface__actions">
+						<ActionRail align="stretch">
 							<a
 								class="surface__action"
 								href={Page.editor.connect.href}
@@ -481,7 +482,7 @@ const MatrixRows = [
 							<span class="surface-editor__note">
 								{Page.editor.note}
 							</span>
-						</div>
+						</ActionRail>
 					</div>
 				)}
 			</SurfaceRegion>

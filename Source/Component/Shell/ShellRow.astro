@@ -1,0 +1,107 @@
+---
+/**
+ * ShellRow - the capacity row's typed face: the count a set is composed for and
+ * the floor one of its artifacts needs, in two words instead of two custom
+ * properties.
+ *
+ * ─── WHAT IT IS ───────────────────────────────────────────────────────────
+ * `Layout/_Shell.scss` owns the arithmetic. A row is a wrapping flex line whose
+ * items cannot shrink below
+ *
+ *     min(100%, max(--row-floor, (100% - (n - 1) * gap) / n))
+ *
+ * where `--row-tracks` is the authored ceiling and `--row-floor` is the width
+ * ONE artifact needs. The arithmetic is the query - it reads the row's own
+ * inline size, which is the box that has to hold the content - so no breakpoint
+ * decides a count and no card is ever squeezed under its own measure. This file
+ * adds nothing to that. It renders `.PageShell__row`, the class the pages
+ * already wrote, and publishes the two authored numbers as attributes; the
+ * presets those attributes name are declared beside the arithmetic
+ * (`_Shell.scss`, THE NAMED FLOORS), where a measurement belongs.
+ *
+ * ─── WHY A WRAPPER AT ALL ─────────────────────────────────────────────────
+ * Every page that composed a row was writing the same two properties inline -
+ * `style="--row-tracks:5;--row-floor:11rem"` - which is a number no stylesheet
+ * owns, invisible to the register that counts consumers, and impossible to
+ * change for every row at once. The wrapper is not a second layout object: a
+ * hand-written `.PageShell__row` keeps working and keeps its defaults, which is
+ * why the class and every fallback in the arithmetic are untouched.
+ *
+ * ─── THE CEILING IS NOT A COUNT ───────────────────────────────────────────
+ * `tracks` is how many artifacts the row is COMPOSED for, never how many it
+ * prints: three tracks print while three shares clear the floor, two while two
+ * do, one when none does. A short last line grows to fill its own line
+ * (`flex-grow`), so a set of five in a row composed for three prints 3 + 2 with
+ * the pair at half each, and a set of one takes the row's readable capacity.
+ *
+ * Zero is not a row: an empty set prints the block's own absence - the sentence
+ * saying what would be here - above this element, because a row with no cells is
+ * a layout that has failed quietly. `BlogIndex` and `FeatureBand` both do that,
+ * and the row never invents a cell to fill itself.
+ *
+ * ─── THE GAP IS NOT HERE ──────────────────────────────────────────────────
+ * `--row-gap` stays the space layer's step, set by the row's own stylesheet
+ * where the row needs it: the feature matrix seams at two tracks and takes the
+ * reading step at one, the contact sale rules its one-track form at 0. Both vary
+ * by the count the row PRINTS, which no authored word can say - so the gap is
+ * not a knob this component offers.
+ *
+ * ─── THE ELEMENT IS THE CALLER'S ──────────────────────────────────────────
+ * `as` renders the row as the element the content already is. The blog index's
+ * row is a `<ul>` of `<li>` cards: turning it into a `<div>` to get a layout
+ * would trade the list's semantics for a class. `div`, `ul` and `ol` are the
+ * three the site composes with, because a row is a set and a set is one of them.
+ *
+ * ─── A CARD'S INTERIOR IS A DIFFERENT MEASURE ─────────────────────────────
+ * This measures the PAGE's track. A card that recomposes its own interior
+ * queries its own container (`@container`), and label/value rows that must align
+ * across cards use grid or subgrid on a genuine shared track - never equal
+ * heights imposed from here, and never `display: contents`.
+ *
+ * No script and no hydration: a row is structure.
+ */
+interface Props {
+	/**
+	 * How many artifacts the row is composed for - the ceiling, not the count.
+	 * The row prints the most tracks its own width can hold a floor for, up to
+	 * this. Two is the arithmetic's own default and stays the default here.
+	 */
+	tracks?: 1 | 2 | 3 | 4 | 5 | 6;
+
+	/**
+	 * Which artifact the row holds, and therefore the width ONE of them needs.
+	 * The names are the three artifacts a page composes a row of, and each is a
+	 * measurement in `_Shell.scss` (THE NAMED FLOORS) rather than a size:
+	 *
+	 *   word    a route and one word - the status board's five surfaces
+	 *   record  one record - a card's inset plus its widest unbreakable string
+	 *   card    a blog card - a 32ch title at the heading tier plus its inset
+	 *
+	 * A row whose floor decides its own container query keeps that floor in its
+	 * own stylesheet: the feature matrix's 23rem and the contact sale's 30rem are
+	 * read by `feature-band` and `sale`, not by the page's row.
+	 */
+	floor?: "word" | "record" | "card";
+
+	/** The element the content already is: a division, or the list it is. */
+	as?: "div" | "ul" | "ol";
+
+	/** Extra classes from the caller - the row's own stylesheet, in practice. */
+	class?: string;
+}
+
+const {
+	tracks = 2,
+	floor = "record",
+	as: Tag = "div",
+	class: ClassName,
+} = Astro.props;
+---
+
+<Tag
+	class:list={["PageShell__row", ClassName]}
+	data-tracks={tracks}
+	data-floor={floor}
+>
+	<slot />
+</Tag>

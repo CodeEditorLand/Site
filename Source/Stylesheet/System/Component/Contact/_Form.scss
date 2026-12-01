@@ -24,8 +24,8 @@
 //   .contact-form__options          a checkbox group
 //   .contact-form__option           one option in that group
 //   .contact-form__checkbox         the checkbox itself
-//   .contact-form__actions          the three ways to send
-//   .contact-form__actions-label    the question above them
+//   .contact-form__actions          the three ways to send (an `ActionRail`)
+//   .contact-form__actions-label    the question above them (the rail's `label`)
 //   .contact-form__action           one way to send (structure only)
 //   .contact-form__action--plain   a way to send with no emphasis tier
 //   .contact-form__action--destructive  the same, in --Destruct ink
@@ -282,18 +282,12 @@
 }
 
 // ─── The three ways to send ───────────────────────────────────────────────
-
-.contact-form__actions {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-reading);
-}
-
-.contact-form__actions-label {
-	@include mono-meta;
-	@include track(var(--track-row));
-	margin: 0;
-}
+//
+// The column, the reading gap and the question above the three choices are
+// `.ActionRail`'s now (`UI/_Action.scss`, `layout="stack"` with its `label`).
+// What stays here is each CHOICE's own anatomy - the expressive tier, the plain
+// hairline, the icon, the title and the note - because that is the control, not
+// the arrangement of three controls.
 
 // A target is as wide as the form, and carries its own padding. This rule is
 // structure only - display, padding, type, cursor - and deliberately declares no

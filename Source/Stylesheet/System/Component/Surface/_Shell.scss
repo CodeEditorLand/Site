@@ -23,7 +23,7 @@
 //   .surface__stack        a dense stack of records at --space-tight
 //   .surface__prose        a paragraph inside a band body
 //   .surface__panel        an island's frame inside a band body
-//   .surface__actions      the action row inside a band body
+//   .surface__actions      the action row inside a band body (an `ActionRail`)
 //   .surface__action       the GHOST register: ink label, one `--Divider` rule,
 //                          no fill - the register of a browse action
 //   .surface-button        the INK register: ink fill, creme label - one per
@@ -246,12 +246,10 @@
 	margin-block-start: var(--space-group);
 }
 
-.surface__actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-reading);
-	margin-block-start: var(--space-group);
-}
+// The band's action row is `.ActionRail`'s (`UI/_Action.scss`) now: the wrap,
+// the reading gap and the group interval above were written here until the rail
+// owned them. The two REGISTERS below - `.surface__action` and `.surface-button`
+// - stay, because a register is the control's ink, not the row's arrangement.
 
 /* ─── THE TWO REGISTERS OF A SURFACE ACTION ──────────────────────────────── */
 // A band can ask the reader for two different things, and the difference is

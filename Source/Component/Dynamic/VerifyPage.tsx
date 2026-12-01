@@ -10,6 +10,8 @@ import { LoadNamespace } from "../../Library/I18n/Client";
 
 import { AuthReport } from "../Auth/Report";
 
+import { ActionRail } from "../UI/ActionRail";
+
 import { DynamicButton } from "./DynamicButton";
 
 import { DynamicEmailVerification } from "./DynamicEmailVerification";
@@ -171,7 +173,7 @@ const VerifyPage = ({
 					Glyph="alert"
 					Role="alert"
 				>
-					<div className="auth-shell__actions">
+					<ActionRail layout="stack" space="none">
 						<DynamicButton
 							Content={{
 								Text: "Send New Verification Email",
@@ -188,7 +190,7 @@ const VerifyPage = ({
 						>
 							{"Sign In"}
 						</a>
-					</div>
+					</ActionRail>
 				</AuthReport>
 			)}
 		</>

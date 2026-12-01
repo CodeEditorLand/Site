@@ -90,6 +90,14 @@ $ShellStickyTop: calc(var(--HeaderHeight) + var(--space-tight));
 // is continuous as the window narrows.
 .PageShell[data-layout="reading"] {
 	max-inline-size: var(--ContainerReading);
+
+	// The reading grid's two shapes, as values rather than as four repeated
+	// templates: `--ShellPaper` is the track the document is read in, and
+	// `--ShellDesk` is what absorbs the rest. Every combination of slots below
+	// reads them, so the full arm (see THE FULL ARM) re-states two values
+	// instead of four grid templates.
+	--ShellPaper: minmax(0, var(--Measure));
+	--ShellDesk: minmax(var(--Desk), 1fr);
 }
 
 // A shell inside a surface that owns a narrower opening container (the contact
@@ -103,9 +111,9 @@ $ShellStickyTop: calc(var(--HeaderHeight) + var(--space-tight));
 // Four parts, three tiers, two kinds of sentence:
 //
 //   record   # LAYOUT / WORKSPACE     sub tier, ink                the title
-//   facts    GIVES: …   FOR: …        meta, mute key / ink value   the claim
+//   facts    GIVES: ...   FOR: ...        meta, mute key / ink value   the claim
 //   stamp    # WORKSPACE_05           meta, tracked, mute          the mark
-//   gloss    ↳ …                      body tier, mute              the hand-in
+//   gloss    ↳ ...                      body tier, mute              the hand-in
 //
 // Row 1 is what a reader scans; row 2 is what the page hands in. They are two
 // kinds of sentence - a record line and its explanation - and they are printed
@@ -368,7 +376,7 @@ $DeclarationWordEdge: 1.17rem;
 	// `flex: 1 1 0` makes every clause the same width whatever it says - they are
 	// parallel, so they are equal - and a gloss of one clause (the one-artifact
 	// pages print exactly one) takes the whole line up to its own measure instead
-	// of leaving two empty tracks behind it. A `repeat(3, …)` grid cannot do
+	// of leaving two empty tracks behind it. A `repeat(3, ...)` grid cannot do
 	// that without counting the clauses in a `:has()` chain.
 	//
 	// `--space-group` between the columns, not `--space-tight`: the gap is what
@@ -489,6 +497,14 @@ $DeclarationWordEdge: 1.17rem;
 // rounds up to 18. A narrower track overflows instead of wrapping. A row whose
 // artifacts need more declares it: the contact sale's six features need 45ch of
 // text, so its row sets `--row-floor: 30rem` (`Component/Contact/_Sale.scss`).
+//
+// The floors a page composes a row of are values, because the fallback here and
+// the preset table below (THE NAMED FLOORS) must be the same number: a row that
+// says `floor="record"` and a hand-written row that says nothing are one
+// measurement, and it is written once.
+$RowFloorWord: 11rem;
+$RowFloorRecord: 18rem;
+$RowFloorCard: 24rem;
 
 .PageShell__row {
 	display: flex;
@@ -514,7 +530,7 @@ $DeclarationWordEdge: 1.17rem;
 	min-inline-size: min(
 		100%,
 		max(
-			var(--row-floor, 18rem),
+			var(--row-floor, #{$RowFloorRecord}),
 			calc(
 				(
 						100% - (var(--row-tracks, 2) - 1) *
@@ -524,6 +540,60 @@ $DeclarationWordEdge: 1.17rem;
 			)
 		)
 	);
+}
+
+// ─── THE NAMED FLOORS ─────────────────────────────────────────────────────
+// `ShellRow` (`Component/Shell/ShellRow.astro`) publishes the row's two authored
+// numbers as attributes - `data-tracks` (the ceiling) and `data-floor` (which
+// artifact the row holds) - so a page hands in two words instead of two custom
+// properties. These rules are the table those words read. The numbers stay here,
+// beside the arithmetic they feed, because a floor is a measurement and a
+// measurement is worth nothing away from its reason.
+//
+// The table is short on purpose. A floor is per row and MEASURED, never chosen,
+// so a fourth preset would be a fourth measurement rather than a fourth size:
+//
+//   word    11rem  a route and one word - the status board's five surfaces.
+//                  Five of them are what that row has to hold: 5 x 11rem plus
+//                  four group gaps is 63rem of row.
+//   record  18rem  one record - the fallback above: 3rem of card inset plus the
+//                  14.4rem the widest unbreakable string in this language needs.
+//   card    24rem  a blog card - a 32ch title at the heading tier plus its
+//                  inset, measured in `Component/Blog/_Listing.scss`.
+//
+// Two rows keep their floor out of this table because their floor decides their
+// own container query rather than the page's row: the feature matrix's 23rem is
+// `$feature-floor` in `Component/Home/_Feature.scss`, and the contact sale's
+// 30rem is the row rule in `Component/Contact/_Sale.scss`. A number a container
+// query is computed from cannot be a word a page picks.
+//
+// `--row-gap` is deliberately absent: it is the space layer's step, and two real
+// rows vary it by the count they print - the feature matrix seams at two tracks
+// and takes the reading step at one, the sale rules its one-track form at 0.
+//
+// A row that already states `--row-tracks` in its own stylesheet keeps that
+// declaration, and this is not an oversight: the feature matrix publishes its
+// ceiling inline because its band rule also falls back to `3`, and a band rule
+// out-ranks an attribute selector - so dropping the inline number there would
+// pin every set to three. The wrapper is the page's face, never a takeover of a
+// component's own geometry.
+
+@each $Track in 1, 2, 3, 4, 5, 6 {
+	.PageShell__row[data-tracks="#{$Track}"] {
+		--row-tracks: #{$Track};
+	}
+}
+
+.PageShell__row[data-floor="word"] {
+	--row-floor: #{$RowFloorWord};
+}
+
+.PageShell__row[data-floor="record"] {
+	--row-floor: #{$RowFloorRecord};
+}
+
+.PageShell__row[data-floor="card"] {
+	--row-floor: #{$RowFloorCard};
 }
 
 // ─── AN INSTRUMENT AT ITS OWN MEASURE ─────────────────────────────────────
@@ -700,8 +770,8 @@ $DeclarationWordEdge: 1.17rem;
 	.PageShell[data-layout="reading"] .PageShell__grid {
 		display: grid;
 		grid-template-columns:
-			minmax(0, 13rem) minmax(var(--Desk), 1fr) minmax(0, var(--Measure))
-			minmax(var(--Desk), 1fr) minmax(0, 16rem);
+			minmax(0, 13rem) var(--ShellDesk) var(--ShellPaper)
+			var(--ShellDesk) minmax(0, 16rem);
 		grid-template-areas: "rail . paper . margin";
 		column-gap: 0;
 		align-items: start;
@@ -710,16 +780,16 @@ $DeclarationWordEdge: 1.17rem;
 	.PageShell[data-layout="reading"]
 		.PageShell__grid:not(:has(.PageShell__rail)) {
 		grid-template-columns:
-			minmax(var(--Desk), 1fr) minmax(0, var(--Measure))
-			minmax(var(--Desk), 1fr) minmax(0, 16rem);
+			var(--ShellDesk) var(--ShellPaper) var(--ShellDesk)
+			minmax(0, 16rem);
 		grid-template-areas: ". paper . margin";
 	}
 
 	.PageShell[data-layout="reading"]
 		.PageShell__grid:not(:has(.PageShell__margin)) {
 		grid-template-columns:
-			minmax(0, 13rem) minmax(var(--Desk), 1fr) minmax(0, var(--Measure))
-			minmax(var(--Desk), 1fr);
+			minmax(0, 13rem) var(--ShellDesk) var(--ShellPaper)
+			var(--ShellDesk);
 		grid-template-areas: "rail . paper .";
 	}
 
@@ -728,8 +798,9 @@ $DeclarationWordEdge: 1.17rem;
 			:has(.PageShell__margin)
 		) {
 		grid-template-columns:
-			minmax(var(--Desk), 1fr) minmax(0, var(--Measure))
-			minmax(var(--Desk), 1fr);
+			var(--ShellDesk)
+			var(--ShellPaper)
+			var(--ShellDesk);
 		grid-template-areas: ". paper .";
 	}
 
@@ -760,6 +831,57 @@ $DeclarationWordEdge: 1.17rem;
 
 		padding-inline-start: var(--space-reading);
 		border-inline-start: 1px solid var(--Divider);
+	}
+}
+
+// ─── THE FULL ARM ─────────────────────────────────────────────────────────
+// `measure="full"` is a reading page that also carries grids. The measure is
+// the page's prose and the track is its artifacts, and this is the one place
+// the two are separated.
+//
+// THE PAPER TAKES THE DESKS. The desks exist to centre a measure-bound paper
+// between the rails; a paper that is not measure-bound has no use for them, so
+// they fall back to their own floor and the paper takes everything between the
+// rail and the margin. The rails keep their tracks, their rules and their sticky
+// offsets - the page is still `rail | paper | margin`, it is only the paper's
+// ceiling that has moved.
+//
+// THE PROSE STAYS A DOCUMENT. Every direct child of the paper is held at
+// `--Measure` and centred in the wider track, so a page that marks nothing wide
+// prints exactly the page it printed before this arm existed: the arm is a
+// ceiling, never a stretch. `.PageShell__wide` is the page saying "this one is
+// an artifact" - a matrix that must be read across its columns, a plate, a
+// record set that wants its second column - and it takes the track.
+//
+// The arm is scoped to the containers where the paper is a track beside a rail.
+// Below 58rem the page is already the window: there is no desk to take and
+// nothing to widen.
+//
+// The two values are re-stated on the GRID, not on the shell: `.PageShell` is
+// the query container (`container: shell / inline-size`), and a container query
+// cannot style the container itself - only its descendants. The grid is the
+// descendant that reads them.
+@container shell (min-width: 58rem) {
+	.PageShell[data-layout="reading"][data-measure="full"] .PageShell__grid {
+		--ShellPaper: minmax(0, 1fr);
+		--ShellDesk: var(--Desk);
+	}
+
+	.PageShell[data-layout="reading"][data-measure="full"] .PageShell__main {
+		max-inline-size: none;
+	}
+
+	.PageShell[data-layout="reading"][data-measure="full"]
+		.PageShell__main
+		> * {
+		max-inline-size: var(--Measure);
+		margin-inline: auto;
+	}
+
+	.PageShell[data-layout="reading"][data-measure="full"]
+		.PageShell__main
+		> .PageShell__wide {
+		max-inline-size: none;
 	}
 }
 

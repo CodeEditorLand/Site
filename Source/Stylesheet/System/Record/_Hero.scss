@@ -20,7 +20,7 @@
 //                   .record-hero__blank         THE BLANK INTERVAL - aria-hidden, 15-25% of the card
 //                   .record-hero__relation      the nameplate at section weight (`LAND:`)
 //                   .record-hero__proposition   the `↳` line the interval gives weight to
-//                   .record-hero__action        the artifact's one action
+//                   .record-hero__action        the artifact's one action (an `ActionRail`)
 //                   .record-hero__gutter        the 1px hairline between the panels
 //                   .record-hero__evidence      the evidence panel
 //                   .record-hero__plate         the image filling that panel
@@ -248,13 +248,11 @@
 	margin: var(--space-group) 0 0;
 }
 
-.record-hero__action {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--space-reading) var(--space-group);
-	margin-block-start: var(--space-group);
-}
+// The artifact's one action is a group of one, and how a group of actions is
+// arranged is `.ActionRail`'s (`UI/_Action.scss`): the row, the reading/group
+// gap and the interval above this block wrote until the rail owned them. What
+// stays here is the hero's geometry - the panel, the gutter, the blank zone -
+// and nothing about how a control sits inside it.
 
 /* ─── THE HAIRLINE GUTTER ──────────────────────────────────────────────── */
 

@@ -10,32 +10,57 @@
  *
  * ─── THE ONE STATIC DISCLOSURE CONSTRUCTION ───────────────────────────────
  * The blocks that fold something open in place are different content patterns -
- * a list of sections, a release matrix, a set of records, a document's own
- * contents - and they should not become one API. What they must not do is print
- * four different summaries. So the summary, the open/closed words, the mark,
- * the additive class, the extra attributes and the native `<details>` semantics
- * live here, and a caller whose body is not a list hands that body in through
- * the `Body` slot.
+ * a list of sections, a release matrix, a set of leaves, a document's own
+ * contents - and they are not one API. What they must not do is print four
+ * different summaries. So the summary, the open/closed words, the mark, the
+ * open/default state, the additive class, the extra attributes and the native
+ * `<details>` semantics live here, and a caller whose body is not a list hands
+ * that body in through the `Body` slot.
  *
- * `Items` stays the list API: every existing page keeps passing rows and gets
- * the same markup it had. A caller with a table or a register passes `Body`,
- * `Count` and (when the record is empty) `Label`, and gets the same closed row.
- * `DocContents`' narrow register is the newest Body caller, and it keeps its own
- * rows, its own classes and its own current-location marking.
+ * `Items` stays the list API: every page that passes rows gets the same markup
+ * it had. A caller with a table or a register passes `Body`, `Count` and (when
+ * the record is empty) `Status`, and gets the same closed row. `DocContents`
+ * passes its list through `Body` in both of its registers, and
+ * `Download/PreviousReleases` passes a matrix.
  *
- * `MotionFold` is the one disclosure that keeps its own summary, and the reason
- * is stated rather than implied: its two words and its glyphs CROSSFADE
- * (`System/Motion/_Fold.scss`, `motion-resolve`), which is a motion treatment
- * the motion lab exists to show. Folding it in here would replace that treatment
- * with this summary's `display: none` swap - retiring a design capability to
- * save a summary. Its `<details>` and its leaf states are still its own; what it
- * shares with this block is the grammar, not the markup.
+ * ─── THE SUMMARY HAS THREE FORMS, AND ALL THREE ARE THIS SUMMARY ──────────
+ * The register line is the default: `# NAME / 07`, the two words and the
+ * turning mark. Three differences need the same control in a different dress,
+ * and each is a prop rather than a second `<details>`:
+ *
+ * - `Segment` prints the `/ LABEL` a fold needs between its name and its figure
+ *   (`# OPEN QUESTIONS / KEPT / 03`). It is a segment of the line, not a unit of
+ *   the count.
+ * - `Status` prints a coded state INSTEAD of the line (`RECORD: EMPTY`): a
+ *   record with no rows has no count to print, and `# RELEASES / 00` would be a
+ *   register of a set that does not exist.
+ * - `Head` prints the register's own HEAD - the label, its figure and the mark,
+ *   without the `#`, the `/` or the two words. It is the doc rail's pinned head
+ *   folded into one row: it is the head of the register underneath it, and the
+ *   words that tell a reader a page disclosure opens would be noise on a head
+ *   that is open by default. The mark still states the fold.
+ *
+ * ─── THE WORDS SWAP, OR THEY RESOLVE ─────────────────────────────────────
+ * `OPEN` / `CLOSE` are two spans in one place, one shown. `Resolve` is the
+ * motion lab's treatment of the same two words: both stay in the markup, in the
+ * same grid cell, and one fades out as the other fades in (`motion-resolve`) -
+ * a printed state giving way to another rather than a swap. It is a treatment of
+ * this summary, not a second summary, and the motion lab keeps demonstrating it
+ * through `MotionFold`.
  *
  * ─── NARROW BY DEFAULT, WIDE ON REQUEST ───────────────────────────────────
  * `display: none` from 1024px up unless `wide` (`Fold--wide`). A page with a rail
  * has the rail; a page without one keeps its fold at every width, because a table
  * of contents is the document's own index and not a phone affordance. A record
  * disclosure is never hidden by width, so a `Body` caller passes `Wide`.
+ *
+ * ─── AN OPEN FOLD DOES NOT REVEAL ────────────────────────────────────────
+ * The site's motion reveals a disclosure's body when a reader opens it. A fold
+ * that is already open at first paint (`Open`) was never closed, so it must not
+ * animate on load: it carries `Fold--still`, which stands the reveal down. The
+ * doc rail's folded head is the one such fold - open by default, because the
+ * fold exists so a reader can give the rail's scroll to the tree, not so a page
+ * can withhold its own contents.
  *
  * ─── THE EMPTY FOLD IS COMPOSED ───────────────────────────────────────────
  * `empty` is required, and it is what the body prints instead of rows: `◎ NO
@@ -50,6 +75,7 @@
  * its form. A row that cannot state one prints nothing rather than a dash: the
  * site has no dash in its grammar and an empty cell is not a zero.
  */
+import { Padded } from "../../Record/RegisterLine.js";
 
 export interface FoldItem {
 	/** The section's series number, two digits: `"01"`. */
@@ -77,9 +103,17 @@ interface Props {
 	 *
 	 * A release list hands in a matrix, not a row list, so its count cannot be
 	 * `Items.length` - and the count must be the caller's own rows, never a
-	 * literal the caller also prints somewhere else.
+	 * literal the caller also prints somewhere else. A number is zero-padded by
+	 * `RegisterLine`; a string is printed exactly as given, so a set whose
+	 * figure cannot be known prints `UNAVAILABLE` rather than a zero.
 	 */
-	Count?: number;
+	Count?: number | string;
+
+	/**
+	 * The `/` segment between the name and the figure: `# OPEN QUESTIONS / KEPT /
+	 * 03`. Absent, the line is `# NAME / 03`.
+	 */
+	Segment?: string;
 
 	/**
 	 * A coded state label printed INSTEAD of the register line: `RECORD: EMPTY`.
@@ -88,7 +122,19 @@ interface Props {
 	 * be a register of a set that does not exist. The label states the state and
 	 * the body explains it.
 	 */
-	Label?: string;
+	Status?: string;
+
+	/**
+	 * Print the register's own head: the label, its figure and the mark, without
+	 * the `#`, the `/` or the two words. The doc rail's pinned head, folded.
+	 */
+	Head?: boolean;
+
+	/**
+	 * Resolve the two words instead of swapping them: both stay in one cell and
+	 * crossfade. The motion lab's treatment of this summary, preserved as a prop.
+	 */
+	Resolve?: boolean;
 
 	/** Open on first paint. A page's contents start closed; a dossier's record may not. */
 	Open?: boolean;
@@ -122,7 +168,10 @@ const {
 	Items = [],
 	Name = "ON THIS PAGE",
 	Count,
-	Label,
+	Segment,
+	Status,
+	Head = false,
+	Resolve = false,
 	Open = false,
 	Id,
 	Wide = false,
@@ -132,47 +181,76 @@ const {
 } = Astro.props;
 
 /** The count in the grammar's two digits: the caller's figure, or the rows'. */
-const Figure = String(Count ?? Items.length).padStart(2, "0");
+const Figure =
+	typeof Count === "number" ? Padded(Count) : (Count ?? Padded(Items.length));
+
+/**
+ * The spoken statement, for the same reason `Register` prints one: the printed
+ * summary is `#`, `NAME`, `/`, `07`, and a screen reader reads the punctuation
+ * marks as characters. The printed run is `aria-hidden` and this carries the
+ * words; the native `<details>` announces the open state, so OPEN/CLOSE stay
+ * visual.
+ */
+const Spoken =
+	Status ?? [Name, Segment, Figure].filter(Boolean).join(", ");
 
 /** Whether the caller handed in a body that is not a list of sections. */
 const HasBody = Astro.slots.has("Body");
 ---
 
 <details
-	class:list={["Fold", Wide && "Fold--wide", Class]}
+	class:list={[
+		"Fold",
+		Wide && "Fold--wide",
+		Head && "Fold--head",
+		Resolve && "Fold--resolve",
+		Open && "Fold--still",
+		Class,
+	]}
 	id={Id}
 	open={Open || undefined}
 	{...Attrs}
 >
 	<summary class="Fold__Summary">
-		{/*
-			The spoken line, for the same reason `Register` prints one: the
-			printed summary is `#` `NAME` `/` `07`, and a screen reader reads
-			the two punctuation marks as characters. The printed run is
-			`aria-hidden` and this span carries the words; the native
-			`<details>` announces the open state, so OPEN/CLOSE stay visual.
-		*/}
-		<span class="register-line__spoken">
-			{Label ?? `${Name}, ${Figure}`}
-		</span>
+		<span class="register-line__spoken">{Spoken}</span>
 
 		<span class="Fold__Printed" aria-hidden="true">
 			{
-				Label ? (
-					<span class="Fold__Name">{Label}</span>
+				Status ? (
+					<span class="Fold__Name">{Status}</span>
+				) : Head ? (
+					<>
+						<span class="Fold__Name">{Name}</span>
+						<span class="Fold__Count">{Figure}</span>
+					</>
 				) : (
 					<>
 						<span class="Fold__Mark">#</span>
 						<span class="Fold__Name">{Name}</span>
+						{Segment ? (
+							<>
+								<span class="Fold__Rule">/</span>
+								<span class="Fold__Segment">{Segment}</span>
+							</>
+						) : null}
 						<span class="Fold__Rule">/</span>
 						<span class="Fold__Count">{Figure}</span>
 					</>
 				)
 			}
-			<span class="Fold__Word Fold__Word--open">OPEN</span>
-			<span class="Fold__Word Fold__Word--close">CLOSE</span>
-			<span class="Fold__Disclosure MarkFold" />
+			{Head ? null : (
+				<span class="Fold__Words">
+					<span class="Fold__Word Fold__Word--open">OPEN</span>
+					<span class="Fold__Word Fold__Word--close">CLOSE</span>
+				</span>
+			)}
 		</span>
+		{/* The mark is the summary's own child rather than part of the printed
+		    run, so the mark layer's hover travel (`Mark/_Arrow.scss`,
+		    `summary:hover > .MarkFold`) still reaches it - a fold whose glyph
+		    stopped answering the pointer would lose the one movement the
+		    treatment has. It is a glyph, not words: `aria-hidden`. */}
+		<span class="Fold__Disclosure MarkFold" aria-hidden="true" />
 	</summary>
 
 	{

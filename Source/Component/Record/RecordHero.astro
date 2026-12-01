@@ -68,6 +68,8 @@ import { Tone } from "../Surface/State.js";
 
 import Mark from "../Mark/Mark.astro";
 
+import ActionRail from "../UI/ActionRail.astro";
+
 import RecordLedger from "./RecordLedger.astro";
 
 import type { Hero } from "./Type.js";
@@ -173,13 +175,13 @@ const SEAL = "m";
 					)}
 
 					{action && (
-						<div class="record-hero__action">
+						<ActionRail>
 							<FieldRecordAction
 								label={action.label}
 								href={action.href}
 								variant={action.variant ?? "button"}
 							/>
-						</div>
+						</ActionRail>
 					)}
 				</div>
 			</FieldRecordDataCard>

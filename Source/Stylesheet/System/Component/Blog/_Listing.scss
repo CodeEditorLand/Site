@@ -222,9 +222,11 @@
 // box.
 //
 // ─── THREE IS THE CEILING; TWO IS WHAT THE MEASURE HOLDS ──────────────────
-// `--row-tracks: 3` keeps the keeper's three-across as the authored maximum
-// (`DESIGN-COMPLETE` §2.8 B3), but three tracks need 3 x 24 + 2 x 2 = 76rem of
-// row and this page's measure gives 51rem (816px). Even the widest container the
+// The authored ceiling is three - `ShellRow`'s `tracks={3}`, which the shell
+// turns into `--row-tracks` (`Layout/_Shell.scss`, THE NAMED FLOORS) - and it
+// keeps the keeper's three-across as the authored maximum (`DESIGN-COMPLETE`
+// §2.8 B3), but three tracks need 3 x 24 + 2 x 2 = 76rem of row and this page's
+// measure gives 51rem (816px). Even the widest container the
 // site owns - `--ContainerSixExtraLarge`, 72rem, 67rem of row after the gutters -
 // is 9rem short, so three never prints, and two is the widest honest grid: the
 // switch is 2 x 24 + 2 = 50rem of row (800px, a ~870px viewport), and one below
@@ -239,13 +241,13 @@
 // with a hole under its foot. A stretched box with a hole inside it is the
 // defect this ticket names; a short card that stays short is the fix.
 
+// The row's two knobs are not set here any more: `ShellRow` publishes them as
+// `data-tracks="3"` and `data-floor="card"`, and the shell turns those into
+// `--row-tracks`/`--row-floor` beside the arithmetic that reads them
+// (`Layout/_Shell.scss`, THE NAMED FLOORS) - so every row that holds a card is
+// the same measurement. What stays here is what is this list's: its reset, and
+// the lead's own floor below.
 .blog-index__grid {
-	// The authored ceiling - three across, while three can hold.
-	--row-tracks: 3;
-
-	// One card's measured floor: a 32ch title and a three-chip tag line.
-	--row-floor: 24rem;
-
 	margin: 0;
 	padding: 0;
 

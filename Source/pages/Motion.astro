@@ -421,7 +421,12 @@ const ReducedNote = {
 			</MotionSpecimen>
 		</RecordBand>
 
+		{/* The matrix reads at the track, not the measure: its `WHY` column
+		    carries a sentence per state and a cell that refuses to wrap, so at
+		    72-88ch the table is read by scrolling it sideways. `PageShell__wide`
+		    is the page telling the full shell that this band is the artifact. */}
 		<RecordBand
+			class="PageShell__wide"
 			band={{
 				...Bands.Arms,
 				id: "arms",

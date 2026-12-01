@@ -104,9 +104,24 @@
 	font-variant-numeric: tabular-nums;
 }
 
-// The open/closed word: two spans, one shown. It is a word rather than a chevron
-// because a reader who has never met a `<details>` still needs to know that the
-// line can be opened - and because the site states its states in words.
+/* The `/LABEL` between the name and the figure (`# OPEN QUESTIONS / KEPT / 03`).
+   It is a segment of the register line, in the line's own ink - not a unit of the
+   count, and not a second name. */
+.Fold__Segment {
+	color: var(--Foreground);
+}
+
+/* The open/closed word: two spans, one shown. It is a word rather than a chevron
+   because a reader who has never met a `<details>` still needs to know that the
+   line can be opened - and because the site states its states in words.
+
+   The pair sits in a wrapper so `Fold--resolve` can put both words in one grid
+   cell and crossfade them; the default treatment is a swap, and `display:
+   contents` keeps the wrapper out of the flex row for it. */
+.Fold__Words {
+	display: contents;
+}
+
 .Fold__Word {
 	margin-inline-start: auto;
 
@@ -130,6 +145,33 @@
 // gave it a 150ms transition - the site's third spelling of the same gesture.
 .Fold__Disclosure {
 	/* the fold's own alignment: at the row's end, after the word */
+}
+
+// ─── the head form ───────────────────────────────────────────────────────
+//
+// The doc rail's pinned head, folded: the label, its figure and the mark, with
+// no `#`, no `/` and no OPEN/CLOSE. It is the head of the register underneath
+// it, not a disclosure in the flow - the words that tell a reader a page
+// disclosure opens would be noise on a head that is open by default. The mark
+// still states the fold, and the native `<details>` still announces it.
+//
+// The figure is separated by U+2001, the site's quad - the separator belongs to
+// the figure (the rail's own head draws it the same way), so a wrapped label can
+// never open a line with an em quad.
+
+.Fold--head .Fold__Summary {
+	gap: 0;
+}
+
+.Fold--head .Fold__Count::before {
+	content: "\2001";
+
+	letter-spacing: 0;
+	white-space: nowrap;
+}
+
+.Fold--head .Fold__Disclosure {
+	margin-inline-start: auto;
 }
 
 // ─── the body, when it is not a list ──────────────────────────────────────

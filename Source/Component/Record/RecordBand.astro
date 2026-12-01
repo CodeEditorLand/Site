@@ -42,9 +42,17 @@ import type { Band } from "./Type.js";
 
 interface Props {
 	band: Band;
+
+	/**
+	 * Extra classes from the page. A band is the unit a page composes with, so
+	 * this is where it says something about one band rather than about the
+	 * page - a band the shell should read at the whole track
+	 * (`PageShell__wide`), or one the page inks differently.
+	 */
+	class?: string;
 }
 
-const { band } = Astro.props;
+const { band, class: ClassName } = Astro.props;
 const tone = band.tone ?? "canvas";
 
 /**
@@ -80,6 +88,7 @@ const Absence = band.empty ?? "UNAVAILABLE";
 		"record-band",
 		`record-band--${tone}`,
 		chapter,
+		ClassName,
 		band.dense && "record-band--dense",
 		Absent && "record-band--absent",
 	]}

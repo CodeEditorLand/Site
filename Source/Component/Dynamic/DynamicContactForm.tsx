@@ -17,6 +17,8 @@ import {
 
 import Auth0Provider from "../Provider/Auth0Provider.js";
 
+import { ActionRail } from "../UI/ActionRail";
+
 import { FormSummary } from "../UI/FormSummary";
 
 import { Field as FieldFrame, FieldSet } from "../UI/Field";
@@ -688,12 +690,12 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 					</div>
 				</jelly-card>
 
-				{/* Three action options */}
-				<div className="contact-form__actions">
-					<p className="contact-form__actions-label">
-						How would you like to send this?
-					</p>
-
+				{/* Three action options, arranged by the site's one rail */}
+				<ActionRail
+					layout="stack"
+					space="none"
+					label="How would you like to send this?"
+				>
 					{/* Option A - Email client. The one expressive element: this is
 					    the action the form exists for. */}
 					<a
@@ -767,7 +769,7 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 							</span>
 						</a>
 					)}
-				</div>
+				</ActionRail>
 
 				{/*
 				 * The receipt: the copy succeeded, and the reference it was

@@ -12,7 +12,7 @@
 //   .download-install__state    the platform's STATUS line
 //   .download-install__command  the run well, in the entry's right column
 //   .download-install__absence  the `↳` line a platform with no documented command prints
-//   .download-install__action   the record's one ink-filled control
+//   .download-install__action   the record's one ink-filled control (an `ActionRail`)
 //   .download-verify            the verification region's body: the record, then the check
 //   .download-verify__ledger    the six verification fields
 //   .download-verify__well      the check, as a template
@@ -138,9 +138,10 @@
 	color: var(--MuteForeground);
 }
 
-.download-install__action {
-	margin: 0;
-}
+// The record's one ink-filled control is a group of one, and how a group is
+// arranged is `.ActionRail`'s (`UI/_Action.scss`). The `<p>` that held it here
+// also carried `margin: 0` to cancel the paragraph's own interval inside this
+// region's flex column; the rail states that as `space="none"`, once.
 
 // ─── /VERIFY ──────────────────────────────────────────────────────────────
 

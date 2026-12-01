@@ -1,0 +1,55 @@
+---
+/**
+ * ActionRail - the one owner of how a group of actions is arranged.
+ *
+ * Every group of controls on the site was arranged by the surface that happened
+ * to own it: the hero had a flex row, a surface band had another, the auth shell
+ * and the contact form each had a column, and the download region had a `<p>`
+ * with `margin: 0`. Five owners, four gap values, and no place to change how a
+ * group sits without finding every one of them.
+ *
+ * This file is that place, and it is deliberately thin: it states the line, the
+ * cross axis, the interval above and the question a group may print, and it
+ * owns nothing else. It renders no anchor, no button, no submit, no href, no
+ * pending state and no authority - the controls are the caller's, and a rail
+ * that held one of its own would be a sixth owner of the thing it exists to
+ * stop duplicating.
+ *
+ * The CSS is `UI/_Action.scss` (THE RAIL), loaded with the control layer
+ * because a rail is the control layer's own arrangement. The three axes are
+ * attributes, not classes, so a caller cannot invent a fourth arrangement by
+ * passing a class name - the same reason `FieldRecordAction`'s variant is a
+ * union rather than a style.
+ *
+ * The React counterpart (`ActionRail.tsx`) publishes the same three attributes
+ * and the same class, so an island's group and a static page's group are one
+ * composition rather than two lookalikes.
+ *
+ * `className` is the published class prop, `class` the one every `.astro` host
+ * in this tree writes; both land on the element, in that order, after the
+ * block's own. Everything else - `style`, `data-*`, `id`, `aria-*` - passes
+ * through untouched.
+ */
+import type { Props } from "./ActionRail/Type.js";
+
+const {
+	layout = "row",
+	align,
+	space = "group",
+	label,
+	className,
+	class: Class,
+	...Rest
+} = Astro.props;
+---
+
+<div
+	class:list={["ActionRail", className, Class]}
+	data-layout={layout}
+	data-align={align}
+	data-space={space}
+	{...Rest}
+>
+	{label && <p class="ActionRail__label">{label}</p>}
+	<slot />
+</div>

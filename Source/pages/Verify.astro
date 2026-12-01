@@ -46,6 +46,7 @@ import RecordWell from "../Component/Record/RecordWell.astro";
 import { RegisterOf } from "../Component/Record/RegisterLine.js";
 import Trail from "../Component/Route/Trail.astro";
 import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRow from "../Component/Shell/ShellRow.astro";
 import ShellState from "../Component/Shell/ShellState.astro";
 import SurfaceHead from "../Component/Surface/SurfaceHead.astro";
 import { Row } from "../Component/Surface/State";
@@ -214,7 +215,7 @@ const MetaDescription = T("verify:pending.description", {
 			source={Audit.well.source}
 		/>
 
-		<div class="PageShell__row" slot="foot" style="--row-tracks:3">
+		<ShellRow slot="foot" tracks={3}>
 			<ShellState
 				kind="error"
 				index="FAILURE / 01"
@@ -241,6 +242,6 @@ const MetaDescription = T("verify:pending.description", {
 				next={Audit.adverse.denied.next}
 				note="SOURCE: SESSION"
 			/>
-		</div>
+		</ShellRow>
 	</PageShell>
 </Base>

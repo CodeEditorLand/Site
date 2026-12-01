@@ -52,6 +52,7 @@ import { Header } from "../../Component/Layout/Header";
 import PageShell from "../../Component/Shell/PageShell.astro";
 import ShellPanes from "../../Component/Shell/ShellPanes.astro";
 import ShellRail from "../../Component/Shell/ShellRail.astro";
+import ShellRow from "../../Component/Shell/ShellRow.astro";
 import ShellState from "../../Component/Shell/ShellState.astro";
 import { RustWorkspace } from "../../Content/Layout/Rust.js";
 import BuildDocStrip from "../../Function/Doc/BuildDocStrip";
@@ -216,7 +217,7 @@ const CrateRail = RustCrates.map((Crate, Position) => ({
 							{Surface.drawer.source}
 						</p>
 
-						<div class="PageShell__row" style="--row-tracks:2">
+						<ShellRow tracks={2}>
 							<ShellState
 								kind="partial"
 								index="GAP / 01"
@@ -241,7 +242,7 @@ const CrateRail = RustCrates.map((Crate, Position) => ({
 								next={Surface.empty.next}
 								note="SOURCE: REGISTER POLICY"
 							/>
-						</div>
+						</ShellRow>
 					</div>
 				</ShellPanes>
 

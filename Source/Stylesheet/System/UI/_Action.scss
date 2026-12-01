@@ -1,0 +1,98 @@
+@use "../Mixin" as *;
+
+// ─── THE RAIL ───────────────────────────────────────────────────────────────
+//
+// Every group of actions on the site was arranged by the surface that happened
+// to own it. The hero's action had a flex row, a surface band had another, the
+// auth shell and the contact form each had a column, and the download region
+// had a `<p>` with `margin: 0`. Five owners, four gap values, and no place to
+// change how a group of controls sits without finding every one of them.
+//
+// `.ActionRail` is that place. It states the LINE, the CROSS AXIS, the interval
+// ABOVE and the question a group may print - and nothing else. It paints no
+// surface, inks no label, declares no `:hover`, `:focus-visible`, `:active` or
+// `:disabled`, and knows no `data-slot`: those belong to the control the caller
+// put inside it (`State/_Button.scss` for a Jelly host, `State/_Control.scss`
+// for a kit button, `State/_Link.scss` for a route link). A rail that restated
+// one of them would be a second owner of a state it does not own.
+//
+// ─── THE TWO LINES ──────────────────────────────────────────────────────────
+//
+//   ROW     the default: controls side by side, wrapping when the measure runs
+//           out. The gap is the READING step on both axes, because that is the
+//           interval a group of controls keeps in this site - the hero's action
+//           wrote it, the band's action row wrote it, and the stacks below write
+//           it. `flex-wrap` is what makes the narrow reading free: the same DOM
+//           order stacks when it must, and no breakpoint is written for it.
+//
+//   STACK   one control per line at full measure, the READING step between.
+//           This is the arrangement of a group that cannot sit beside itself -
+//           a filled action and the quiet route that explains it, three ways to
+//           send one request - and its cross axis is `stretch`, because a
+//           control in a stack is as wide as the group.
+//
+// ─── THE CROSS AXIS ─────────────────────────────────────────────────────────
+//
+// `data-align` is stated by the caller because only the caller knows what it put
+// on the line. A control and the sentence that qualifies it share a top edge
+// (`start`) or a baseline (`baseline`); an ink button and a rule-underlined link
+// share a centre (`center`). `stretch` is kept for the band's action row, where
+// the rule under a label has always sat at the bottom of the line box rather
+// than under the word - it is the current reading and this file does not move
+// it. The axis moves no text and changes no type: it is one declaration.
+//
+// ─── THE INTERVAL ───────────────────────────────────────────────────────────
+//
+// The default is the GROUP step, because the rail's commonest use is the action
+// that closes a record (`RecordHero`, a surface band). `space="none"` is for a
+// caller whose container already spaces its children - a flex column at the
+// group step, a form's own rhythm - where the rail must add nothing or the
+// interval doubles. It is a word, not a number: a caller that wants a different
+// distance is a caller that has not said what it means.
+//
+// ─── THE LABEL ──────────────────────────────────────────────────────────────
+//
+// The label is the group's question (`How would you like to send this?`), and
+// it is a CHILD of the rail rather than a heading above it, so it takes the same
+// gap as the controls it asks about and cannot drift from them. It is a `p`, not
+// a heading: it names the choice in front of the reader, it does not open a
+// section. The type is the site's meta register, tracked as a row - the same
+// treatment the contact form gave it before the rail owned it.
+
+.ActionRail {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-reading);
+	margin-block-start: var(--space-group);
+}
+
+.ActionRail[data-layout="stack"] {
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--space-reading);
+}
+
+// The axis loads after the line: a stack that names an axis means it, and
+// `stretch` is the stack's own default stated once rather than repeated.
+.ActionRail[data-align="start"] {
+	align-items: flex-start;
+}
+
+.ActionRail[data-align="baseline"] {
+	align-items: baseline;
+}
+
+.ActionRail[data-align="stretch"] {
+	align-items: stretch;
+}
+
+.ActionRail[data-space="none"] {
+	margin-block-start: 0;
+}
+
+.ActionRail__label {
+	@include mono-meta;
+	@include track(var(--track-row));
+	margin: 0;
+}

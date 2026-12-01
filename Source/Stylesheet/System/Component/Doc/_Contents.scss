@@ -10,7 +10,6 @@
 //   .doc-contents__count           the list's own length, two digits
 //   .doc-contents--fold            the rail register folded into a <details open>
 //   .doc-contents--dense           the tight step: the same rows in less air
-//   .doc-contents__summary         the disclosure's trigger row
 //   .doc-contents__nav             the list's frame inside the disclosure
 //   .doc-contents__list            the rows
 //   .doc-contents__item            one row
@@ -193,39 +192,6 @@
 	}
 }
 
-.doc-contents__summary {
-	@include mono-meta;
-	@include track;
-
-	display: flex;
-	align-items: baseline;
-	justify-content: flex-start;
-	gap: 0;
-
-	padding: var(--space-tight) var(--space-reading);
-
-	cursor: pointer;
-
-	/* The platform's triangle is a second marker beside this block's own. */
-	list-style: none;
-
-	&::-webkit-details-marker {
-		display: none;
-	}
-
-	.doc-contents__label {
-		margin: 0;
-	}
-
-	/* The marker is the row's right end, whatever sits between it and the
-	   label: `auto` on the mark is what keeps the label and its count a pair
-	   instead of three items spread across the row. */
-	.doc-contents__marker {
-		margin-inline-start: auto;
-		padding-inline-start: var(--space-tight);
-	}
-}
-
 .doc-contents__nav {
 	@include hairline(top);
 
@@ -243,34 +209,64 @@
 }
 
 /* The disclosure's marker turn is gone from this file, and the reason is the
-   one construction: the narrow register is `UI/Fold`'s `<details>` now, so its
+   one construction: both registers are `UI/Fold`'s `<details>` now, so their
    glyph is the mark layer's fold (`Mark/_Arrow.scss`, one quarter turn) rather
    than this block's own `›`. The rules that used to turn it also matched every
    ROW's marker - the rows print the same class - so an open disclosure rotated
-   the position numbers too. The rail's folded register below still owns its own
-   summary and its own turn. */
+   the position numbers too. Neither register owns a summary here any more. */
 
 /* ─── THE FOLDED RAIL REGISTER ──────────────────────────────────────────── */
 
-/* The same register, one row. The head's hairline still closes it, so a folded
-   rail reads as a register that is closed rather than as a rail with no head. */
+/* The same register, one row. The frame's summary hairline still closes it, so a
+   folded rail reads as a register that is closed rather than as a rail with no
+   head. The head form (`Fold--head`) prints the label, the figure and the mark;
+   this block only gives it the rail's rhythm. */
 .doc-contents--fold {
 	display: block;
+
+	/* The frame's page-contents rhythm is for a list between bands; the rail's
+	   head is the top of a register, and the tree follows it directly. */
+	margin-block-end: 0;
 }
 
-.doc-contents--fold .doc-contents__summary {
-	padding: 0 0 var(--space-tight);
+.doc-contents--fold .Fold__Summary {
+	padding-block: 0 var(--space-tight);
+
+	/* The rail's head container closes the register with its own hairline
+	   (`.doc-layout__head`); a second one under the summary would draw the line
+	   twice. */
+	border-block-end: 0;
+
+	/* The head is a snap point too, so the register's resting position is the
+	   top of the list and not its first row. */
+	scroll-snap-align: start;
+}
+
+/* The rail head's label and figure are the register's key, not its reading: the
+   unfolded head prints them in the meta ink, and the folded one keeps that ink so
+   the two states of the same rail cannot disagree. */
+.doc-contents--fold .Fold__Name,
+.doc-contents--fold .Fold__Count {
+	color: var(--MuteForeground);
+}
+
+/* The mark keeps the gap the rail head always gave it: in a narrow rail the
+   summary's `auto` margin collapses, and the glyph would touch the figure. */
+.doc-contents--fold .Fold__Disclosure {
+	padding-inline-start: var(--space-tight);
 }
 
 /* Inside the rail the list is the rail's own column: the disclosure's reading
-   inset and its top hairline belong to the card in the flow, not here. */
-.doc-contents--fold .doc-contents__nav {
-	padding: 0;
-	border-block-start: 0;
+   inset and its top hairline belong to the card in the flow, not here. The
+   frame's body padding is the record's rhythm; the rail's head is one row and
+   the tree follows it directly. */
+.doc-contents--fold .Fold__Body {
+	padding-block: 0;
 }
 
-.doc-contents--fold[open] .doc-contents__marker {
-	transform: rotate(90deg);
+.doc-contents--fold .Fold__Body > .doc-contents__nav {
+	padding: 0;
+	border-block-start: 0;
 }
 
 /* ─── THE DENSE STEP ────────────────────────────────────────────────────── */

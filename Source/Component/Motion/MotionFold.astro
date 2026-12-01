@@ -3,20 +3,26 @@
  * MotionFold - a disclosure with content behind it, opening like a fold.
  *
  * ─── WHAT IT IS ───────────────────────────────────────────────────────────
- * A `<details>` whose summary is a register line (`# OPEN QUESTIONS / 03`), and
- * whose body is a run of leaves: `[index] [label] [meta]`, with an optional
- * `↳` note under the label. It is the general case of the site's two existing
- * disclosures - the contents `Fold` is a page's own sections, the rail's tree is
- * the documentation - and it is the one a page uses when the content is prose
- * rather than navigation.
+ * The general case of the site's disclosure: anything that was written down and
+ * is being kept closed until asked for. The summary is `UI/Fold`'s - the register
+ * line, the two words, the turning mark and the native `<details>` - and this
+ * block hands it a run of leaves: `[index] [label] [meta]`, with an optional `↳`
+ * note under the label.
  *
- * ─── WHY IT IS NOT THE CONTENTS FOLD ──────────────────────────────────────
- * `UI/Fold` prints `ON THIS PAGE` and rows that are all links; it is navigation,
- * and its body is a list of destinations. A fold of *content* has leaves that
- * may not lead anywhere (a question with no answer yet, a fact with no source),
- * leaves that are gone, and a count that can be bigger than its frame. Those are
- * different facts about a different thing, so they are a different block rather
- * than a variant that would have to hide half its props on one surface.
+ * ─── WHAT IS THIS BLOCK'S OWN, AND WHY ────────────────────────────────────
+ * The LEAVES are the part that is not a page's contents: a leaf may not lead
+ * anywhere (a question with no answer yet, a fact with no source), a leaf may be
+ * gone, and the run can be longer than its frame. Those are different facts
+ * about a different thing, so they are a different body - handed to `Fold`
+ * through the `Body` slot - rather than a second `<details>` with a second
+ * summary. `Fold`'s item API stays untouched: a page's contents still passes
+ * `Items`.
+ *
+ * The summary's two words resolve rather than swap (`Resolve`): both stay in
+ * one cell and crossfade, which is the motion lab's treatment of the same
+ * summary and the reason this block still exists as a specimen. The mark's
+ * quarter turn is the mark layer's (`Mark/_Arrow.scss`), the same one every
+ * disclosure on the site draws.
  *
  * ─── THE ADVERSE ARMS ARE PROPS, NOT A SECOND COMPONENT ───────────────────
  * `empty` is required: a fold that opens onto nothing is indistinguishable from a
@@ -36,7 +42,9 @@
  */
 import type { FoldLeaf, FoldSpec } from "./Type.js";
 
-import Mark from "../Mark/Mark.astro";
+import Fold from "../UI/Fold/Fold.astro";
+
+import { Padded } from "../Record/RegisterLine.js";
 
 interface Props extends Partial<FoldSpec> {
 	/** The register line's name. */
@@ -64,7 +72,7 @@ const {
 } = Astro.props;
 
 /** The count is the leaves' own length unless the page measured something else. */
-const Count = CountProp ?? String(Leaves.length).padStart(2, "0");
+const Count = CountProp ?? Padded(Leaves.length);
 
 const Loading = State === "loading";
 
@@ -76,119 +84,98 @@ const ClassOf = (Leaf: FoldLeaf): string =>
 	Leaf.gone ? "MotionFold__Leaf MotionFold__Leaf--gone" : "MotionFold__Leaf";
 ---
 
-<details
-	class:list={["MotionFold", Class]}
-	data-motion="fold"
-	data-state={State}
+<Fold
+	Name={Name}
+	Segment={Label}
+	Count={Loading ? "UNAVAILABLE" : Count}
+	Resolve
+	Wide
+	Empty={Empty}
+	class={["MotionFold", Class].filter(Boolean).join(" ")}
+	Attrs={{ "data-motion": "fold", "data-state": State }}
 >
-	<summary class="MotionFold__Summary">
-		<span class="MotionFold__Mark" aria-hidden="true">
-			#
-		</span>
-		<span class="MotionFold__Name">{Name}</span>
-		{Label ? (
-			<>
-				<span class="MotionFold__Rule" aria-hidden="true">
-					/
-				</span>
-				<span class="MotionFold__Count">{Label}</span>
-			</>
-		) : null}
-		<span class="MotionFold__Rule" aria-hidden="true">
-			/
-		</span>
-		<span class="MotionFold__Count">{Loading ? "UNAVAILABLE" : Count}</span>
-		<span class="MotionFold__Words" aria-hidden="true">
-			<span class="MotionFold__Word MotionFold__Word--open">OPEN</span>
-			<span class="MotionFold__Word MotionFold__Word--close">CLOSE</span>
-		</span>
-		{/* One mark, one turn: the fold's glyph is the mark layer's (`Mark/_Arrow.scss`)
-		    and the `<details open>` above turns it. Two glyphs for one gesture would
-		    be two marks for one state, and the proposition's mark doing the fold's
-		    work. */}
-		<Mark kind="fold" class="MotionFold__Glyph" />
-	</summary>
-
-	{Loading ? (
-		<ol class="MotionFold__Leaves" aria-busy="true">
-			{Keys.map((Key) => (
-				<li class="MotionFold__Leaf">
-					<span class="MotionFold__LeafIndex" aria-hidden="true">
-						:
-					</span>
-					<span class="MotionFold__Label">{Key}</span>
-					<span class="MotionFold__Meta" aria-hidden="true">
-						<span class="MotionSkeleton__Bar" style="--bar: 38%" />
-					</span>
-				</li>
-			))}
-			{Waiting ? (
-				<li class="MotionFold__Leaf">
-					<span class="MotionFold__LeafIndex" aria-hidden="true"><span class="MarkRelation"></span></span>
-					<span class="MotionFold__Label MotionFold__Note">
-						WAITING ON: {Waiting}
-					</span>
-				</li>
-			) : null}
-			{/* A loading fold with no key and no waiting line was a busy list
-			    announcing nothing: the empty arm's sentence is the one thing it
-			    could still say, and it says it inside the list so the state is
-			    still announced as busy. */}
-			{Keys.length === 0 && !Waiting ? (
-				<li class="MotionFold__Leaf">
-					<span class="MotionFold__LeafIndex" aria-hidden="true">
-						◎
-					</span>
-					<span class="MotionFold__Label MotionFold__Note">
-						{Empty}
-					</span>
-				</li>
-			) : null}
-		</ol>
-	) : Leaves.length > 0 ? (
-		<>
-			<ol
-				class:list={[
-					"MotionFold__Leaves",
-					Long && "MotionFold__Leaves--long",
-				]}
-			>
-				{Leaves.map((Leaf) => (
-					<li class={ClassOf(Leaf)}>
+	<Fragment slot="Body">
+		{Loading ? (
+			<ol class="MotionFold__Leaves" aria-busy="true">
+				{Keys.map((Key) => (
+					<li class="MotionFold__Leaf">
 						<span class="MotionFold__LeafIndex" aria-hidden="true">
-							{MarkOf(Leaf)}
+							:
 						</span>
-						<span class="MotionFold__Label">
-							{Leaf.href && !Leaf.gone ? (
-								<a class="MotionFold__Link" href={Leaf.href}>
-									{Leaf.label}
-								</a>
-							) : (
-								Leaf.label
-							)}
-							{Leaf.note ? (
-								<span class="MotionFold__Note">
-									<span class="MarkRelation" aria-hidden="true"></span>
-									{Leaf.note}
-								</span>
-							) : null}
+						<span class="MotionFold__Label">{Key}</span>
+						<span class="MotionFold__Meta" aria-hidden="true">
+							<span class="MotionSkeleton__Bar" style="--bar: 38%" />
 						</span>
-						{Leaf.meta ? (
-							<span class="MotionFold__Meta">{Leaf.meta}</span>
-						) : null}
 					</li>
 				))}
+				{Waiting ? (
+					<li class="MotionFold__Leaf">
+						<span class="MotionFold__LeafIndex" aria-hidden="true"><span class="MarkRelation"></span></span>
+						<span class="MotionFold__Label MotionFold__Note">
+							WAITING ON: {Waiting}
+						</span>
+					</li>
+				) : null}
+				{/* A loading fold with no key and no waiting line was a busy list
+				    announcing nothing: the empty arm's sentence is the one thing it
+				    could still say, and it says it inside the list so the state is
+				    still announced as busy. */}
+				{Keys.length === 0 && !Waiting ? (
+					<li class="MotionFold__Leaf">
+						<span class="MotionFold__LeafIndex" aria-hidden="true">
+							◎
+						</span>
+						<span class="MotionFold__Label MotionFold__Note">
+							{Empty}
+						</span>
+					</li>
+				) : null}
 			</ol>
-			{More ? <p class="MotionFold__EmptyLine">{More}</p> : null}
-		</>
-	) : (
-		<div class="MotionFold__Empty">
-			<p class="MotionFold__EmptyMark">
-				<b aria-hidden="true">◎</b> NO LEAF
-			</p>
-			<p class="MotionFold__EmptyLine">
-				<span class="MarkRelation" aria-hidden="true"></span>{Empty}
-			</p>
-		</div>
-	)}
-</details>
+		) : Leaves.length > 0 ? (
+			<>
+				<ol
+					class:list={[
+						"MotionFold__Leaves",
+						Long && "MotionFold__Leaves--long",
+					]}
+				>
+					{Leaves.map((Leaf) => (
+						<li class={ClassOf(Leaf)}>
+							<span class="MotionFold__LeafIndex" aria-hidden="true">
+								{MarkOf(Leaf)}
+							</span>
+							<span class="MotionFold__Label">
+								{Leaf.href && !Leaf.gone ? (
+									<a class="MotionFold__Link" href={Leaf.href}>
+										{Leaf.label}
+									</a>
+								) : (
+									Leaf.label
+								)}
+								{Leaf.note ? (
+									<span class="MotionFold__Note">
+										<span class="MarkRelation" aria-hidden="true"></span>
+										{Leaf.note}
+									</span>
+								) : null}
+							</span>
+							{Leaf.meta ? (
+								<span class="MotionFold__Meta">{Leaf.meta}</span>
+							) : null}
+						</li>
+					))}
+				</ol>
+				{More ? <p class="MotionFold__EmptyLine">{More}</p> : null}
+			</>
+		) : (
+			<div class="MotionFold__Empty">
+				<p class="MotionFold__EmptyMark">
+					<b aria-hidden="true">◎</b> NO LEAF
+				</p>
+				<p class="MotionFold__EmptyLine">
+					<span class="MarkRelation" aria-hidden="true"></span>{Empty}
+				</p>
+			</div>
+		)}
+	</Fragment>
+</Fold>

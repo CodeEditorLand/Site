@@ -56,6 +56,7 @@ import RecordWell from "../Component/Record/RecordWell.astro";
 import { RegisterOf } from "../Component/Record/RegisterLine.js";
 import Trail from "../Component/Route/Trail.astro";
 import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRow from "../Component/Shell/ShellRow.astro";
 import ShellState from "../Component/Shell/ShellState.astro";
 import SurfaceHead from "../Component/Surface/SurfaceHead.astro";
 import SurfaceLife from "../Component/Surface/SurfaceLife.astro";
@@ -218,12 +219,13 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 		    reader cannot see is not a vocabulary - and the word in force is the
 		    marked step, so the five read across as a comparison rather than as
 		    five claims. The sentence that decided each word is on the surface's
-		    own head, where the page's facts are. */}
+		    own head, where the page's facts are. The row itself is the shell's
+		    capacity line at the `word` floor (`ShellRow`): a route and one word is
+		    11rem, and five of them with their four group gaps is 63rem - which is
+		    what this page's track holds, so the five print across at every desktop
+		    width and stack when they cannot. */}
 		<RecordBand band={Bands.Surfaces}>
-			<div
-				class="PageShell__row"
-				style="--row-tracks:5;--row-floor:11rem"
-			>
+			<ShellRow tracks={5} floor="word">
 				{Surfaces.map((Surface) => (
 					<div>
 						<p class="font-mono type-meta uppercase tracking-rule text-[var(--Mark)]">
@@ -232,7 +234,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 						<SurfaceLife dense term={Surface.term} />
 					</div>
 				))}
-			</div>
+			</ShellRow>
 		</RecordBand>
 
 		<RecordBand band={Bands.Figures}>

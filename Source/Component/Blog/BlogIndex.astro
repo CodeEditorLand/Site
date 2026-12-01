@@ -27,18 +27,20 @@
  * empty archive is not zero entries of something.
  *
  * ─── THE ARCHIVE: A LEAD, THEN A CAPACITY LINE ───────────────────────────
- * Eight cards, each a whole-card link, on the shell's capacity line
- * (`.PageShell__row`). Two rules decide the row, and both are in
- * `Blog/_Listing.scss`:
+ * Eight cards, each a whole-card link, on the shell's capacity row - `ShellRow`,
+ * which renders `.PageShell__row` at `tracks={3}` and `floor="card"`. Two rules
+ * decide the row:
  *
  *   the lead   `rows[0]` - the newest by `publishedAt` - takes the full measure
  *              and the L tier. It is the first row of the sorted list, not a
  *              pinned flag: the sort is untouched, and the lead is a composition
  *              decision made on the order the sort already produced.
  *   the row    the other seven cannot be narrower than one card's measured
- *              floor (24rem), so the row prints two tracks where two fit and one
- *              where they do not. It never prints three: three would need 76rem
- *              of row and this page's measure gives 51rem.
+ *              floor (`card` - 24rem, measured in `Layout/_Shell.scss`), so the
+ *              row prints two tracks where two fit and one where they do not. It
+ *              never prints three: three would need 76rem of row and this page's
+ *              measure gives 51rem. The lead's own floor is the one rule the
+ *              list still sets (`Blog/_Listing.scss`).
  *
  * All eight keep their tags, title, summary and foot, and the seed scatter is
  * unchanged. The plate is above both, and the header keeps its `mb-24`, so the
@@ -50,6 +52,7 @@ import RecordFigure from "../Record/RecordFigure.astro";
 import Register from "../Record/Register.astro";
 import type { Register as RegisterShape } from "../Record/RegisterLine.js";
 import Trail from "../Route/Trail.astro";
+import ShellRow from "../Shell/ShellRow.astro";
 
 import type { BlogRow, BlogTrailItem } from "./Type.js";
 import { TrailOf } from "./Data.js";
@@ -208,13 +211,17 @@ const Seed = (Position: number): string =>
 		) : (
 			<section class="blog-index__archive" aria-labelledby={HeadingID}>
 				{/*
-				 * The row is the shell's capacity line: `--row-tracks` is the authored
-				 * ceiling (three) and `--row-floor` one card's measured minimum, so the
-				 * track count follows what a card can hold. The lead's cell declares its
-				 * own floor as the full measure, which is how it takes the first line
-				 * without a second layout mechanism. See `Blog/_Listing.scss`.
+				 * The row is the shell's capacity line at its typed face: `ShellRow`
+				 * publishes the ceiling (three) and the floor (`card` - one card's
+				 * measured minimum), so the track count follows what a card can hold
+				 * and no page writes a custom property to say it. The element stays a
+				 * `<ul>`: the cards are a list, and a layout is not a reason to lose
+				 * that. The lead's cell declares its own floor as the full measure,
+				 * which is how it takes the first line without a second layout
+				 * mechanism. See `Blog/_Listing.scss` and `Layout/_Shell.scss`
+				 * (THE NAMED FLOORS).
 				 */}
-				<ul class="blog-index__grid PageShell__row">
+				<ShellRow as="ul" class="blog-index__grid" tracks={3} floor="card">
 					{rows.map((Row, Position) => (
 						<li
 							class:list={[
@@ -283,7 +290,7 @@ const Seed = (Position: number): string =>
 							</a>
 						</li>
 					))}
-				</ul>
+				</ShellRow>
 			</section>
 		)}
 

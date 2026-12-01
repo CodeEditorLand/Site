@@ -31,6 +31,8 @@ import { FieldRecordStatus } from "../Brand/FieldRecordStatus.js";
 import { StampText } from "../Brand/SemanticLedger.js";
 import RecordWell from "../Record/RecordWell.astro";
 
+import ActionRail from "../UI/ActionRail.astro";
+
 import type { Well } from "../Record/Type.js";
 
 import type { PlatformTarget } from "./Type.js";
@@ -97,11 +99,11 @@ const { steps, platforms, action } = Astro.props;
 		))}
 	</div>
 
-	<p class="download-install__action">
+	<ActionRail space="none">
 		<FieldRecordAction
 			variant="button"
 			label={action.label}
 			href={action.href}
 		/>
-	</p>
+	</ActionRail>
 </div>

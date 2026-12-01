@@ -19,6 +19,8 @@
 //   Matrix     the band above a matrix: facet, match, density, copy receipt
 //   Fold       a page's own contents, closed until asked for
 //   Copy       the copy affordance and its five states
+//   Action     how a group of actions is arranged: the rail's two lines, its
+//              cross axis, its interval and the question it may print
 //   Display    the display family: nineteen primitives, their states, and the
 //              printed forms they were missing (table density and a pinned
 //              head, the tab strip's overflow, the disclosure's open grammar and
@@ -45,6 +47,10 @@
 @use "Matrix";
 @use "Fold";
 @use "Copy";
+// The rail loads after the controls it arranges and before the display family:
+// it declares only `.ActionRail` and its label, so it can reach nothing else,
+// and its rules are the frame a control's own state is painted inside.
+@use "Action";
 
 // The display family loads last: it is the largest surface in the layer and it
 // owns the reading instruments (`Table`, `Tabs`, the disclosure pair, the

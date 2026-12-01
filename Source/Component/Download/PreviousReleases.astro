@@ -20,7 +20,7 @@
  * the coded state label. The list API of Fold is untouched - a page's contents
  * still passes `Items`.
  *
- * THE STATE LABEL FOLLOWS THE ROWS. `label` is the page's coded state for a
+ * THE STATE LABEL FOLLOWS THE ROWS. `status` is the page's coded state for a
  * record with no rows (`RECORD: EMPTY`); it is printed only while the list is
  * empty. The moment the list carries a release the summary prints the register
  * instead - `# RELEASES / 03` - because a label that says EMPTY over three rows
@@ -59,7 +59,7 @@ interface Props {
 	 * §7's label for a record with no rows: `RECORD: EMPTY`. Printed only while
 	 * `releases` is empty; a populated record prints its register instead.
 	 */
-	label: string;
+	status: string;
 
 	/** What an empty release list says instead of rendering nothing. */
 	empty: string;
@@ -68,7 +68,7 @@ interface Props {
 	caption: string;
 }
 
-const { releases, columns, label, empty, caption } = Astro.props;
+const { releases, columns, status, empty, caption } = Astro.props;
 
 /** One matrix row per release: the version labels the row. */
 const Rows = releases.map((release) => ({
@@ -80,7 +80,7 @@ const Rows = releases.map((release) => ({
 <Fold
 	Name="RELEASES"
 	Count={releases.length}
-	Label={releases.length === 0 ? label : undefined}
+	Status={releases.length === 0 ? status : undefined}
 	Wide
 	Empty={empty}
 	class="download-releases"

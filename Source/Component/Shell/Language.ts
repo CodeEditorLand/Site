@@ -77,6 +77,26 @@ export interface LayoutSpec {
 	 */
 	readonly gives: string;
 
+	/**
+	 * Which of those words a shell slot carries.
+	 *
+	 * `gives` is what the language promises; this is how the shell's own slots
+	 * answer for it. The shell knows which of its slots a page filled - it
+	 * cannot know what the language calls them, and hardcoding `PAPER` for
+	 * every language printed a reading track on a workspace, an audit and a
+	 * plate alike. So the correspondence lives here, in the language's own
+	 * vocabulary, and the declaration strip's `TRACKS:` can count a page's
+	 * composition in the language it was composed in.
+	 *
+	 * A track the language keeps inside another object is not a shell slot and
+	 * is absent: a workspace's drawer lives in its panes, a plate's channel
+	 * lives in `ShellPlate`. Naming one here would be the shell claiming to
+	 * have given a track it never placed.
+	 */
+	readonly slots: Readonly<
+		Partial<Record<"head" | "rail" | "main" | "margin" | "foot", string>>
+	>;
+
 	/** One sentence: what the language is for. Printed by `/Contents`. */
 	readonly about: string;
 
@@ -105,6 +125,8 @@ export const Languages: Readonly<Record<LayoutAnswer, LayoutSpec>> = {
 
 		gives: "RAIL\u2001MEASURE\u2001MARGIN",
 
+		slots: { rail: "RAIL", main: "MEASURE", margin: "MARGIN" },
+
 		about: "A document read top to bottom: one measure, a rail beside it, and a margin for the apparatus that would otherwise interrupt the prose.",
 
 		declares: [
@@ -124,6 +146,8 @@ export const Languages: Readonly<Record<LayoutAnswer, LayoutSpec>> = {
 		name: "WORKSPACE",
 
 		gives: "RAIL\u2001PANES\u2001DRAWER",
+
+		slots: { rail: "RAIL", main: "PANES" },
 
 		about: "A place the reader operates: a rail of destinations, panes that hold the instrument, and a drawer when a pane is too wide for the container.",
 
@@ -145,6 +169,8 @@ export const Languages: Readonly<Record<LayoutAnswer, LayoutSpec>> = {
 
 		gives: "LEDGER\u2001MATRIX\u2001WELLS",
 
+		slots: { rail: "LEDGER", main: "MATRIX", foot: "WELLS" },
+
 		about: "A claim being checked: a ledger column of the facts that scope it, the matrix those facts are read across, and wells for the commands that verify it.",
 
 		declares: [
@@ -164,6 +190,8 @@ export const Languages: Readonly<Record<LayoutAnswer, LayoutSpec>> = {
 		name: "PLATE",
 
 		gives: "PLATE\u2001CHANNEL\u2001HEAD",
+
+		slots: { head: "HEAD", main: "PLATE" },
 
 		about: "One artifact at full bleed with a caption channel beside it: the figure is the argument, the channel is its provenance, and the head is a record, not a poster.",
 
@@ -185,6 +213,8 @@ export const Languages: Readonly<Record<LayoutAnswer, LayoutSpec>> = {
 
 		gives: "\u25ce",
 
+		slots: {},
+
 		about: "One artifact and nothing else: a credential card, an index, a register wall, a dispatch trampoline. These pages have no tracks to distribute, and a language imposed on them would be a skin.",
 
 		declares: ["nothing - the page composes itself"],
@@ -196,9 +226,11 @@ export const Languages: Readonly<Record<LayoutAnswer, LayoutSpec>> = {
 /**
  * The register: which route is composed in which language.
  *
- * A prefix (ending in `*`) files every route under it. Order matters only in
- * that the first match wins, so the specific paths come before their prefixes -
- * `/Contact/Sale` before `/Contact/*`, `/Doc/Rust` before `/Doc/*`.
+ * A prefix (ending in `*`) files every route under it. An exact entry files one
+ * route, and `LanguageOf` reads every exact entry before it consults a prefix -
+ * so `/Contact/Sale` and `/Doc/Rust` keep their own languages without being
+ * ordered around the prefixes that also cover them, and `/Doc`, `/Blog` and
+ * `/Contact` are answered by their own entries rather than by the set they open.
  *
  * Every entry is a claim about how the page is built, so the list is kept short
  * and true: a route is filed here when its composition has the language's
@@ -338,6 +370,15 @@ const Normalise = (Path: string): string =>
 /**
  * The language a route is composed in.
  *
+ * An exact filing is a claim about that route; a prefix is a claim about the
+ * set it belongs to. So every exact entry is read first, and a prefix is only
+ * consulted for a route that has none - which is what makes `/Doc`, `/Blog` and
+ * `/Contact` reachable at all. Each of the three is filed as a record (an index
+ * of cards) and each is covered by a prefix that files the set it opens
+ * (`/Doc/*` reading, `/Blog/*` reading, `/Contact/*` workspace). Matched in one
+ * pass, first match wins, the prefix answered first and the page's own entry was
+ * dead: the manual's index printed the manual's language.
+ *
  * An unfiled route answers `record` - not a guess and not an error. The
  * declaration strip then prints `◎ RECORD`, which is the grammar saying what is
  * true: this page has no tracks, or nobody has decided its composition yet.
@@ -346,37 +387,32 @@ export const LanguageOf = (Path: string): LayoutSpec => {
 	const Normal = Normalise(Path);
 
 	for (const [Pattern, Key] of RouteRegister) {
-		if (Pattern.endsWith("*")) {
-			const Prefix = Pattern.slice(0, -1);
+		if (!Pattern.endsWith("*") && Normal === Pattern) return Languages[Key];
+	}
 
-			if (
-				Normal === Prefix.replace(/\/$/, "") ||
-				Normal.startsWith(Prefix)
-			) {
-				return Languages[Key];
-			}
+	for (const [Pattern, Key] of RouteRegister) {
+		if (!Pattern.endsWith("*")) continue;
 
-			continue;
+		const Prefix = Pattern.slice(0, -1);
+
+		if (Normal === Prefix.replace(/\/$/, "") || Normal.startsWith(Prefix)) {
+			return Languages[Key];
 		}
-
-		if (Normal === Pattern) return Languages[Key];
 	}
 
 	return Languages.record;
 };
 
-/** Whether a route is filed under a language rather than falling back. */
-export const IsFiled = (Path: string): boolean => {
-	const Normal = Normalise(Path);
-
-	return RouteRegister.some(([Pattern, Key]) =>
-		Key === "record"
-			? false
-			: Pattern.endsWith("*")
-				? Normal.startsWith(Pattern.slice(0, -1))
-				: Normal === Pattern,
-	);
-};
+/**
+ * Whether a route is filed under a language rather than falling back.
+ *
+ * The answer is the language's, not a second matcher's: a route filed as a
+ * record is a route with a decided composition and no language, which is what
+ * this predicate is asked about. Matching the register a second time here is how
+ * `/Doc` came to be reported as filed while `LanguageOf` answered `record`.
+ */
+export const IsFiled = (Path: string): boolean =>
+	LanguageOf(Path).key !== "record";
 
 /** How many routes the register files under one language. */
 export const CountOf = (Key: LayoutAnswer): number =>

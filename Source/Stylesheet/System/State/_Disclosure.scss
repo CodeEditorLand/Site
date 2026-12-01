@@ -2,14 +2,15 @@
 
 // ─── THE DISCLOSURE ─────────────────────────────────────────────────────────
 //
-// `<details>` is the site's only disclosure mechanism, and the layer enrols nine
-// `<summary>` classes in nine partials: the page's own contents, the blog
-// article's aside, the download's previous releases, the doc rail's tree and
-// layer, the trust documents' clauses, the shell's drawer, the motion layer's
-// fold and its expand row. Some of them answer the pointer in their own partial;
-// the rest do not, and this layer gives them the wash and the ink at zero
-// specificity so the ones that do keep their answer. None of them states its
-// OPEN state beyond the word swap the component prints.
+// `<details>` is the site's only disclosure mechanism, and the layer enrols the
+// `<summary>` classes the site prints: the one disclosure frame (`Fold__Summary`,
+// which the doc rail's folded head and the motion lab's fold also wear), the blog
+// article's aside, the doc rail's tree and layer, the trust documents' clauses,
+// the shell's drawer and the motion layer's expand row. Some of them answer the
+// pointer in their own partial; the rest do not, and this layer gives them the
+// wash and the ink at zero specificity so the ones that do keep their answer.
+// None of them states its OPEN state beyond the word swap - or, in the motion
+// lab, the resolve - the frame prints.
 //
 // ─── OPEN IS A STATE, NOT JUST A SWITCH ───────────────────────────────────
 //
@@ -31,7 +32,7 @@
 // prints `◎ NO SECTION` inside it. A dead summary is the one treatment the
 // site's grammar forbids, because it would be a control that answers nothing.
 
-$Summary: ":is(.Fold__Summary, .record-aside__summary, .doc-sidebar__trigger, .doc-contents__summary, .doc-layer__summary, .trust-contents__summary, .ShellPanes__drawer-summary, .MotionFold__Summary, .MotionExpand__Row, summary)";
+$Summary: ":is(.Fold__Summary, .record-aside__summary, .doc-sidebar__trigger, .doc-layer__summary, .trust-contents__summary, .ShellPanes__drawer-summary, .MotionExpand__Row, summary)";
 
 // The triggers that are not `<summary>`: a button that opens a panel states the
 // same thing with `aria-expanded`, and the site has two (the header's drawer and

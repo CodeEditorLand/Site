@@ -22,6 +22,20 @@
  * used the screen; a page that stretches prose to 160ch has stopped being a
  * document.
  *
+ * ─── THE FULL ARM: THE TRACK, NOT THE MEASURE ─────────────────────────────
+ * A reading page that also carries grids declares `measure="full"`. The paper
+ * then takes the capacity the two desks were holding - the rail and the margin
+ * keep their edges, their tracks and their sticky behaviour - and every band in
+ * the paper is still held at `--Measure` and centred in it, so the prose is the
+ * same document it was. A band the page marks `PageShell__wide` takes the whole
+ * track instead: that is where a matrix reads across its columns, a plate reads
+ * at its own size and a record set prints its second column. The rule is one
+ * sentence - the measure is for prose, the track is for artifacts - and it is
+ * why the arm can never produce a whole-document ultra-wide line.
+ *
+ * The arm is a reading arm. Workspace, audit and plate have no measure to widen,
+ * and their grids are their own.
+ *
  * The margin has THREE STATES and ONE SLOT: a sticky column at the right edge,
  * a horizontal bar pinned under the header (below 84rem of desk, where the plate
  * and both rails cannot share the width), and the stacked section the narrow
@@ -84,7 +98,7 @@
  */
 import { LanguageOf, Languages } from "./Language.js";
 
-import type { LayoutAnswer } from "./Language.js";
+import type { LayoutAnswer, LayoutSpec } from "./Language.js";
 
 interface Props {
 	/**
@@ -109,11 +123,17 @@ interface Props {
 	label?: string;
 
 	/**
-	 * The reading measure, written as `data-measure`. `prose` caps the main track
-	 * at `--Measure` (the plate, 72-88ch); `full` is meant to leave the body
-	 * inside it open for a page that also carries grids. The layout layer reads no
-	 * `[data-measure]` rule today, so the reading main track is capped at
-	 * `--Measure` in both states.
+	 * The reading measure. `prose` (the default) caps the paper at `--Measure`:
+	 * the page is a document, and nothing in it is wider than a line.
+	 *
+	 * `full` is for a reading page that also carries grids. The paper takes the
+	 * capacity the desks were holding - the rail and the margin keep their edges
+	 * and their tracks - and every band in the paper is still held at
+	 * `--Measure`, so the prose stays a document. A band the page marks
+	 * `PageShell__wide` takes the whole track instead, which is how a matrix, a
+	 * plate or a record set is read across its own columns. It is a reading arm:
+	 * the other three languages have no measure to widen, and a whole-document
+	 * ultra-wide measure is the one thing it must never produce.
 	 */
 	measure?: "prose" | "full";
 
@@ -153,24 +173,45 @@ const GivesKey = Spec.key === "record" ? "DECLARES:" : "GIVES:";
 const GivesValue = Spec.key === "record" ? "NOTHING" : Spec.gives;
 
 /**
- * The tracks this shell actually gave, as one register value.
+ * The shell's slots and whether this page filled each one. `main` is always
+ * filled - the default slot is the page's body - so it is the one entry that is
+ * not a question.
+ */
+const Filled: readonly (readonly [keyof LayoutSpec["slots"], boolean])[] = [
+	["head", HasHead],
+	["rail", HasRail],
+	["main", true],
+	["margin", HasMargin],
+	["foot", HasFoot],
+];
+
+/** The language's own words for the tracks this page actually filled. */
+const Given = new Set(
+	Filled.map(([Slot, Present]) =>
+		Present ? Spec.slots[Slot] : undefined,
+	).filter((Word): Word is string => Word !== undefined),
+);
+
+/**
+ * The tracks this shell actually gave, as one register value, in the order the
+ * language gives them.
  *
  * The declaration's `GIVES:` prints what the LANGUAGE offers; this prints what
- * the page took, counted from the slots that are present - `RAIL␁PAPER␁MARGIN`,
- * `PAPER␁MARGIN`, `RAIL␁PAPER`. The two are not the same fact: a reading page
- * with no rail is still a reading page, and the strip said `GIVES: RAIL MEASURE
- * MARGIN` over a page that had one of the three. Printed only when a side track
- * is present, because `PAPER` alone is not news.
+ * the page took, counted from the slots that are present -
+ * `RAIL␁MEASURE␁MARGIN` on a reading page that filled all three,
+ * `RAIL␁PANES` on a workspace, `LEDGER␁MATRIX␁WELLS` on an audit. The words are
+ * the language's own (`LayoutSpec.slots`), so the strip cannot print a reading
+ * track over a workspace, or a `PAPER` no language names.
+ *
+ * Printed only when the page filled more than one track: one track is the
+ * language's default and not news.
  */
-const Tracks = [
-	HasRail ? "RAIL" : null,
-	"PAPER",
-	HasMargin ? "MARGIN" : null,
-]
-	.filter((Track): Track is string => Track !== null)
+const Tracks = Spec.gives
+	.split("\u2001")
+	.filter((Word) => Given.has(Word))
 	.join("\u2001");
 
-const HasSideTracks = HasRail || HasMargin;
+const HasSeveralTracks = Tracks.includes("\u2001");
 ---
 
 <div
@@ -203,7 +244,7 @@ const HasSideTracks = HasRail || HasMargin;
 				</div>
 			) : null}
 
-			{HasSideTracks ? (
+			{HasSeveralTracks ? (
 				<div class="PageShell__fact PageShell__fact--tracks">
 					<dt class="PageShell__key">TRACKS:</dt>
 					<dd class="PageShell__tracks PageShell__tracks--given">{Tracks}</dd>

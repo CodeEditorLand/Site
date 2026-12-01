@@ -2,11 +2,11 @@
 
 // ─── THE FOLD ──────────────────────────────────────────────────────────────
 //
-// A disclosure with content behind it: `<details>`, a register line as the
-// summary, and a run of leaves. The site already has two disclosures - the
-// contents `Fold` (`UI/_Fold.scss`, a page's own sections) and the rail's tree -
-// and both of them are *navigation*. This one is the general case: anything that
-// was written down and is being kept closed until asked for.
+// One disclosure construction, two files: `UI/_Fold.scss` draws the frame (the
+// summary, the body, the list, the head form) and this file moves it. The frame
+// is `<details>`; the site's one disclosure. `MotionFold` is the same frame with
+// a run of leaves in its `Body` slot, and its leaf surface is the second half of
+// this file.
 //
 // ─── THE FOLD DOES NOT GROW. IT UNFOLDS. ──────────────────────────────────
 // The obvious implementation is a box that grows: `grid-template-rows: 0fr` to
@@ -16,25 +16,34 @@
 // sheet of paper does not get taller when you open it.
 //
 // So the space is claimed in one frame, when `[open]` flips, and the motion is
-// in the leaves: each one lifts 6px into its own place, 24ms after the one above
-// it. The eye follows the content arriving, not the box edge moving, and the
-// reflow happens at the exact moment the reader asked for it. Nothing animates
-// on load, because no `<details>` on the site carries `open` in its markup.
+// in the CONTENTS: each child of the body lifts 6px into its own place, 24ms
+// after the one above it. The eye follows the content arriving, not the box edge
+// moving, and the reflow happens at the exact moment the reader asked for it.
+// The rule is one keyframe (`fold-in`) and one stagger for every fold on the
+// site - a page's contents, a release matrix, a doc register, a run of leaves.
+//
+// ─── NOTHING ANIMATES ON LOAD ─────────────────────────────────────────────
+// The reveal is a change of state, and an open fold has no change to show. A
+// fold that is open at first paint (`Open`, the doc rail's folded head) carries
+// `Fold--still` and this file stands its arrival down; a fold opened by a reader
+// is the only one that moves. That is why the generic `details[open] >
+// :not(summary)` reveal in `_Motion.scss` is replaced here rather than added to:
+// the frame owns its own arrival, so the body does not fade as a block and then
+// stagger inside it.
 //
 // ─── THE STAGGER STOPS AT SIX ─────────────────────────────────────────────
 // A fold of forty rows that staggered forty times would take a second to open,
 // and the last row would arrive after the reader had already started reading the
-// first. Six leaves carry the gesture; the seventh and every one after it share
-// the sixth's delay, so a long fold opens as a gesture and a run.
+// first. Six children carry the gesture; the seventh and every one after it
+// share the sixth's delay, so a long fold opens as a gesture and a run.
 //
-// ─── THE TWO WORDS AND THE TWO GLYPHS ARE A RESOLVE ───────────────────────
+// ─── THE TWO WORDS ARE A SWAP, OR A RESOLVE ───────────────────────────────
 // The summary prints the action (`OPEN`) and, once open, the action that
-// reverses it (`CLOSE`). Both are always in the markup, in the same grid cell,
-// and one fades out as the other fades in - a printed state giving way to
-// another, which is `resolve` and not a swap. The glyphs do the same with the
-// grammar's two marks: `→` is progression (there is more this way), `↳` is
-// relation (this belonged to the line above). Reduced motion keeps both end
-// states and loses only the crossfade.
+// reverses it (`CLOSE`). The frame's default is a swap: one span shown, the other
+// `display: none`. `Fold--resolve` is the motion lab's treatment of the same two
+// words - both always in the markup, in the same grid cell, one fading out as the
+// other fades in, which is `resolve` and not a swap. `MotionFold` passes it, so
+// the lab still demonstrates the treatment through the one frame.
 //
 // ─── THE ADVERSE ARMS ─────────────────────────────────────────────────────
 // empty     the fold opens onto a `◎` line that says what would be here and why
@@ -53,69 +62,80 @@
 //           no link, and prints `WAS:` in the meta cell. A dead link is not a
 //           tombstone.
 
-.MotionFold {
-	display: block;
+// ─── the arrival ──────────────────────────────────────────────────────────
 
-	min-inline-size: 0;
-
-	padding-block: 0;
-
-	border-block-start: 1px solid var(--Divider);
+/* The generic reveal in `System/_Motion.scss` fades every direct child of an
+   open `<details>`. On a fold that would fade the whole body and let the
+   contents stagger inside it, which flattens the one gesture the frame exists
+   for: the body would arrive as a block and the contents would look like they
+   came with it. The frame stands the generic rule down for its own body and
+   states the arrival below - the same relationship (`reveal`), aimed at the
+   contents instead of the box. */
+.Fold[open] > .Fold__Body,
+.Fold[open] > .Fold__List {
+	animation: none;
 }
 
-// ─── the summary ──────────────────────────────────────────────────────────
+/* `both` is what makes the stagger a stagger: a child holds its start value
+   during its own delay instead of appearing early. The end keyframe is implicit
+   (the element's own opacity and transform), so an animation that never runs -
+   reduced motion, or a browser that drops it - leaves the child exactly where
+   the design puts it. */
+@keyframes fold-in {
+	from {
+		opacity: 0;
 
-.MotionFold__Summary {
-	display: flex;
-	align-items: baseline;
-	gap: var(--space-tight);
-
-	padding-block: var(--space-tight);
-
-	cursor: pointer;
-
-	list-style: none;
-
-	&::-webkit-details-marker {
-		display: none;
-	}
-
-	&:focus-visible {
-		outline: 2px solid var(--Ring);
-		outline-offset: 2px;
+		transform: translateY(calc(var(--motion-fold-leaf-travel) * -1));
 	}
 }
 
-.MotionFold__Mark {
-	@include mono-meta;
+.Fold[open] > .Fold__Body > *,
+.Fold[open] > .Fold__List > *,
+.Fold[open] > .Fold__Empty {
+	@media (prefers-reduced-motion: no-preference) {
+		animation: fold-in var(--motion-fold-duration) var(--motion-fold-easing)
+			both;
 
-	flex: none;
+		animation-delay: calc(
+			var(--fold-index, 0) * var(--motion-fold-leaf-step)
+		);
+	}
 }
 
-.MotionFold__Name {
-	@include mono-meta;
-	@include track(var(--track-row));
-
-	color: var(--Foreground);
+@for $Child from 1 through 6 {
+	.Fold__Body > :nth-child(#{$Child}),
+	.Fold__List > :nth-child(#{$Child}) {
+		--fold-index: #{$Child - 1};
+	}
 }
 
-.MotionFold__Rule {
-	@include mono-meta;
-
-	flex: none;
+/* The cap: child seven and beyond inherit the sixth delay. Written as one rule
+   after the loop so it wins on order, and it is the only place the number six
+   appears outside the token. */
+.Fold__Body > :nth-child(n + 7),
+.Fold__List > :nth-child(n + 7) {
+	--fold-index: 5;
 }
 
-.MotionFold__Count {
-	@include mono-meta;
-
-	color: var(--Foreground);
-	font-weight: 500;
+/* A fold that is open at first paint was never closed: its contents are the
+   page, not a transition. The class is `Fold--still`, and it is what keeps the
+   doc rail's open-by-default head from animating on load. */
+.Fold--still[open] > .Fold__Body,
+.Fold--still[open] > .Fold__List,
+.Fold--still[open] > .Fold__Empty,
+.Fold--still[open] > .Fold__Body > *,
+.Fold--still[open] > .Fold__List > * {
+	animation: none;
 }
 
-// The words and the glyphs share one cell each, so the swap costs no width and
-// the summary cannot jump when the state changes.
-.MotionFold__Words,
-.MotionFold__Glyphs {
+// ─── the two words, resolved ──────────────────────────────────────────────
+//
+// `Fold--resolve` keeps both words in the markup, in one grid cell, and one
+// fades out as the other fades in. Reduced motion keeps both end states and
+// loses only the crossfade - the opacity rules below are unconditional, the
+// interval is the mixin's.
+
+.Fold--resolve .Fold__Words {
 	display: inline-grid;
 
 	margin-inline-start: auto;
@@ -123,42 +143,80 @@
 	place-items: center;
 }
 
-.MotionFold__Word,
-.MotionFold__Glyph {
+.Fold--resolve .Fold__Words .Fold__Word {
+	display: inline;
+
 	grid-area: 1 / 1;
+
+	margin-inline-start: 0;
 
 	@include motion-resolve;
 }
 
-.MotionFold__Word {
-	@include mono-meta;
-	@include track(var(--track-rule));
-}
-
-.MotionFold__Glyph {
-	@include mono-meta;
-
-	/* the mark layer's ink and turn (`Mark/_Arrow.scss`) - this block used to
-	   colour its own glyphs and swap two of them, which is the second arrow
-	   style the mark set removes */
-	margin-inline-start: auto;
-}
-
-.MotionFold__Word--close {
+.Fold--resolve .Fold__Word--close {
 	opacity: 0;
 }
 
-.MotionFold[open] {
-	& .MotionFold__Word--open {
-		opacity: 0;
-	}
-
-	& .MotionFold__Word--close {
-		opacity: 1;
-	}
+.Fold--resolve[open] .Fold__Word--open {
+	opacity: 0;
 }
 
-// ─── the leaves ───────────────────────────────────────────────────────────
+.Fold--resolve[open] .Fold__Word--close {
+	opacity: 1;
+}
+
+/* The words and the glyph each take their own share of the free space, as the
+   lab's fold has always drawn them; one `auto` on the words would park the glyph
+   against them instead. */
+.Fold--resolve .Fold__Disclosure {
+	margin-inline-start: auto;
+}
+
+// ─── MotionFold: the leaf surface ─────────────────────────────────────────
+
+.MotionFold {
+	display: block;
+
+	min-inline-size: 0;
+
+	/* the frame's page-contents rhythm is for a list between bands; this is a
+	   specimen's own run */
+	margin-block-end: 0;
+	padding-block: 0;
+
+	border-block-start: 1px solid var(--Divider);
+}
+
+/* The frame's summary rule closes a register in the flow. This block's line is
+   already opened by the border above and its leaves carry their own rules, so
+   the summary does not draw a second one. */
+.MotionFold .Fold__Summary {
+	border-block-end: 0;
+}
+
+/* The lab's count and its `/SEGMENT` are readings, not tabular figures in a
+   column; both keep the weight and the tighter tracking the block gave them
+   before the summary moved to the frame. */
+.MotionFold .Fold__Count,
+.MotionFold .Fold__Segment {
+	font-weight: 500;
+
+	letter-spacing: var(--track-name);
+}
+
+/* The words keep the lab's tighter tracking; the frame's summary sets the row's
+   tracking for its register line, and these two are a control, not a figure. */
+.MotionFold .Fold__Word {
+	letter-spacing: var(--track-rule);
+}
+
+/* The leaves own their own rhythm (the run's bottom air, the empty arm's
+   reading step), so the frame's record-body padding is not added on top. */
+.MotionFold .Fold__Body {
+	display: block;
+
+	padding-block: 0;
+}
 
 .MotionFold__Leaves {
 	display: flex;
@@ -259,37 +317,21 @@
 	color: var(--MuteForeground);
 }
 
-// ─── the arrival ──────────────────────────────────────────────────────────
+// ─── MotionFold: the arrival ──────────────────────────────────────────────
+//
+// The frame's arrival animates the body's children; this block's body is a list
+// whose LEAVES carry the gesture, so the list itself stands down and each leaf
+// takes the shared `fold-in` on its own delay. The body is not faded as well -
+// the leaves would look like they came with it.
 
-/* The generic disclosure reveal in `System/_Motion.scss` fades every child of an
-   open `<details>`. On this block that would fade the whole body *and* let the
-   leaves stagger inside it, which flattens the one gesture the class exists for:
-   the body would arrive as a block and the leaves would look like they came with
-   it. So the block stands the generic rule down for its own body and keeps the
-   per-leaf arrival below - the same relationship (`reveal`), aimed at the leaves
-   instead of the box. */
-.MotionFold[open] > .MotionFold__Leaves,
-.MotionFold[open] > .MotionFold__Empty {
+.MotionFold[open] > .Fold__Body > * {
 	animation: none;
-}
-
-/* `both` is what makes the stagger a stagger: a leaf holds its start value
-   during its own delay instead of appearing early. The end keyframe is implicit
-   (the element's own opacity and transform), so an animation that never runs -
-   reduced motion, or a browser that drops it - leaves the leaf exactly where the
-   design puts it. */
-@keyframes fold-leaf-in {
-	from {
-		opacity: 0;
-
-		transform: translateY(calc(var(--motion-fold-leaf-travel) * -1));
-	}
 }
 
 .MotionFold[open] .MotionFold__Leaf {
 	@media (prefers-reduced-motion: no-preference) {
-		animation: fold-leaf-in var(--motion-fold-duration)
-			var(--motion-fold-easing) both;
+		animation: fold-in var(--motion-fold-duration) var(--motion-fold-easing)
+			both;
 
 		animation-delay: calc(
 			var(--fold-index, 0) * var(--motion-fold-leaf-step)
