@@ -18,7 +18,9 @@
  * - **`disclosure`** - a CSS-only `<details>` between the metadata strip and the
  *   paper, below 1024px, where the rail is not painted at all. Collapsed by
  *   default: the page's sections are one tap away, and the reading column stays
- *   the first thing on the screen.
+ *   the first thing on the screen. The `<details>`, its register line and its
+ *   two words are `UI/Fold`'s - this block hands it the list through the `Body`
+ *   slot, because the rows are the part that is this block's own.
  *
  * What the block does NOT do, and a caller must not add: it does not build the
  * list from markup. The items come from `Function/Doc/BuildDocToc`, which reads
@@ -50,6 +52,8 @@
  *   default, so it is the reader's choice and never a page's.
  */
 import DocContentsList from "./DocContentsList.astro";
+
+import Fold from "../UI/Fold/Fold.astro";
 
 import type { DocToc } from "./Type.js";
 
@@ -122,24 +126,50 @@ const RootClass = (Base: string): string =>
 
 {Items.length > 0 ? (
 	variant === "disclosure" ? (
-		<details class={RootClass("doc-contents--disclosure")} data-doc-contents>
-			<summary class="doc-contents__summary">
-				<span class="doc-contents__label">{Label}</span>
-				<span class="doc-contents__count">{Count}</span>
-				<span class="doc-contents__marker" aria-hidden="true">
-					›
-				</span>
-			</summary>
-			<nav class="doc-contents__nav" aria-label={Label}>
-				<DocContentsList items={Items} />
-			</nav>
-		</details>
+		/*
+		 * THE DISCLOSURE IS THE SITE'S ONE DISCLOSURE.
+		 *
+		 * The narrow register used to print its own `<details>`, its own
+		 * summary and its own `›` - a third spelling of a construction
+		 * `UI/Fold` already owns: the register line, the two words, the mark,
+		 * the native open/close semantics and the open-by-default arm. What is
+		 * NOT shared is the LIST. `DocContentsList` carries the marker column
+		 * and the heading's own words, and `Contents.ts` marks the current row
+		 * by `data-doc-contents` and the anchors underneath it, so the list
+		 * travels through `Fold`'s `Body` slot with its own classes and its own
+		 * `aria-current="location"` - the current-location semantics are the
+		 * list's, and the fold never learns them.
+		 *
+		 * The surface stays the page's: the card frame, the measure and the
+		 * breakpoint are `doc-contents--disclosure`, handed to the fold as its
+		 * class. The fold states the register; the block states the surface.
+		 *
+		 * `Empty` cannot print in this branch - it exists only when the list
+		 * has rows - but it is required, so a fold can never open onto nothing.
+		 */
+		<Fold
+			Name={Label}
+			Count={Items.length}
+			class={RootClass("doc-contents--disclosure")}
+			Empty="This document has no section headings to list, so there is nowhere to jump to."
+			Attrs={{ "data-doc-contents": true }}
+		>
+			<Fragment slot="Body">
+				<nav class="doc-contents__nav" aria-label={Label}>
+					<DocContentsList items={Items} />
+				</nav>
+			</Fragment>
+		</Fold>
 	) : collapsible ? (
 		/* The rail's register, folded. Open by default: the fold exists so a
 		   reader can give the rail's scroll to the tree, not so a page can
-		   withhold its own contents. The summary carries the same label, the
-		   same count and the same `›` the disclosure carries, so one row means
-		   the same thing in both registers. */
+		   withhold its own contents. This one keeps the rail's own summary -
+		   the label, the count and the `›` - because it is the rail HEAD
+		   folded, not a disclosure in the flow: the rail is a register with a
+		   tree under it, and its trigger has to read as the head of that
+		   register. The narrow register above is a page disclosure, which is
+		   why it takes the site's disclosure (`UI/Fold`) and this one does
+		   not. */
 		<details
 			class={RootClass("doc-contents--rail")}
 			open

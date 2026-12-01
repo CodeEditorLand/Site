@@ -19,7 +19,7 @@ import Auth0Provider from "../Provider/Auth0Provider.js";
 
 import { FormSummary } from "../UI/FormSummary";
 
-import { Field as FieldFrame } from "../UI/Field";
+import { Field as FieldFrame, FieldSet } from "../UI/Field";
 
 // ── Exported wrapper (Auth0 context) ──────────────────────────────────────
 
@@ -476,6 +476,9 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 											/>
 											<span className="contact-form__check-label">
 												{Field.label}
+												{Field.required && (
+													<RequiredMark />
+												)}
 											</span>
 										</label>
 										{Error && (
@@ -493,86 +496,103 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 							if (Field.type === "checkboxes") {
 								const Selected = (Value as string[]) || [];
 
+								const Options = Field.options || [];
+
+								/*
+								 * A GROUP IS ONE FIELD, AND `FieldSet` IS ITS ONE
+								 * OWNER.
+								 *
+								 * This arm used to print its own label, its own
+								 * `role="group"`, its own `aria-invalid` and
+								 * `aria-describedby`, and its own refusal - the
+								 * same four parts `UI/FieldSet` owns, wired by
+								 * hand and one edit away from disagreeing with
+								 * the group on another route. `FieldSet` prints
+								 * the legend as the group's name, the figure a
+								 * set can derive (`N OF M SELECTED`), the hint,
+								 * the refusal and the described-by list, and it
+								 * keeps the native group semantics: a group
+								 * named by its legend, which is what a
+								 * `<fieldset>` and its `<legend>` mean to a
+								 * screen reader.
+								 *
+								 * The OPTIONS stay this form's: the checkboxes,
+								 * the `contact-form__*` classes and
+								 * `HandleCheckboxGroup` are untouched, so the
+								 * request schema, the values, the handlers and
+								 * the mailto/receipt path do not move.
+								 */
 								return (
-									<div
+									<FieldSet
 										key={Field.id}
-										className="contact-form__field"
+										Legend={Field.label}
+										Count={{
+											Selected: Selected.length,
+											Total: Options.length,
+										}}
+										Hint={Field.hint}
+										Error={Error}
+										Required={Field.required}
+										ClassName="contact-form__field"
 									>
-										<label className="contact-form__label">
-											{Field.label}
-											{Field.required && <RequiredMark />}
-										</label>
-										<div
-											className="contact-form__options"
-											role="group"
-											aria-invalid={
-												Error ? true : undefined
-											}
-											aria-describedby={
-												DescribedBy || undefined
-											}
-										>
-											{(Field.options || []).map(
-												(Opt) => (
-													<label
-														key={Opt}
+										<div className="contact-form__options">
+											{Options.map((Opt) => (
+												<label
+													key={Opt}
 
-														className="contact-form__option"
-													>
-														<input
-															type="checkbox"
-															className="contact-form__checkbox"
-															checked={Selected.includes(
+													className="contact-form__option"
+												>
+													<input
+														type="checkbox"
+														className="contact-form__checkbox"
+														checked={Selected.includes(
+															Opt,
+														)}
+
+														onChange={() =>
+															HandleCheckboxGroup(
+																Field.id,
+
 																Opt,
-															)}
-
-															onChange={() =>
-																HandleCheckboxGroup(
-																	Field.id,
-
-																	Opt,
-																)
-															}
-														/>
-														{Opt}
-													</label>
-												),
-											)}
+															)
+														}
+													/>
+													{Opt}
+												</label>
+											))}
 										</div>
-										{Error && (
-											<p
-												className="contact-form__error"
-												id={`${Field.id}-error`}
-											>
-												{Error}
-											</p>
-										)}
-									</div>
+									</FieldSet>
 								);
 							}
 
 							if (Field.type === "select") {
+								/*
+								 * ONE CONTROL, ONE FIELD. A `<select>` is a
+								 * single value, so it is `Field`'s shape - the
+								 * name before the control, the hint and the
+								 * refusal together, and the ids printed on the
+								 * control itself. This arm printed all four by
+								 * hand; the text and textarea arms already take
+								 * the frame, and a third spelling is how the
+								 * three drift apart.
+								 *
+								 * The schema, the options, the placeholder row
+								 * and `HandleChange` stay exactly as they were:
+								 * the frame is presentation, the controller is
+								 * still this form's.
+								 */
 								return (
-									<div
+									<FieldFrame
 										key={Field.id}
-										className="contact-form__field"
+										Id={Field.id}
+										Label={Field.label}
+										Hint={Field.hint}
+										Error={Error}
+										Required={Field.required}
+										ClassName="contact-form__field"
 									>
-										<label
-											htmlFor={Field.id}
-											className="contact-form__label"
-										>
-											{Field.label}
-											{Field.required && <RequiredMark />}
-										</label>
 										<select
-											id={Field.id}
 											className="contact-form__input"
-											aria-invalid={
-												Error ? true : undefined
-											}
-											aria-describedby={
-												DescribedBy || undefined
-											}
 											value={(Value as string) || ""}
 											onChange={(E) =>
 												HandleChange(
@@ -594,15 +614,7 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 												),
 											)}
 										</select>
-										{Error && (
-											<p
-												className="contact-form__error"
-												id={`${Field.id}-error`}
-											>
-												{Error}
-											</p>
-										)}
-									</div>
+									</FieldFrame>
 								);
 							}
 

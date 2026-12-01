@@ -142,7 +142,8 @@ const RoleOf = (Row: Element): MatrixRowRole => {
 
 	if (Row.classList.contains("MatrixControl__Void")) return "void";
 
-	if (Row.classList.contains("record-matrix__row--skeleton")) return "loading";
+	if (Row.classList.contains("record-matrix__row--skeleton"))
+		return "loading";
 
 	if (Row.classList.contains("record-matrix__row--empty")) return "empty";
 
@@ -456,6 +457,9 @@ const MatrixControl = ({
 	const FacetValues = React.useMemo(() => {
 		const Groups = new Map<string, Set<string>>();
 
+		/** The columns that hold at least one blank, so the menu can name it. */
+		const Blanks = new Set<string>();
+
 		for (const FacetColumn of Facets) {
 			const Index = Number(FacetColumn.Key);
 
@@ -465,19 +469,31 @@ const MatrixControl = ({
 				const Value = Row.Cells[Index]?.trim() ?? "";
 
 				/*
-				 * An empty cell is a blank the page chose, not a value the
-				 * table could not state: absence already arrives as
-				 * `UNAVAILABLE` from the scan. A blank has no word, so it is
-				 * not offered as a facet value - a menu row with nothing in it
-				 * would be the control inventing a word for it.
+				 * AN EMPTY CELL IS A VALUE, AND IT IS NOT `UNAVAILABLE`.
+				 *
+				 * Absence arrives from the scan already wearing the
+				 * vocabulary's word - a cell the row does not carry prints
+				 * `UNAVAILABLE` and is marked `data-empty` - so it is offered
+				 * like any other value the table states. A blank is the
+				 * opposite: a value the page chose to leave empty, which the
+				 * table prints as nothing.
+				 *
+				 * The control used to drop that blank from the menu, which
+				 * quietly removed a category from a table that has one.
+				 * Folding it into `UNAVAILABLE` would be worse, because that
+				 * word says a fact could not be measured - not that the column
+				 * does not speak to the row. So a blank is offered as its own
+				 * row, named for what it is (`MatrixCopy.FacetBlank`), and
+				 * narrowing to it keeps exactly the cells the page left empty.
 				 */
 				if (Value.length > 0) Values.add(Value);
+				else Blanks.add(FacetColumn.Key);
 			}
 
 			Groups.set(FacetColumn.Key, Values);
 		}
 
-		return Groups;
+		return { Groups, Blanks };
 	}, [Facets, Rows]);
 
 	/**
@@ -664,7 +680,8 @@ const MatrixControl = ({
 					}
 				}
 
-				for (const Section of Sections) Section.hidden = !Kept.has(Section);
+				for (const Section of Sections)
+					Section.hidden = !Kept.has(Section);
 			}
 
 			if (Matched.length === 0 && Rows.length > 0) {
@@ -960,7 +977,11 @@ const MatrixControl = ({
 								<SelectValue placeholder={MatrixCopy.FacetAll}>
 									{Facet === All
 										? MatrixCopy.FacetAll
-										: `${FacetName}\u2001${FacetValue}`}
+										: `${FacetName}${Quad}${
+												FacetValue === ""
+													? MatrixCopy.FacetBlank
+													: FacetValue
+											}`}
 								</SelectValue>
 							</SelectTrigger>
 
@@ -980,8 +1001,9 @@ const MatrixControl = ({
 										</SelectLabel>
 
 										{[
-											...(FacetValues.get(Column.Key) ??
-												[]),
+											...(FacetValues.Groups.get(
+												Column.Key,
+											) ?? []),
 										].map((Value) => (
 											<SelectItem
 												key={`${Column.Key}:${Value}`}
@@ -992,6 +1014,29 @@ const MatrixControl = ({
 												{Value}
 											</SelectItem>
 										))}
+
+										{/*
+											THE BLANK ARM.
+
+											A column that holds a cell the page
+											left empty has a value the table
+											prints as nothing, and it is a
+											category like any other: it is
+											listed LAST, after every word the
+											column states, because it is not a
+											word - it is the absence of one,
+											and putting it first would read as
+											the column's default.
+										*/}
+										{FacetValues.Blanks.has(Column.Key) ? (
+											<SelectItem
+												value={`${Column.Key}:`}
+												mark="/"
+												meta={LabelOf(Column)}
+											>
+												{MatrixCopy.FacetBlank}
+											</SelectItem>
+										) : null}
 									</SelectGroup>
 								))}
 							</SelectContent>

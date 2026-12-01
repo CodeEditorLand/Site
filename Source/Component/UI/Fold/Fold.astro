@@ -9,17 +9,27 @@
  * one form HTML has for "there is more behind this".
  *
  * ─── THE ONE STATIC DISCLOSURE CONSTRUCTION ───────────────────────────────
- * Three blocks on the site fold something open in place: this one, the download
- * page's previous releases, and the motion lab's expandable records. They are
- * different content patterns - a list of sections, a release matrix, a set of
- * records - and they should not become one API. What they must not do is print
- * three different summaries. So the summary, the open/closed words, the mark,
- * the additive class and the native `<details>` semantics live here, and a
- * caller whose body is not a list hands that body in through the `Body` slot.
+ * The blocks that fold something open in place are different content patterns -
+ * a list of sections, a release matrix, a set of records, a document's own
+ * contents - and they should not become one API. What they must not do is print
+ * four different summaries. So the summary, the open/closed words, the mark,
+ * the additive class, the extra attributes and the native `<details>` semantics
+ * live here, and a caller whose body is not a list hands that body in through
+ * the `Body` slot.
  *
  * `Items` stays the list API: every existing page keeps passing rows and gets
  * the same markup it had. A caller with a table or a register passes `Body`,
  * `Count` and (when the record is empty) `Label`, and gets the same closed row.
+ * `DocContents`' narrow register is the newest Body caller, and it keeps its own
+ * rows, its own classes and its own current-location marking.
+ *
+ * `MotionFold` is the one disclosure that keeps its own summary, and the reason
+ * is stated rather than implied: its two words and its glyphs CROSSFADE
+ * (`System/Motion/_Fold.scss`, `motion-resolve`), which is a motion treatment
+ * the motion lab exists to show. Folding it in here would replace that treatment
+ * with this summary's `display: none` swap - retiring a design capability to
+ * save a summary. Its `<details>` and its leaf states are still its own; what it
+ * shares with this block is the grammar, not the markup.
  *
  * ─── NARROW BY DEFAULT, WIDE ON REQUEST ───────────────────────────────────
  * `display: none` from 1024px up unless `wide` (`Fold--wide`). A page with a rail
@@ -92,6 +102,18 @@ interface Props {
 	/** What the fold says with no sections. Required. */
 	Empty: string;
 
+	/**
+	 * Extra attributes for the `<details>` itself.
+	 *
+	 * A disclosure is sometimes a HOOK as well as a control: `DocContents`'
+	 * list is marked by `Doc/Contents.ts`, which finds its roots by
+	 * `data-doc-contents` and reads the anchors underneath them. The attribute
+	 * has to sit on the element the browser opens, so the construction forwards
+	 * it instead of making the caller wrap the block in a second element that
+	 * owns nothing and swallows the summary's keyboard behaviour.
+	 */
+	Attrs?: Record<string, unknown>;
+
 	/** Extra classes from the page. */
 	class?: string;
 }
@@ -105,6 +127,7 @@ const {
 	Id,
 	Wide = false,
 	Empty,
+	Attrs,
 	class: Class,
 } = Astro.props;
 
@@ -119,6 +142,7 @@ const HasBody = Astro.slots.has("Body");
 	class:list={["Fold", Wide && "Fold--wide", Class]}
 	id={Id}
 	open={Open || undefined}
+	{...Attrs}
 >
 	<summary class="Fold__Summary">
 		{/*

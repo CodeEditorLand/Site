@@ -771,6 +771,13 @@ export interface MatrixRow {
 	 * apply to that row - and it prints as nothing, with no `data-empty`. `"0"`
 	 * is a real zero and prints as a value. The block never replaces a blank
 	 * with a word, and never replaces absence with a blank.
+	 *
+	 * The rest of the ways a cell can say no are VALUES, and they print
+	 * verbatim: `"no"` earns the verdict mark (`record-matrix__cell--no`) and
+	 * is still the caller's word, `"false"` is a value like `"0"`, and `"N/A"`
+	 * is a word the page wrote - never rewritten to `UNAVAILABLE`, because a
+	 * page that wrote it made a statement and a page that left the cell out
+	 * made none. Six cases, six answers: missing, blank, zero, false, no, N/A.
 	 */
 	cells?: readonly string[];
 

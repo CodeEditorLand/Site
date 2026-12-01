@@ -232,24 +232,23 @@
 	padding: var(--space-tight) var(--space-reading) var(--space-reading);
 }
 
-/* The disclosure's marker turns when the list opens - the rail's tree glyph, the
-   same gesture. The state is declared unconditionally; only the interval is
-   motion's, so a reader who asked for less motion keeps the end state. */
-.doc-contents--disclosure .doc-contents__marker {
-	display: inline-block;
+/* Inside the fold the BODY owns the block rhythm (`Fold__Body`) and the SUMMARY
+   owns the rule under the register, so the list keeps its reading inset and
+   gives both back - otherwise the card would print the fold's gap and the nav's
+   gap one after the other, and two hairlines where the register closes. */
+.doc-contents--disclosure .Fold__Body > .doc-contents__nav {
+	padding-block: 0;
 
-	@media (prefers-reduced-motion: no-preference) {
-		transition: transform 150ms ease;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		transition: none;
-	}
+	border-block-start: 0;
 }
 
-.doc-contents--disclosure[open] .doc-contents__marker {
-	transform: rotate(90deg);
-}
+/* The disclosure's marker turn is gone from this file, and the reason is the
+   one construction: the narrow register is `UI/Fold`'s `<details>` now, so its
+   glyph is the mark layer's fold (`Mark/_Arrow.scss`, one quarter turn) rather
+   than this block's own `›`. The rules that used to turn it also matched every
+   ROW's marker - the rows print the same class - so an open disclosure rotated
+   the position numbers too. The rail's folded register below still owns its own
+   summary and its own turn. */
 
 /* ─── THE FOLDED RAIL REGISTER ──────────────────────────────────────────── */
 

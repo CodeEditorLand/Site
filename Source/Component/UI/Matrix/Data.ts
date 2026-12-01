@@ -123,11 +123,28 @@ export const MatrixCopy = {
 	HandoffLabel: "FIND ALL RECORDS",
 
 	/**
-	 * The partial state: a row whose facet cell is empty. The matrix prints an
-	 * empty cell; the facet names it rather than dropping it, because a value
-	 * the table does not have is a fact and not an absence to hide.
+	 * The word the table prints for a cell it was NOT GIVEN.
+	 *
+	 * `RecordMatrix` writes it in the cell and marks the cell `data-empty`, so
+	 * the facet menu offers it as the value it is: a fact the table could not
+	 * state. It is not the word for a cell the page left blank - an explicit
+	 * empty string is a choice the caller made, and the menu names that
+	 * separately (`FacetBlank`) rather than folding it into "not measured".
 	 */
 	Unavailable: "UNAVAILABLE",
+
+	/**
+	 * The menu's name for a blank cell.
+	 *
+	 * A column can hold a value the page chose to leave empty - the column does
+	 * not speak to that row - and the table prints it as nothing. That is a
+	 * category a reader may want to narrow by, and it is the one category with
+	 * no word of its own in the table, so the control names it here rather than
+	 * dropping it from the menu or, worse, calling it `UNAVAILABLE`. It is a
+	 * label about the content, never a conversion of it: the cell still prints
+	 * nothing.
+	 */
+	FacetBlank: "BLANK",
 
 	/** The denied state: the preference cannot be remembered past this visit. */
 	StorageMark: "NOT REMEMBERED",
