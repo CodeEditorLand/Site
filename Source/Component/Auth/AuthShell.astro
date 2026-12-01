@@ -12,7 +12,7 @@
  * kicker, a heading and an alternate action are the three things a route could
  * invent, and the contract in `Auth/Type.ts` is what stops it.
  *
- * **The frame is the shell's, not the route's.** `Auth0AccountGate` renders
+ * **The frame is the shell's, not the route's.** `Auth/Gate` renders
  * inside it and owns no page chrome; one `h1` per page is identity (level 1), so
  * the heading cannot be left to whichever interior happens to mount, and
  * `DESIGN-COMPLETE.md` §6 X10 names Verify as the route that would otherwise be
@@ -125,7 +125,7 @@ interface Props {
 	 * Render the interior on the canvas instead of in the card.
 	 *
 	 * The account index is the one route whose interior is already a column of
-	 * its own cards (`DynamicAccountProfile`), and a card around a column of
+	 * its own cards (`Auth/Profile`), and a card around a column of
 	 * cards is the one thing `DESIGN.md` §1.3 forbids outright. So the frame
 	 * stays - kicker, `h1`, sentence, alternate action - and the card does not:
 	 * the baseline prints that route as a bare column under its breadcrumb, and

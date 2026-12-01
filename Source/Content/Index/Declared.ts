@@ -108,7 +108,7 @@ export const DeclaredModules: readonly DeclaredModule[] = [
 		carries:
 			"The four credential routes as one union: `signin | signup | forgot-password | reset-password`.",
 
-		reason: "A three-line type with no importer: `Component/Auth/Type.ts` declares the frame contract those routes read, and `Auth0Account`'s `Route` prop takes the literal at each call site. Kept because it is the only place the four are listed as one set.",
+		reason: "A three-line type with no importer: `Component/Auth/Type.ts` declares the frame contract those routes read, and `Auth/Account`'s `Route` prop takes the literal at each call site. Kept because it is the only place the four are listed as one set.",
 	},
 
 	{
@@ -117,7 +117,7 @@ export const DeclaredModules: readonly DeclaredModule[] = [
 		carries:
 			"The verify route's four arms as one union: `pending | verify | success | failure`.",
 
-		reason: "`/Verify` reads its arms from `Content/Layout/Verify.ts` and its interior from `Auth0AccountGate`, so this union has no importer. Kept as the enumeration the page's own register prints.",
+		reason: "`/Verify` reads its arms from `Content/Layout/Verify.ts` and its interior from `Auth/Gate`, so this union has no importer. Kept as the enumeration the page's own register prints.",
 	},
 
 	{

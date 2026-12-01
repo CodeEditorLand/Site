@@ -1,5 +1,3 @@
-@use "sass:list";
-
 @use "../Mixin" as *;
 
 // ─── THE SLIP ───────────────────────────────────────────────────────────────
@@ -17,10 +15,10 @@
 //
 // The kit ships `data-[state=open]:zoom-in-95` and a `bg-popover`; neither is a
 // surface this site has. The zoom classes emit nothing (no `tailwindcss-animate`
-// in the tree) and the fill is overridden here. A slip does not grow: it fades in
-// over 120 ms and rises 2 px - the arrival of an affordance, which is the one
-// change of state `_Motion.scss` gives a name to. Reduced motion keeps the end
-// state and loses only the interval.
+// in the tree) and the fill is overridden here. A slip does not grow: it arrives
+// from its control by the side Radix printed, which is the origin class in
+// `Motion/_Origin.scss`. This partial states no interval of its own - reduced
+// motion keeps the end state and loses only the interval, there as here.
 //
 // ─── WHAT A SLIP IS NOT ─────────────────────────────────────────────────────
 //
@@ -73,43 +71,17 @@ $Slip: ':is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-c
 	@include slip-surface;
 }
 
-// ─── MOTION: the arrival, and the return ────────────────────────────────────
-
-#{$Slip}[data-state="open"] {
-	@media (prefers-reduced-motion: no-preference) {
-		animation: SlipArrive 120ms var(--motion-enter-easing) both;
-	}
-}
-
-#{$Slip}[data-state="closed"] {
-	@media (prefers-reduced-motion: no-preference) {
-		animation: SlipReturn 90ms ease-in both;
-	}
-}
-
-@keyframes SlipArrive {
-	from {
-		opacity: 0;
-		translate: 0 -2px;
-	}
-
-	to {
-		opacity: 1;
-		translate: 0 0;
-	}
-}
-
-@keyframes SlipReturn {
-	from {
-		opacity: 1;
-		translate: 0 0;
-	}
-
-	to {
-		opacity: 0;
-		translate: 0 -2px;
-	}
-}
+// ─── MOTION: one owner, in `Motion/_Origin.scss` ───────────────────────────
+//
+// The arrival and the return are interaction classes, so they are written once
+// for the whole overlay family: `Motion/_Origin.scss` owns the side the control
+// printed, the edge a sheet came in from, the 4px rise of a surface with no side
+// at all, and the return leg. This partial owns the surface, the geometry and the
+// material - what the slip IS - and states no interval of its own.
+//
+// The 120 ms this file used to declare was the pre-register overlay duration: it
+// was never a fourth interval, it was the number the register replaced, and it
+// is recorded in `Motion/_Origin.scss` rather than kept here as a second answer.
 
 // ─── THE REGISTER LINE ──────────────────────────────────────────────────────
 //
@@ -780,7 +752,7 @@ $Slip: ':is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-c
 //
 // The centring is `transform`, and the arrival animation is `translate` - two
 // different properties on purpose. A single `transform` would be overwritten by
-// the animation for the 120 ms it runs, and the panel would jump from the
+// the animation for the interval it runs, and the panel would jump from the
 // centre to the top-left and back.
 
 .Slip--dialog {
@@ -1021,137 +993,19 @@ $Slip: ':is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-c
 
 // ─── THE ARRIVAL, BY SIDE ───────────────────────────────────────────────────
 //
-// The base slip rises 2px. That is right for a slip that opens *below* its
-// trigger and wrong in the other three directions: a panel that opens upward
-// and rises upward is a panel moving away from the control that opened it. So
-// the travel is the side's, and the panel states which side Radix chose in
-// `data-side`.
-//
-// A sheet and a drawer are the same rule at a larger distance: they arrive from
-// their own edge, because that is the only thing their motion has to explain.
+// The side's travel is the geometry of the occasion, and the occasion is owned
+// by `Motion/_Origin.scss` - the same four arms, read from Radix's own
+// `data-side`, at the register's `speak`/`arrive`. What lived here was a second
+// complete arrival (2px, 120 ms, `animation-name` only) matching the same
+// selectors at the same specificity, so which one ran was decided by source
+// order: the Motion layer loads after this one and won, which left this whole
+// block dead while still reading as the design. It is deleted, not weakened -
+// the live arm states the same relationship and states it once.
 
-$SlipSides: (
-	"top": (
-		0,
-		2px,
-	),
-	"bottom": (
-		0,
-		-2px,
-	),
-	"left": (
-		2px,
-		0,
-	),
-	"right": (
-		-2px,
-		0,
-	),
-);
-
-@each $Side, $Travel in $SlipSides {
-	$X: list.nth($Travel, 1);
-	$Y: list.nth($Travel, 2);
-
-	#{$Slip}[data-side="#{$Side}"][data-state="open"] {
-		@media (prefers-reduced-motion: no-preference) {
-			animation-name: SlipArrive-#{$Side};
-		}
-	}
-
-	@keyframes SlipArrive-#{$Side} {
-		from {
-			opacity: 0;
-			translate: $X $Y;
-		}
-
-		to {
-			opacity: 1;
-			translate: 0 0;
-		}
-	}
-}
-
-// The sheets and drawers: the distance is the edge's, not 2px.
-@keyframes SlipArriveFromRight {
-	from {
-		opacity: 0;
-		translate: 24px 0;
-	}
-
-	to {
-		opacity: 1;
-		translate: 0 0;
-	}
-}
-
-@keyframes SlipArriveFromLeft {
-	from {
-		opacity: 0;
-		translate: -24px 0;
-	}
-
-	to {
-		opacity: 1;
-		translate: 0 0;
-	}
-}
-
-@keyframes SlipArriveFromTop {
-	from {
-		opacity: 0;
-		translate: 0 -24px;
-	}
-
-	to {
-		opacity: 1;
-		translate: 0 0;
-	}
-}
-
-@keyframes SlipArriveFromBottom {
-	from {
-		opacity: 0;
-		translate: 0 24px;
-	}
-
-	to {
-		opacity: 1;
-		translate: 0 0;
-	}
-}
-
-.Slip--sheet[data-side="right"][data-state="open"],
-.Slip--drawer[data-vaul-drawer-direction="right"][data-state="open"] {
-	@media (prefers-reduced-motion: no-preference) {
-		animation-name: SlipArriveFromRight;
-		animation-duration: 160ms;
-	}
-}
-
-.Slip--sheet[data-side="left"][data-state="open"],
-.Slip--drawer[data-vaul-drawer-direction="left"][data-state="open"] {
-	@media (prefers-reduced-motion: no-preference) {
-		animation-name: SlipArriveFromLeft;
-		animation-duration: 160ms;
-	}
-}
-
-.Slip--sheet[data-side="top"][data-state="open"],
-.Slip--drawer[data-vaul-drawer-direction="top"][data-state="open"] {
-	@media (prefers-reduced-motion: no-preference) {
-		animation-name: SlipArriveFromTop;
-		animation-duration: 160ms;
-	}
-}
-
-.Slip--sheet[data-side="bottom"][data-state="open"],
-.Slip--drawer[data-vaul-drawer-direction="bottom"][data-state="open"] {
-	@media (prefers-reduced-motion: no-preference) {
-		animation-name: SlipArriveFromBottom;
-		animation-duration: 160ms;
-	}
-}
+// The sheets and drawers: the distance is the edge's, and the arm is stated in
+// `Motion/_Origin.scss` beside the slips' - a sheet is a slip that arrives from
+// the edge it occupies, so it is the same class at a larger distance (24px),
+// not a fifth arrival.
 
 // ─── THE SCROLL LOCK, AND WHAT IT COSTS ─────────────────────────────────────
 //

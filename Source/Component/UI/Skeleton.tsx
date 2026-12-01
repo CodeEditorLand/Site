@@ -34,7 +34,7 @@ import { cn } from "./Utility";
  *   SkeletonMatrix   a table that has not arrived: its head, and bars in the cells
  *   SkeletonLines    prose that has not arrived: n lines at the measured width
  *
- * `Skeleton` has three call sites - `DynamicAuthStatus`, `DynamicAccountProfile` and
+ * `Skeleton` has three call sites - `Auth/Status`, `Auth/Profile` and
  * `SidebarMenuSkeleton` - and all three want a shape rather than a schema, so
  * removing their arm would be a regression, not an improvement. The three card
  * compositions (`SkeletonCard`, `SkeletonFeatureCard`, `SkeletonPricingTier`) have

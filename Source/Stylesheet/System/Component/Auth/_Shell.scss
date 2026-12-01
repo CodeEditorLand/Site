@@ -362,7 +362,7 @@
    The surface hands its inset to its blocks: `AuthShell.astro` sets
    `--jelly-card-padding-block/inline: 0` because "the baseline's blocks carry
    their own `p-6`". The report is the whole interior of that card on
-   `/Account/SignIn` and `/Account/SignUp` - every arm of `Auth0AccountGate` is
+   `/Account/SignIn` and `/Account/SignUp` - every arm of `Auth/Gate` is
    one - so without this rule the badge, the 2px progress rule, the sentence and
    the alternate link all sit on the card's hairline.
 

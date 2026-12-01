@@ -1831,7 +1831,7 @@ export const Improvements: readonly Improvement[] = [
 
 		from: "SIGNED OUT / EMPTY",
 
-		found: "The state register was nested inside `{Frame && …}`. A route that stated a state and opened with no frame - a bare callback landing, a route whose heading lives in its card - handed in `States` and `Declarations` and the shell printed neither. The one block that makes four app surfaces one instrument was the one block that could lose its state to a heading.",
+		found: "The state register was nested inside `{Frame && ...}`. A route that stated a state and opened with no frame - a bare callback landing, a route whose heading lives in its card - handed in `States` and `Declarations` and the shell printed neither. The one block that makes four app surfaces one instrument was the one block that could lose its state to a heading.",
 
 		built: "`SurfaceStatusLine` renders outside the frame's condition, after the header and before the card. A framed route prints exactly what it printed before - header, then register, then card - and a frameless one prints the register instead of nothing.",
 	},
@@ -2027,15 +2027,15 @@ export const Observations: readonly Observation[] = [
 
 		found: "An empty trail renders `Trail`'s empty `<ol>` inside a `nav` with an accessible name - an empty breadcrumb landmark. The bridge passes the empty array through, and no page mounts it with one, so the defect is latent rather than live.",
 
-		owner: "The card that owns `Component/Route/Trail.astro`. The fix is one line (`trail.length ? … : null`) and it belongs to the trail's own family, not to the bridge that renders it.",
+		owner: "The card that owns `Component/Route/Trail.astro`. The fix is one line (`trail.length ? ... : null`) and it belongs to the trail's own family, not to the bridge that renders it.",
 	},
 
 	{
 		component: "AUTHREPORT",
 
-		found: "Two call sites still print a report with no `State`: `Dynamic/VerifyPage.tsx`'s success and failure arms pass a title, a sentence and a glyph, so `Email verified` and `Verification failed` print without the vocabulary's word. The block made the label required; the callers were not updated in the same pass because they belong to the `Dynamic/*` layer.",
+		found: "Two call sites printed a report with no `State`: the `/Verify` success and failure arms passed a title, a sentence and a glyph, so `Email verified` and `Verification failed` printed without the vocabulary's word. The block made the label required; the callers were not updated in the same pass because they belonged to the `Dynamic/*` layer.",
 
-		owner: "A card on the `Dynamic/*` credential adapters. It is a two-prop change per arm, and it wants the route's own reading first - `verify.success` and `verify.error` already carry the words in `Auth/Content.ts`.",
+		owner: "Settled by the slice that moved the credential interiors into `Component/Auth`: `Auth/Verify` passes `StateLabel.Verified` on success, and the page resolves the failure arm's own word (`STATUS: INTERRUPTED` / `STATUS: UNAVAILABLE`) from the query string and hands it to the card - so the head's status line no longer repeats it.",
 	},
 
 	{

@@ -9,6 +9,13 @@ export default interface Property {
 
 	Reason?: string;
 
+	/**
+	 * The route's own state word, when the route resolved one before the card
+	 * boots - the failure arm's `STATUS: INTERRUPTED` / `STATUS: UNAVAILABLE`,
+	 * which only the page can tell apart. Omitted, the card resolves its own.
+	 */
+	State?: string;
+
 	MetaTitle?: string;
 
 	MetaDescription?: string;

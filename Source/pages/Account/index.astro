@@ -29,8 +29,8 @@
  * card around a column that is already cards (`DESIGN.md` §1.3).
  */
 import { AccountCrumbs, AuthFrameFor } from "../../Component/Auth/Data";
-import DynamicAccountProfile from "../../Component/Dynamic/DynamicAccountProfile";
-import DynamicAuthHeader from "../../Component/Dynamic/DynamicAuthHeader";
+import Profile from "../../Component/Auth/Profile";
+import Banner from "../../Component/Auth/Banner";
 import RecordAside from "../../Component/Record/RecordAside.astro";
 import RecordLedger from "../../Component/Record/RecordLedger.astro";
 import { RegisterOf } from "../../Component/Record/RegisterLine.js";
@@ -89,7 +89,7 @@ const Workspace = AccountWorkspace(T);
 	Url={Astro.url.href}
 	lang="en"
 >
-	<DynamicAuthHeader
+	<Banner
 		client:load
 		slot="Header"
 		Domain={Auth0Domain}
@@ -155,7 +155,7 @@ const Workspace = AccountWorkspace(T);
 			}}
 		>
 			<div slot="primary">
-				<DynamicAccountProfile
+				<Profile
 					client:load
 					Domain={Auth0Domain}
 					ClientIdentifier={Auth0ClientIdentifier}

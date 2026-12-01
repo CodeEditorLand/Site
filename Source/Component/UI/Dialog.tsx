@@ -31,7 +31,8 @@ import { cn } from "./Utility";
  * focus and restores it, refusing `document.body`, which is an override of Radix's
  * close-autofocus rather than a second trap. What this file decides is that a
  * dialog is a *slip* - the same white insert a menu is, with the same `--Divider`
- * frame, the same radius 0, the same 120 ms arrival - and that it therefore opens
+ * frame, the same radius 0, the same arrival from the family's origin class
+ * (`Motion/_Origin.scss`) - and that it therefore opens
  * with the same register line, carries the same adverse arms, and states the same
  * keyboard path in the same foot. A dialog that arrived as a differently built box
  * would be the fourth surface in a system that has one.

@@ -6,7 +6,7 @@ import React from "react";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import DynamicAuthStatus from "../../Component/Dynamic/DynamicAuthStatus";
+import Status from "../../Component/Auth/Status";
 
 // ─── Auth0 mock ───
 
@@ -153,11 +153,11 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-describe("DynamicAuthStatus", () => {
+describe("Status", () => {
 	it("shows loading skeleton when isLoading is true", () => {
 		Auth0State.IsLoading = true;
 
-		render(<DynamicAuthStatus />);
+		render(<Status />);
 
 		const SkeletonElement = screen.getByTestId("skeleton");
 
@@ -171,7 +171,7 @@ describe("DynamicAuthStatus", () => {
 
 		Auth0State.User = null;
 
-		render(<DynamicAuthStatus />);
+		render(<Status />);
 
 		const SignInLink = screen.getByText("Sign In");
 
@@ -189,7 +189,7 @@ describe("DynamicAuthStatus", () => {
 
 		Auth0State.User = null;
 
-		render(<DynamicAuthStatus SignInHref="/Custom/SignIn" />);
+		render(<Status SignInHref="/Custom/SignIn" />);
 
 		const SignInLink = screen.getByText("Sign In");
 
@@ -209,7 +209,7 @@ describe("DynamicAuthStatus", () => {
 			picture: "https://example.com/avatar.png",
 		};
 
-		render(<DynamicAuthStatus />);
+		render(<Status />);
 
 		const AvatarImage = screen.getByTestId("avatar-image");
 
@@ -228,7 +228,7 @@ describe("DynamicAuthStatus", () => {
 			email: "account@editor.land",
 		};
 
-		render(<DynamicAuthStatus />);
+		render(<Status />);
 
 		const Fallback = screen.getByTestId("avatar-fallback");
 
@@ -243,7 +243,7 @@ describe("DynamicAuthStatus", () => {
 			email: "test@example.com",
 		};
 
-		render(<DynamicAuthStatus />);
+		render(<Status />);
 
 		const DashboardLink = screen.getByText("Dashboard");
 
@@ -264,7 +264,7 @@ describe("DynamicAuthStatus", () => {
 			email: "test@example.com",
 		};
 
-		render(<DynamicAuthStatus />);
+		render(<Status />);
 
 		const AccountLink = screen.getByText("Account");
 
@@ -281,7 +281,7 @@ describe("DynamicAuthStatus", () => {
 			email: "test@example.com",
 		};
 
-		render(<DynamicAuthStatus />);
+		render(<Status />);
 
 		const SignOutItem = screen.getByText("Sign Out");
 
@@ -298,7 +298,7 @@ describe("DynamicAuthStatus", () => {
 
 		const User = UserEvent.setup();
 
-		render(<DynamicAuthStatus />);
+		render(<Status />);
 
 		const SignOutItem = screen.getByText("Sign Out");
 
@@ -316,7 +316,7 @@ describe("DynamicAuthStatus", () => {
 			nickname: "TestNick",
 		};
 
-		render(<DynamicAuthStatus />);
+		render(<Status />);
 
 		const Fallback = screen.getByTestId("avatar-fallback");
 
@@ -331,7 +331,7 @@ describe("DynamicAuthStatus", () => {
 			email: "developer@example.com",
 		};
 
-		render(<DynamicAuthStatus />);
+		render(<Status />);
 
 		const Fallback = screen.getByTestId("avatar-fallback");
 
@@ -348,7 +348,7 @@ describe("DynamicAuthStatus", () => {
 		};
 
 		render(
-			<DynamicAuthStatus
+			<Status
 				DashboardHref="/Custom/Dashboard"
 				AccountHref="/Custom/Account"
 			/>,
@@ -379,7 +379,7 @@ describe("DynamicAuthStatus", () => {
 			email: "a11y@example.com",
 		};
 
-		render(<DynamicAuthStatus />);
+		render(<Status />);
 
 		const MenuButton = screen.getByRole("button", { name: "User menu" });
 

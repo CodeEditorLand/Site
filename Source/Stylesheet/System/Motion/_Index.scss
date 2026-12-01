@@ -72,7 +72,9 @@
 //   Sequence  `Component/Motion/MotionSequence.astro` - a state change drawn
 //   Specimen  `Component/Motion/MotionSpecimen.astro` - the page's own sheet
 //   Handover  the document itself, cross-document, no markup
-//   Origin    every slip the kit opens (`UI/_Slip.scss` owns the frame)
+//   Origin    every slip the kit opens, and its return - the side comes from the
+//             control, the edge from a sheet, the 4px rise from a surface with
+//             no side (`UI/_Slip.scss` owns the frame and states no interval)
 //   Sort      every matrix the control re-orders (`UI/MatrixControl.tsx`)
 //   Skeleton  `Component/Motion/MotionSkeleton.astro` - the loading arm
 // ═══════════════════════════════════════════════════════════════════════════

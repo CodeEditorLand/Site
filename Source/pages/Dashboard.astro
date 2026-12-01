@@ -1,5 +1,5 @@
 ---
-import DynamicAuthHeader from "../Component/Dynamic/DynamicAuthHeader";
+import Banner from "../Component/Auth/Banner";
 import DynamicDashboardUser from "../Component/Dynamic/DynamicDashboardUser";
 import DynamicLocalFirstScan from "../Component/Dynamic/DynamicLocalFirstScan";
 import PrivacyRequests from "../Component/Dashboard/PrivacyRequests.astro";
@@ -141,7 +141,7 @@ const MatrixRows = [
 	Url={Astro.url.href}
 	lang="en"
 >
-	<DynamicAuthHeader
+	<Banner
 		client:load
 		slot="Header"
 		Domain={Auth0Domain}

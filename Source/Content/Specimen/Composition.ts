@@ -2685,9 +2685,9 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "ACCOUNTPAGE",
+		name: "FORM",
 
-		file: "COMPONENT/DYNAMIC/ACCOUNTPAGE.TSX",
+		file: "COMPONENT/AUTH/FORM.TSX",
 
 		note: "The account surface's shell: one of the four password screens chosen by route, with the same head and the same state grammar.",
 
@@ -2763,11 +2763,11 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "AUTH0ACCOUNT",
+		name: "ACCOUNT",
 
-		file: "COMPONENT/DYNAMIC/AUTH0ACCOUNT.TSX",
+		file: "COMPONENT/AUTH/ACCOUNT.TSX",
 
-		note: "The Auth0 provider boundary for the two credential screens: it wraps `AccountPage` in the provider the sign-in and sign-up routes need.",
+		note: "The Auth0 provider boundary for the two credential screens: it wraps `Auth/Form` in the provider the sign-in and sign-up routes need.",
 
 		cells: {
 			...Island(
@@ -2839,9 +2839,9 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "AUTH0ACCOUNTGATE",
+		name: "GATE",
 
-		file: "COMPONENT/DYNAMIC/AUTH0ACCOUNTGATE.TSX",
+		file: "COMPONENT/AUTH/GATE.TSX",
 
 		note: "The gate in front of the account surfaces: it decides between the sign-in prompt, the loading state and the screen, and it is where `DynamicStateReport` earns its keep.",
 
@@ -2915,9 +2915,9 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "AUTH0CALLBACKHANDLER",
+		name: "CALLBACK",
 
-		file: "COMPONENT/DYNAMIC/AUTH0CALLBACKHANDLER.TSX",
+		file: "COMPONENT/AUTH/CALLBACK.TSX",
 
 		note: "The OAuth callback: it reads the code, exchanges it, and states the outcome - the one component on the site whose resting state is a redirect.",
 
@@ -2991,9 +2991,9 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "VERIFYPAGE",
+		name: "VERIFY",
 
-		file: "COMPONENT/DYNAMIC/VERIFYPAGE.TSX",
+		file: "COMPONENT/AUTH/VERIFY.TSX",
 
 		note: "The `/Verify` surface: the email-verification screen and its five outcomes, on the account shell's grammar.",
 
@@ -3063,9 +3063,9 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "DYNAMICACCOUNTPROFILE",
+		name: "PROFILE",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICACCOUNTPROFILE.TSX",
+		file: "COMPONENT/AUTH/PROFILE.TSX",
 
 		note: "The account profile: the reader's own facts, their provider, their sessions and the two writes the surface allows.",
 
@@ -3283,11 +3283,11 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "DYNAMICAUTHHEADER",
+		name: "BANNER",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICAUTHHEADER.TSX",
+		file: "COMPONENT/AUTH/BANNER.TSX",
 
-		note: "The header with the auth status inside it: `Layout/Header` wrapped in the provider, with `DynamicAuthStatus` as its action.",
+		note: "The header with the auth status inside it: `Layout/Header` wrapped in the provider, with `Auth/Status` as its action.",
 
 		cells: {
 			...Island("auth header", "the session is the island's subject"),
@@ -3351,9 +3351,9 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "DYNAMICAUTHSTATUS",
+		name: "STATUS",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICAUTHSTATUS.TSX",
+		file: "COMPONENT/AUTH/STATUS.TSX",
 
 		note: "The header's action: avatar and dropdown when signed in, a sign-in link when not, a skeleton while the session resolves.",
 
@@ -3501,9 +3501,9 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "DYNAMICSIGNIN",
+		name: "SIGNIN",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICSIGNIN.TSX",
+		file: "COMPONENT/AUTH/SIGNIN.TSX",
 
 		note: "The sign-in form: email, password, the provider's third-party buttons and the state report's arms.",
 
@@ -3543,9 +3543,9 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "DYNAMICSIGNUP",
+		name: "SIGNUP",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICSIGNUP.TSX",
+		file: "COMPONENT/AUTH/SIGNUP.TSX",
 
 		note: "The sign-up form: email, password, the strength meter, the terms checkbox and the provider's buttons.",
 
@@ -3579,9 +3579,9 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "DYNAMICFORGOTPASSWORD",
+		name: "FORGOT",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICFORGOTPASSWORD.TSX",
+		file: "COMPONENT/AUTH/FORGOT.TSX",
 
 		note: "The forgot-password screen: one field, one submit, and the state report's sent arm.",
 
@@ -3615,9 +3615,9 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "DYNAMICRESETPASSWORD",
+		name: "RESET",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICRESETPASSWORD.TSX",
+		file: "COMPONENT/AUTH/RESET.TSX",
 
 		note: "The reset screen: two password fields, the strength meter and the token's three outcomes.",
 
@@ -3651,9 +3651,9 @@ export const Rows: readonly Row[] = [
 	},
 
 	{
-		name: "DYNAMICEMAILVERIFICATION",
+		name: "EMAILVERIFICATION",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICEMAILVERIFICATION.TSX",
+		file: "COMPONENT/AUTH/EMAILVERIFICATION.TSX",
 
 		note: "The verification screen: the six-digit code, the resend's cooldown and the five outcomes.",
 
@@ -4784,9 +4784,9 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "ACCOUNTPAGE",
+		name: "FORM",
 
-		file: "COMPONENT/DYNAMIC/ACCOUNTPAGE.TSX",
+		file: "COMPONENT/AUTH/FORM.TSX",
 
 		state: "live",
 
@@ -4803,9 +4803,9 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "AUTH0ACCOUNT",
+		name: "ACCOUNT",
 
-		file: "COMPONENT/DYNAMIC/AUTH0ACCOUNT.TSX",
+		file: "COMPONENT/AUTH/ACCOUNT.TSX",
 
 		state: "live",
 
@@ -4822,13 +4822,13 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "AUTH0ACCOUNTGATE",
+		name: "GATE",
 
-		file: "COMPONENT/DYNAMIC/AUTH0ACCOUNTGATE.TSX",
+		file: "COMPONENT/AUTH/GATE.TSX",
 
 		state: "live",
 
-		mounted_by: ["COMPONENT/DYNAMIC/AUTH0ACCOUNT.TSX"],
+		mounted_by: ["COMPONENT/AUTH/ACCOUNT.TSX"],
 
 		note: "The gate in front of the account surfaces: prompt, loading or screen.",
 
@@ -4836,9 +4836,9 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "AUTH0CALLBACKHANDLER",
+		name: "CALLBACK",
 
-		file: "COMPONENT/DYNAMIC/AUTH0CALLBACKHANDLER.TSX",
+		file: "COMPONENT/AUTH/CALLBACK.TSX",
 
 		state: "live",
 
@@ -4850,9 +4850,9 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "VERIFYPAGE",
+		name: "VERIFY",
 
-		file: "COMPONENT/DYNAMIC/VERIFYPAGE.TSX",
+		file: "COMPONENT/AUTH/VERIFY.TSX",
 
 		state: "live",
 
@@ -4864,9 +4864,9 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "DYNAMICACCOUNTPROFILE",
+		name: "PROFILE",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICACCOUNTPROFILE.TSX",
+		file: "COMPONENT/AUTH/PROFILE.TSX",
 
 		state: "live",
 
@@ -4908,9 +4908,9 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "DYNAMICAUTHHEADER",
+		name: "BANNER",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICAUTHHEADER.TSX",
+		file: "COMPONENT/AUTH/BANNER.TSX",
 
 		state: "live",
 
@@ -4923,13 +4923,13 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "DYNAMICAUTHSTATUS",
+		name: "STATUS",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICAUTHSTATUS.TSX",
+		file: "COMPONENT/AUTH/STATUS.TSX",
 
 		state: "live",
 
-		mounted_by: ["COMPONENT/DYNAMIC/DYNAMICAUTHHEADER.TSX"],
+		mounted_by: ["COMPONENT/AUTH/BANNER.TSX"],
 
 		note: "The header's action: avatar and dropdown, a sign-in link, or a skeleton.",
 
@@ -4944,17 +4944,17 @@ export const Verdicts: readonly Verdict[] = [
 		state: "live",
 
 		mounted_by: [
-			"COMPONENT/DYNAMIC/AUTH0ACCOUNTGATE.TSX",
+			"COMPONENT/AUTH/GATE.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICACCOUNTPROFILE.TSX",
+			"COMPONENT/AUTH/PROFILE.TSX",
 
 			"COMPONENT/DYNAMIC/DYNAMICDASHBOARDUSER.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICEMAILVERIFICATION.TSX",
+			"COMPONENT/AUTH/EMAILVERIFICATION.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICFORGOTPASSWORD.TSX",
+			"COMPONENT/AUTH/FORGOT.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICRESETPASSWORD.TSX",
+			"COMPONENT/AUTH/RESET.TSX",
 		],
 
 		duplicate: "SHELL/STATE (the nine adverse states)",
@@ -4966,13 +4966,13 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "DYNAMICSIGNIN",
+		name: "SIGNIN",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICSIGNIN.TSX",
+		file: "COMPONENT/AUTH/SIGNIN.TSX",
 
 		state: "live",
 
-		mounted_by: ["COMPONENT/DYNAMIC/ACCOUNTPAGE.TSX"],
+		mounted_by: ["COMPONENT/AUTH/FORM.TSX"],
 
 		note: "The sign-in form: email, password, the provider's buttons and the report's arms.",
 
@@ -4980,13 +4980,13 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "DYNAMICSIGNUP",
+		name: "SIGNUP",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICSIGNUP.TSX",
+		file: "COMPONENT/AUTH/SIGNUP.TSX",
 
 		state: "live",
 
-		mounted_by: ["COMPONENT/DYNAMIC/ACCOUNTPAGE.TSX"],
+		mounted_by: ["COMPONENT/AUTH/FORM.TSX"],
 
 		note: "The sign-up form with the strength meter and the terms checkbox.",
 
@@ -4994,13 +4994,13 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "DYNAMICFORGOTPASSWORD",
+		name: "FORGOT",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICFORGOTPASSWORD.TSX",
+		file: "COMPONENT/AUTH/FORGOT.TSX",
 
 		state: "live",
 
-		mounted_by: ["COMPONENT/DYNAMIC/ACCOUNTPAGE.TSX"],
+		mounted_by: ["COMPONENT/AUTH/FORM.TSX"],
 
 		note: "The recovery screen: one field, one submit, the sent arm.",
 
@@ -5008,13 +5008,13 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "DYNAMICRESETPASSWORD",
+		name: "RESET",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICRESETPASSWORD.TSX",
+		file: "COMPONENT/AUTH/RESET.TSX",
 
 		state: "live",
 
-		mounted_by: ["COMPONENT/DYNAMIC/ACCOUNTPAGE.TSX"],
+		mounted_by: ["COMPONENT/AUTH/FORM.TSX"],
 
 		note: "The reset screen: two password fields, the meter, the token's three outcomes.",
 
@@ -5022,13 +5022,13 @@ export const Verdicts: readonly Verdict[] = [
 	},
 
 	{
-		name: "DYNAMICEMAILVERIFICATION",
+		name: "EMAILVERIFICATION",
 
-		file: "COMPONENT/DYNAMIC/DYNAMICEMAILVERIFICATION.TSX",
+		file: "COMPONENT/AUTH/EMAILVERIFICATION.TSX",
 
 		state: "live",
 
-		mounted_by: ["COMPONENT/DYNAMIC/VERIFYPAGE.TSX"],
+		mounted_by: ["COMPONENT/AUTH/VERIFY.TSX"],
 
 		note: "The verification screen: the six-digit code, the resend's cooldown, five outcomes.",
 
@@ -5058,17 +5058,17 @@ export const Verdicts: readonly Verdict[] = [
 		state: "live",
 
 		mounted_by: [
-			"COMPONENT/DYNAMIC/DYNAMICEMAILVERIFICATION.TSX",
+			"COMPONENT/AUTH/EMAILVERIFICATION.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICFORGOTPASSWORD.TSX",
+			"COMPONENT/AUTH/FORGOT.TSX",
 
 			"COMPONENT/DYNAMIC/DYNAMICPORTAL.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICRESETPASSWORD.TSX",
+			"COMPONENT/AUTH/RESET.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICSIGNIN.TSX",
+			"COMPONENT/AUTH/SIGNIN.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICSIGNUP.TSX",
+			"COMPONENT/AUTH/SIGNUP.TSX",
 		],
 
 		note: "The field: label, input, helper text and error, with the two ARIA relations the error needs.",
@@ -5099,7 +5099,7 @@ export const Verdicts: readonly Verdict[] = [
 
 		state: "live",
 
-		mounted_by: ["COMPONENT/DYNAMIC/DYNAMICSIGNUP.TSX"],
+		mounted_by: ["COMPONENT/AUTH/SIGNUP.TSX"],
 
 		note: "The checkbox with its label, its description and the indeterminate state.",
 
@@ -5114,21 +5114,21 @@ export const Verdicts: readonly Verdict[] = [
 		state: "live",
 
 		mounted_by: [
-			"COMPONENT/DYNAMIC/AUTH0ACCOUNTGATE.TSX",
+			"COMPONENT/AUTH/GATE.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICEMAILVERIFICATION.TSX",
+			"COMPONENT/AUTH/EMAILVERIFICATION.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICFORGOTPASSWORD.TSX",
+			"COMPONENT/AUTH/FORGOT.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICRESETPASSWORD.TSX",
+			"COMPONENT/AUTH/RESET.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICSIGNIN.TSX",
+			"COMPONENT/AUTH/SIGNIN.TSX",
 
-			"COMPONENT/DYNAMIC/DYNAMICSIGNUP.TSX",
+			"COMPONENT/AUTH/SIGNUP.TSX",
 
 			"COMPONENT/DYNAMIC/DYNAMICVERIFICATIONINFO.TSX",
 
-			"COMPONENT/DYNAMIC/VERIFYPAGE.TSX",
+			"COMPONENT/AUTH/VERIFY.TSX",
 		],
 
 		note: "The button: four variants, three sizes, an icon registry, a loading state that keeps its width.",

@@ -26,6 +26,18 @@
 			"Reached": true
 		},
 		{
+			"Path": "Component/Auth/Account.tsx",
+			"Kind": "component",
+			"Carries": "No leading comment and no exports.",
+			"Lines": 50,
+			"Readers": 2,
+			"ReadBy": [
+				"pages/Account/SignIn.astro",
+				"pages/Account/SignUp.astro"
+			],
+			"Reached": true
+		},
+		{
 			"Path": "Component/Auth/AuthShell.astro",
 			"Kind": "component",
 			"Carries": "AuthShell - the one frame every account, OAuth and verify route renders.",
@@ -39,6 +51,24 @@
 				"pages/Account/SignUp.astro",
 				"pages/OAuth/Success.astro"
 			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/Banner.tsx",
+			"Kind": "component",
+			"Carries": "No leading comment and no exports.",
+			"Lines": 44,
+			"Readers": 2,
+			"ReadBy": ["pages/Account/index.astro", "pages/Dashboard.astro"],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/Callback.tsx",
+			"Kind": "component",
+			"Carries": "No leading comment and no exports.",
+			"Lines": 127,
+			"Readers": 1,
+			"ReadBy": ["pages/OAuth/Success.astro"],
 			"Reached": true
 		},
 		{
@@ -71,17 +101,116 @@
 			"Reached": true
 		},
 		{
+			"Path": "Component/Auth/EmailVerification.tsx",
+			"Kind": "component",
+			"Carries": "No leading comment and no exports.",
+			"Lines": 308,
+			"Readers": 1,
+			"ReadBy": ["Component/Auth/Verify.tsx"],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/Forgot.tsx",
+			"Kind": "component",
+			"Carries": "No leading comment and no exports.",
+			"Lines": 162,
+			"Readers": 1,
+			"ReadBy": ["Component/Auth/Form.tsx"],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/Form.tsx",
+			"Kind": "component",
+			"Carries": "Form - orchestrates sign-in, sign-up, forgot-password, and reset-password views as a single-page flow.",
+			"Lines": 353,
+			"Readers": 2,
+			"ReadBy": [
+				"pages/Account/ForgotPassword.astro",
+				"pages/Account/ResetPassword.astro"
+			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/Gate.tsx",
+			"Kind": "component",
+			"Carries": "No leading comment and no exports.",
+			"Lines": 344,
+			"Readers": 2,
+			"ReadBy": [
+				"Component/Auth/Account.tsx",
+				"Test/Component/Auth0AccountGate.test.tsx"
+			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/Profile.tsx",
+			"Kind": "component",
+			"Carries": "No leading comment and no exports.",
+			"Lines": 1099,
+			"Readers": 1,
+			"ReadBy": ["pages/Account/index.astro"],
+			"Reached": true
+		},
+		{
 			"Path": "Component/Auth/Report.tsx",
 			"Kind": "component",
 			"Carries": "AuthReport - one state inside the auth card.",
 			"Lines": 250,
 			"Readers": 4,
 			"ReadBy": [
-				"Component/Dynamic/DynamicEmailVerification.tsx",
-				"Component/Dynamic/DynamicResetPassword.tsx",
-				"Component/Dynamic/VerifyPage.tsx",
+				"Component/Auth/EmailVerification.tsx",
+				"Component/Auth/Reset.tsx",
+				"Component/Auth/Verify.tsx",
 				"Component/Specimen/SpecimenSmall.astro"
 			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/Reset.tsx",
+			"Kind": "component",
+			"Carries": "No leading comment and no exports.",
+			"Lines": 352,
+			"Readers": 1,
+			"ReadBy": ["Component/Auth/Form.tsx"],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/SignIn.tsx",
+			"Kind": "component",
+			"Carries": "SignIn - the credential form for the Cloud tier.",
+			"Lines": 254,
+			"Readers": 1,
+			"ReadBy": ["Component/Auth/Form.tsx"],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/SignUp.tsx",
+			"Kind": "component",
+			"Carries": "SignUp - the account registration form for the Cloud tier.",
+			"Lines": 339,
+			"Readers": 1,
+			"ReadBy": ["Component/Auth/Form.tsx"],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/Status.tsx",
+			"Kind": "component",
+			"Carries": "No leading comment and no exports.",
+			"Lines": 158,
+			"Readers": 2,
+			"ReadBy": [
+				"Component/Auth/Banner.tsx",
+				"Test/Component/DynamicAuthStatus.test.tsx"
+			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/Strength.ts",
+			"Kind": "component",
+			"Carries": "Password strength, as data.",
+			"Lines": 42,
+			"Readers": 2,
+			"ReadBy": ["Component/Auth/Reset.tsx", "Component/Auth/SignUp.tsx"],
 			"Reached": true
 		},
 		{
@@ -97,6 +226,15 @@
 				"Component/Auth/Report.tsx",
 				"Component/Specimen/SpecimenSmall.astro"
 			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Auth/Verify.tsx",
+			"Kind": "component",
+			"Carries": "No leading comment and no exports.",
+			"Lines": 210,
+			"Readers": 1,
+			"ReadBy": ["pages/Verify.astro"],
 			"Reached": true
 		},
 		{
@@ -449,7 +587,7 @@
 			"Path": "Component/Contact/Form/Action.tsx",
 			"Kind": "component",
 			"Carries": "Exports ActionProps, Action.",
-			"Lines": 140,
+			"Lines": 142,
 			"Readers": 1,
 			"ReadBy": ["Component/Dynamic/DynamicContactForm.tsx"],
 			"Reached": true
@@ -889,18 +1027,6 @@
 			"Reached": true
 		},
 		{
-			"Path": "Component/Dynamic/AccountPage.tsx",
-			"Kind": "component",
-			"Carries": "AccountPage - orchestrates sign-in, sign-up, forgot-password, and reset-password views as a single-page flow.",
-			"Lines": 352,
-			"Readers": 2,
-			"ReadBy": [
-				"pages/Account/ForgotPassword.astro",
-				"pages/Account/ResetPassword.astro"
-			],
-			"Reached": true
-		},
-		{
 			"Path": "Component/Dynamic/Architecture/Data.ts",
 			"Kind": "component",
 			"Carries": "Data - every label, family and derivation the architecture record prints.",
@@ -917,69 +1043,6 @@
 			"Readers": 1,
 			"ReadBy": ["Component/Dynamic/Architecture/Data.ts"],
 			"Reached": false
-		},
-		{
-			"Path": "Component/Dynamic/Auth0Account.tsx",
-			"Kind": "component",
-			"Carries": "No leading comment and no exports.",
-			"Lines": 50,
-			"Readers": 2,
-			"ReadBy": [
-				"pages/Account/SignIn.astro",
-				"pages/Account/SignUp.astro"
-			],
-			"Reached": true
-		},
-		{
-			"Path": "Component/Dynamic/Auth0AccountGate.tsx",
-			"Kind": "component",
-			"Carries": "No leading comment and no exports.",
-			"Lines": 344,
-			"Readers": 2,
-			"ReadBy": [
-				"Component/Dynamic/Auth0Account.tsx",
-				"Test/Component/Auth0AccountGate.test.tsx"
-			],
-			"Reached": true
-		},
-		{
-			"Path": "Component/Dynamic/Auth0CallbackHandler.tsx",
-			"Kind": "component",
-			"Carries": "No leading comment and no exports.",
-			"Lines": 127,
-			"Readers": 1,
-			"ReadBy": ["pages/OAuth/Success.astro"],
-			"Reached": true
-		},
-		{
-			"Path": "Component/Dynamic/DynamicAccountProfile.tsx",
-			"Kind": "component",
-			"Carries": "No leading comment and no exports.",
-			"Lines": 1099,
-			"Readers": 1,
-			"ReadBy": ["pages/Account/index.astro"],
-			"Reached": true
-		},
-		{
-			"Path": "Component/Dynamic/DynamicAuthHeader.tsx",
-			"Kind": "component",
-			"Carries": "No leading comment and no exports.",
-			"Lines": 44,
-			"Readers": 2,
-			"ReadBy": ["pages/Account/index.astro", "pages/Dashboard.astro"],
-			"Reached": true
-		},
-		{
-			"Path": "Component/Dynamic/DynamicAuthStatus.tsx",
-			"Kind": "component",
-			"Carries": "No leading comment and no exports.",
-			"Lines": 158,
-			"Readers": 2,
-			"ReadBy": [
-				"Component/Dynamic/DynamicAuthHeader.tsx",
-				"Test/Component/DynamicAuthStatus.test.tsx"
-			],
-			"Reached": true
 		},
 		{
 			"Path": "Component/Dynamic/DynamicBadge.tsx",
@@ -1013,12 +1076,12 @@
 			"Lines": 330,
 			"Readers": 10,
 			"ReadBy": [
-				"Component/Dynamic/Auth0AccountGate.tsx",
-				"Component/Dynamic/DynamicEmailVerification.tsx",
-				"Component/Dynamic/DynamicForgotPassword.tsx",
-				"Component/Dynamic/DynamicResetPassword.tsx",
-				"Component/Dynamic/DynamicSignIn.tsx",
-				"Component/Dynamic/DynamicSignUp.tsx"
+				"Component/Auth/EmailVerification.tsx",
+				"Component/Auth/Forgot.tsx",
+				"Component/Auth/Gate.tsx",
+				"Component/Auth/Reset.tsx",
+				"Component/Auth/SignIn.tsx",
+				"Component/Auth/SignUp.tsx"
 			],
 			"Reached": true
 		},
@@ -1041,14 +1104,14 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 103,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/DynamicSignUp.tsx"],
+			"ReadBy": ["Component/Auth/SignUp.tsx"],
 			"Reached": true
 		},
 		{
 			"Path": "Component/Dynamic/DynamicContactForm.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 840,
+			"Lines": 842,
 			"Readers": 1,
 			"ReadBy": ["Component/Contact/ContactWorkspace.astro"],
 			"Reached": true
@@ -1075,15 +1138,6 @@
 			"Reached": true
 		},
 		{
-			"Path": "Component/Dynamic/DynamicEmailVerification.tsx",
-			"Kind": "component",
-			"Carries": "No leading comment and no exports.",
-			"Lines": 308,
-			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/VerifyPage.tsx"],
-			"Reached": true
-		},
-		{
 			"Path": "Component/Dynamic/DynamicFooter.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
@@ -1091,15 +1145,6 @@
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": false
-		},
-		{
-			"Path": "Component/Dynamic/DynamicForgotPassword.tsx",
-			"Kind": "component",
-			"Carries": "No leading comment and no exports.",
-			"Lines": 162,
-			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/AccountPage.tsx"],
-			"Reached": true
 		},
 		{
 			"Path": "Component/Dynamic/DynamicHeader.tsx",
@@ -1130,12 +1175,12 @@
 			"Lines": 105,
 			"Readers": 7,
 			"ReadBy": [
-				"Component/Dynamic/DynamicEmailVerification.tsx",
-				"Component/Dynamic/DynamicForgotPassword.tsx",
-				"Component/Dynamic/DynamicPortal.tsx",
-				"Component/Dynamic/DynamicResetPassword.tsx",
-				"Component/Dynamic/DynamicSignIn.tsx",
-				"Component/Dynamic/DynamicSignUp.tsx"
+				"Component/Auth/EmailVerification.tsx",
+				"Component/Auth/Forgot.tsx",
+				"Component/Auth/Reset.tsx",
+				"Component/Auth/SignIn.tsx",
+				"Component/Auth/SignUp.tsx",
+				"Component/Dynamic/DynamicPortal.tsx"
 			],
 			"Reached": true
 		},
@@ -1170,15 +1215,6 @@
 			"Reached": false
 		},
 		{
-			"Path": "Component/Dynamic/DynamicResetPassword.tsx",
-			"Kind": "component",
-			"Carries": "No leading comment and no exports.",
-			"Lines": 356,
-			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/AccountPage.tsx"],
-			"Reached": true
-		},
-		{
 			"Path": "Component/Dynamic/DynamicRichText.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
@@ -1191,36 +1227,18 @@
 			"Reached": true
 		},
 		{
-			"Path": "Component/Dynamic/DynamicSignIn.tsx",
-			"Kind": "component",
-			"Carries": "DynamicSignIn - the credential form for the Cloud tier.",
-			"Lines": 254,
-			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/AccountPage.tsx"],
-			"Reached": true
-		},
-		{
-			"Path": "Component/Dynamic/DynamicSignUp.tsx",
-			"Kind": "component",
-			"Carries": "DynamicSignUp - the account registration form for the Cloud tier.",
-			"Lines": 343,
-			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/AccountPage.tsx"],
-			"Reached": true
-		},
-		{
 			"Path": "Component/Dynamic/DynamicStateReport.tsx",
 			"Kind": "component",
 			"Carries": "Exports StateLabel, StateVocabulary, StateReportProps.",
 			"Lines": 131,
-			"Readers": 7,
+			"Readers": 8,
 			"ReadBy": [
-				"Component/Dynamic/Auth0AccountGate.tsx",
-				"Component/Dynamic/DynamicAccountProfile.tsx",
-				"Component/Dynamic/DynamicDashboardUser.tsx",
-				"Component/Dynamic/DynamicEmailVerification.tsx",
-				"Component/Dynamic/DynamicForgotPassword.tsx",
-				"Component/Dynamic/DynamicResetPassword.tsx"
+				"Component/Auth/EmailVerification.tsx",
+				"Component/Auth/Forgot.tsx",
+				"Component/Auth/Gate.tsx",
+				"Component/Auth/Profile.tsx",
+				"Component/Auth/Reset.tsx",
+				"Component/Auth/Verify.tsx"
 			],
 			"Reached": true
 		},
@@ -1278,18 +1296,6 @@
 			"Lines": 128,
 			"Readers": 2,
 			"ReadBy": ["pages/Blog/[Slug].astro", "pages/Doc/[...Slug].astro"],
-			"Reached": true
-		},
-		{
-			"Path": "Component/Dynamic/Password/Strength.ts",
-			"Kind": "component",
-			"Carries": "Password strength, as data.",
-			"Lines": 42,
-			"Readers": 2,
-			"ReadBy": [
-				"Component/Dynamic/DynamicResetPassword.tsx",
-				"Component/Dynamic/DynamicSignUp.tsx"
-			],
 			"Reached": true
 		},
 		{
@@ -1405,7 +1411,7 @@
 			"Carries": "Exports Type.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/DynamicResetPassword.tsx"],
+			"ReadBy": ["Component/Auth/Reset.tsx"],
 			"Reached": true
 		},
 		{
@@ -1414,16 +1420,7 @@
 			"Carries": "Exports Type.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/DynamicEmailVerification.tsx"],
-			"Reached": true
-		},
-		{
-			"Path": "Component/Dynamic/VerifyPage.tsx",
-			"Kind": "component",
-			"Carries": "No leading comment and no exports.",
-			"Lines": 203,
-			"Readers": 1,
-			"ReadBy": ["pages/Verify.astro"],
+			"ReadBy": ["Component/Auth/EmailVerification.tsx"],
 			"Reached": true
 		},
 		{
@@ -1752,8 +1749,8 @@
 			"Lines": 416,
 			"Readers": 33,
 			"ReadBy": [
+				"Component/Auth/Banner.tsx",
 				"Component/Contact/ContactPage.astro",
-				"Component/Dynamic/DynamicAuthHeader.tsx",
 				"Component/Dynamic/DynamicHeader.tsx",
 				"Component/Dynamic/Interface/Content/Page/Account.ts",
 				"Component/Dynamic/Interface/Content/Page/Download.ts",
@@ -2100,10 +2097,10 @@
 			"Lines": 68,
 			"Readers": 6,
 			"ReadBy": [
-				"Component/Dynamic/Auth0Account.tsx",
-				"Component/Dynamic/Auth0CallbackHandler.tsx",
-				"Component/Dynamic/DynamicAccountProfile.tsx",
-				"Component/Dynamic/DynamicAuthHeader.tsx",
+				"Component/Auth/Account.tsx",
+				"Component/Auth/Banner.tsx",
+				"Component/Auth/Callback.tsx",
+				"Component/Auth/Profile.tsx",
 				"Component/Dynamic/DynamicContactForm.tsx",
 				"Component/Dynamic/DynamicDashboardUser.tsx"
 			],
@@ -2138,8 +2135,13 @@
 			"Kind": "component",
 			"Carries": "ReadingRail - the reading page's rail: the document's own index, in the two forms the reading language gives a rail.",
 			"Lines": 87,
-			"Readers": 2,
-			"ReadBy": ["pages/Contributing.astro", "pages/License.astro"],
+			"Readers": 4,
+			"ReadBy": [
+				"pages/Contributing.astro",
+				"pages/Legal/Privacy.astro",
+				"pages/Legal/Term.astro",
+				"pages/License.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2623,7 +2625,7 @@
 			"Kind": "component",
 			"Carries": "PageShell - the shell every composed page wears, in one of four languages.",
 			"Lines": 324,
-			"Readers": 13,
+			"Readers": 15,
 			"ReadBy": [
 				"Component/Specimen/SpecimenFrame.astro",
 				"pages/404.astro",
@@ -3058,7 +3060,7 @@
 			"Kind": "component",
 			"Carries": "State - the state register of every surface that states one.",
 			"Lines": 432,
-			"Readers": 44,
+			"Readers": 43,
 			"ReadBy": [
 				"Component/Auth/AuthShell.astro",
 				"Component/Brand/Evidence.ts",
@@ -3076,9 +3078,9 @@
 			"Lines": 86,
 			"Readers": 4,
 			"ReadBy": [
+				"Component/Auth/Forgot.tsx",
 				"Component/Auth/Report.tsx",
-				"Component/Dynamic/DynamicForgotPassword.tsx",
-				"Component/Dynamic/DynamicResetPassword.tsx",
+				"Component/Auth/Reset.tsx",
 				"Component/Dynamic/DynamicStateReport.tsx"
 			],
 			"Reached": true
@@ -5117,7 +5119,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6624,
+			"Lines": 6639,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5171,10 +5173,7 @@
 			"Carries": "Exports AuthAPI.",
 			"Lines": 137,
 			"Readers": 2,
-			"ReadBy": [
-				"Component/Dynamic/AccountPage.tsx",
-				"Component/Dynamic/VerifyPage.tsx"
-			],
+			"ReadBy": ["Component/Auth/Form.tsx", "Component/Auth/Verify.tsx"],
 			"Reached": true
 		},
 		{
@@ -5308,7 +5307,7 @@
 			"Lines": 682,
 			"Readers": 4,
 			"ReadBy": [
-				"Component/Dynamic/VerifyPage.tsx",
+				"Component/Auth/Verify.tsx",
 				"Component/Layout/LocaleSwitcher.tsx",
 				"Layout/Base.astro",
 				"Test/Library/I18nReach.test.ts"
@@ -5493,7 +5492,7 @@
 			"Lines": 8,
 			"Readers": 5,
 			"ReadBy": [
-				"Component/Dynamic/DynamicAccountProfile.tsx",
+				"Component/Auth/Profile.tsx",
 				"Component/Dynamic/DynamicDashboardUser.tsx",
 				"Component/Dynamic/DynamicLocalFirstScan.tsx",
 				"Component/Dynamic/DynamicPortal.tsx",
@@ -5944,7 +5943,7 @@
 			"Path": "pages/Verify.astro",
 			"Kind": "route",
 			"Carries": "Verify - the verification link, composed as an AUDIT.",
-			"Lines": 248,
+			"Lines": 239,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true

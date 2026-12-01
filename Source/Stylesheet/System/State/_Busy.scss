@@ -133,7 +133,7 @@
 // ─── NO SPINNER LEFT ON THE SITE ──────────────────────────────────────────
 //
 // `DynamicButton` prints `.StateBusy` where it printed `lucide.Loader2` with
-// `animate-spin`. The two spinners outside a control - `DynamicResetPassword`'s
+// `animate-spin`. The two spinners outside a control - `Auth/Reset`'s
 // bordered ring and `Auth/Report`'s `Loader2` - print the stack form of the same
 // readout at their own sites; neither is a control, so neither takes the inline
 // arm.

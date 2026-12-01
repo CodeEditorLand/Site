@@ -10,7 +10,7 @@
  * be in, and a well that makes the check repeatable.
  *
  * The card does not go away: it is the audit's *instrument*, and it stays the
- * baseline's card (`VerifyPage` renders the provider's exchange inside it). What
+ * baseline's card (`Auth/Verify` renders the provider's exchange inside it). What
  * changes is that the page around it now says what is being checked, in what
  * states, and what each state means - which the card, by itself, never could.
  *
@@ -38,7 +38,7 @@
  */
 import { VerifyContent } from "../Component/Auth/Content";
 import { AuthFrameFor } from "../Component/Auth/Data";
-import { VerifyPage } from "../Component/Dynamic/VerifyPage";
+import { Verify } from "../Component/Auth/Verify";
 import { Header } from "../Component/Layout/Header";
 import RecordLedger from "../Component/Record/RecordLedger.astro";
 import RecordMatrix from "../Component/Record/RecordMatrix.astro";
@@ -49,7 +49,6 @@ import PageShell from "../Component/Shell/PageShell.astro";
 import ShellRow from "../Component/Shell/ShellRow.astro";
 import ShellState from "../Component/Shell/ShellState.astro";
 import SurfaceHead from "../Component/Surface/SurfaceHead.astro";
-import { Row } from "../Component/Surface/State";
 import { SurfaceLives } from "../Content/Surface/Life.js";
 import { VerifyAudit } from "../Content/Layout/Verify.js";
 import Base from "../Layout/Base.astro";
@@ -57,7 +56,7 @@ import { GetI18n, LoadServerNamespace } from "../Library/I18n/Server";
 
 /* The card's states and the frame read `Verify.json`, so the namespace is
    declared before the translator is resolved. The island
-   (`DynamicEmailVerification`) shares this i18next instance, so its
+   (`Auth/EmailVerification`) shares this i18next instance, so its
    `useTranslation("verify")` lookups see the same bundle. */
 LoadServerNamespace("verify");
 
@@ -65,39 +64,31 @@ const T = GetI18n();
 
 /* The three verify states live in Component/Auth/Content.ts, so the pending,
    verified and expired copies cannot drift from each other. */
-const Verify = VerifyContent(T);
+const Words = VerifyContent(T);
 
 const Token = Astro.url.searchParams.get("token");
 const Reason = Astro.url.searchParams.get("reason");
 const Route = Token ? "verify" : Reason ? "failure" : "pending";
 
-/* The one state this route knows before its card boots. The three card states
-   (`pending`, `verifying`, `success`) print their own word through
-   `DynamicEmailVerification`, and the failure branch belongs to `VerifyPage` -
-   card 1's component, which prints the title and the sentence but no word. So
-   the word prints here, in the shell's register, through `SurfaceState` and
-   `Row()`: the term is `Verify.json`'s own, and its tone is `State.ts`'s.
-   Nothing is invented and nothing is printed twice.
+/* The failure card's own state word. Only this route knows which condition the
+   query string named - a link the provider rejected (`auth.failedStatus`,
+   INTERRUPTED) or one that expired (`auth.expiredStatus`, UNAVAILABLE) - so it
+   is resolved here and handed to the card, which prints it in the report's own
+   `STATUS:` line. The other three arms resolve their word inside the card:
+   `Auth/Verify` prints `STATUS: VERIFIED` on success, and the pending and
+   verifying arms print theirs through `Auth/EmailVerification`.
 
-   The two failure words are two different conditions: a link the provider
-   rejected (`auth.failedStatus`, INTERRUPTED) and a link that expired
-   (`auth.expiredStatus`, UNAVAILABLE). The query string already distinguishes
-   them, so the register does too, rather than flattening both into one word. */
-const States =
+   It is not repeated in the head's status line: one fact, one print. */
+const FailureState =
 	Route === "failure"
-		? [
-				Row(
-					"STATUS",
-					Reason === "expired"
-						? T("verify:auth.expiredStatus", {
-								defaultValue: "STATUS: UNAVAILABLE",
-							})
-						: T("verify:auth.failedStatus", {
-								defaultValue: "STATUS: INTERRUPTED",
-							}),
-				),
-			]
-		: [];
+		? Reason === "expired"
+			? T("verify:auth.expiredStatus", {
+					defaultValue: "STATUS: UNAVAILABLE",
+				})
+			: T("verify:auth.failedStatus", {
+					defaultValue: "STATUS: INTERRUPTED",
+				})
+		: undefined;
 
 /* The frame is `/VERIFY` + the page's `h1` + one sentence + the one alternate
    action. This is the route `DESIGN-COMPLETE.md` §6 X10 named as the last page
@@ -164,7 +155,6 @@ const MetaDescription = T("verify:pending.description", {
 			index="# VERIFY_01"
 			title={Frame.heading}
 			proposition={Frame.sentence}
-			states={States}
 			declarations={Declarations}
 			life={SurfaceLives.VERIFY.term}
 			lifeNote={SurfaceLives.VERIFY.source}
@@ -197,12 +187,13 @@ const MetaDescription = T("verify:pending.description", {
 			    effect, neither of which a prerendered page can do. Without
 			    the directive the route printed the pending arm forever and
 			    the verifying arm (and its sentence) was unreachable. */}
-			<VerifyPage
+			<Verify
 				client:load
-				Content={Verify}
+				Content={Words}
 				Route={Route}
 				Token={Token || undefined}
 				Reason={Reason || undefined}
+				State={FailureState}
 				MetaTitle={MetaTitle}
 				MetaDescription={MetaDescription}
 			/>

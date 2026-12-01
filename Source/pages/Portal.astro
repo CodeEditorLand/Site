@@ -107,9 +107,9 @@ const Plan = [{ key: "PLAN", value: "PLANNED" }];
 
 <Base Title={MetaTitle} Description={MetaDescription}>
 	<!-- Portal is the auth gateway itself; use the plain header so the
-	 Auth0-aware DynamicAuthHeader does not place a "Sign In" link on
+	 Auth0-aware `Auth/Banner` does not place a "Sign In" link on
 	 the auth-selection page, and more importantly does not instantiate
-	 Auth0AccountGate (which auto-calls loginWithRedirect() on mount). -->
+	 `Auth/Gate` (which auto-calls loginWithRedirect() on mount). -->
 	<Header client:load Mode="functional" slot="Header" />
 
 	<!-- Movement one: the gateway's nameplate. The two-panel opening is the

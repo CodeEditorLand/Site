@@ -1,1 +1,0 @@
-import{t}from"./RichText.BkpMsBLW.js";import{Zt as r}from"./Vendor/React.CcAjilHd.js";var a=r(),o=r=>(0,a.jsx)(t,{...r});export{o as DynamicRichText,o as default};

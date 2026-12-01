@@ -42,15 +42,15 @@ document's constitution (`DESIGN-COMPLETE.md` §4.2 and §4.4), restated as a
 table because a contributor reads a table and skips a paragraph. A law with no
 check is a preference, so each one names what a reviewer looks at.
 
-| #   | LAW                                                      | MEANS                                                                                                                                                                                                                                                | CHECK                                                                                                                                                                             | SOURCE |
-| --- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 01  | A BLOCK IS STRUCTURE, NOT A SURFACE                      | It lives inside a Jelly surface and never replaces one. A `RecordEntry` that needs a card sits inside a `jelly-card`, never inside a `&lt;div class="...-card"&gt;` painted by a partial.                                                            | Open the block's file: does it render a surface, or does it render structure on a surface the page supplies?                                                                      | §4.2   |
-| 02  | A BLOCK RENDERS PROPS ONLY                               | No `&lt;script&gt;`, no `client:*`, no DOM access, no `any`. Interaction state is CSS, and the no-JavaScript fallback is the state itself.                                                                                                           | Search the file for `client:`, `&lt;script`, `document.` and `window.` - a block that has one is an island and belongs in `Component/` with a hydration directive the page chose. | §4.2   |
-| 03  | A BLOCK NEVER DERIVES DATA IT WAS NOT GIVEN              | No sorting, no renumbering, no re-casing, no invented slash, no computed count. A count is composed from the rows the block holds, by `RegisterLine.ts`, and from nothing else.                                                                      | Does the block call `.sort(`, `.map((x, i) =&gt; i + 1)` or a template literal around a number? A count that is not `rows.length` is a figure with no source.                     | §4.2   |
-| 04  | A BLOCK THAT NEEDS A SHAPE DECLARES IT AND REPORTS       | `Record/Type.ts` is the shared contract. A block that needs a shape it does not carry declares a local type and reports the mismatch, because an honest local shape beats a forced fit against a wrong shared one.                                   | Does the block cast a prop into a shared type, or declare what it actually takes?                                                                                                 | §4.2   |
-| 05  | A CARD EXTENDS ADDITIVELY, AND NEVER CHANGES A SIGNATURE | A card adds a prop; it never changes one another file uses. A borrowed class is not a block - the hero's facts ledger and the specimen strip both carried `record-ledger` classes without importing `RecordLedger`, and that is why the two drifted. | `git diff` on the block's props: every line is an addition, or the change is reported before it lands.                                                                            | §4.2   |
-| 06  | ONE COMPONENT, ONE PARTIAL, AND TOKENS ONLY              | `RecordBand.astro` owns `System/Record/_Band.scss`, wired once with `@use`. Colour, size and space come from `var(--...)`; a literal hex or px is a defect unless it is a hairline or `0`.                                                           | Grep the partial for `#[0-9a-f]` and `[0-9]px`: two hits and the component has left the theme.                                                                                    | §4.4   |
-| 07  | NOTHING INSIDE A JELLY SURFACE IS A SECOND SURFACE       | A `Record*` block, a `bare` band, the page's `h1` in the opening artifact, a form, a ledger, a matrix, a well, a captioned figure - and never a second Jelly surface, a band that paints its own fill, or a Jelly element repainted by a lane class. | Is there a card inside the card, a border inside the border, or a Jelly element with a lane class on it? A card inside a card is never right.                                     | §4.3   |
+| #   | LAW                                                      | MEANS                                                                                                                                                                                                                                                | CHECK                                                                                                                                                                                 | SOURCE |
+| --- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 01  | A BLOCK IS STRUCTURE, NOT A SURFACE                      | It lives inside a Jelly surface and never replaces one. A `RecordEntry` that needs a card sits inside a `jelly-card`, never inside a `&lt;div class="...-card"&gt;` painted by a partial.                                                            | Open the block's file: does it render a surface, or does it render structure on a surface the page supplies?                                                                          | §4.2   |
+| 02  | A BLOCK RENDERS PROPS ONLY                               | No script element, no `client:*`, no DOM access, no `any`. Interaction state is CSS, and the no-JavaScript fallback is the state itself.                                                                                                             | Search the file for `client:`, a script element, `document.` and `window.` - a block that has one is an island and belongs in `Component/` with a hydration directive the page chose. | §4.2   |
+| 03  | A BLOCK NEVER DERIVES DATA IT WAS NOT GIVEN              | No sorting, no renumbering, no re-casing, no invented slash, no computed count. A count is composed from the rows the block holds, by `RegisterLine.ts`, and from nothing else.                                                                      | Does the block call `.sort(`, `.map((x, i) =&gt; i + 1)` or a template literal around a number? A count that is not `rows.length` is a figure with no source.                         | §4.2   |
+| 04  | A BLOCK THAT NEEDS A SHAPE DECLARES IT AND REPORTS       | `Record/Type.ts` is the shared contract. A block that needs a shape it does not carry declares a local type and reports the mismatch, because an honest local shape beats a forced fit against a wrong shared one.                                   | Does the block cast a prop into a shared type, or declare what it actually takes?                                                                                                     | §4.2   |
+| 05  | A CARD EXTENDS ADDITIVELY, AND NEVER CHANGES A SIGNATURE | A card adds a prop; it never changes one another file uses. A borrowed class is not a block - the hero's facts ledger and the specimen strip both carried `record-ledger` classes without importing `RecordLedger`, and that is why the two drifted. | `git diff` on the block's props: every line is an addition, or the change is reported before it lands.                                                                                | §4.2   |
+| 06  | ONE COMPONENT, ONE PARTIAL, AND TOKENS ONLY              | `RecordBand.astro` owns `System/Record/_Band.scss`, wired once with `@use`. Colour, size and space come from `var(--...)`; a literal hex or px is a defect unless it is a hairline or `0`.                                                           | Grep the partial for `#[0-9a-f]` and `[0-9]px`: two hits and the component has left the theme.                                                                                        | §4.4   |
+| 07  | NOTHING INSIDE A JELLY SURFACE IS A SECOND SURFACE       | A `Record*` block, a `bare` band, the page's `h1` in the opening artifact, a form, a ledger, a matrix, a well, a captioned figure - and never a second Jelly surface, a band that paints its own fill, or a Jelly element repainted by a lane class. | Is there a card inside the card, a border inside the border, or a Jelly element with a lane class on it? A card inside a card is never right.                                         | §4.3   |
 
 ---
 
@@ -1678,28 +1678,28 @@ Every sentence the matrix uses, numbered as the cells reference them:
 
 #### Its slots - the parts a page may mount
 
-| PART         | FILE                                        | WHAT IT IS                                                                                                              | BUILT (OF 22 SPINE CONDITIONS) |
-| ------------ | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| SHELL        | `COMPONENT/SURFACE/SURFACESHELL.ASTRO`      | The app surface's shell: the instrument head, then the page's own bands.                                                | 11 OF 22                       |
-| HEAD         | `COMPONENT/SURFACE/SURFACEHEAD.ASTRO`       | The instrument's nameplate: `# ID`, the `h1` at L, the `↳` proposition, the status line, the lifecycle and the facts.   | 11 OF 22                       |
-| REGION       | `COMPONENT/SURFACE/SURFACEREGION.ASTRO`     | One region of an app surface's main column: `# 04`, an `h2`, a standfirst and its records.                              | 15 OF 22                       |
-| REGISTER     | `COMPONENT/SURFACE/SURFACESTATE.ASTRO`      | The state register: `KEY:` rows with the state square at each word's tone.                                              | 14 OF 22                       |
-| STATUSLINE   | `COMPONENT/SURFACE/SURFACESTATUSLINE.ASTRO` | The one row every app surface states its state in: `STATUS:` and the declarations that audit it.                        | 14 OF 22                       |
-| BADGE        | `COMPONENT/SURFACE/SURFACEBADGE.ASTRO`      | One state word on a Jelly badge, tinted from the semantic token of the thing it describes.                              | 11 OF 22                       |
-| CHIPS        | `COMPONENT/SURFACE/SURFACECHIPS.ASTRO`      | A record's state chips as Jelly badges, each carrying the state square and the tone's ink.                              | 12 OF 22                       |
-| ABSENT       | `COMPONENT/SURFACE/SURFACEABSENT.ASTRO`     | The honest empty state: what would be here, why it is not, and the way forward.                                         | 13 OF 22                       |
-| STATEBADGE   | `COMPONENT/SURFACE/STATEBADGE.TSX`          | One state word as a Jelly badge inside a React island - the twin of `SurfaceBadge`, with the tone read from `State.ts`. | 11 OF 22                       |
-| LIFE         | `COMPONENT/SURFACE/SURFACELIFE.ASTRO`       | One surface's maturity in the site's one vocabulary of five: LIVE, BETA, PLANNED, RETIRED, UNAVAILABLE.                 | 13 OF 22                       |
-| PAGESHELL    | `COMPONENT/SHELL/PAGESHELL.ASTRO`           | The shell every composed page wears, in one of five languages: the declaration strip, the tracks, the foot.             | 12 OF 22                       |
-| PANES        | `COMPONENT/SHELL/SHELLPANES.ASTRO`          | The workspace's two instruments: `5fr 1px 7fr`, the seam, and the drawer for what neither holds.                        | 13 OF 22                       |
-| PLATE        | `COMPONENT/SHELL/SHELLPLATE.ASTRO`          | The plate language's one artifact: a full-bleed figure with a caption channel beside it.                                | 11 OF 22                       |
-| RAIL         | `COMPONENT/SHELL/SHELLRAIL.ASTRO`           | The rail primitive: a register line with its count, and rows of `[mark] [label] [meta]`.                                | 15 OF 22                       |
-| STATE        | `COMPONENT/SHELL/SHELLSTATE.ASTRO`          | The nine adverse states, composed in the record grammar: one box, one register head, one STATUS row.                    | 15 OF 22                       |
-| EDGE LEAF    | `COMPONENT/LAYOUT/EDGE/EDGELEAF.ASTRO`      | The frame's first band: the sheet's number, route, part, circulation, source and as-of, with its `↳` proposition.       | 11 OF 22                       |
-| EDGE TURN    | `COMPONENT/LAYOUT/EDGE/EDGETURN.ASTRO`      | The frame's last band: the catchword for the next part, and the sheet's folio.                                          | 12 OF 22                       |
-| FRAME RAIL   | `COMPONENT/LAYOUT/FRAME/RAIL.TSX`           | The dossier's thumb index: ten parts as cut tabs, the pulled-out tab in ink, and the index closing the rail.            | 15 OF 22                       |
-| RUNNING HEAD | `COMPONENT/LAYOUT/FRAME/RUNNINGHEAD.TSX`    | The header's strip: the record's `#`, the part in force, the composition language, and the position figure.             | 12 OF 22                       |
-| PRINT        | `COMPONENT/LAYOUT/PRINT/PRINTRECORD.ASTRO`  | The sheet's print action as a colophon row: `# PRINT_01`, the command, its contract and its fallback.                   | 13 OF 22                       |
+| PART         | FILE                                        | WHAT IT IS                                                                                                                          | BUILT (OF 22 SPINE CONDITIONS) |
+| ------------ | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| SHELL        | `COMPONENT/SURFACE/SURFACESHELL.ASTRO`      | The app surface's shell: the instrument head, then the page's own bands.                                                            | 11 OF 22                       |
+| HEAD         | `COMPONENT/SURFACE/SURFACEHEAD.ASTRO`       | The instrument's nameplate: `# ID`, the `h1` at L, the `↳` proposition, the status line, the lifecycle and the facts.               | 11 OF 22                       |
+| REGION       | `COMPONENT/SURFACE/SURFACEREGION.ASTRO`     | One region of an app surface's main column: `# 04`, an `h2`, a standfirst and its records.                                          | 15 OF 22                       |
+| REGISTER     | `COMPONENT/SURFACE/SURFACESTATE.ASTRO`      | The state register: `KEY:` rows with the state square at each word's tone.                                                          | 14 OF 22                       |
+| STATUSLINE   | `COMPONENT/SURFACE/SURFACESTATUSLINE.ASTRO` | The one row every app surface states its state in: `STATUS:` and the declarations that audit it.                                    | 14 OF 22                       |
+| BADGE        | `COMPONENT/SURFACE/SURFACEBADGE.ASTRO`      | One state word on a Jelly badge, tinted from the semantic token of the thing it describes.                                          | 11 OF 22                       |
+| CHIPS        | `COMPONENT/SURFACE/SURFACECHIPS.ASTRO`      | A record's state chips as Jelly badges, each carrying the state square and the tone's ink.                                          | 12 OF 22                       |
+| ABSENT       | `COMPONENT/SURFACE/SURFACEABSENT.ASTRO`     | The honest empty state: what would be here, why it is not, and the way forward.                                                     | 13 OF 22                       |
+| STATEBADGE   | `COMPONENT/SURFACE/STATEBADGE.TSX`          | One state word as a Jelly badge inside a React island - the twin of `SurfaceBadge`, with the tone read from `State.ts`.             | 11 OF 22                       |
+| LIFE         | `COMPONENT/SURFACE/SURFACELIFE.ASTRO`       | One surface's maturity in the site's one vocabulary of five: LIVE, BETA, PLANNED, RETIRED, UNAVAILABLE.                             | 13 OF 22                       |
+| PAGESHELL    | `COMPONENT/SHELL/PAGESHELL.ASTRO`           | The shell every composed page wears, in one of five languages: the declaration strip, the tracks, the foot.                         | 12 OF 22                       |
+| PANES        | `COMPONENT/SHELL/SHELLPANES.ASTRO`          | The workspace's two instruments: a `5fr 1px 7fr` split (the shared `Shell/Split`), the seam, and the drawer for what neither holds. | 13 OF 22                       |
+| PLATE        | `COMPONENT/SHELL/SHELLPLATE.ASTRO`          | The plate language's one artifact: a full-bleed figure with a caption channel beside it.                                            | 11 OF 22                       |
+| RAIL         | `COMPONENT/SHELL/SHELLRAIL.ASTRO`           | The rail primitive: a register line with its count, and rows of `[mark] [label] [meta]`.                                            | 15 OF 22                       |
+| STATE        | `COMPONENT/SHELL/SHELLSTATE.ASTRO`          | The nine adverse states, composed in the record grammar: one box, one register head, one STATUS row.                                | 15 OF 22                       |
+| EDGE LEAF    | `COMPONENT/LAYOUT/EDGE/EDGELEAF.ASTRO`      | The frame's first band: the sheet's number, route, part, circulation, source and as-of, with its `↳` proposition.                   | 11 OF 22                       |
+| EDGE TURN    | `COMPONENT/LAYOUT/EDGE/EDGETURN.ASTRO`      | The frame's last band: the catchword for the next part, and the sheet's folio.                                                      | 12 OF 22                       |
+| FRAME RAIL   | `COMPONENT/LAYOUT/FRAME/RAIL.TSX`           | The dossier's thumb index: ten parts as cut tabs, the pulled-out tab in ink, and the index closing the rail.                        | 15 OF 22                       |
+| RUNNING HEAD | `COMPONENT/LAYOUT/FRAME/RUNNINGHEAD.TSX`    | The header's strip: the record's `#`, the part in force, the composition language, and the position figure.                         | 12 OF 22                       |
+| PRINT        | `COMPONENT/LAYOUT/PRINT/PRINTRECORD.ASTRO`  | The sheet's print action as a colophon row: `# PRINT_01`, the command, its contract and its fallback.                               | 13 OF 22                       |
 
 #### Its states - the conditions it is asked
 
@@ -2479,7 +2479,7 @@ Every sentence the matrix uses, numbered as the cells reference them:
 
     **Found.** A page with no `description` printed a card with a title and nothing under it, in a grid where every other card had two lines. The card did not say the description was missing; it closed up, and a card two lines shorter than its neighbours reads as a card that failed to load - the exact adverse state the brief says must be designed rather than left to chance.
 
-    **Built.** `DocCard.absent` prints `◎ DESCRIPTION: UNAVAILABLE` in the note's own slot, at the note's own size, in the meta voice - so the grid's rows keep their height and the missing fact is stated in the vocabulary's word rather than as a blank. `DocIndex` passes the same sentence into the card body's `RecordEntry`, so the index grid and the feature cards answer the same way.
+    **Built.** `DocCard.absent` prints `◎ DESCRIPTION: UNAVAILABLE` in the note's own slot, at the note's own size, in the meta voice - so the grid's rows keep their height and the missing fact is stated in the vocabulary's word rather than as a blank. The same card prints the same sentence in its marked rank's record body, so the index grid and the feature cards answer the same way, and the `◎` is the card's in both.
 
 5. **DOCCONTENTS** - from `REST / the grammar`
 
@@ -2554,73 +2554,73 @@ Every sentence the matrix uses, numbered as the cells reference them:
 | BUILT             | 818                                     |
 | NOT APPLICABLE    | 574                                     |
 | AGAINST THE SPINE | 698 BUILT / 346 N/A / 232 UNASKED OF 22 |
-| LIVE ROWS         | 66 IN 8 GROUPS                          |
+| LIVE ROWS         | 71 IN 9 GROUPS                          |
 | PROHIBITIONS      | 487                                     |
 | BEHAVIOURS        | 10                                      |
 | SOURCE            | CONTENT/SPECIMEN/COMPOSITION.TS         |
 
 #### Its slots - the parts a page may mount
 
-| PART                     | FILE                                             | WHAT IT IS                                                                                                                                                                                                  | BUILT (OF 22 SPINE CONDITIONS) |
-| ------------------------ | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| BAND                     | `COMPONENT/HOME/BAND.ASTRO`                      | One page band's shell: the record head (`# SERIES_INDEX` / kicker / heading / standfirst / stamp) and the body below it.                                                                                    | 11 OF 22                       |
-| ARROW                    | `COMPONENT/HOME/ARROW.ASTRO`                     | The external-link mark that follows a record's own name: `aria-hidden`, because the link's accessible name already says where it goes.                                                                      | 5 OF 22                        |
-| RECORDANATOMY            | `COMPONENT/HOME/RECORDANATOMY.ASTRO`             | The middle of every homepage record: the two containment stamps, the route over its service line, the status and the four-row ledger, with two slots for the two families' differences.                     | 11 OF 22                       |
-| FEATUREBAND              | `COMPONENT/HOME/FEATUREBAND.ASTRO`               | `# OBSERVATION_01`: the element records that carry the claim, as one seam matrix, with the specimen observation filed under it.                                                                             | 12 OF 22                       |
-| FEATURECARD              | `COMPONENT/HOME/FEATURECARD.ASTRO`               | One record of the proof matrix: its marker, its engraved seal, its stamps, its route, its name as the link out, its status and its four-row ledger, on the element's own tint.                              | 11 OF 22                       |
-| ELEMENTCARD              | `COMPONENT/HOME/ELEMENTCARD.ASTRO`               | One of the fifteen element records in the wall: the feature card plus its name row, its role chips, its body and its working register.                                                                      | 11 OF 22                       |
-| ARCHITECTUREBAND         | `COMPONENT/HOME/ARCHITECTUREBAND.ASTRO`          | `# CLASSIFICATION_01`: all fifteen element records as one ragged wall - twelve columns from `lg`, two below it, one below `md`.                                                                             | 12 OF 22                       |
-| ROADMAPBAND              | `COMPONENT/HOME/ROADMAPBAND.ASTRO`               | `# CONDITIONS_01`: the release states as ONE plate divided by the hero's hairline gutter, not two cards side by side.                                                                                       | 12 OF 22                       |
-| RELEASECARD              | `COMPONENT/HOME/RELEASECARD.ASTRO`               | One release state, as a column of the manifest plate: a stamped head, one action, its name, its elements and its six manifest rows.                                                                         | 10 OF 22                       |
-| PLATFORMBAND             | `COMPONENT/HOME/PLATFORMBAND.ASTRO`              | `# ACTION_01`: the platform artefacts as one white manifest - one row per platform, a hairline between rows, one action per row.                                                                            | 12 OF 22                       |
-| PLATFORMCARD             | `COMPONENT/HOME/PLATFORMCARD.ASTRO`              | One artefact row of the download manifest: its marker, its name in the platform's own ink, its architecture, seven facts, a note, a status and one action.                                                  | 10 OF 22                       |
-| WORKINGBAND              | `COMPONENT/HOME/WORKINGBAND.ASTRO`               | `# METHOD_01`: the build's six-stage trace at 7 beside the release register at 5, with the three documented failures ruled under both.                                                                      | 12 OF 22                       |
-| FIELDRECORD              | `COMPONENT/BRAND/FIELDRECORD.ASTRO`              | The canonical single-card record template: index, seal, stamps, route, program, the blank interval, the title, the status, the metadata and one action.                                                     | 11 OF 22                       |
-| FIELDRECORDDATACARD      | `COMPONENT/BRAND/FIELDRECORDDATACARD.ASTRO`      | The frame every field record is printed in: a white card, picture-frame corner marks, and one padded body that takes a slot.                                                                                | 9 OF 22                        |
-| FIELDRECORDINDEX         | `COMPONENT/BRAND/FIELDRECORDINDEX.ASTRO`         | The record's own marker, printed as `# MARKER` at field weight: mono, uppercase, wide-tracked.                                                                                                              | 6 OF 22                        |
-| FIELDRECORDMETADATA      | `COMPONENT/BRAND/FIELDRECORDMETADATA.ASTRO`      | The key/value run under a record's title block: `TARGET: Linux`, `LICENSE: CC0`, `SIGNAL: ABSENT`, as a description list.                                                                                   | 13 OF 22                       |
-| FIELDRECORDACTION        | `COMPONENT/BRAND/FIELDRECORDACTION.ASTRO`        | The one action a record offers, in the two arms a field record uses: a mono route line (`/LABEL`) or a squish Jelly button.                                                                                 | 17 OF 22                       |
-| FIELDRECORDSTATUS        | `COMPONENT/BRAND/FIELDRECORDSTATUS.TSX`          | The STATUS ledger row: `STATUS:` in ink, the value in the record's ink, and the attested tone drawn as a square rather than a hue.                                                                          | 11 OF 22                       |
-| FIELDRECORDEVIDENCE      | `COMPONENT/BRAND/FIELDRECORDEVIDENCE.TSX`        | The evidence plate: one photograph, `object-fit: cover`, no text on it - and, since this family, the two arms it has when there is no photograph.                                                           | 12 OF 22                       |
-| FIELDRECORDSEAL          | `COMPONENT/BRAND/FIELDRECORDSEAL.TSX`            | The site's one engraved mark: concentric rings, four cardinal ticks and the element's device, struck in the accent - at five ladder steps since this family.                                                | 6 OF 22                        |
-| CORNERMARKS              | `COMPONENT/BRAND/CORNERMARKS.ASTRO`              | Picture-frame corner crosshairs for white card surfaces: eight ticks, four corners, one geometry module, one hover that separates the arms.                                                                 | 5 OF 22                        |
-| SEMANTICLEDGER           | `COMPONENT/BRAND/SEMANTICLEDGER.TSX`             | The character-level ink renderers for the record grammar: `StampText`, `RouteText`, `StatusText`, `PlatformDescriptionText`.                                                                                | 13 OF 22                       |
-| SPECIMENLABEL            | `COMPONENT/BRAND/SPECIMENLABEL.TSX`              | The element-series ledger artifact: ink directly on the creme canvas, hairline row rules, a small seal as the specimen anchor, no white box.                                                                | 10 OF 22                       |
-| DYNAMICHEROSECTION       | `COMPONENT/DYNAMIC/DYNAMICHEROSECTION.TSX`       | The homepage hero: the canonical two-panel artifact - the field record at 49 beside the evidence at 51, one hairline gutter, the runtime trace and the stack as its foot.                                   | 12 OF 22                       |
-| DOWNLOADMASTHEAD         | `COMPONENT/DYNAMIC/DOWNLOADMASTHEAD.ASTRO`       | The Download page's opening, endorsed on sight: glyph, `h1`, one sentence, then a row of marks - a record header, not a hero.                                                                               | 11 OF 22                       |
-| DYNAMICHEADER            | `COMPONENT/DYNAMIC/DYNAMICHEADER.TSX`            | The legacy schema-driven header, reduced to an adapter: it renders `Layout/Header` and adapts the old schema. ORPHANED - nothing imports it.                                                                | 14 OF 22                       |
-| DYNAMICFOOTER            | `COMPONENT/DYNAMIC/DYNAMICFOOTER.TSX`            | A schema-driven footer with its own social glyphs. ORPHANED - nothing imports it, and `Layout/Footer` plus `Footer/Data.ts` is the footer every page wears.                                                 | 11 OF 22                       |
-| DYNAMICDOCSIDEBAR        | `COMPONENT/DYNAMIC/DYNAMICDOCSIDEBAR.TSX`        | The documentation tree as a panel: the same sections `Doc/DocContents` prints in the rail, mounted by `DocLayout` below 1024px.                                                                             | 12 OF 22                       |
-| DYNAMICPORTAL            | `COMPONENT/DYNAMIC/DYNAMICPORTAL.TSX`            | The four connection tiers as a pricing surface, 1,556 lines. ORPHANED - no page imports it; `pages/Portal.astro` composes the tiers itself from `Content/Surface/Portal.ts`.                                | 15 OF 22                       |
-| DYNAMICTRANSPARENCY      | `COMPONENT/DYNAMIC/DYNAMICTRANSPARENCY.TSX`      | The telemetry-transparency panel on `/Download`: what is measured, what is not, and the switch. Live.                                                                                                       | 16 OF 22                       |
-| DYNAMICVERIFICATIONINFO  | `COMPONENT/DYNAMIC/DYNAMICVERIFICATIONINFO.TSX`  | Checksums and signatures with a copy button, driven by `react-i18next`. ORPHANED - no page imports it, and `/Download` prints its checksums through `Download/Verify.astro`, which is live.                 | 16 OF 22                       |
-| ACCOUNTPAGE              | `COMPONENT/DYNAMIC/ACCOUNTPAGE.TSX`              | The account surface's shell: one of the four password screens chosen by route, with the same head and the same state grammar.                                                                               | 15 OF 22                       |
-| AUTH0ACCOUNT             | `COMPONENT/DYNAMIC/AUTH0ACCOUNT.TSX`             | The Auth0 provider boundary for the two credential screens: it wraps `AccountPage` in the provider the sign-in and sign-up routes need.                                                                     | 9 OF 22                        |
-| AUTH0ACCOUNTGATE         | `COMPONENT/DYNAMIC/AUTH0ACCOUNTGATE.TSX`         | The gate in front of the account surfaces: it decides between the sign-in prompt, the loading state and the screen, and it is where `DynamicStateReport` earns its keep.                                    | 14 OF 22                       |
-| AUTH0CALLBACKHANDLER     | `COMPONENT/DYNAMIC/AUTH0CALLBACKHANDLER.TSX`     | The OAuth callback: it reads the code, exchanges it, and states the outcome - the one component on the site whose resting state is a redirect.                                                              | 11 OF 22                       |
-| VERIFYPAGE               | `COMPONENT/DYNAMIC/VERIFYPAGE.TSX`               | The `/Verify` surface: the email-verification screen and its five outcomes, on the account shell's grammar.                                                                                                 | 14 OF 22                       |
-| DYNAMICACCOUNTPROFILE    | `COMPONENT/DYNAMIC/DYNAMICACCOUNTPROFILE.TSX`    | The account profile: the reader's own facts, their provider, their sessions and the two writes the surface allows.                                                                                          | 15 OF 22                       |
-| DYNAMICDASHBOARDUSER     | `COMPONENT/DYNAMIC/DYNAMICDASHBOARDUSER.TSX`     | The dashboard's own record: the reader's identity, their scan's state and the one thing the dashboard is for.                                                                                               | 15 OF 22                       |
-| DYNAMICLOCALFIRSTSCAN    | `COMPONENT/DYNAMIC/DYNAMICLOCALFIRSTSCAN.TSX`    | The local-first scan: what the editor found on this machine, read as a ledger of probes with a state per probe.                                                                                             | 16 OF 22                       |
-| DYNAMICAUTHHEADER        | `COMPONENT/DYNAMIC/DYNAMICAUTHHEADER.TSX`        | The header with the auth status inside it: `Layout/Header` wrapped in the provider, with `DynamicAuthStatus` as its action.                                                                                 | 14 OF 22                       |
-| DYNAMICAUTHSTATUS        | `COMPONENT/DYNAMIC/DYNAMICAUTHSTATUS.TSX`        | The header's action: avatar and dropdown when signed in, a sign-in link when not, a skeleton while the session resolves.                                                                                    | 15 OF 22                       |
-| DYNAMICSTATEPORT         | `COMPONENT/DYNAMIC/DYNAMICSTATEREPORT.TSX`       | The one shape every account, verify and dashboard state branch renders: a coded label, one plain sentence and the one action that is actually available.                                                    | 16 OF 22                       |
-| DYNAMICSIGNIN            | `COMPONENT/DYNAMIC/DYNAMICSIGNIN.TSX`            | The sign-in form: email, password, the provider's third-party buttons and the state report's arms.                                                                                                          | 13 OF 22                       |
-| DYNAMICSIGNUP            | `COMPONENT/DYNAMIC/DYNAMICSIGNUP.TSX`            | The sign-up form: email, password, the strength meter, the terms checkbox and the provider's buttons.                                                                                                       | 13 OF 22                       |
-| DYNAMICFORGOTPASSWORD    | `COMPONENT/DYNAMIC/DYNAMICFORGOTPASSWORD.TSX`    | The forgot-password screen: one field, one submit, and the state report's sent arm.                                                                                                                         | 13 OF 22                       |
-| DYNAMICRESETPASSWORD     | `COMPONENT/DYNAMIC/DYNAMICRESETPASSWORD.TSX`     | The reset screen: two password fields, the strength meter and the token's three outcomes.                                                                                                                   | 13 OF 22                       |
-| DYNAMICEMAILVERIFICATION | `COMPONENT/DYNAMIC/DYNAMICEMAILVERIFICATION.TSX` | The verification screen: the six-digit code, the resend's cooldown and the five outcomes.                                                                                                                   | 13 OF 22                       |
-| DYNAMICCONTACTFORM       | `COMPONENT/DYNAMIC/DYNAMICCONTACTFORM.TSX`       | The contact hub's form: the thirteen request routes, the field set and the delivery state. 836 lines, live on `/Contact`.                                                                                   | 16 OF 22                       |
-| DYNAMICINPUT             | `COMPONENT/DYNAMIC/DYNAMICINPUT.TSX`             | The field: label, input, helper text and error, composed with the two ARIA relations the error needs.                                                                                                       | 14 OF 22                       |
-| DYNAMICLABEL             | `COMPONENT/DYNAMIC/DYNAMICLABEL.TSX`             | The label, with its two conditions stated on itself: `aria-required` and `aria-disabled` travel with the label, not only with the control.                                                                  | 7 OF 22                        |
-| DYNAMICCHECKBOX          | `COMPONENT/DYNAMIC/DYNAMICCHECKBOX.TSX`          | The checkbox with its label and optional description, including the indeterminate state.                                                                                                                    | 14 OF 22                       |
-| DYNAMICBUTTON            | `COMPONENT/DYNAMIC/DYNAMICBUTTON.TSX`            | The button: four variants, three sizes, an icon registry and the loading state that keeps its width.                                                                                                        | 12 OF 22                       |
-| DYNAMICBADGE             | `COMPONENT/DYNAMIC/DYNAMICBADGE.TSX`             | One word in a Jelly badge with an optional protocol dot. LAB ONLY - the specimen sheet is its only importer.                                                                                                | 7 OF 22                        |
-| DYNAMICCARD              | `COMPONENT/DYNAMIC/DYNAMICCARD.TSX`              | A Jelly card with three optional sections. LAB ONLY - the specimen sheet is its only importer, and it is a parallel card vocabulary to the homepage's record cards.                                         | 10 OF 22                       |
-| DYNAMICBLOGCARD          | `COMPONENT/DYNAMIC/DYNAMICBLOGCARD.TSX`          | One blog entry as a card: tags, title, three-line summary, author and read time. LAB ONLY - `/Blog` prints `BlogIndex`'s own card, which carries the same five facts and the record grammar this one lacks. | 10 OF 22                       |
-| DYNAMICTABLE             | `COMPONENT/DYNAMIC/DYNAMICTABLE.TSX`             | A table from a column list and a row list. LAB ONLY - the specimen sheet is its only importer, and `RecordMatrix` is the layer's own matrix.                                                                | 12 OF 22                       |
-| DYNAMICRICHTEXT          | `COMPONENT/DYNAMIC/DYNAMICRICHTEXT.TSX`          | One string parsed: a blank line is a paragraph and a backtick is code. LAB ONLY - a one-line island around `UI/RichText`.                                                                                   | 13 OF 22                       |
-| MERMAIDFALLBACK          | `COMPONENT/DYNAMIC/MERMAIDFALLBACK.ASTRO`        | The client-side Mermaid fallback: it catches diagram blocks the build-time plugin could not resolve and draws them in the browser. Live on the two markdown routes.                                         | 15 OF 22                       |
+| PART                    | FILE                                            | WHAT IT IS                                                                                                                                                                                       | BUILT (OF 22 SPINE CONDITIONS) |
+| ----------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| BAND                    | `COMPONENT/HOME/BAND.ASTRO`                     | One page band's shell: the record head (`# SERIES_INDEX` / kicker / heading / standfirst / stamp) and the body below it.                                                                         | 11 OF 22                       |
+| ARROW                   | `COMPONENT/HOME/ARROW.ASTRO`                    | The external-link mark that follows a record's own name: `aria-hidden`, because the link's accessible name already says where it goes.                                                           | 5 OF 22                        |
+| RECORDANATOMY           | `COMPONENT/HOME/RECORDANATOMY.ASTRO`            | The middle of every homepage record: the two containment stamps, the route over its service line, the status and the four-row ledger, with two slots for the two families' differences.          | 11 OF 22                       |
+| FEATUREBAND             | `COMPONENT/HOME/FEATUREBAND.ASTRO`              | `# OBSERVATION_01`: the element records that carry the claim, as one seam matrix, with the specimen observation filed under it.                                                                  | 12 OF 22                       |
+| FEATURECARD             | `COMPONENT/HOME/FEATURECARD.ASTRO`              | One record of the proof matrix: its marker, its engraved seal, its stamps, its route, its name as the link out, its status and its four-row ledger, on the element's own tint.                   | 11 OF 22                       |
+| ELEMENTCARD             | `COMPONENT/HOME/ELEMENTCARD.ASTRO`              | One of the fifteen element records in the wall: the feature card plus its name row, its role chips, its body and its working register.                                                           | 11 OF 22                       |
+| ARCHITECTUREBAND        | `COMPONENT/HOME/ARCHITECTUREBAND.ASTRO`         | `# CLASSIFICATION_01`: all fifteen element records as one ragged wall - twelve columns from 58rem of the wall's own measure, two below it, one below 42rem.                                      | 12 OF 22                       |
+| ROADMAPBAND             | `COMPONENT/HOME/ROADMAPBAND.ASTRO`              | `# CONDITIONS_01`: the release states as ONE plate divided by the hero's hairline gutter, not two cards side by side.                                                                            | 12 OF 22                       |
+| RELEASECARD             | `COMPONENT/HOME/RELEASECARD.ASTRO`              | One release state, as a column of the manifest plate: a stamped head, one action, its name, its elements and its six manifest rows.                                                              | 10 OF 22                       |
+| PLATFORMBAND            | `COMPONENT/HOME/PLATFORMBAND.ASTRO`             | `# ACTION_01`: the platform artefacts as one white manifest - one row per platform, a hairline between rows, one action per row.                                                                 | 12 OF 22                       |
+| PLATFORMCARD            | `COMPONENT/HOME/PLATFORMCARD.ASTRO`             | One artefact row of the download manifest: its marker, its name in the platform's own ink, its architecture, seven facts, a note, a status and one action.                                       | 10 OF 22                       |
+| WORKINGBAND             | `COMPONENT/HOME/WORKINGBAND.ASTRO`              | `# METHOD_01`: the build's six-stage trace at 7 beside the release register at 5, with the three documented failures ruled under both.                                                           | 12 OF 22                       |
+| FIELDRECORD             | `COMPONENT/BRAND/FIELDRECORD.ASTRO`             | The canonical single-card record template: index, seal, stamps, route, program, the blank interval, the title, the status, the metadata and one action.                                          | 11 OF 22                       |
+| FIELDRECORDDATACARD     | `COMPONENT/BRAND/FIELDRECORDDATACARD.ASTRO`     | The frame every field record is printed in: a white card, picture-frame corner marks, and one padded body that takes a slot.                                                                     | 9 OF 22                        |
+| FIELDRECORDINDEX        | `COMPONENT/BRAND/FIELDRECORDINDEX.ASTRO`        | The record's own marker, printed as `# MARKER` at field weight: mono, uppercase, wide-tracked.                                                                                                   | 6 OF 22                        |
+| FIELDRECORDMETADATA     | `COMPONENT/BRAND/FIELDRECORDMETADATA.ASTRO`     | The key/value run under a record's title block: `TARGET: Linux`, `LICENSE: CC0`, `SIGNAL: ABSENT`, as a description list.                                                                        | 13 OF 22                       |
+| FIELDRECORDACTION       | `COMPONENT/BRAND/FIELDRECORDACTION.ASTRO`       | The one action a record offers, in the two arms a field record uses: a mono route line (`/LABEL`) or a squish Jelly button.                                                                      | 17 OF 22                       |
+| FIELDRECORDSTATUS       | `COMPONENT/BRAND/FIELDRECORDSTATUS.TSX`         | The STATUS ledger row: `STATUS:` in ink, the value in the record's ink, and the attested tone drawn as a square rather than a hue.                                                               | 11 OF 22                       |
+| FIELDRECORDEVIDENCE     | `COMPONENT/BRAND/FIELDRECORDEVIDENCE.TSX`       | The evidence plate: one photograph, `object-fit: cover`, no text on it - and, since this family, the two arms it has when there is no photograph.                                                | 12 OF 22                       |
+| FIELDRECORDSEAL         | `COMPONENT/BRAND/FIELDRECORDSEAL.TSX`           | The site's one engraved mark: concentric rings, four cardinal ticks and the element's device, struck in the accent - at five ladder steps since this family.                                     | 6 OF 22                        |
+| CORNERMARKS             | `COMPONENT/BRAND/CORNERMARKS.ASTRO`             | Picture-frame corner crosshairs for white card surfaces: eight ticks, four corners, one geometry module, one hover that separates the arms.                                                      | 5 OF 22                        |
+| SEMANTICLEDGER          | `COMPONENT/BRAND/SEMANTICLEDGER.TSX`            | The character-level ink renderers for the record grammar: `StampText`, `RouteText`, `StatusText`, `PlatformDescriptionText`.                                                                     | 13 OF 22                       |
+| SPECIMENLABEL           | `COMPONENT/BRAND/SPECIMENLABEL.TSX`             | The element-series ledger artifact: ink directly on the creme canvas, hairline row rules, a small seal as the specimen anchor, no white box.                                                     | 10 OF 22                       |
+| DYNAMICHEROSECTION      | `COMPONENT/DYNAMIC/DYNAMICHEROSECTION.TSX`      | The homepage hero: the canonical two-panel artifact - the field record at 49 beside the evidence at 51, one hairline gutter, the runtime trace and the stack as its foot.                        | 12 OF 22                       |
+| DOWNLOADMASTHEAD        | `COMPONENT/DYNAMIC/DOWNLOADMASTHEAD.ASTRO`      | The Download page's opening, endorsed on sight: glyph, `h1`, one sentence, then a row of marks - a record header, not a hero.                                                                    | 11 OF 22                       |
+| DYNAMICHEADER           | `COMPONENT/DYNAMIC/DYNAMICHEADER.TSX`           | The legacy schema-driven header, reduced to an adapter: it renders `Layout/Header` and adapts the old schema. ORPHANED - nothing imports it.                                                     | 14 OF 22                       |
+| DYNAMICFOOTER           | `COMPONENT/DYNAMIC/DYNAMICFOOTER.TSX`           | A schema-driven footer with its own social glyphs. ORPHANED - nothing imports it, and `Layout/Footer` plus `Footer/Data.ts` is the footer every page wears.                                      | 11 OF 22                       |
+| DYNAMICDOCSIDEBAR       | `COMPONENT/DYNAMIC/DYNAMICDOCSIDEBAR.TSX`       | The documentation tree as a panel: the same sections `Doc/DocContents` prints in the rail, mounted by `DocLayout` below 1024px.                                                                  | 12 OF 22                       |
+| DYNAMICPORTAL           | `COMPONENT/DYNAMIC/DYNAMICPORTAL.TSX`           | The four connection tiers as a pricing surface, 1,556 lines. ORPHANED - no page imports it; `pages/Portal.astro` composes the tiers itself from `Content/Surface/Portal.ts`.                     | 15 OF 22                       |
+| DYNAMICTRANSPARENCY     | `COMPONENT/DYNAMIC/DYNAMICTRANSPARENCY.TSX`     | The telemetry-transparency panel on `/Download`: what is measured, what is not, and the switch. Live.                                                                                            | 16 OF 22                       |
+| DYNAMICVERIFICATIONINFO | `COMPONENT/DYNAMIC/DYNAMICVERIFICATIONINFO.TSX` | Checksums and signatures with a copy button, driven by `react-i18next`. ORPHANED - no page imports it, and `/Download` prints its checksums through `Download/Verify.astro`, which is live.      | 16 OF 22                       |
+| FORM                    | `COMPONENT/AUTH/FORM.TSX`                       | The account surface's shell: one of the four password screens chosen by route, with the same head and the same state grammar.                                                                    | 15 OF 22                       |
+| ACCOUNT                 | `COMPONENT/AUTH/ACCOUNT.TSX`                    | The Auth0 provider boundary for the two credential screens: it wraps `Auth/Form` in the provider the sign-in and sign-up routes need.                                                            | 9 OF 22                        |
+| GATE                    | `COMPONENT/AUTH/GATE.TSX`                       | The gate in front of the account surfaces: it decides between the sign-in prompt, the loading state and the screen, and it is where `DynamicStateReport` earns its keep.                         | 14 OF 22                       |
+| CALLBACK                | `COMPONENT/AUTH/CALLBACK.TSX`                   | The OAuth callback: it reads the code, exchanges it, and states the outcome - the one component on the site whose resting state is a redirect.                                                   | 11 OF 22                       |
+| VERIFY                  | `COMPONENT/AUTH/VERIFY.TSX`                     | The `/Verify` surface: the email-verification screen and its five outcomes, on the account shell's grammar.                                                                                      | 14 OF 22                       |
+| PROFILE                 | `COMPONENT/AUTH/PROFILE.TSX`                    | The account profile: the reader's own facts, their provider, their sessions and the two writes the surface allows.                                                                               | 15 OF 22                       |
+| DYNAMICDASHBOARDUSER    | `COMPONENT/DYNAMIC/DYNAMICDASHBOARDUSER.TSX`    | The dashboard's own record: the reader's identity, their scan's state and the one thing the dashboard is for.                                                                                    | 15 OF 22                       |
+| DYNAMICLOCALFIRSTSCAN   | `COMPONENT/DYNAMIC/DYNAMICLOCALFIRSTSCAN.TSX`   | The local-first scan: what the editor found on this machine, read as a ledger of probes with a state per probe.                                                                                  | 16 OF 22                       |
+| BANNER                  | `COMPONENT/AUTH/BANNER.TSX`                     | The header with the auth status inside it: `Layout/Header` wrapped in the provider, with `Auth/Status` as its action.                                                                            | 14 OF 22                       |
+| STATUS                  | `COMPONENT/AUTH/STATUS.TSX`                     | The header's action: avatar and dropdown when signed in, a sign-in link when not, a skeleton while the session resolves.                                                                         | 15 OF 22                       |
+| DYNAMICSTATEPORT        | `COMPONENT/DYNAMIC/DYNAMICSTATEREPORT.TSX`      | The one shape every account, verify and dashboard state branch renders: a coded label, one plain sentence and the one action that is actually available.                                         | 16 OF 22                       |
+| SIGNIN                  | `COMPONENT/AUTH/SIGNIN.TSX`                     | The sign-in form: email, password, the provider's third-party buttons and the state report's arms.                                                                                               | 13 OF 22                       |
+| SIGNUP                  | `COMPONENT/AUTH/SIGNUP.TSX`                     | The sign-up form: email, password, the strength meter, the terms checkbox and the provider's buttons.                                                                                            | 13 OF 22                       |
+| FORGOT                  | `COMPONENT/AUTH/FORGOT.TSX`                     | The forgot-password screen: one field, one submit, and the state report's sent arm.                                                                                                              | 13 OF 22                       |
+| RESET                   | `COMPONENT/AUTH/RESET.TSX`                      | The reset screen: two password fields, the strength meter and the token's three outcomes.                                                                                                        | 13 OF 22                       |
+| EMAILVERIFICATION       | `COMPONENT/AUTH/EMAILVERIFICATION.TSX`          | The verification screen: the six-digit code, the resend's cooldown and the five outcomes.                                                                                                        | 13 OF 22                       |
+| DYNAMICCONTACTFORM      | `COMPONENT/DYNAMIC/DYNAMICCONTACTFORM.TSX`      | The contact hub's form: the thirteen request routes, the field set and the delivery state. 836 lines, live on `/Contact`.                                                                        | 16 OF 22                       |
+| DYNAMICINPUT            | `COMPONENT/DYNAMIC/DYNAMICINPUT.TSX`            | The field: label, input, helper text and error, composed with the two ARIA relations the error needs.                                                                                            | 14 OF 22                       |
+| DYNAMICLABEL            | `COMPONENT/DYNAMIC/DYNAMICLABEL.TSX`            | The label, with its two conditions stated on itself: `aria-required` and `aria-disabled` travel with the label, not only with the control.                                                       | 7 OF 22                        |
+| DYNAMICCHECKBOX         | `COMPONENT/DYNAMIC/DYNAMICCHECKBOX.TSX`         | The checkbox with its label and optional description, including the indeterminate state.                                                                                                         | 14 OF 22                       |
+| DYNAMICBUTTON           | `COMPONENT/DYNAMIC/DYNAMICBUTTON.TSX`           | The button: four variants, three sizes, an icon registry and the loading state that keeps its width.                                                                                             | 12 OF 22                       |
+| DYNAMICBADGE            | `COMPONENT/DYNAMIC/DYNAMICBADGE.TSX`            | One word in a Jelly badge with an optional protocol dot. LAB ONLY - the specimen sheet is its only importer.                                                                                     | 7 OF 22                        |
+| DYNAMICCARD             | `COMPONENT/DYNAMIC/DYNAMICCARD.TSX`             | A Jelly card with three optional sections. LAB ONLY - the specimen sheet is its only importer, and it is a parallel card vocabulary to the homepage's record cards.                              | 10 OF 22                       |
+| DYNAMICBLOGCARD         | `COMPONENT/DYNAMIC/DYNAMICBLOGCARD.TSX`         | One blog entry as a card: tags, title, three-line summary, author and read time. LAB ONLY - `/Blog` prints `BlogCard`, which carries the same five facts and the record grammar this one lacks.  | 10 OF 22                       |
+| DYNAMICTABLE            | `COMPONENT/DYNAMIC/DYNAMICTABLE.TSX`            | A table from a column list and a row list, drawn by `UI/Table`'s frame. LAB ONLY - the specimen sheet and its composition plate are its importers, and `RecordMatrix` is the layer's own matrix. | 12 OF 22                       |
+| DYNAMICRICHTEXT         | `COMPONENT/DYNAMIC/DYNAMICRICHTEXT.TSX`         | One string parsed: a blank line is a paragraph and a backtick is code. LAB ONLY - a one-line island around `UI/RichText`.                                                                        | 13 OF 22                       |
+| MERMAIDFALLBACK         | `COMPONENT/DYNAMIC/MERMAIDFALLBACK.ASTRO`       | The client-side Mermaid fallback: it catches diagram blocks the build-time plugin could not resolve and draws them in the browser. Live on the two markdown routes.                              | 15 OF 22                       |
 
 #### Its states - the conditions it is asked
 
@@ -2664,19 +2664,19 @@ family's, and the matrix below references it cell by cell.
 
 1. **39 cells.** Nine tiles is the stack's composition.
 
-    `ROADMAPBAND / NINE / RELEASECARD / NINE / PLATFORMCARD / NINE / WORKINGBAND / NINE / FIELDRECORDDATACARD / NINE / FIELDRECORDMETADATA / NINE / FIELDRECORDACTION / NINE / FIELDRECORDSTATUS / NINE / FIELDRECORDEVIDENCE / NINE / SEMANTICLEDGER / NINE / DYNAMICHEADER / NINE / DYNAMICFOOTER / NINE / DYNAMICPORTAL / NINE / DYNAMICTRANSPARENCY / NINE / DYNAMICVERIFICATIONINFO / NINE / ACCOUNTPAGE / NINE / AUTH0ACCOUNT / NINE / AUTH0ACCOUNTGATE / NINE / AUTH0CALLBACKHANDLER / NINE / VERIFYPAGE / NINE / DYNAMICACCOUNTPROFILE / NINE / DYNAMICDASHBOARDUSER / NINE / DYNAMICLOCALFIRSTSCAN / NINE / DYNAMICAUTHHEADER / NINE / DYNAMICAUTHSTATUS / NINE / DYNAMICSTATEPORT / NINE / DYNAMICSIGNIN / NINE / DYNAMICSIGNUP / NINE / DYNAMICFORGOTPASSWORD / NINE / DYNAMICRESETPASSWORD / NINE / DYNAMICEMAILVERIFICATION / NINE / DYNAMICCONTACTFORM / NINE / DYNAMICINPUT / NINE / DYNAMICCHECKBOX / NINE / DYNAMICBUTTON / NINE / DYNAMICCARD / NINE / DYNAMICTABLE / NINE / DYNAMICRICHTEXT / NINE / MERMAIDFALLBACK / NINE`
+    `ROADMAPBAND / NINE / RELEASECARD / NINE / PLATFORMCARD / NINE / WORKINGBAND / NINE / FIELDRECORDDATACARD / NINE / FIELDRECORDMETADATA / NINE / FIELDRECORDACTION / NINE / FIELDRECORDSTATUS / NINE / FIELDRECORDEVIDENCE / NINE / SEMANTICLEDGER / NINE / DYNAMICHEADER / NINE / DYNAMICFOOTER / NINE / DYNAMICPORTAL / NINE / DYNAMICTRANSPARENCY / NINE / DYNAMICVERIFICATIONINFO / NINE / FORM / NINE / ACCOUNT / NINE / GATE / NINE / CALLBACK / NINE / VERIFY / NINE / PROFILE / NINE / DYNAMICDASHBOARDUSER / NINE / DYNAMICLOCALFIRSTSCAN / NINE / BANNER / NINE / STATUS / NINE / DYNAMICSTATEPORT / NINE / SIGNIN / NINE / SIGNUP / NINE / FORGOT / NINE / RESET / NINE / EMAILVERIFICATION / NINE / DYNAMICCONTACTFORM / NINE / DYNAMICINPUT / NINE / DYNAMICCHECKBOX / NINE / DYNAMICBUTTON / NINE / DYNAMICCARD / NINE / DYNAMICTABLE / NINE / DYNAMICRICHTEXT / NINE / MERMAIDFALLBACK / NINE`
 
 2. **6 cells.** A form has no evidence panel.
 
-    `DYNAMICSIGNIN / NO PLATE / DYNAMICSIGNUP / NO PLATE / DYNAMICFORGOTPASSWORD / NO PLATE / DYNAMICRESETPASSWORD / NO PLATE / DYNAMICEMAILVERIFICATION / NO PLATE / DYNAMICCONTACTFORM / NO PLATE`
+    `SIGNIN / NO PLATE / SIGNUP / NO PLATE / FORGOT / NO PLATE / RESET / NO PLATE / EMAILVERIFICATION / NO PLATE / DYNAMICCONTACTFORM / NO PLATE`
 
 3. **6 cells.** A form prints no seal.
 
-    `DYNAMICSIGNIN / AT 240 / DYNAMICSIGNUP / AT 240 / DYNAMICFORGOTPASSWORD / AT 240 / DYNAMICRESETPASSWORD / AT 240 / DYNAMICEMAILVERIFICATION / AT 240 / DYNAMICCONTACTFORM / AT 240`
+    `SIGNIN / AT 240 / SIGNUP / AT 240 / FORGOT / AT 240 / RESET / AT 240 / EMAILVERIFICATION / AT 240 / DYNAMICCONTACTFORM / AT 240`
 
 4. **6 cells.** A form is not a lone card.
 
-    `DYNAMICSIGNIN / LONE / DYNAMICSIGNUP / LONE / DYNAMICFORGOTPASSWORD / LONE / DYNAMICRESETPASSWORD / LONE / DYNAMICEMAILVERIFICATION / LONE / DYNAMICCONTACTFORM / LONE`
+    `SIGNIN / LONE / SIGNUP / LONE / FORGOT / LONE / RESET / LONE / EMAILVERIFICATION / LONE / DYNAMICCONTACTFORM / LONE`
 
 #### The row that proves it
 
@@ -2697,82 +2697,82 @@ the number of the sentence under the table. Every cell is read through the
 family's own `MatrixCell`, so this table and the family's matrix cannot
 disagree.
 
-| PART                     | REST | EMPTY    | LOADING  | PARTIAL  | ERROR    | STALE    | DISABLED | READ-ONLY | DENSE    | ONE      | MANY     | LONG     | NARROW | WIDE     | IN A CARD | NO PLATE | THREE    | NINE     | AT 16    | AT 240   | LONE     | NO ACTION | IN A BAND | ON PAPER |
-| ------------------------ | ---- | -------- | -------- | -------- | -------- | -------- | -------- | --------- | -------- | -------- | -------- | -------- | ------ | -------- | --------- | -------- | -------- | -------- | -------- | -------- | -------- | --------- | --------- | -------- |
-| BAND                     | ▪    | ▪        | N/A(29)  | ▪        | N/A(30)  | N/A(31)  | N/A(32)  | N/A(33)   | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(34)   | N/A(35)  | ▪        | ▪        | N/A(36)  | N/A(37)  | ▪        | ▪         | N/A(38)   | ▪        |
-| ARROW                    | ▪    | N/A(39)  | N/A(40)  | N/A(41)  | N/A(42)  | N/A(43)  | N/A(44)  | N/A(45)   | N/A(46)  | N/A(47)  | N/A(48)  | N/A(49)  | ▪      | ▪        | N/A(50)   | N/A(51)  | N/A(52)  | N/A(53)  | ▪        | N/A(54)  | N/A(55)  | N/A(56)   | ▪         | ▪        |
-| RECORDANATOMY            | ▪    | ▪        | N/A(57)  | ▪        | N/A(58)  | N/A(59)  | N/A(60)  | N/A(61)   | ▪        | N/A(62)  | N/A(63)  | ▪        | ▪      | ▪        | ▪         | N/A(64)  | N/A(65)  | N/A(66)  | ▪        | N/A(67)  | ▪        | ▪         | ▪         | ▪        |
-| FEATUREBAND              | ▪    | ▪        | N/A(68)  | ▪        | N/A(69)  | N/A(70)  | N/A(71)  | N/A(72)   | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(73)   | N/A(74)  | ▪        | N/A(75)  | ▪        | N/A(76)  | ▪        | ▪         | ▪         | ▪        |
-| FEATURECARD              | ▪    | ▪        | N/A(77)  | ▪        | N/A(78)  | N/A(79)  | N/A(80)  | N/A(81)   | ▪        | N/A(82)  | N/A(83)  | ▪        | ▪      | ▪        | ▪         | N/A(84)  | ▪        | N/A(9)   | ▪        | N/A(85)  | ▪        | ▪         | ▪         | ▪        |
-| ELEMENTCARD              | ▪    | ▪        | N/A(86)  | ▪        | N/A(87)  | N/A(88)  | N/A(89)  | N/A(90)   | ▪        | N/A(91)  | N/A(92)  | ▪        | ▪      | ▪        | ▪         | N/A(10)  | ▪        | ▪        | ▪        | N/A(93)  | ▪        | ▪         | ▪         | ▪        |
-| ARCHITECTUREBAND         | ▪    | ▪        | N/A(94)  | ▪        | N/A(95)  | N/A(96)  | N/A(97)  | N/A(98)   | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(11)   | N/A(99)  | ▪        | N/A(100) | ▪        | N/A(101) | ▪        | ▪         | ▪         | ▪        |
-| ROADMAPBAND              | ▪    | ▪        | N/A(102) | ▪        | N/A(103) | N/A(104) | N/A(105) | N/A(106)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(107)  | N/A(108) | ▪        | N/A(1)   | ▪        | N/A(12)  | ▪        | ▪         | ▪         | ▪        |
-| RELEASECARD              | ▪    | ▪        | N/A(109) | ▪        | N/A(110) | N/A(111) | N/A(112) | N/A(113)  | ▪        | N/A(114) | N/A(115) | ▪        | ▪      | ▪        | N/A(116)  | N/A(117) | ▪        | N/A(1)   | ▪        | N/A(118) | ▪        | ▪         | ▪         | ▪        |
-| PLATFORMBAND             | ▪    | ▪        | N/A(119) | ▪        | N/A(120) | N/A(121) | N/A(122) | N/A(123)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(124)  | N/A(125) | ▪        | N/A(126) | ▪        | N/A(12)  | ▪        | ▪         | ▪         | ▪        |
-| PLATFORMCARD             | ▪    | ▪        | N/A(127) | ▪        | N/A(128) | N/A(129) | N/A(130) | N/A(131)  | ▪        | N/A(132) | N/A(133) | ▪        | ▪      | ▪        | N/A(134)  | N/A(135) | ▪        | N/A(1)   | ▪        | N/A(136) | ▪        | ▪         | ▪         | ▪        |
-| WORKINGBAND              | ▪    | ▪        | N/A(137) | ▪        | N/A(138) | N/A(139) | N/A(140) | N/A(141)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(11)   | N/A(142) | ▪        | N/A(1)   | ▪        | N/A(143) | ▪        | ▪         | ▪         | ▪        |
-| FIELDRECORD              | ▪    | ▪        | N/A(144) | ▪        | N/A(145) | N/A(146) | N/A(147) | N/A(148)  | ▪        | N/A(149) | N/A(150) | ▪        | ▪      | ▪        | ▪         | N/A(151) | ▪        | N/A(9)   | ▪        | ▪        | ▪        | ▪         | ▪         | ▪        |
-| FIELDRECORDDATACARD      | ▪    | ▪        | N/A(152) | N/A(153) | N/A(154) | N/A(155) | N/A(156) | N/A(157)  | ▪        | N/A(158) | N/A(159) | ▪        | ▪      | ▪        | N/A(160)  | N/A(161) | N/A(162) | N/A(1)   | N/A(163) | N/A(164) | ▪        | ▪         | ▪         | ▪        |
-| FIELDRECORDINDEX         | ▪    | ▪        | N/A(165) | N/A(166) | N/A(167) | N/A(168) | N/A(169) | N/A(170)  | N/A(171) | N/A(172) | N/A(173) | N/A(174) | ▪      | ▪        | N/A(175)  | N/A(176) | N/A(177) | N/A(178) | ▪        | N/A(179) | N/A(180) | N/A(181)  | ▪         | ▪        |
-| FIELDRECORDMETADATA      | ▪    | ▪        | N/A(182) | ▪        | N/A(183) | N/A(184) | N/A(185) | N/A(186)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | ▪         | N/A(187) | N/A(188) | N/A(1)   | ▪        | N/A(189) | ▪        | ▪         | ▪         | ▪        |
-| FIELDRECORDACTION        | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(190) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | ▪         | N/A(191) | N/A(192) | N/A(1)   | ▪        | N/A(193) | ▪        | ▪         | ▪         | ▪        |
-| FIELDRECORDSTATUS        | ▪    | ▪        | N/A(194) | ▪        | N/A(195) | N/A(196) | N/A(197) | N/A(198)  | ▪        | N/A(199) | N/A(200) | ▪        | ▪      | ▪        | ▪         | N/A(201) | N/A(202) | N/A(1)   | ▪        | N/A(203) | ▪        | ▪         | ▪         | ▪        |
-| FIELDRECORDEVIDENCE      | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(204) | N/A(205) | N/A(206)  | ▪        | N/A(207) | N/A(208) | ▪        | ▪      | ▪        | N/A(209)  | ▪        | N/A(210) | N/A(1)   | N/A(211) | N/A(212) | ▪        | ▪         | ▪         | ▪        |
-| FIELDRECORDSEAL          | ▪    | N/A(213) | N/A(214) | N/A(215) | N/A(216) | N/A(217) | N/A(218) | N/A(219)  | N/A(220) | ▪        | N/A(221) | N/A(222) | ▪      | ▪        | N/A(223)  | N/A(224) | N/A(225) | N/A(226) | ▪        | ▪        | N/A(227) | N/A(228)  | ▪         | ▪        |
-| CORNERMARKS              | ▪    | N/A(229) | N/A(230) | N/A(231) | N/A(232) | N/A(233) | N/A(234) | N/A(235)  | N/A(236) | N/A(237) | N/A(238) | N/A(239) | ▪      | ▪        | N/A(240)  | N/A(241) | N/A(242) | N/A(243) | ▪        | ▪        | N/A(244) | N/A(245)  | ▪         | ▪        |
-| SEMANTICLEDGER           | ▪    | ▪        | N/A(246) | ▪        | N/A(247) | N/A(248) | N/A(249) | N/A(250)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | ▪         | N/A(251) | N/A(252) | N/A(1)   | ▪        | N/A(253) | ▪        | ▪         | ▪         | ▪        |
-| SPECIMENLABEL            | ▪    | ▪        | N/A(254) | ▪        | N/A(255) | N/A(256) | N/A(257) | N/A(258)  | ▪        | N/A(259) | N/A(260) | ▪        | ▪      | ▪        | N/A(261)  | N/A(262) | ▪        | ▪        | ▪        | N/A(263) | ▪        | ▪         | ▪         | ▪        |
-| DYNAMICHEROSECTION       | ▪    | ▪        | N/A(264) | ▪        | ▪        | N/A(265) | N/A(266) | N/A(267)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(268)  | ▪        | N/A(269) | ▪        | ▪        | N/A(270) | ▪        | ▪         | N/A(271)  | ▪        |
-| DOWNLOADMASTHEAD         | ▪    | ▪        | N/A(272) | ▪        | N/A(273) | N/A(274) | N/A(275) | N/A(276)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(277)  | N/A(278) | ▪        | N/A(279) | ▪        | N/A(280) | ▪        | ▪         | N/A(281)  | ▪        |
-| DYNAMICHEADER            | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(282) | ▪        | N/A(283)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(284)  | N/A(13)  | N/A(14)  | N/A(1)   | ▪        | N/A(15)  | N/A(285) | ▪         | N/A(286)  | ▪        |
-| DYNAMICFOOTER            | ▪    | ▪        | N/A(287) | ▪        | N/A(288) | N/A(289) | N/A(290) | N/A(291)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(292)  | N/A(293) | N/A(294) | N/A(1)   | ▪        | N/A(295) | N/A(296) | ▪         | N/A(297)  | ▪        |
-| DYNAMICDOCSIDEBAR        | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(298) | N/A(299) | N/A(300)  | ▪        | ▪        | ▪        | ▪        | ▪      | N/A(301) | N/A(302)  | N/A(303) | ▪        | N/A(304) | ▪        | N/A(305) | N/A(306) | ▪         | N/A(307)  | ▪        |
-| DYNAMICPORTAL            | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(308) | ▪        | N/A(309)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(310)  | N/A(311) | ▪        | N/A(1)   | ▪        | N/A(312) | ▪        | ▪         | ▪         | ▪        |
-| DYNAMICTRANSPARENCY      | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(313) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(16)   | N/A(17)  | ▪        | N/A(1)   | ▪        | N/A(18)  | ▪        | ▪         | ▪         | ▪        |
-| DYNAMICVERIFICATIONINFO  | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(314) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(16)   | N/A(17)  | ▪        | N/A(1)   | ▪        | N/A(18)  | ▪        | ▪         | ▪         | ▪        |
-| ACCOUNTPAGE              | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(315) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(316)  | N/A(317) | N/A(318) | N/A(1)   | ▪        | N/A(319) | N/A(320) | ▪         | N/A(321)  | ▪        |
-| AUTH0ACCOUNT             | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(322) | ▪        | N/A(323)  | N/A(324) | ▪        | N/A(325) | N/A(326) | ▪      | ▪        | N/A(327)  | N/A(328) | N/A(329) | N/A(1)   | N/A(330) | N/A(331) | N/A(332) | N/A(333)  | N/A(334)  | N/A(335) |
-| AUTH0ACCOUNTGATE         | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(336) | ▪        | ▪         | ▪        | ▪        | N/A(19)  | ▪        | ▪      | ▪        | N/A(337)  | N/A(338) | N/A(19)  | N/A(1)   | ▪        | N/A(339) | N/A(340) | ▪         | N/A(341)  | ▪        |
-| AUTH0CALLBACKHANDLER     | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(342) | N/A(343) | N/A(344)  | N/A(345) | ▪        | N/A(20)  | ▪        | ▪      | ▪        | N/A(346)  | N/A(347) | N/A(20)  | N/A(1)   | ▪        | N/A(348) | N/A(349) | ▪         | N/A(350)  | ▪        |
-| VERIFYPAGE               | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(351) | ▪        | ▪         | ▪        | ▪        | N/A(21)  | ▪        | ▪      | ▪        | N/A(352)  | N/A(353) | N/A(21)  | N/A(1)   | ▪        | N/A(354) | N/A(355) | ▪         | N/A(356)  | ▪        |
-| DYNAMICACCOUNTPROFILE    | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(357) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(358)  | N/A(359) | ▪        | N/A(1)   | ▪        | N/A(360) | ▪        | ▪         | N/A(361)  | ▪        |
-| DYNAMICDASHBOARDUSER     | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(362) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(363)  | N/A(364) | ▪        | N/A(1)   | ▪        | N/A(365) | ▪        | ▪         | N/A(366)  | ▪        |
-| DYNAMICLOCALFIRSTSCAN    | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(367) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(368)  | N/A(369) | ▪        | N/A(1)   | ▪        | N/A(370) | ▪        | ▪         | ▪         | ▪        |
-| DYNAMICAUTHHEADER        | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(371) | ▪        | N/A(372)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(373)  | N/A(13)  | N/A(14)  | N/A(1)   | ▪        | N/A(15)  | N/A(374) | ▪         | N/A(375)  | ▪        |
-| DYNAMICAUTHSTATUS        | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(376) | ▪        | ▪         | ▪        | ▪        | N/A(377) | ▪        | ▪      | ▪        | ▪         | N/A(378) | N/A(379) | N/A(1)   | ▪        | N/A(380) | N/A(381) | ▪         | N/A(382)  | ▪        |
-| DYNAMICSTATEPORT         | ▪    | ▪        | ▪        | ▪        | ▪        | ▪        | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(383)  | N/A(384) | N/A(385) | N/A(1)   | ▪        | N/A(386) | N/A(387) | ▪         | N/A(388)  | ▪        |
-| DYNAMICSIGNIN            | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(389) | ▪        | ▪         | ▪        | N/A(390) | N/A(391) | ▪        | ▪      | ▪        | N/A(5)    | N/A(2)   | N/A(6)   | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | N/A(7)    | ▪        |
-| DYNAMICSIGNUP            | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(392) | ▪        | ▪         | ▪        | N/A(22)  | N/A(22)  | ▪        | ▪      | ▪        | N/A(5)    | N/A(2)   | N/A(6)   | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | N/A(7)    | ▪        |
-| DYNAMICFORGOTPASSWORD    | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(393) | ▪        | ▪         | ▪        | N/A(23)  | N/A(23)  | ▪        | ▪      | ▪        | N/A(5)    | N/A(2)   | N/A(6)   | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | N/A(7)    | ▪        |
-| DYNAMICRESETPASSWORD     | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(394) | ▪        | ▪         | ▪        | N/A(24)  | N/A(24)  | ▪        | ▪      | ▪        | N/A(5)    | N/A(2)   | N/A(6)   | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | N/A(7)    | ▪        |
-| DYNAMICEMAILVERIFICATION | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(395) | ▪        | ▪         | ▪        | N/A(25)  | N/A(25)  | ▪        | ▪      | ▪        | N/A(5)    | N/A(2)   | N/A(6)   | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | N/A(7)    | ▪        |
-| DYNAMICCONTACTFORM       | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(396) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(397)  | N/A(2)   | ▪        | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | ▪         | ▪        |
-| DYNAMICINPUT             | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(398) | ▪        | ▪         | ▪        | N/A(8)   | N/A(8)   | ▪        | ▪      | ▪        | N/A(399)  | N/A(400) | N/A(8)   | N/A(1)   | ▪        | N/A(401) | N/A(402) | ▪         | ▪         | ▪        |
-| DYNAMICLABEL             | ▪    | ▪        | N/A(403) | ▪        | N/A(404) | N/A(405) | N/A(406) | N/A(407)  | N/A(408) | N/A(409) | N/A(410) | N/A(411) | ▪      | ▪        | N/A(412)  | N/A(413) | N/A(414) | N/A(415) | ▪        | N/A(416) | N/A(417) | N/A(418)  | ▪         | ▪        |
-| DYNAMICCHECKBOX          | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(419) | ▪        | ▪         | ▪        | N/A(26)  | N/A(420) | ▪        | ▪      | ▪        | N/A(421)  | N/A(422) | N/A(26)  | N/A(1)   | ▪        | N/A(423) | N/A(424) | ▪         | ▪         | ▪        |
-| DYNAMICBUTTON            | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(425) | ▪        | N/A(426)  | ▪        | N/A(27)  | N/A(427) | ▪        | ▪      | ▪        | N/A(428)  | N/A(429) | N/A(27)  | N/A(1)   | ▪        | N/A(430) | N/A(431) | N/A(432)  | ▪         | ▪        |
-| DYNAMICBADGE             | ▪    | ▪        | N/A(433) | ▪        | N/A(434) | N/A(435) | N/A(436) | N/A(437)  | N/A(438) | N/A(439) | N/A(440) | N/A(441) | ▪      | ▪        | N/A(442)  | N/A(443) | N/A(444) | N/A(445) | ▪        | N/A(446) | N/A(447) | N/A(448)  | ▪         | ▪        |
-| DYNAMICCARD              | ▪    | ▪        | N/A(449) | ▪        | N/A(450) | N/A(451) | N/A(452) | N/A(453)  | ▪        | N/A(28)  | N/A(454) | ▪        | ▪      | ▪        | N/A(455)  | N/A(10)  | N/A(28)  | N/A(1)   | N/A(456) | N/A(457) | ▪        | ▪         | ▪         | ▪        |
-| DYNAMICBLOGCARD          | ▪    | ▪        | N/A(458) | ▪        | N/A(459) | N/A(460) | N/A(461) | N/A(462)  | ▪        | N/A(463) | N/A(464) | ▪        | ▪      | ▪        | N/A(465)  | N/A(466) | ▪        | ▪        | ▪        | N/A(467) | ▪        | ▪         | ▪         | ▪        |
-| DYNAMICTABLE             | ▪    | ▪        | N/A(468) | ▪        | N/A(469) | N/A(470) | N/A(471) | N/A(472)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(473)  | N/A(474) | ▪        | N/A(1)   | ▪        | N/A(475) | ▪        | ▪         | ▪         | ▪        |
-| DYNAMICRICHTEXT          | ▪    | ▪        | N/A(476) | ▪        | N/A(477) | N/A(478) | N/A(479) | N/A(480)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | ▪         | N/A(481) | ▪        | N/A(1)   | ▪        | N/A(482) | ▪        | ▪         | ▪         | ▪        |
-| MERMAIDFALLBACK          | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(483) | N/A(484) | N/A(485)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | ▪         | N/A(486) | ▪        | N/A(1)   | ▪        | N/A(487) | ▪        | ▪         | ▪         | ▪        |
+| PART                    | REST | EMPTY    | LOADING  | PARTIAL  | ERROR    | STALE    | DISABLED | READ-ONLY | DENSE    | ONE      | MANY     | LONG     | NARROW | WIDE     | IN A CARD | NO PLATE | THREE    | NINE     | AT 16    | AT 240   | LONE     | NO ACTION | IN A BAND | ON PAPER |
+| ----------------------- | ---- | -------- | -------- | -------- | -------- | -------- | -------- | --------- | -------- | -------- | -------- | -------- | ------ | -------- | --------- | -------- | -------- | -------- | -------- | -------- | -------- | --------- | --------- | -------- |
+| BAND                    | ▪    | ▪        | N/A(29)  | ▪        | N/A(30)  | N/A(31)  | N/A(32)  | N/A(33)   | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(34)   | N/A(35)  | ▪        | ▪        | N/A(36)  | N/A(37)  | ▪        | ▪         | N/A(38)   | ▪        |
+| ARROW                   | ▪    | N/A(39)  | N/A(40)  | N/A(41)  | N/A(42)  | N/A(43)  | N/A(44)  | N/A(45)   | N/A(46)  | N/A(47)  | N/A(48)  | N/A(49)  | ▪      | ▪        | N/A(50)   | N/A(51)  | N/A(52)  | N/A(53)  | ▪        | N/A(54)  | N/A(55)  | N/A(56)   | ▪         | ▪        |
+| RECORDANATOMY           | ▪    | ▪        | N/A(57)  | ▪        | N/A(58)  | N/A(59)  | N/A(60)  | N/A(61)   | ▪        | N/A(62)  | N/A(63)  | ▪        | ▪      | ▪        | ▪         | N/A(64)  | N/A(65)  | N/A(66)  | ▪        | N/A(67)  | ▪        | ▪         | ▪         | ▪        |
+| FEATUREBAND             | ▪    | ▪        | N/A(68)  | ▪        | N/A(69)  | N/A(70)  | N/A(71)  | N/A(72)   | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(73)   | N/A(74)  | ▪        | N/A(75)  | ▪        | N/A(76)  | ▪        | ▪         | ▪         | ▪        |
+| FEATURECARD             | ▪    | ▪        | N/A(77)  | ▪        | N/A(78)  | N/A(79)  | N/A(80)  | N/A(81)   | ▪        | N/A(82)  | N/A(83)  | ▪        | ▪      | ▪        | ▪         | N/A(84)  | ▪        | N/A(9)   | ▪        | N/A(85)  | ▪        | ▪         | ▪         | ▪        |
+| ELEMENTCARD             | ▪    | ▪        | N/A(86)  | ▪        | N/A(87)  | N/A(88)  | N/A(89)  | N/A(90)   | ▪        | N/A(91)  | N/A(92)  | ▪        | ▪      | ▪        | ▪         | N/A(10)  | ▪        | ▪        | ▪        | N/A(93)  | ▪        | ▪         | ▪         | ▪        |
+| ARCHITECTUREBAND        | ▪    | ▪        | N/A(94)  | ▪        | N/A(95)  | N/A(96)  | N/A(97)  | N/A(98)   | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(11)   | N/A(99)  | ▪        | N/A(100) | ▪        | N/A(101) | ▪        | ▪         | ▪         | ▪        |
+| ROADMAPBAND             | ▪    | ▪        | N/A(102) | ▪        | N/A(103) | N/A(104) | N/A(105) | N/A(106)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(107)  | N/A(108) | ▪        | N/A(1)   | ▪        | N/A(12)  | ▪        | ▪         | ▪         | ▪        |
+| RELEASECARD             | ▪    | ▪        | N/A(109) | ▪        | N/A(110) | N/A(111) | N/A(112) | N/A(113)  | ▪        | N/A(114) | N/A(115) | ▪        | ▪      | ▪        | N/A(116)  | N/A(117) | ▪        | N/A(1)   | ▪        | N/A(118) | ▪        | ▪         | ▪         | ▪        |
+| PLATFORMBAND            | ▪    | ▪        | N/A(119) | ▪        | N/A(120) | N/A(121) | N/A(122) | N/A(123)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(124)  | N/A(125) | ▪        | N/A(126) | ▪        | N/A(12)  | ▪        | ▪         | ▪         | ▪        |
+| PLATFORMCARD            | ▪    | ▪        | N/A(127) | ▪        | N/A(128) | N/A(129) | N/A(130) | N/A(131)  | ▪        | N/A(132) | N/A(133) | ▪        | ▪      | ▪        | N/A(134)  | N/A(135) | ▪        | N/A(1)   | ▪        | N/A(136) | ▪        | ▪         | ▪         | ▪        |
+| WORKINGBAND             | ▪    | ▪        | N/A(137) | ▪        | N/A(138) | N/A(139) | N/A(140) | N/A(141)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(11)   | N/A(142) | ▪        | N/A(1)   | ▪        | N/A(143) | ▪        | ▪         | ▪         | ▪        |
+| FIELDRECORD             | ▪    | ▪        | N/A(144) | ▪        | N/A(145) | N/A(146) | N/A(147) | N/A(148)  | ▪        | N/A(149) | N/A(150) | ▪        | ▪      | ▪        | ▪         | N/A(151) | ▪        | N/A(9)   | ▪        | ▪        | ▪        | ▪         | ▪         | ▪        |
+| FIELDRECORDDATACARD     | ▪    | ▪        | N/A(152) | N/A(153) | N/A(154) | N/A(155) | N/A(156) | N/A(157)  | ▪        | N/A(158) | N/A(159) | ▪        | ▪      | ▪        | N/A(160)  | N/A(161) | N/A(162) | N/A(1)   | N/A(163) | N/A(164) | ▪        | ▪         | ▪         | ▪        |
+| FIELDRECORDINDEX        | ▪    | ▪        | N/A(165) | N/A(166) | N/A(167) | N/A(168) | N/A(169) | N/A(170)  | N/A(171) | N/A(172) | N/A(173) | N/A(174) | ▪      | ▪        | N/A(175)  | N/A(176) | N/A(177) | N/A(178) | ▪        | N/A(179) | N/A(180) | N/A(181)  | ▪         | ▪        |
+| FIELDRECORDMETADATA     | ▪    | ▪        | N/A(182) | ▪        | N/A(183) | N/A(184) | N/A(185) | N/A(186)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | ▪         | N/A(187) | N/A(188) | N/A(1)   | ▪        | N/A(189) | ▪        | ▪         | ▪         | ▪        |
+| FIELDRECORDACTION       | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(190) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | ▪         | N/A(191) | N/A(192) | N/A(1)   | ▪        | N/A(193) | ▪        | ▪         | ▪         | ▪        |
+| FIELDRECORDSTATUS       | ▪    | ▪        | N/A(194) | ▪        | N/A(195) | N/A(196) | N/A(197) | N/A(198)  | ▪        | N/A(199) | N/A(200) | ▪        | ▪      | ▪        | ▪         | N/A(201) | N/A(202) | N/A(1)   | ▪        | N/A(203) | ▪        | ▪         | ▪         | ▪        |
+| FIELDRECORDEVIDENCE     | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(204) | N/A(205) | N/A(206)  | ▪        | N/A(207) | N/A(208) | ▪        | ▪      | ▪        | N/A(209)  | ▪        | N/A(210) | N/A(1)   | N/A(211) | N/A(212) | ▪        | ▪         | ▪         | ▪        |
+| FIELDRECORDSEAL         | ▪    | N/A(213) | N/A(214) | N/A(215) | N/A(216) | N/A(217) | N/A(218) | N/A(219)  | N/A(220) | ▪        | N/A(221) | N/A(222) | ▪      | ▪        | N/A(223)  | N/A(224) | N/A(225) | N/A(226) | ▪        | ▪        | N/A(227) | N/A(228)  | ▪         | ▪        |
+| CORNERMARKS             | ▪    | N/A(229) | N/A(230) | N/A(231) | N/A(232) | N/A(233) | N/A(234) | N/A(235)  | N/A(236) | N/A(237) | N/A(238) | N/A(239) | ▪      | ▪        | N/A(240)  | N/A(241) | N/A(242) | N/A(243) | ▪        | ▪        | N/A(244) | N/A(245)  | ▪         | ▪        |
+| SEMANTICLEDGER          | ▪    | ▪        | N/A(246) | ▪        | N/A(247) | N/A(248) | N/A(249) | N/A(250)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | ▪         | N/A(251) | N/A(252) | N/A(1)   | ▪        | N/A(253) | ▪        | ▪         | ▪         | ▪        |
+| SPECIMENLABEL           | ▪    | ▪        | N/A(254) | ▪        | N/A(255) | N/A(256) | N/A(257) | N/A(258)  | ▪        | N/A(259) | N/A(260) | ▪        | ▪      | ▪        | N/A(261)  | N/A(262) | ▪        | ▪        | ▪        | N/A(263) | ▪        | ▪         | ▪         | ▪        |
+| DYNAMICHEROSECTION      | ▪    | ▪        | N/A(264) | ▪        | ▪        | N/A(265) | N/A(266) | N/A(267)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(268)  | ▪        | N/A(269) | ▪        | ▪        | N/A(270) | ▪        | ▪         | N/A(271)  | ▪        |
+| DOWNLOADMASTHEAD        | ▪    | ▪        | N/A(272) | ▪        | N/A(273) | N/A(274) | N/A(275) | N/A(276)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(277)  | N/A(278) | ▪        | N/A(279) | ▪        | N/A(280) | ▪        | ▪         | N/A(281)  | ▪        |
+| DYNAMICHEADER           | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(282) | ▪        | N/A(283)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(284)  | N/A(13)  | N/A(14)  | N/A(1)   | ▪        | N/A(15)  | N/A(285) | ▪         | N/A(286)  | ▪        |
+| DYNAMICFOOTER           | ▪    | ▪        | N/A(287) | ▪        | N/A(288) | N/A(289) | N/A(290) | N/A(291)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(292)  | N/A(293) | N/A(294) | N/A(1)   | ▪        | N/A(295) | N/A(296) | ▪         | N/A(297)  | ▪        |
+| DYNAMICDOCSIDEBAR       | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(298) | N/A(299) | N/A(300)  | ▪        | ▪        | ▪        | ▪        | ▪      | N/A(301) | N/A(302)  | N/A(303) | ▪        | N/A(304) | ▪        | N/A(305) | N/A(306) | ▪         | N/A(307)  | ▪        |
+| DYNAMICPORTAL           | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(308) | ▪        | N/A(309)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(310)  | N/A(311) | ▪        | N/A(1)   | ▪        | N/A(312) | ▪        | ▪         | ▪         | ▪        |
+| DYNAMICTRANSPARENCY     | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(313) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(16)   | N/A(17)  | ▪        | N/A(1)   | ▪        | N/A(18)  | ▪        | ▪         | ▪         | ▪        |
+| DYNAMICVERIFICATIONINFO | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(314) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(16)   | N/A(17)  | ▪        | N/A(1)   | ▪        | N/A(18)  | ▪        | ▪         | ▪         | ▪        |
+| FORM                    | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(315) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(316)  | N/A(317) | N/A(318) | N/A(1)   | ▪        | N/A(319) | N/A(320) | ▪         | N/A(321)  | ▪        |
+| ACCOUNT                 | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(322) | ▪        | N/A(323)  | N/A(324) | ▪        | N/A(325) | N/A(326) | ▪      | ▪        | N/A(327)  | N/A(328) | N/A(329) | N/A(1)   | N/A(330) | N/A(331) | N/A(332) | N/A(333)  | N/A(334)  | N/A(335) |
+| GATE                    | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(336) | ▪        | ▪         | ▪        | ▪        | N/A(19)  | ▪        | ▪      | ▪        | N/A(337)  | N/A(338) | N/A(19)  | N/A(1)   | ▪        | N/A(339) | N/A(340) | ▪         | N/A(341)  | ▪        |
+| CALLBACK                | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(342) | N/A(343) | N/A(344)  | N/A(345) | ▪        | N/A(20)  | ▪        | ▪      | ▪        | N/A(346)  | N/A(347) | N/A(20)  | N/A(1)   | ▪        | N/A(348) | N/A(349) | ▪         | N/A(350)  | ▪        |
+| VERIFY                  | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(351) | ▪        | ▪         | ▪        | ▪        | N/A(21)  | ▪        | ▪      | ▪        | N/A(352)  | N/A(353) | N/A(21)  | N/A(1)   | ▪        | N/A(354) | N/A(355) | ▪         | N/A(356)  | ▪        |
+| PROFILE                 | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(357) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(358)  | N/A(359) | ▪        | N/A(1)   | ▪        | N/A(360) | ▪        | ▪         | N/A(361)  | ▪        |
+| DYNAMICDASHBOARDUSER    | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(362) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(363)  | N/A(364) | ▪        | N/A(1)   | ▪        | N/A(365) | ▪        | ▪         | N/A(366)  | ▪        |
+| DYNAMICLOCALFIRSTSCAN   | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(367) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(368)  | N/A(369) | ▪        | N/A(1)   | ▪        | N/A(370) | ▪        | ▪         | ▪         | ▪        |
+| BANNER                  | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(371) | ▪        | N/A(372)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(373)  | N/A(13)  | N/A(14)  | N/A(1)   | ▪        | N/A(15)  | N/A(374) | ▪         | N/A(375)  | ▪        |
+| STATUS                  | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(376) | ▪        | ▪         | ▪        | ▪        | N/A(377) | ▪        | ▪      | ▪        | ▪         | N/A(378) | N/A(379) | N/A(1)   | ▪        | N/A(380) | N/A(381) | ▪         | N/A(382)  | ▪        |
+| DYNAMICSTATEPORT        | ▪    | ▪        | ▪        | ▪        | ▪        | ▪        | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(383)  | N/A(384) | N/A(385) | N/A(1)   | ▪        | N/A(386) | N/A(387) | ▪         | N/A(388)  | ▪        |
+| SIGNIN                  | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(389) | ▪        | ▪         | ▪        | N/A(390) | N/A(391) | ▪        | ▪      | ▪        | N/A(5)    | N/A(2)   | N/A(6)   | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | N/A(7)    | ▪        |
+| SIGNUP                  | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(392) | ▪        | ▪         | ▪        | N/A(22)  | N/A(22)  | ▪        | ▪      | ▪        | N/A(5)    | N/A(2)   | N/A(6)   | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | N/A(7)    | ▪        |
+| FORGOT                  | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(393) | ▪        | ▪         | ▪        | N/A(23)  | N/A(23)  | ▪        | ▪      | ▪        | N/A(5)    | N/A(2)   | N/A(6)   | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | N/A(7)    | ▪        |
+| RESET                   | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(394) | ▪        | ▪         | ▪        | N/A(24)  | N/A(24)  | ▪        | ▪      | ▪        | N/A(5)    | N/A(2)   | N/A(6)   | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | N/A(7)    | ▪        |
+| EMAILVERIFICATION       | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(395) | ▪        | ▪         | ▪        | N/A(25)  | N/A(25)  | ▪        | ▪      | ▪        | N/A(5)    | N/A(2)   | N/A(6)   | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | N/A(7)    | ▪        |
+| DYNAMICCONTACTFORM      | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(396) | ▪        | ▪         | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(397)  | N/A(2)   | ▪        | N/A(1)   | ▪        | N/A(3)   | N/A(4)   | ▪         | ▪         | ▪        |
+| DYNAMICINPUT            | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(398) | ▪        | ▪         | ▪        | N/A(8)   | N/A(8)   | ▪        | ▪      | ▪        | N/A(399)  | N/A(400) | N/A(8)   | N/A(1)   | ▪        | N/A(401) | N/A(402) | ▪         | ▪         | ▪        |
+| DYNAMICLABEL            | ▪    | ▪        | N/A(403) | ▪        | N/A(404) | N/A(405) | N/A(406) | N/A(407)  | N/A(408) | N/A(409) | N/A(410) | N/A(411) | ▪      | ▪        | N/A(412)  | N/A(413) | N/A(414) | N/A(415) | ▪        | N/A(416) | N/A(417) | N/A(418)  | ▪         | ▪        |
+| DYNAMICCHECKBOX         | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(419) | ▪        | ▪         | ▪        | N/A(26)  | N/A(420) | ▪        | ▪      | ▪        | N/A(421)  | N/A(422) | N/A(26)  | N/A(1)   | ▪        | N/A(423) | N/A(424) | ▪         | ▪         | ▪        |
+| DYNAMICBUTTON           | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(425) | ▪        | N/A(426)  | ▪        | N/A(27)  | N/A(427) | ▪        | ▪      | ▪        | N/A(428)  | N/A(429) | N/A(27)  | N/A(1)   | ▪        | N/A(430) | N/A(431) | N/A(432)  | ▪         | ▪        |
+| DYNAMICBADGE            | ▪    | ▪        | N/A(433) | ▪        | N/A(434) | N/A(435) | N/A(436) | N/A(437)  | N/A(438) | N/A(439) | N/A(440) | N/A(441) | ▪      | ▪        | N/A(442)  | N/A(443) | N/A(444) | N/A(445) | ▪        | N/A(446) | N/A(447) | N/A(448)  | ▪         | ▪        |
+| DYNAMICCARD             | ▪    | ▪        | N/A(449) | ▪        | N/A(450) | N/A(451) | N/A(452) | N/A(453)  | ▪        | N/A(28)  | N/A(454) | ▪        | ▪      | ▪        | N/A(455)  | N/A(10)  | N/A(28)  | N/A(1)   | N/A(456) | N/A(457) | ▪        | ▪         | ▪         | ▪        |
+| DYNAMICBLOGCARD         | ▪    | ▪        | N/A(458) | ▪        | N/A(459) | N/A(460) | N/A(461) | N/A(462)  | ▪        | N/A(463) | N/A(464) | ▪        | ▪      | ▪        | N/A(465)  | N/A(466) | ▪        | ▪        | ▪        | N/A(467) | ▪        | ▪         | ▪         | ▪        |
+| DYNAMICTABLE            | ▪    | ▪        | N/A(468) | ▪        | N/A(469) | N/A(470) | N/A(471) | N/A(472)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | N/A(473)  | N/A(474) | ▪        | N/A(1)   | ▪        | N/A(475) | ▪        | ▪         | ▪         | ▪        |
+| DYNAMICRICHTEXT         | ▪    | ▪        | N/A(476) | ▪        | N/A(477) | N/A(478) | N/A(479) | N/A(480)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | ▪         | N/A(481) | ▪        | N/A(1)   | ▪        | N/A(482) | ▪        | ▪         | ▪         | ▪        |
+| MERMAIDFALLBACK         | ▪    | ▪        | ▪        | ▪        | ▪        | N/A(483) | N/A(484) | N/A(485)  | ▪        | ▪        | ▪        | ▪        | ▪      | ▪        | ▪         | N/A(486) | ▪        | N/A(1)   | ▪        | N/A(487) | ▪        | ▪         | ▪         | ▪        |
 
 Every sentence the matrix uses, numbered as the cells reference them:
 
-**1.** 39 cells - Nine tiles is the stack's composition. `ROADMAPBAND / NINE / RELEASECARD / NINE / PLATFORMCARD / NINE / WORKINGBAND / NINE / FIELDRECORDDATACARD / NINE / FIELDRECORDMETADATA / NINE / FIELDRECORDACTION / NINE / FIELDRECORDSTATUS / NINE / FIELDRECORDEVIDENCE / NINE / SEMANTICLEDGER / NINE / DYNAMICHEADER / NINE / DYNAMICFOOTER / NINE / DYNAMICPORTAL / NINE / DYNAMICTRANSPARENCY / NINE / DYNAMICVERIFICATIONINFO / NINE / ACCOUNTPAGE / NINE / AUTH0ACCOUNT / NINE / AUTH0ACCOUNTGATE / NINE / AUTH0CALLBACKHANDLER / NINE / VERIFYPAGE / NINE / DYNAMICACCOUNTPROFILE / NINE / DYNAMICDASHBOARDUSER / NINE / DYNAMICLOCALFIRSTSCAN / NINE / DYNAMICAUTHHEADER / NINE / DYNAMICAUTHSTATUS / NINE / DYNAMICSTATEPORT / NINE / DYNAMICSIGNIN / NINE / DYNAMICSIGNUP / NINE / DYNAMICFORGOTPASSWORD / NINE / DYNAMICRESETPASSWORD / NINE / DYNAMICEMAILVERIFICATION / NINE / DYNAMICCONTACTFORM / NINE / DYNAMICINPUT / NINE / DYNAMICCHECKBOX / NINE / DYNAMICBUTTON / NINE / DYNAMICCARD / NINE / DYNAMICTABLE / NINE / DYNAMICRICHTEXT / NINE / MERMAIDFALLBACK / NINE`
+**1.** 39 cells - Nine tiles is the stack's composition. `ROADMAPBAND / NINE / RELEASECARD / NINE / PLATFORMCARD / NINE / WORKINGBAND / NINE / FIELDRECORDDATACARD / NINE / FIELDRECORDMETADATA / NINE / FIELDRECORDACTION / NINE / FIELDRECORDSTATUS / NINE / FIELDRECORDEVIDENCE / NINE / SEMANTICLEDGER / NINE / DYNAMICHEADER / NINE / DYNAMICFOOTER / NINE / DYNAMICPORTAL / NINE / DYNAMICTRANSPARENCY / NINE / DYNAMICVERIFICATIONINFO / NINE / FORM / NINE / ACCOUNT / NINE / GATE / NINE / CALLBACK / NINE / VERIFY / NINE / PROFILE / NINE / DYNAMICDASHBOARDUSER / NINE / DYNAMICLOCALFIRSTSCAN / NINE / BANNER / NINE / STATUS / NINE / DYNAMICSTATEPORT / NINE / SIGNIN / NINE / SIGNUP / NINE / FORGOT / NINE / RESET / NINE / EMAILVERIFICATION / NINE / DYNAMICCONTACTFORM / NINE / DYNAMICINPUT / NINE / DYNAMICCHECKBOX / NINE / DYNAMICBUTTON / NINE / DYNAMICCARD / NINE / DYNAMICTABLE / NINE / DYNAMICRICHTEXT / NINE / MERMAIDFALLBACK / NINE`
 
-**2.** 6 cells - A form has no evidence panel. `DYNAMICSIGNIN / NO PLATE / DYNAMICSIGNUP / NO PLATE / DYNAMICFORGOTPASSWORD / NO PLATE / DYNAMICRESETPASSWORD / NO PLATE / DYNAMICEMAILVERIFICATION / NO PLATE / DYNAMICCONTACTFORM / NO PLATE`
+**2.** 6 cells - A form has no evidence panel. `SIGNIN / NO PLATE / SIGNUP / NO PLATE / FORGOT / NO PLATE / RESET / NO PLATE / EMAILVERIFICATION / NO PLATE / DYNAMICCONTACTFORM / NO PLATE`
 
-**3.** 6 cells - A form prints no seal. `DYNAMICSIGNIN / AT 240 / DYNAMICSIGNUP / AT 240 / DYNAMICFORGOTPASSWORD / AT 240 / DYNAMICRESETPASSWORD / AT 240 / DYNAMICEMAILVERIFICATION / AT 240 / DYNAMICCONTACTFORM / AT 240`
+**3.** 6 cells - A form prints no seal. `SIGNIN / AT 240 / SIGNUP / AT 240 / FORGOT / AT 240 / RESET / AT 240 / EMAILVERIFICATION / AT 240 / DYNAMICCONTACTFORM / AT 240`
 
-**4.** 6 cells - A form is not a lone card. `DYNAMICSIGNIN / LONE / DYNAMICSIGNUP / LONE / DYNAMICFORGOTPASSWORD / LONE / DYNAMICRESETPASSWORD / LONE / DYNAMICEMAILVERIFICATION / LONE / DYNAMICCONTACTFORM / LONE`
+**4.** 6 cells - A form is not a lone card. `SIGNIN / LONE / SIGNUP / LONE / FORGOT / LONE / RESET / LONE / EMAILVERIFICATION / LONE / DYNAMICCONTACTFORM / LONE`
 
-**5.** 5 cells - The form is already inside the account shell's card. `DYNAMICSIGNIN / IN A CARD / DYNAMICSIGNUP / IN A CARD / DYNAMICFORGOTPASSWORD / IN A CARD / DYNAMICRESETPASSWORD / IN A CARD / DYNAMICEMAILVERIFICATION / IN A CARD`
+**5.** 5 cells - The form is already inside the account shell's card. `SIGNIN / IN A CARD / SIGNUP / IN A CARD / FORGOT / IN A CARD / RESET / IN A CARD / EMAILVERIFICATION / IN A CARD`
 
-**6.** 5 cells - A form is one form. `DYNAMICSIGNIN / THREE / DYNAMICSIGNUP / THREE / DYNAMICFORGOTPASSWORD / THREE / DYNAMICRESETPASSWORD / THREE / DYNAMICEMAILVERIFICATION / THREE`
+**6.** 5 cells - A form is one form. `SIGNIN / THREE / SIGNUP / THREE / FORGOT / THREE / RESET / THREE / EMAILVERIFICATION / THREE`
 
-**7.** 5 cells - The form is inside the account shell. `DYNAMICSIGNIN / IN A BAND / DYNAMICSIGNUP / IN A BAND / DYNAMICFORGOTPASSWORD / IN A BAND / DYNAMICRESETPASSWORD / IN A BAND / DYNAMICEMAILVERIFICATION / IN A BAND`
+**7.** 5 cells - The form is inside the account shell. `SIGNIN / IN A BAND / SIGNUP / IN A BAND / FORGOT / IN A BAND / RESET / IN A BAND / EMAILVERIFICATION / IN A BAND`
 
 **8.** 3 cells - A field is one control. `DYNAMICINPUT / ONE / DYNAMICINPUT / MANY / DYNAMICINPUT / THREE`
 
@@ -2784,11 +2784,11 @@ Every sentence the matrix uses, numbered as the cells reference them:
 
 **12.** 2 cells - The manifest prints no 240px seal. `ROADMAPBAND / AT 240 / PLATFORMBAND / AT 240`
 
-**13.** 2 cells - A header has no evidence panel. `DYNAMICHEADER / NO PLATE / DYNAMICAUTHHEADER / NO PLATE`
+**13.** 2 cells - A header has no evidence panel. `DYNAMICHEADER / NO PLATE / BANNER / NO PLATE`
 
-**14.** 2 cells - A header is one bar. `DYNAMICHEADER / THREE / DYNAMICAUTHHEADER / THREE`
+**14.** 2 cells - A header is one bar. `DYNAMICHEADER / THREE / BANNER / THREE`
 
-**15.** 2 cells - The bar prints no seal. `DYNAMICHEADER / AT 240 / DYNAMICAUTHHEADER / AT 240`
+**15.** 2 cells - The bar prints no seal. `DYNAMICHEADER / AT 240 / BANNER / AT 240`
 
 **16.** 2 cells - The panel is a band's body, not a card. `DYNAMICTRANSPARENCY / IN A CARD / DYNAMICVERIFICATIONINFO / IN A CARD`
 
@@ -2796,19 +2796,19 @@ Every sentence the matrix uses, numbered as the cells reference them:
 
 **18.** 2 cells - The panel prints no seal. `DYNAMICTRANSPARENCY / AT 240 / DYNAMICVERIFICATIONINFO / AT 240`
 
-**19.** 2 cells - A gate guards one screen. `AUTH0ACCOUNTGATE / MANY / AUTH0ACCOUNTGATE / THREE`
+**19.** 2 cells - A gate guards one screen. `GATE / MANY / GATE / THREE`
 
-**20.** 2 cells - A callback handles one exchange. `AUTH0CALLBACKHANDLER / MANY / AUTH0CALLBACKHANDLER / THREE`
+**20.** 2 cells - A callback handles one exchange. `CALLBACK / MANY / CALLBACK / THREE`
 
-**21.** 2 cells - A verification is one token. `VERIFYPAGE / MANY / VERIFYPAGE / THREE`
+**21.** 2 cells - A verification is one token. `VERIFY / MANY / VERIFY / THREE`
 
-**22.** 2 cells - A sign-up form is one form. `DYNAMICSIGNUP / ONE / DYNAMICSIGNUP / MANY`
+**22.** 2 cells - A sign-up form is one form. `SIGNUP / ONE / SIGNUP / MANY`
 
-**23.** 2 cells - A recovery form is one form. `DYNAMICFORGOTPASSWORD / ONE / DYNAMICFORGOTPASSWORD / MANY`
+**23.** 2 cells - A recovery form is one form. `FORGOT / ONE / FORGOT / MANY`
 
-**24.** 2 cells - A reset form is one form. `DYNAMICRESETPASSWORD / ONE / DYNAMICRESETPASSWORD / MANY`
+**24.** 2 cells - A reset form is one form. `RESET / ONE / RESET / MANY`
 
-**25.** 2 cells - A verification form is one form. `DYNAMICEMAILVERIFICATION / ONE / DYNAMICEMAILVERIFICATION / MANY`
+**25.** 2 cells - A verification form is one form. `EMAILVERIFICATION / ONE / EMAILVERIFICATION / MANY`
 
 **26.** 2 cells - A checkbox is one control. `DYNAMICCHECKBOX / ONE / DYNAMICCHECKBOX / THREE`
 
@@ -3388,99 +3388,99 @@ Every sentence the matrix uses, numbered as the cells reference them:
 
 **314.** 1 cell - A verification panel carries no as-of: its checksums are content and its copy button is the island, and an age it invented would be the one figure on the page with no source. `DYNAMICVERIFICATIONINFO / STALE`
 
-**315.** 1 cell - A account shell carries no as-of: the route decides which screen and the auth state is the island, and an age it invented would be the one figure on the page with no source. `ACCOUNTPAGE / STALE`
+**315.** 1 cell - A account shell carries no as-of: the route decides which screen and the auth state is the island, and an age it invented would be the one figure on the page with no source. `FORM / STALE`
 
-**316.** 1 cell - The shell composes its own card; a card around it would be two. `ACCOUNTPAGE / IN A CARD`
+**316.** 1 cell - The shell composes its own card; a card around it would be two. `FORM / IN A CARD`
 
-**317.** 1 cell - The account shell has no evidence panel. `ACCOUNTPAGE / NO PLATE`
+**317.** 1 cell - The account shell has no evidence panel. `FORM / NO PLATE`
 
-**318.** 1 cell - The shell is one surface. `ACCOUNTPAGE / THREE`
+**318.** 1 cell - The shell is one surface. `FORM / THREE`
 
-**319.** 1 cell - The shell prints no seal. `ACCOUNTPAGE / AT 240`
+**319.** 1 cell - The shell prints no seal. `FORM / AT 240`
 
-**320.** 1 cell - The shell is one surface, not a lone card. `ACCOUNTPAGE / LONE`
+**320.** 1 cell - The shell is one surface, not a lone card. `FORM / LONE`
 
-**321.** 1 cell - The account shell is the page, not a chapter. `ACCOUNTPAGE / IN A BAND`
+**321.** 1 cell - The account shell is the page, not a chapter. `FORM / IN A BAND`
 
-**322.** 1 cell - A auth boundary carries no as-of: the provider resolves the session at run time, and an age it invented would be the one figure on the page with no source. `AUTH0ACCOUNT / STALE`
+**322.** 1 cell - A auth boundary carries no as-of: the provider resolves the session at run time, and an age it invented would be the one figure on the page with no source. `ACCOUNT / STALE`
 
-**323.** 1 cell - A provider boundary is not editable. `AUTH0ACCOUNT / READ-ONLY`
+**323.** 1 cell - A provider boundary is not editable. `ACCOUNT / READ-ONLY`
 
-**324.** 1 cell - A boundary has no density: it renders one child. `AUTH0ACCOUNT / DENSE`
+**324.** 1 cell - A boundary has no density: it renders one child. `ACCOUNT / DENSE`
 
-**325.** 1 cell - A provider boundary wraps one screen; two would be two providers. `AUTH0ACCOUNT / MANY`
+**325.** 1 cell - A provider boundary wraps one screen; two would be two providers. `ACCOUNT / MANY`
 
-**326.** 1 cell - A boundary renders no text of its own. `AUTH0ACCOUNT / LONG`
+**326.** 1 cell - A boundary renders no text of its own. `ACCOUNT / LONG`
 
-**327.** 1 cell - A boundary is not a surface. `AUTH0ACCOUNT / IN A CARD`
+**327.** 1 cell - A boundary is not a surface. `ACCOUNT / IN A CARD`
 
-**328.** 1 cell - A boundary has no evidence panel. `AUTH0ACCOUNT / NO PLATE`
+**328.** 1 cell - A boundary has no evidence panel. `ACCOUNT / NO PLATE`
 
-**329.** 1 cell - A boundary is one provider. `AUTH0ACCOUNT / THREE`
+**329.** 1 cell - A boundary is one provider. `ACCOUNT / THREE`
 
-**330.** 1 cell - A boundary prints no mark. `AUTH0ACCOUNT / AT 16`
+**330.** 1 cell - A boundary prints no mark. `ACCOUNT / AT 16`
 
-**331.** 1 cell - A boundary prints no seal. `AUTH0ACCOUNT / AT 240`
+**331.** 1 cell - A boundary prints no seal. `ACCOUNT / AT 240`
 
-**332.** 1 cell - A boundary is not a card. `AUTH0ACCOUNT / LONE`
+**332.** 1 cell - A boundary is not a card. `ACCOUNT / LONE`
 
-**333.** 1 cell - A boundary carries no action. `AUTH0ACCOUNT / NO ACTION`
+**333.** 1 cell - A boundary carries no action. `ACCOUNT / NO ACTION`
 
-**334.** 1 cell - A boundary is the page's, not a chapter's. `AUTH0ACCOUNT / IN A BAND`
+**334.** 1 cell - A boundary is the page's, not a chapter's. `ACCOUNT / IN A BAND`
 
-**335.** 1 cell - A provider boundary prints nothing: it has no markup of its own. `AUTH0ACCOUNT / ON PAPER`
+**335.** 1 cell - A provider boundary prints nothing: it has no markup of its own. `ACCOUNT / ON PAPER`
 
-**336.** 1 cell - A account gate carries no as-of: the session is the island's whole subject, and an age it invented would be the one figure on the page with no source. `AUTH0ACCOUNTGATE / STALE`
+**336.** 1 cell - A account gate carries no as-of: the session is the island's whole subject, and an age it invented would be the one figure on the page with no source. `GATE / STALE`
 
-**337.** 1 cell - The gate's state report is already a card. `AUTH0ACCOUNTGATE / IN A CARD`
+**337.** 1 cell - The gate's state report is already a card. `GATE / IN A CARD`
 
-**338.** 1 cell - The gate has no evidence panel. `AUTH0ACCOUNTGATE / NO PLATE`
+**338.** 1 cell - The gate has no evidence panel. `GATE / NO PLATE`
 
-**339.** 1 cell - The gate prints no seal. `AUTH0ACCOUNTGATE / AT 240`
+**339.** 1 cell - The gate prints no seal. `GATE / AT 240`
 
-**340.** 1 cell - A gate is not a lone card. `AUTH0ACCOUNTGATE / LONE`
+**340.** 1 cell - A gate is not a lone card. `GATE / LONE`
 
-**341.** 1 cell - The gate is the page's, not a chapter's. `AUTH0ACCOUNTGATE / IN A BAND`
+**341.** 1 cell - The gate is the page's, not a chapter's. `GATE / IN A BAND`
 
-**342.** 1 cell - A callback handler carries no as-of: it runs on mount and has nothing to print until it has run, and an age it invented would be the one figure on the page with no source. `AUTH0CALLBACKHANDLER / STALE`
+**342.** 1 cell - A callback handler carries no as-of: it runs on mount and has nothing to print until it has run, and an age it invented would be the one figure on the page with no source. `CALLBACK / STALE`
 
-**343.** 1 cell - A callback is not a control: it runs on mount and has no disabled state. `AUTH0CALLBACKHANDLER / DISABLED`
+**343.** 1 cell - A callback is not a control: it runs on mount and has no disabled state. `CALLBACK / DISABLED`
 
-**344.** 1 cell - A callback is read-only by construction. `AUTH0CALLBACKHANDLER / READ-ONLY`
+**344.** 1 cell - A callback is read-only by construction. `CALLBACK / READ-ONLY`
 
-**345.** 1 cell - A callback has no density: it prints one state report. `AUTH0CALLBACKHANDLER / DENSE`
+**345.** 1 cell - A callback has no density: it prints one state report. `CALLBACK / DENSE`
 
-**346.** 1 cell - The report is already a card. `AUTH0CALLBACKHANDLER / IN A CARD`
+**346.** 1 cell - The report is already a card. `CALLBACK / IN A CARD`
 
-**347.** 1 cell - A callback has no evidence panel. `AUTH0CALLBACKHANDLER / NO PLATE`
+**347.** 1 cell - A callback has no evidence panel. `CALLBACK / NO PLATE`
 
-**348.** 1 cell - A callback prints no seal. `AUTH0CALLBACKHANDLER / AT 240`
+**348.** 1 cell - A callback prints no seal. `CALLBACK / AT 240`
 
-**349.** 1 cell - A callback is not a lone card. `AUTH0CALLBACKHANDLER / LONE`
+**349.** 1 cell - A callback is not a lone card. `CALLBACK / LONE`
 
-**350.** 1 cell - A callback is the page's, not a chapter's. `AUTH0CALLBACKHANDLER / IN A BAND`
+**350.** 1 cell - A callback is the page's, not a chapter's. `CALLBACK / IN A BAND`
 
-**351.** 1 cell - A verify surface carries no as-of: the verification token is the island's subject, and an age it invented would be the one figure on the page with no source. `VERIFYPAGE / STALE`
+**351.** 1 cell - A verify surface carries no as-of: the verification token is the island's subject, and an age it invented would be the one figure on the page with no source. `VERIFY / STALE`
 
-**352.** 1 cell - The surface's report is already a card. `VERIFYPAGE / IN A CARD`
+**352.** 1 cell - The surface's report is already a card. `VERIFY / IN A CARD`
 
-**353.** 1 cell - The verify surface has no evidence panel. `VERIFYPAGE / NO PLATE`
+**353.** 1 cell - The verify surface has no evidence panel. `VERIFY / NO PLATE`
 
-**354.** 1 cell - The surface prints no seal. `VERIFYPAGE / AT 240`
+**354.** 1 cell - The surface prints no seal. `VERIFY / AT 240`
 
-**355.** 1 cell - The surface is not a lone card. `VERIFYPAGE / LONE`
+**355.** 1 cell - The surface is not a lone card. `VERIFY / LONE`
 
-**356.** 1 cell - The surface is the page, not a chapter. `VERIFYPAGE / IN A BAND`
+**356.** 1 cell - The surface is the page, not a chapter. `VERIFY / IN A BAND`
 
-**357.** 1 cell - A profile surface carries no as-of: the profile is fetched on mount, and an age it invented would be the one figure on the page with no source. `DYNAMICACCOUNTPROFILE / STALE`
+**357.** 1 cell - A profile surface carries no as-of: the profile is fetched on mount, and an age it invented would be the one figure on the page with no source. `PROFILE / STALE`
 
-**358.** 1 cell - The profile's sections are already cards; a card around them would be two. `DYNAMICACCOUNTPROFILE / IN A CARD`
+**358.** 1 cell - The profile's sections are already cards; a card around them would be two. `PROFILE / IN A CARD`
 
-**359.** 1 cell - The profile has no evidence panel. `DYNAMICACCOUNTPROFILE / NO PLATE`
+**359.** 1 cell - The profile has no evidence panel. `PROFILE / NO PLATE`
 
-**360.** 1 cell - The profile prints no seal. `DYNAMICACCOUNTPROFILE / AT 240`
+**360.** 1 cell - The profile prints no seal. `PROFILE / AT 240`
 
-**361.** 1 cell - The profile is the page, not a chapter. `DYNAMICACCOUNTPROFILE / IN A BAND`
+**361.** 1 cell - The profile is the page, not a chapter. `PROFILE / IN A BAND`
 
 **362.** 1 cell - A dashboard record carries no as-of: the session and the scan are both run-time, and an age it invented would be the one figure on the page with no source. `DYNAMICDASHBOARDUSER / STALE`
 
@@ -3500,29 +3500,29 @@ Every sentence the matrix uses, numbered as the cells reference them:
 
 **370.** 1 cell - The scan prints no seal. `DYNAMICLOCALFIRSTSCAN / AT 240`
 
-**371.** 1 cell - A auth header carries no as-of: the session is the island's subject, and an age it invented would be the one figure on the page with no source. `DYNAMICAUTHHEADER / STALE`
+**371.** 1 cell - A auth header carries no as-of: the session is the island's subject, and an age it invented would be the one figure on the page with no source. `BANNER / STALE`
 
-**372.** 1 cell - A header is not editable. `DYNAMICAUTHHEADER / READ-ONLY`
+**372.** 1 cell - A header is not editable. `BANNER / READ-ONLY`
 
-**373.** 1 cell - A header is chrome, never a record's surface. `DYNAMICAUTHHEADER / IN A CARD`
+**373.** 1 cell - A header is chrome, never a record's surface. `BANNER / IN A CARD`
 
-**374.** 1 cell - A bar is not a lone card. `DYNAMICAUTHHEADER / LONE`
+**374.** 1 cell - A bar is not a lone card. `BANNER / LONE`
 
-**375.** 1 cell - The header is the frame's. `DYNAMICAUTHHEADER / IN A BAND`
+**375.** 1 cell - The header is the frame's. `BANNER / IN A BAND`
 
-**376.** 1 cell - An auth status is a state, not a fact with an age. `DYNAMICAUTHSTATUS / STALE`
+**376.** 1 cell - An auth status is a state, not a fact with an age. `STATUS / STALE`
 
-**377.** 1 cell - A reader has one session per surface. `DYNAMICAUTHSTATUS / MANY`
+**377.** 1 cell - A reader has one session per surface. `STATUS / MANY`
 
-**378.** 1 cell - An auth status has no evidence panel. `DYNAMICAUTHSTATUS / NO PLATE`
+**378.** 1 cell - An auth status has no evidence panel. `STATUS / NO PLATE`
 
-**379.** 1 cell - An auth status is one control. `DYNAMICAUTHSTATUS / THREE`
+**379.** 1 cell - An auth status is one control. `STATUS / THREE`
 
-**380.** 1 cell - An auth status prints no seal. `DYNAMICAUTHSTATUS / AT 240`
+**380.** 1 cell - An auth status prints no seal. `STATUS / AT 240`
 
-**381.** 1 cell - An auth status is not a card. `DYNAMICAUTHSTATUS / LONE`
+**381.** 1 cell - An auth status is not a card. `STATUS / LONE`
 
-**382.** 1 cell - The status is the bar's. `DYNAMICAUTHSTATUS / IN A BAND`
+**382.** 1 cell - The status is the bar's. `STATUS / IN A BAND`
 
 **383.** 1 cell - The report IS the card: a card around it would be two. `DYNAMICSTATEPORT / IN A CARD`
 
@@ -3536,19 +3536,19 @@ Every sentence the matrix uses, numbered as the cells reference them:
 
 **388.** 1 cell - The report is the page's, not a chapter's. `DYNAMICSTATEPORT / IN A BAND`
 
-**389.** 1 cell - A sign-in form is a control, not a fact: an age belongs to the value a reader is looking at, and a control that printed one would be printing a record inside a field. `DYNAMICSIGNIN / STALE`
+**389.** 1 cell - A sign-in form is a control, not a fact: an age belongs to the value a reader is looking at, and a control that printed one would be printing a record inside a field. `SIGNIN / STALE`
 
-**390.** 1 cell - A sign-in form is one form: a set of one is the form itself. `DYNAMICSIGNIN / ONE`
+**390.** 1 cell - A sign-in form is one form: a set of one is the form itself. `SIGNIN / ONE`
 
-**391.** 1 cell - A sign-in form is one form: ninety of them is a page of forms. `DYNAMICSIGNIN / MANY`
+**391.** 1 cell - A sign-in form is one form: ninety of them is a page of forms. `SIGNIN / MANY`
 
-**392.** 1 cell - A sign-up form is a control, not a fact: an age belongs to the value a reader is looking at, and a control that printed one would be printing a record inside a field. `DYNAMICSIGNUP / STALE`
+**392.** 1 cell - A sign-up form is a control, not a fact: an age belongs to the value a reader is looking at, and a control that printed one would be printing a record inside a field. `SIGNUP / STALE`
 
-**393.** 1 cell - A recovery form is a control, not a fact: an age belongs to the value a reader is looking at, and a control that printed one would be printing a record inside a field. `DYNAMICFORGOTPASSWORD / STALE`
+**393.** 1 cell - A recovery form is a control, not a fact: an age belongs to the value a reader is looking at, and a control that printed one would be printing a record inside a field. `FORGOT / STALE`
 
-**394.** 1 cell - A reset form is a control, not a fact: an age belongs to the value a reader is looking at, and a control that printed one would be printing a record inside a field. `DYNAMICRESETPASSWORD / STALE`
+**394.** 1 cell - A reset form is a control, not a fact: an age belongs to the value a reader is looking at, and a control that printed one would be printing a record inside a field. `RESET / STALE`
 
-**395.** 1 cell - A verification form is a control, not a fact: an age belongs to the value a reader is looking at, and a control that printed one would be printing a record inside a field. `DYNAMICEMAILVERIFICATION / STALE`
+**395.** 1 cell - A verification form is a control, not a fact: an age belongs to the value a reader is looking at, and a control that printed one would be printing a record inside a field. `EMAILVERIFICATION / STALE`
 
 **396.** 1 cell - A contact form is a control, not a fact: an age belongs to the value a reader is looking at, and a control that printed one would be printing a record inside a field. `DYNAMICCONTACTFORM / STALE`
 
@@ -3752,7 +3752,7 @@ Every sentence the matrix uses, numbered as the cells reference them:
 
     **Found.** The proof band's matrix was `repeat(3)` from `lg` and `repeat(2)` from `md` - a distribution that divides six and nothing else. Printed with three records it answered 2 + 1 at every width below `lg`: a hole in the seam where the fourth cell would have been, which reads as a plate that lost a record rather than one that files three. And a plate of three looked exactly like a plate of six to a reader who had not counted.
 
-    **Built.** `cards` is a prop and the band derives its own count (`FeatureTracks`): a set that divides three wants three, one that divides two wants two, and the grid publishes `data-count`, `data-tracks` and `data-remainder`. When exactly one cell is left over it spans the line (`[data-remainder="1"] &gt; :last-child`), which is the site's LEAD rule applied to a plate's closing row. A subset also prints its figure under the grid - `# RECORDS / 03` and `SELECTION: 03 OF 06` - built from the two arrays, so the number cannot outlive the set.
+    **Built.** `cards` is a prop and the band publishes its ceiling (`Ceiling`, as `--row-tracks` and `data-tracks`): a set that divides three is composed for three, one that divides two is composed for two. The count it actually PRINTS is the record's capacity - the grid is the shell's capacity row, and one record measures 23rem - so six records print two tracks at every desktop width and one below 801px. The grid still publishes `data-count`, `data-tracks` and `data-remainder`, but a short last line needs no rule: the row shares its free space with `flex-grow`, so a lone record closes the seam at full width and a remainder of two prints as a pair at half each. A subset also prints its figure under the grid - `# RECORDS / 03` and `SELECTION: 03 OF 06` - built from the two arrays, so the number cannot outlive the set.
 
 4. **FEATUREBAND** - from `EMPTY`
 
@@ -3809,7 +3809,8 @@ Every sentence the matrix uses, numbered as the cells reference them:
 - **/THE MARKS** - The mark layer, at every step it now has: the seal at 16, 32, 48, 64 and 240 pixels and the neutral roundel for the element with no device; the corner frame; the status row attested and quiet; the arrow; the grammar's character-level inks; and the specimen label. The 16px and 240px rows are the two the family's brief named by hand.
 - **/THE FILED RECORD** - The brand's canonical record: the template at rest, with no action and with a partial status; a bare marker; a six-pair metadata run; the action in both its arms; and the evidence plate in all three of its states - a photograph, an absence and a skeleton.
 - **/THE LAB** - The parts only this sheet mounts, printed at 1:1 rather than described: a protocol chip, a Jelly card with no sections, an article card, a table with no rows and a parsed string. Five rows for six parts, because `DynamicLabel` is printed by the input family's own plate above.
-- **/THE ADVERSE** - The state report's three arms, and the four parts that cannot be printed at all: a second footer, a second bar, a pricing surface and a copy panel, each with the reason and the decision the owner is being asked for.
+- **/THE WALL'S OTHER ARMS** - The architecture wall where its fifteen are not the set: four records read in the caller's order with two authored rows, one record at a reading measure, and a set of none stated in the register's grammar. The wall's own fifteen print in `/THE BANDS` at both lengths, so these three rows are the readings an alternate set gets.
+- **/THE ADVERSE** - The state report's three arms, the four parts that cannot be printed at all - a second footer, a second bar, a pricing surface and a copy panel, each with the reason and the decision the owner is being asked for - and the two card arms with no destination, which is the state a record is in before its element names a repository.
 
 ---
 
@@ -4287,7 +4288,7 @@ Every sentence the matrix uses, numbered as the cells reference them:
 
 1. **AUTHSHELL** - from `SIGNED OUT / EMPTY`
 
-    **Found.** The state register was nested inside `{Frame && …}`. A route that stated a state and opened with no frame - a bare callback landing, a route whose heading lives in its card - handed in `States` and `Declarations` and the shell printed neither. The one block that makes four app surfaces one instrument was the one block that could lose its state to a heading.
+    **Found.** The state register was nested inside `{Frame && ...}`. A route that stated a state and opened with no frame - a bare callback landing, a route whose heading lives in its card - handed in `States` and `Declarations` and the shell printed neither. The one block that makes four app surfaces one instrument was the one block that could lose its state to a heading.
 
     **Built.** `SurfaceStatusLine` renders outside the frame's condition, after the header and before the card. A framed route prints exactly what it printed before - header, then register, then card - and a frameless one prints the register instead of nothing.
 
@@ -4424,7 +4425,7 @@ Every sentence the matrix uses, numbered as the cells reference them:
 | BUILT             | 183                                    |
 | NOT APPLICABLE    | 225                                    |
 | AGAINST THE SPINE | 167 BUILT / 139 N/A / 68 UNASKED OF 22 |
-| LIVE ROWS         | 50 IN 7 GROUPS                         |
+| LIVE ROWS         | 51 IN 7 GROUPS                         |
 | PROHIBITIONS      | 216                                    |
 | BEHAVIOURS        | 13                                     |
 | SOURCE            | CONTENT/SPECIMEN/APPARATUS.TS          |

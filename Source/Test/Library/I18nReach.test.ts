@@ -60,7 +60,7 @@ LoadServerNamespace("verify", "account", "home", "download");
 
 const T = GetI18n();
 
-/** Every key `DynamicEmailVerification` / `VerifyContent` asks for. */
+/** Every key `Auth/EmailVerification` / `VerifyContent` asks for. */
 const VerifyKeys = [
 	"auth.pendingStatus",
 	"auth.verifyingStatus",
@@ -280,7 +280,7 @@ describe("every key a page prints is in the bundle it names", () => {
 
 		for (const Path of SourceFileList(SourceRoot)) {
 			/* Prose is not a call: a docblock may name a key the route does not
-			   read (`verify:...` in `DynamicEmailVerification`'s head), so
+			   read (`verify:...` in `Auth/EmailVerification`'s head), so
 			   comments are stripped before the scan - the same way the route
 			   declaration test below compares positions. A block comment is
 			   blanked in place, keeping its newlines, so the line a failure

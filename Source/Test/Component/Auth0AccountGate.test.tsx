@@ -4,7 +4,7 @@ import UserEvent from "@testing-library/user-event";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import Auth0AccountGate from "../../Component/Dynamic/Auth0AccountGate";
+import Gate from "../../Component/Auth/Gate";
 
 // ─── Auth0 mock ───
 
@@ -69,11 +69,11 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-describe("Auth0AccountGate", () => {
+describe("Gate", () => {
 	it("shows loading state when isLoading is true", () => {
 		Auth0State.IsLoading = true;
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		// The gate renders a report, not page chrome: a status line saying
 		// what this state is, one sentence saying what happened, and the one
@@ -96,7 +96,7 @@ describe("Auth0AccountGate", () => {
 	it("shows error state with retry button when error occurs", () => {
 		Auth0State.Error = new Error("Connection failed");
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		const ErrorText = screen.getByText(
 			/The identity provider did not return a session/,
@@ -118,7 +118,7 @@ describe("Auth0AccountGate", () => {
 
 		const User = UserEvent.setup();
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		// The useEffect also fires loginWithRedirect on mount (not loading, not authenticated).
 		// Clear the mock so we can assert only the retry button click.
@@ -141,7 +141,7 @@ describe("Auth0AccountGate", () => {
 			email_verified: true,
 		};
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		const DisplayName = screen.getByText("Example Person");
 
@@ -169,7 +169,7 @@ describe("Auth0AccountGate", () => {
 			email_verified: false,
 		};
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		const VerificationWarning = screen.getByText(
 			"Email not verified. Check your inbox.",
@@ -187,7 +187,7 @@ describe("Auth0AccountGate", () => {
 			nickname: "TestNickname",
 		};
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		const DisplayName = screen.getByText("TestNickname");
 
@@ -199,7 +199,7 @@ describe("Auth0AccountGate", () => {
 
 		Auth0State.IsAuthenticated = false;
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		const RedirectingText = screen.getByText(/The sign-in page opens next/);
 
@@ -211,7 +211,7 @@ describe("Auth0AccountGate", () => {
 
 		Auth0State.IsAuthenticated = false;
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		expect(LoginWithRedirectMock).toHaveBeenCalledTimes(1);
 
@@ -223,14 +223,14 @@ describe("Auth0AccountGate", () => {
 	});
 
 	it("shows the registration-closed report instead of redirecting for signup while registration is disabled", () => {
-		// Auth0AccountGate.tsx hardcodes RegistrationEnabled = false - signup
+		// Gate.tsx hardcodes RegistrationEnabled = false - signup
 		// is feature-flagged off site-wide, so the component short-circuits
 		// to the closed report instead of calling loginWithRedirect.
 		Auth0State.IsLoading = false;
 
 		Auth0State.IsAuthenticated = false;
 
-		render(<Auth0AccountGate Route="signup" />);
+		render(<Gate Route="signup" />);
 
 		expect(LoginWithRedirectMock).not.toHaveBeenCalled();
 
@@ -250,7 +250,7 @@ describe("Auth0AccountGate", () => {
 	it("does not redirect when isLoading is true", () => {
 		Auth0State.IsLoading = true;
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		expect(LoginWithRedirectMock).not.toHaveBeenCalled();
 	});
@@ -263,7 +263,7 @@ describe("Auth0AccountGate", () => {
 			email: "user@example.com",
 		};
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		expect(LoginWithRedirectMock).not.toHaveBeenCalled();
 	});
@@ -277,7 +277,7 @@ describe("Auth0AccountGate", () => {
 			picture: "https://example.com/photo.jpg",
 		};
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		const AvatarImage = screen.getByRole("img");
 
@@ -300,7 +300,7 @@ describe("Auth0AccountGate", () => {
 
 		const User = UserEvent.setup();
 
-		render(<Auth0AccountGate Route="signin" />);
+		render(<Gate Route="signin" />);
 
 		const LogoutButton = screen.getByText("Sign Out");
 

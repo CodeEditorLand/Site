@@ -830,7 +830,7 @@ const PortalTierRow = ({
 									if (IsUnavailable) return;
 
 									// Navigate to Auth0 Universal Login (database connection).
-									// Auth0AccountGate on /Account/SignIn handles the redirect.
+									// Auth/Gate on /Account/SignIn handles the redirect.
 									window.location.href = "/Account/SignIn";
 								}}
 

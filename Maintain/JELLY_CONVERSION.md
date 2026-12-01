@@ -108,7 +108,7 @@ Located at `Vendor/JellyUI/` (our fork: DependencyCodeEditorLand/Jelly)
 | `DynamicPlatformGrid.tsx` | Download cards                           | `<DynamicCard>` with jelly border       |
 | `DynamicBadge.tsx`        | Dynamic badge wrapper                    | `<Badge>` → `<jelly-badge>`             |
 | `DynamicPortal.tsx`       | Portal badges                            | `<jelly-badge>`                         |
-| `Auth0AccountGate.tsx`    | Coming Soon badge                        | `<jelly-badge>`                         |
+| `Gate.tsx`                | Coming Soon badge                        | `<jelly-badge>`                         |
 | `DynamicTransparency.tsx` | Transparency badges                      | `<Badge>` → `<jelly-badge>`             |
 | `Doc.astro`               | Quick links, entry cards, pills          | `<jelly-card squish>` + `<jelly-badge>` |
 | `[...Slug].astro`         | Prev/Next nav                            | `<jelly-card squish>`                   |

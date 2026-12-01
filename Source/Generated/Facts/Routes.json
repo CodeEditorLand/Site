@@ -512,7 +512,7 @@
 			"File": "pages/Verify.astro",
 			"Title": "Verify Email - Code Editor Land",
 			"Forms": ["RecordMatrix", "RecordLedger", "RecordWell"],
-			"Lines": 248,
+			"Lines": 239,
 			"NoIndex": true
 		},
 		{

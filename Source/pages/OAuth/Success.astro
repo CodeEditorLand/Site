@@ -1,6 +1,6 @@
 ---
 import AuthShell from "../../Component/Auth/AuthShell.astro";
-import Auth0CallbackHandler from "../../Component/Dynamic/Auth0CallbackHandler";
+import Callback from "../../Component/Auth/Callback";
 import { AuthFrameFor } from "../../Component/Auth/Data";
 import {
 	OAuthResult,
@@ -96,7 +96,7 @@ const ErrorWords = [Row("STATUS", "INTERRUPTED")];
 	     creme field rather than as a white bar (`Header` defaults to `minimal`);
 	     the island stays `client:load` so the bar is in the first paint. -->
 	<Header client:load slot="Header" />
-	<Auth0CallbackHandler
+	<Callback
 		client:only="react"
 		Domain={Auth0Domain}
 		ClientIdentifier={Auth0ClientIdentifier}
@@ -104,7 +104,7 @@ const ErrorWords = [Row("STATUS", "INTERRUPTED")];
 
 	<!--
 		Three mutually exclusive states, toggled by the inline script below and
-		by Auth0CallbackHandler through these ids. The card is the shell's - the
+		by `Auth/Callback` through these ids. The card is the shell's - the
 		baseline's one centred `max-w-md` panel, square, on the creme field - and
 		each state carries its word through `SurfaceState`, so the state is a
 		state of the record and not a spinner that happens to be on screen.
@@ -253,7 +253,7 @@ const ErrorWords = [Row("STATUS", "INTERRUPTED")];
 		const Code = SearchParameters.get("code");
 		const ErrorParameter = SearchParameters.get("error");
 
-		// Auth0 PKCE callback - let Auth0CallbackHandler React island handle it
+		// Auth0 PKCE callback - let `Auth/Callback` handle it
 		if (Code && !Token) return;
 
 		const LoadingState = document.getElementById("LoadingState");

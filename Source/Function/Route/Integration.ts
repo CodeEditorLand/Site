@@ -280,7 +280,7 @@ const RouteRedirectIntegration = (): AstroIntegration => ({
 			// loops). Written to both Target/ (deployed) and Public/ (source).
 
 			// Bare-path dispatchers: parent paths with no page → default child.
-			// /Account has its own index page (DynamicAccountProfile), so it
+			// /Account has its own index page (Auth/Profile), so it
 			// serves itself rather than defaulting to /Account/SignIn.
 			const BarePathDispatcher: [string, string][] = [
 				["/Legal", "/Legal/Term"],

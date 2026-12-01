@@ -1,0 +1,1 @@
+import{t}from"./RichText.CK2PyCm1.js";export{t as RichText,t as default};

@@ -16,7 +16,7 @@
  * a term from `State.ts`'s eight, printed through `StateBadge`: the register's
  * tone table, the register's 2px marker, one of §1.5's words. The prop is
  * optional because one form-shaped report is not a state of the machine
- * (`DynamicResetPassword`'s valid arm renders the form itself).
+ * (`Auth/Reset`'s valid arm renders the form itself).
  *
  * A branch is never a bare word: the label names the state, the title says
  * which state of *this* route it is, the sentence says what it means and
@@ -63,7 +63,7 @@ interface Props {
 	 * The state's coded label, in the site's grammar: `STATUS: PREPARING`.
 	 *
 	 * Omitted only by the one form-shaped report that is not a state of the
-	 * machine (`DynamicResetPassword`'s valid state renders the form itself).
+	 * machine (`Auth/Reset`'s valid state renders the form itself).
 	 * A caller passes a term from `State.ts`'s eight - through `StateLabel` in
 	 * `DynamicStateReport`, or the route's own locale key - never a phrase.
 	 */

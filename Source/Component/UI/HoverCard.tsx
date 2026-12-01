@@ -21,7 +21,8 @@ import { cn } from "./Utility";
  * and nobody compares it with a menu.
  *
  * So it is the slip: `.Slip`, `.Slip--panel`, the family's `--Divider` frame, the
- * family's 120 ms arrival from the side it opened on, and the same register line -
+ * family's arrival from the side it opened on (`Motion/_Origin.scss`), and the
+ * same register line -
  * which matters more here than anywhere else, because a hover card appears
  * without a click and is the surface a reader is least prepared to identify.
  *

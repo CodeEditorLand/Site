@@ -66,6 +66,22 @@
 		--motion-origin-easing: var(--motion-curve-arrive);
 		--motion-origin-travel: 0.5rem; /* 8px */
 
+		/* A surface with no side has no direction to come from, so it does not
+		   travel: it rises the 4px the chord-invoked palette has always risen.
+		   That is the whole of its origin - the control is the whole viewport. */
+		--motion-origin-fallback: 0.25rem; /* 4px */
+
+		/* A sheet or a drawer is attached to a decision, not to a control, so it
+		   has no side either - it arrives from the edge it occupies. 24px is
+		   that edge's distance: enough to read as arriving from outside the
+		   page, small enough that the panel is legible on its first frame. */
+		--motion-origin-edge: 1.5rem; /* 24px */
+
+		/* The return leg, and the same 2px it has always risen by: a closing
+		   surface leaves by the smallest distance that reads as leaving. It is
+		   a distance, not an interval - the return runs on `settle`. */
+		--motion-origin-return: 0.125rem; /* 2px */
+
 		/* SKELETON - data that has not arrived. The shape arrives (one interval,
 		   no loop); the values do not. `--motion-skeleton-ink` is the bar's
 		   opacity, which is a rule and not a colour: a bar is a rule whose value

@@ -236,7 +236,7 @@ const PanelBody = () => (
 
 		<SlipNote>
 			The panel is the slip at modal scale - the same frame, the same
-			radius 0, the same 120 ms arrival a menu has.
+			radius 0, the same arrival a menu has.
 		</SlipNote>
 
 		<Ledger Rows={Facts} />

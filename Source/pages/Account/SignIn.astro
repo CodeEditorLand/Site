@@ -1,7 +1,7 @@
 ---
 import AuthShell from "../../Component/Auth/AuthShell.astro";
 import { AuthFrameFor } from "../../Component/Auth/Data";
-import Auth0Account from "../../Component/Dynamic/Auth0Account";
+import Account from "../../Component/Auth/Account";
 import { Header } from "../../Component/Layout/Header";
 import Base from "../../Layout/Base.astro";
 import { GetI18n } from "../../Library/I18n/Server";
@@ -32,7 +32,7 @@ const { Auth0Domain, Auth0ClientIdentifier } =
      banner"; that is a reason about the baseline, not an instruction.
    - **the frame itself** - `584d6a814` rendered this route as
      `Header` + `AuthShell` + island, and the shell was the auth tree's only
-     `h1`. `Auth0AccountGate`'s docstring still says the frame "belongs to the
+     `h1`. `Auth/Gate`'s docstring still says the frame "belongs to the
      route's AuthShell".
 
    No behaviour changes: the island receives the same two identifiers and the
@@ -43,7 +43,7 @@ const Frame = AuthFrameFor("signIn", T);
 <Base Title={MetaTitle} Description={MetaDescription}>
 	<Header client:load Mode="functional" slot="Header" />
 	<AuthShell Label="Sign in" Frame={Frame}>
-		<Auth0Account
+		<Account
 			client:only="react"
 			Route="signin"
 			Domain={Auth0Domain}

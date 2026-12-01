@@ -64,24 +64,12 @@
 	z-index: 80;
 }
 
-// The panel is the slip, so it arrives like one.
-.Palette[data-slot="dialog-content"][data-state="open"] {
-	@media (prefers-reduced-motion: no-preference) {
-		animation: PaletteArrive 140ms var(--motion-enter-easing) both;
-	}
-}
-
-@keyframes PaletteArrive {
-	from {
-		opacity: 0;
-		translate: 0 -4px;
-	}
-
-	to {
-		opacity: 1;
-		translate: 0 0;
-	}
-}
+// The panel is the slip, so it arrives like one - and that arm is
+// `Motion/_Origin.scss`'s, not this file's: it leans from the invocation point
+// the script recorded (capped at 24px) and keeps the 4px rise when the chord
+// opened it. This file carried a second arrival for the same selector at 140 ms;
+// both rules had the same specificity, so the Motion layer - loading later - won
+// and the one written here never ran.
 
 .Palette__Command {
 	display: flex;
@@ -108,7 +96,8 @@
 	@include track(var(--track-row));
 
 	@media (prefers-reduced-motion: no-preference) {
-		transition: border-color 90ms linear;
+		transition: border-color var(--motion-trace-duration)
+			var(--motion-trace-easing);
 	}
 }
 
@@ -205,7 +194,8 @@
 	@include flat;
 
 	@media (prefers-reduced-motion: no-preference) {
-		transition: translate 120ms var(--motion-enter-easing);
+		transition: translate var(--motion-enter-duration)
+			var(--motion-enter-easing);
 	}
 }
 
