@@ -445,21 +445,7 @@ const RouteRedirectIntegration = (): AstroIntegration => ({
 					continue;
 				}
 
-				// The bare path serves the directory index (Pages does that on
-				// its own), and the slash form is what a shared link usually
-				// carries - so BOTH have to be listed here.
-				//
-				// Listing only the bare path was the bug: every rule in this
-				// file keys on the bare form, so a direct request for
-				// `/Download/` matched nothing and fell through to the
-				// `/* -> /Visit/` catch-all, which serves the "Resolving This
-				// Address" interstitial that meta-refreshes to `/`. Every
-				// trailing-slash URL on the site landed on the home page.
 				RedirectLine.push(`${Pad(Path, 26)}${Pad(Path + "/", 26)}200`);
-
-				RedirectLine.push(
-					`${Pad(Path + "/", 26)}${Pad(Path + "/index.html", 26)}200`,
-				);
 			}
 
 			RedirectLine.push("");
@@ -481,10 +467,24 @@ const RouteRedirectIntegration = (): AstroIntegration => ({
 
 			RedirectLine.push("");
 
-			// ── Catch-all → Visit dispatch center ──
-			RedirectLine.push("# ── CATCH-ALL → Visit ──");
-
-			RedirectLine.push(`${Pad("/*", 26)}${Pad("/Visit/", 26)}200`);
+			// ── No catch-all ──
+			//
+			// This file used to end with `/*  /Visit/  200`, described in
+			// `pages/Visit.astro` as the trampoline for "any path that has no
+			// static file". A `_redirects` rule cannot express that condition:
+			// it matches every request, real file or not, and Pages applies it
+			// before serving the asset. So every trailing-slash URL - which is
+			// what a copied or shared link usually carries - was served the
+			// "Resolving This Address" interstitial instead of its own page:
+			// /Download/, /Doc/getting-started/, /Blog/, /Portal/ and the rest.
+			// Adding a per-page rule for the slash form did not help, which is
+			// why the rule is gone rather than patched.
+			//
+			// Without it, Pages resolves a directory request to its
+			// `index.html` natively - the behaviour the bare-path rules were
+			// already relying on - and an unknown path gets `404.html`, which
+			// is a designed page. `/Visit` is still reachable at its own URL.
+			RedirectLine.push("# ── No catch-all: Pages serves index.html and 404.html ──");
 
 			const RedirectContent = RedirectLine.join("\n") + "\n";
 
