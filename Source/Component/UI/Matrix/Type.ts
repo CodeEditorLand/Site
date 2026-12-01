@@ -30,6 +30,21 @@ export interface MatrixFacet {
 
 export type MatrixDensity = "compact" | "comfortable";
 
+/**
+ * What a `<tr>` in a matrix body actually is.
+ *
+ * A matrix body is not a list of facts. `RecordMatrix` prints data rows, a
+ * total row, three skeleton rows while the values have not arrived, and one
+ * full-span row that states the table is empty; `MatrixControl` appends its own
+ * void row when a filter matches nothing. Reading all of them as facts put
+ * `FACT_01` into the facet list and a dataset total into the filtered count.
+ *
+ * `data` is the only role a facet, a count or a copy may be built from. The
+ * others are retained for what they mean - a total is still a total - but they
+ * are not rows a reader can narrow by.
+ */
+export type MatrixRowRole = "data" | "total" | "loading" | "empty";
+
 /** One row of the matrix, read out of the printed table on mount. */
 export interface MatrixRow {
 	/** The `<tr>`, so the control can hide it without re-rendering the table. */
@@ -40,6 +55,9 @@ export interface MatrixRow {
 
 	/** One value per column, in the matrix's own order. */
 	Cells: string[];
+
+	/** What this row is. Only `data` is a fact. */
+	Role: MatrixRowRole;
 }
 
 /** The note line's vocabulary, in the order the control checks it. */

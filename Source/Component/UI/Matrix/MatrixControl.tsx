@@ -18,7 +18,12 @@ import {
 
 import { DensityItems, DensityKey, MatrixCopy, Pad } from "./Data";
 
-import type { MatrixDensity, MatrixFacet, MatrixRow } from "./Type";
+import type {
+	MatrixDensity,
+	MatrixFacet,
+	MatrixRow,
+	MatrixRowRole,
+} from "./Type";
 
 /**
  * MatrixControl - the band above a matrix that narrows it, re-weighs it and
@@ -93,28 +98,67 @@ interface MatrixControlProps {
 /** The facet field's sentinel: no column, no value. */
 const All = "all";
 
-const ReadRows = (Target: string): MatrixRow[] => {
+/**
+ * The role a body row earns, or `null` for a row the control owns itself.
+ *
+ * The classes are `RecordMatrix`'s own, and reading them is how this control
+ * stays a reader of the printed table rather than a second renderer of it.
+ */
+const RoleOf = (Row: Element): MatrixRowRole | null => {
+	if (Row.classList.contains("MatrixControl__Void")) return null;
+
+	if (Row.classList.contains("record-matrix__row--skeleton")) return "loading";
+
+	if (Row.classList.contains("record-matrix__row--empty")) return "empty";
+
+	if (Row.classList.contains("record-matrix__row--total")) return "total";
+
+	return "data";
+};
+
+/**
+ * Read the table once, on mount: what each row is, and what the schema is.
+ *
+ * `Head` is the schema - the `<th scope="col">` labels - and it is deliberately
+ * NOT the facet list. `Facets` says which columns a reader may narrow by, and
+ * that may be a subset of what the table prints; the copy control promises the
+ * visible columns and the void row has to span the whole schema, so both read
+ * the head rather than counting filters.
+ */
+const ScanMatrix = (
+	Target: string,
+): { Rows: MatrixRow[]; Head: string[] } => {
 	const Shell = document.getElementById(Target);
 
 	const Body = Shell?.querySelector("tbody");
 
-	if (!Body) return [];
+	const Head = [
+		...(Shell?.querySelectorAll("thead th[scope=col]") ?? []),
+	].map((Cell) => Cell.textContent?.trim() ?? "");
 
-	return [...Body.querySelectorAll("tr")]
-		.filter((Row) => !Row.classList.contains("MatrixControl__Void"))
-		.map((Row) => {
-			const Label = Row.querySelector("th");
+	if (!Body) return { Rows: [], Head };
 
-			const Cells = [...Row.querySelectorAll("td")].map(
-				(Cell) => Cell.textContent?.trim() ?? "",
-			);
+	const Rows = [...Body.querySelectorAll("tr")].flatMap((Row) => {
+		const Role = RoleOf(Row);
 
-			return {
+		if (Role === null) return [];
+
+		return [
+			{
 				Element: Row as HTMLTableRowElement,
-				Label: Label?.textContent?.trim() ?? "",
-				Cells,
-			};
-		});
+
+				Label: Row.querySelector("th")?.textContent?.trim() ?? "",
+
+				Cells: [...Row.querySelectorAll("td")].map(
+					(Cell) => Cell.textContent?.trim() ?? "",
+				),
+
+				Role,
+			},
+		];
+	});
+
+	return { Rows, Head };
 };
 
 const MatrixControl = ({
@@ -132,6 +176,12 @@ const MatrixControl = ({
 
 	const [Rows, SetRows] = React.useState<MatrixRow[]>([]);
 
+	/** The schema, read from the head row - not the facet list. */
+	const [Head, SetHead] = React.useState<string[]>([]);
+
+	/** The total row(s), kept so a narrowed view can hide them honestly. */
+	const [Totals, SetTotals] = React.useState<HTMLTableRowElement[]>([]);
+
 	const [Page, SetPage] = React.useState(1);
 
 	const [Remembered, SetRemembered] = React.useState(true);
@@ -141,7 +191,17 @@ const MatrixControl = ({
 
 	// ── the table, read once ────────────────────────────────────────────────
 	React.useEffect(() => {
-		SetRows(ReadRows(Target));
+		const Scanned = ScanMatrix(Target);
+
+		SetRows(Scanned.Rows.filter((Row) => Row.Role === "data"));
+
+		SetTotals(
+			Scanned.Rows.filter((Row) => Row.Role === "total").map(
+				(Row) => Row.Element,
+			),
+		);
+
+		SetHead(Scanned.Head);
 	}, [Target]);
 
 	// ── density, remembered ────────────────────────────────────────────────
@@ -210,6 +270,9 @@ const MatrixControl = ({
 
 	const FacetValue = At === -1 ? All : Facet.slice(At + 1);
 
+	/** Whether the reader has narrowed the table at all. */
+	const Narrowed = Facet !== All || Query.trim().length > 0;
+
 	// ── matching ───────────────────────────────────────────────────────────
 	const Matched = React.useMemo(() => {
 		const Needle = Query.trim().toLowerCase();
@@ -258,6 +321,15 @@ const MatrixControl = ({
 
 			for (const Row of Rows) Row.Element.hidden = !Visible.has(Row);
 
+			/*
+			 * A total is the total of the WHOLE matrix. Once the reader has
+			 * narrowed, it no longer describes what is on screen, so it is
+			 * hidden rather than restated - this control does not recalculate a
+			 * figure it was not given, and printing the dataset's total beside
+			 * two matching rows would say the wrong thing twice.
+			 */
+			for (const Total of Totals) Total.hidden = Narrowed;
+
 			if (Matched.length === 0 && Rows.length > 0) {
 				if (!VoidRef.current) {
 					const Void = document.createElement("tr");
@@ -266,7 +338,13 @@ const MatrixControl = ({
 
 					const Cell = document.createElement("td");
 
-					Cell.colSpan = Facets.length + 1;
+					/*
+					 * The void row spans the SCHEMA, not the filter list. A
+					 * control whose facets are a subset of the columns used to
+					 * print a short row that stopped mid-table; the head is
+					 * what says how wide the table is.
+					 */
+					Cell.colSpan = (Head.length || Facets.length) + 1;
 
 					Cell.className = "MatrixControl__VoidCell";
 
@@ -309,7 +387,7 @@ const MatrixControl = ({
 		).LandMotion;
 
 		if (!Bridge?.Sort(Shell, Apply)) Apply();
-	}, [Facets.length, Matched, Rows, Shown, Target]);
+	}, [Facets.length, Head.length, Matched, Narrowed, Rows, Shown, Target, Totals]);
 
 	// A new question is a new page, and a new payload for the copy control.
 	const Narrow = React.useCallback(() => {
@@ -320,30 +398,42 @@ const MatrixControl = ({
 		Narrow();
 	}, [Facet, Narrow, Query]);
 
+	/**
+	 * One TSV field. A tab or a newline inside a value would split it into two
+	 * columns or two rows, so the separator is flattened to a space - the
+	 * content survives, the shape of the export survives.
+	 */
+	const Field = (Value: string): string => Value.replace(/[	\r\n]+/g, " ");
+
 	const { State, Meta, Copy, Reset } = useCopyReceipt(
 		React.useCallback(() => {
 			if (Matched.length === 0) return null;
 
-			const Head = [
-				"",
-				...Facets.map((FacetColumn) => FacetColumn.Label),
-			];
+			/*
+			 * The copy promises the VISIBLE COLUMNS, so it reads the schema
+			 * rather than the facet list. A control whose facets are a subset
+			 * of the columns used to export only the filtered ones - a
+			 * different table from the one on screen.
+			 */
+			const Columns =
+				Head.length > 0
+					? Head
+					: Facets.map((FacetColumn) => FacetColumn.Label);
+
+			const Header = ["", ...Columns];
 
 			const Lines = Matched.slice(0, Shown).map((Row) =>
 				[
-					Row.Label,
-					...Facets.map(
-						(FacetColumn) =>
-							Row.Cells[Number(FacetColumn.Key)] ?? "",
-					),
+					Field(Row.Label),
+					...Columns.map((_, Index) => Field(Row.Cells[Index] ?? "")),
 				].join("	"),
 			);
 
 			return {
-				Text: [Head.join("\t"), ...Lines].join("\n"),
+				Text: [Header.join("	"), ...Lines].join("\n"),
 				Meta: `${Pad(Shown)} ROWS`,
 			};
-		}, [Facets, Matched, Shown]),
+		}, [Facets, Head, Matched, Shown]),
 	);
 
 	// A standing receipt describes a payload that no longer exists once the
