@@ -1,5 +1,7 @@
 import * as lucide from "lucide-react";
 
+import * as React from "react";
+
 import { Button } from "../UI/Button";
 
 import type Property from "./Interface/Property/Button.js";
@@ -77,13 +79,38 @@ const ButtonIconRegistry: Record<string, lucide.LucideIcon> = {
  * anchor. A button that also has an action keeps the Jelly surface and composes
  * the handler first, then the navigation.
  *
+ * ─── A LINK THAT IS NOT ARMED IS NOT A LINK ───────────────────────────────
+ * `Disabled` and `IsLoading` are read by the BUTTON arm below, so before the
+ * link arm existed a navigation-only action armed itself the moment it was
+ * given an `Href`: a disabled call to action still navigated, and a busy one
+ * navigated a second time. Neither state has a native anchor spelling -
+ * `disabled` is not an anchor attribute, and a `preventDefault()` in a click
+ * handler still leaves the context menu, the middle click and the copyable
+ * destination - so the unavailable anchor is drawn WITHOUT its `href`. It keeps
+ * its box, its label and its place in the layout, wears `aria-disabled` (the
+ * treatment `State/_Control.scss` already draws for a control whose authority
+ * has been withdrawn), and has no destination to follow, open or copy. That is
+ * the deliberate inert equivalent of the disabled button this branch replaced,
+ * not a link that refuses after the fact.
+ *
+ * An ARMED link keeps its real `href`, its native activation and the browser's
+ * own new-tab behaviour, and it still mounts no Jelly host: Jelly's body is a
+ * real `<button>` inside its shadow root (`Vendor/JellyUI`, `button/index.ts`),
+ * so an anchor wrapped around it would be two interactive elements and two
+ * focus stops for one action. `FieldRecordAction`'s button arm nests the two
+ * deliberately and is left as it is; this branch does not copy it.
+ *
  * ─── PENDING IS A GATE, NOT A COSMETIC FLAG ───────────────────────────────
  * `disabled` is the ARMED gate, not the wait: a busy control keeps its box and
  * its authority. But a busy control must also not do the thing twice, and a
  * `type="submit"` button submits the form from the click handler's default
  * action whether or not the handler ran - so the busy arm calls
  * `preventDefault()` on a submit, which is what actually stops the second
- * submission (including the keyboard's implicit one).
+ * submission from the pointer. The keyboard's implicit submission and Jelly's
+ * own `driveForm()` (`form.requestSubmit()` from the shadow button) reach the
+ * form without passing that guard, so a busy submit button also holds a
+ * FORM-LEVEL guard for as long as it is busy. One guard is a click; the other
+ * is the submission itself, and a form that can only be sent once needs both.
  */
 const DynamicButton = ({ Content, OnAction, IsLoading = false }: Property) => {
 	const {
@@ -103,6 +130,10 @@ const DynamicButton = ({ Content, OnAction, IsLoading = false }: Property) => {
 
 		ClassName,
 
+		Id,
+
+		Children,
+
 		Href,
 
 		OnClick,
@@ -114,10 +145,56 @@ const DynamicButton = ({ Content, OnAction, IsLoading = false }: Property) => {
 
 	const Shape = `${FullWidth ? "w-full" : ""} ${ClassName || ""}`;
 
+	/**
+	 * The control's own element, so a busy submit can find the form it serves.
+	 *
+	 * `Button` forwards its ref to whatever element it actually rendered - the
+	 * plain `<button>`, the Jelly host - and both have `closest("form")`.
+	 */
+	const Host = React.useRef<HTMLButtonElement | null>(null);
+
+	/*
+	 * THE FORM'S GUARD, BESIDE THE CLICK GUARD.
+	 *
+	 * `preventDefault()` in the click handler stops the browser's default
+	 * submission, but it does not stop Jelly's own `driveForm()`: the shadow
+	 * button calls `form.requestSubmit()` from its own click listener, before
+	 * the event has bubbled to React's root. The keyboard's implicit
+	 * submission does not pass through the handler either. So a busy submit
+	 * button holds the form itself for as long as it is busy - the submission
+	 * cannot happen twice, whichever road the reader took to it.
+	 *
+	 * The listener is capture-phase and on the form, so it runs before any
+	 * handler that would act on the submission; `preventDefault()` leaves the
+	 * event to be observed (a form's own `onSubmit` still sees it and can
+	 * still guard its own state), it only refuses the navigation.
+	 */
+	React.useEffect(() => {
+		if (Type !== "submit" || !IsLoading) return;
+
+		const Form = Host.current?.closest("form");
+
+		if (!Form) return;
+
+		const Refuse = (Event: Event): void => Event.preventDefault();
+
+		Form.addEventListener("submit", Refuse, true);
+
+		return () => Form.removeEventListener("submit", Refuse, true);
+	}, [IsLoading, Type]);
+
 	/** The label, the busy readout and the icon - identical in both elements. */
 	const Inside = (
 		<>
 			{Text}
+
+			{/*
+			 * `Children` is the base content schema's own slot, and it prints
+			 * after the label rather than being handed to the DOM: an element
+			 * attribute called `Children` is not a thing, and a caller who
+			 * filled it meant it to be read.
+			 */}
+			{Children}
 
 			{IsLoading ? (
 				<>
@@ -148,6 +225,9 @@ const DynamicButton = ({ Content, OnAction, IsLoading = false }: Property) => {
 	 * the element is announced as a link because it is one.
 	 */
 	if (Href && !OnAction && !OnClick) {
+		/** A destination that cannot be acted on has no destination to carry. */
+		const Inert = Disabled || IsLoading;
+
 		return (
 			<Button
 				asChild
@@ -155,18 +235,24 @@ const DynamicButton = ({ Content, OnAction, IsLoading = false }: Property) => {
 				size={Size}
 				className={Shape}
 				aria-busy={IsLoading || undefined}
+				{...(Inert ? { "aria-disabled": true } : {})}
 				{...(IsLoading ? { "aria-label": Text } : {})}
+				{...props}
 			>
-				<a href={Href}>{Inside}</a>
+				<a href={Inert ? undefined : Href} id={Id}>
+					{Inside}
+				</a>
 			</Button>
 		);
 	}
 
 	return (
 		<Button
+			ref={Host}
 			variant={Variant}
 			size={Size}
 			type={Type}
+			id={Id}
 			className={Shape}
 			onClick={(Event) => {
 				/*

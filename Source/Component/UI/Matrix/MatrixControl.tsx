@@ -329,6 +329,23 @@ const MatrixControl = ({
 	const ApplyGeneration = React.useRef(0);
 
 	// ── the table, read once ────────────────────────────────────────────────
+	/*
+	 * THE TABLE IS STATIC, AND THIS CONTROL IS NOT A SUBSCRIPTION.
+	 *
+	 * Every consumer on the site hands this control a table the page printed
+	 * before the island hydrated: the rows are the page's data, not a feed.
+	 * So the scan runs once per target and nothing watches the DOM - a
+	 * `MutationObserver` here would be a poll dressed as an event, watching a
+	 * table no page has asked to watch, and it would re-own rows a page had
+	 * every right to replace.
+	 *
+	 * The contract a LIVE table would need is therefore not invented in
+	 * advance. A page whose rows change under the control remounts it (a new
+	 * `Target`, or a new island) and the scan adopts the new body; the
+	 * cleanup below is what makes that safe, because it releases the body it
+	 * adopted before the next one is read. If a real live consumer appears,
+	 * that is the moment to state a refresh contract - not before.
+	 */
 	React.useEffect(() => {
 		const Found = ScanMatrix(Target);
 
@@ -368,6 +385,30 @@ const MatrixControl = ({
 		SetWidth(Found.Width);
 
 		SetScanned(Found.Found);
+
+		/*
+		 * GIVING THE TABLE BACK.
+		 *
+		 * The control hides rows and composes a void row inside a body it does
+		 * not own. When it is pointed at another target - or when the island
+		 * unmounts - the old body must be left exactly as it was found: every
+		 * row it hid is shown again, the composed void row is taken back out,
+		 * and the apply generation is bumped so a view transition still queued
+		 * from the old table cannot paint its filter onto the new one.
+		 *
+		 * The bump belongs here rather than in the apply effect because this
+		 * is the table's LIFETIME: the scan is what adopts a table, so the
+		 * scan is what lets one go.
+		 */
+		return () => {
+			ApplyGeneration.current += 1;
+
+			for (const Row of Found.Rows) Row.Element.hidden = false;
+
+			VoidRef.current?.remove();
+
+			VoidRef.current = null;
+		};
 	}, [Target]);
 
 	// ── density, remembered ────────────────────────────────────────────────
@@ -391,7 +432,18 @@ const MatrixControl = ({
 
 		SetMounted(true);
 
-		return FollowDensity(SetDensity);
+		/*
+		 * A sibling's choice arrives with BOTH facts - the value the document
+		 * is now painting, and whether the browser agreed to remember it. A
+		 * control that followed only the value would keep its own storage note
+		 * off while the control that made the choice printed it: one page, two
+		 * answers about one preference.
+		 */
+		return FollowDensity((Change) => {
+			SetDensity(Change.Value);
+
+			SetRemembered(Change.Remembered);
+		});
 	}, []);
 
 	const ChooseDensity = React.useCallback((Next: DensityPreference) => {
@@ -777,9 +829,14 @@ const MatrixControl = ({
 	// applied to a control: a receipt outlives its subject is a receipt that lies.
 	// The page window is part of the payload too - SHOW MORE changes which rows
 	// a copy would carry - so the receipt has to go with it as well.
+	//
+	// The TARGET is part of it for the same reason: the receipt says `NN ROWS`
+	// about a table, and a control pointed at another table would be describing
+	// the one it used to drive. A new target is a new payload, whether or not
+	// the reader moved the filter.
 	React.useEffect(() => {
 		Reset();
-	}, [Facet, Query, Reset, Shown]);
+	}, [Facet, Query, Reset, Shown, Target]);
 
 	/** The note line: one state at a time, in the order a reader needs them. */
 	const Note = (() => {

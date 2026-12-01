@@ -43,6 +43,22 @@ export const DensityAttribute = "data-density";
 /** The event a control raises so every other control on the page agrees. */
 export const DensityEvent = "land:density-change";
 
+/**
+ * What a control announces: the rhythm the document is painting at, and whether
+ * the browser accepted the write.
+ *
+ * Both facts travel because both are the document's. A sibling that only learned
+ * the value would keep printing the value while the bar beside it said the
+ * choice could not be remembered - one page, two answers about one choice.
+ */
+export interface DensityChange {
+	/** The rhythm the document is now painting. */
+	readonly Value: DensityPreference;
+
+	/** Whether the browser accepted the write, so it outlives this visit. */
+	readonly Remembered: boolean;
+}
+
 /** The reader's two rhythms: the page as built, and the same page tightened. */
 export type DensityPreference = "comfortable" | "compact";
 
@@ -124,7 +140,9 @@ export const ApplyDensity = (Value: DensityPreference): boolean => {
 	}
 
 	window.dispatchEvent(
-		new CustomEvent<DensityPreference>(DensityEvent, { detail: Value }),
+		new CustomEvent<DensityChange>(DensityEvent, {
+			detail: { Value, Remembered },
+		}),
 	);
 
 	return Remembered;
@@ -134,16 +152,29 @@ export const ApplyDensity = (Value: DensityPreference): boolean => {
  * Follow the document's density, so every control on the page prints one value.
  *
  * The handler only sets the calling control's own state: it never writes back,
- * which is what keeps two controls from announcing each other in a loop. The
+ * which is what keeps two controls from announcing each other in a loop. It
+ * receives BOTH facts - the value and whether the browser remembered it - so a
+ * control that mounted before the reader chose does not keep claiming the choice
+ * will outlive the visit while the control that made it says otherwise. The
  * returned function unsubscribes, so an effect can clean up.
+ *
+ * A bare value is the event's older shape and is still read: it means the
+ * document moved and the write was accepted.
  */
 export const FollowDensity = (
-	Handler: (Value: DensityPreference) => void,
+	Handler: (Change: DensityChange) => void,
 ): (() => void) => {
 	const Agree = (Event: Event): void => {
-		const Value = (Event as CustomEvent<DensityPreference>).detail;
+		const Detail = (Event as CustomEvent<DensityChange | DensityPreference>)
+			.detail;
 
-		if (IsDensity(Value)) Handler(Value);
+		if (IsDensity(Detail)) {
+			Handler({ Value: Detail, Remembered: true });
+
+			return;
+		}
+
+		if (Detail && IsDensity(Detail.Value)) Handler(Detail);
 	};
 
 	window.addEventListener(DensityEvent, Agree);

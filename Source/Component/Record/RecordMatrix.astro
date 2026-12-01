@@ -131,7 +131,7 @@ import Mark from "../Mark/Mark.astro";
 
 import { MatrixCopy } from "../UI/Matrix/Data.js";
 
-import { StateOf } from "../Surface/State.js";
+import { MarkOf } from "../Surface/State.js";
 
 import type {
 	MatrixColumn,
@@ -317,11 +317,11 @@ const markOf = (value: string): string => {
 	if (normalised === "yes") return " record-matrix__cell--yes";
 	if (normalised === "no") return " record-matrix__cell--no";
 
-	const state = StateOf(value);
+	const state = MarkOf(value);
 
-	return state === undefined
-		? ""
-		: ` record-matrix__cell--state record-matrix__cell--${state.tone}`;
+	return state.marked
+		? ` record-matrix__cell--state record-matrix__cell--${state.tone}`
+		: "";
 };
 
 /*
@@ -536,7 +536,7 @@ const RoleOf = (row: MatrixRow): MatrixRowRole =>
 									{columns.map((column, index) => {
 										const { value, absent } = cellAt(row, index);
 
-										const State = StateOf(value);
+										const Cell = MarkOf(value);
 
 										const Single =
 											row.total === true &&
@@ -555,17 +555,22 @@ const RoleOf = (row: MatrixRow): MatrixRowRole =>
 												colspan={Single ? columns.length : undefined}
 												data-empty={absent ? "true" : undefined}
 											>
-												{State === undefined ? (
-													value
-												) : (
+												{Cell.marked ? (
 													<span class="record-matrix__state">
 														<Mark
 															kind="square"
-															fill={State.fill}
-															tone={State.tone}
+															fill={Cell.fill}
+															tone={Cell.tone}
+															size={
+																Cell.attested
+																	? "attested"
+																	: "rest"
+															}
 														/>
 														{value}
 													</span>
+												) : (
+													value
 												)}
 											</td>
 										);

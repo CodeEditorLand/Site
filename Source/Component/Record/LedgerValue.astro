@@ -26,7 +26,7 @@
  */
 import Mark from "../Mark/Mark.astro";
 
-import { StateOf } from "../Surface/State.js";
+import { MarkOf } from "../Surface/State.js";
 
 import type { LedgerRow } from "./Type.js";
 
@@ -63,8 +63,21 @@ const { row: Row } = Astro.props;
  * row's own note channel - see `_Adverse.scss`). A not-yet and a not-now are not
  * stale readings, and one word printed two shapes in two carriers is the drift
  * this row exists to prevent.
+ *
+ * ─── THE SQUARE IS THE RESOLVER'S, ALL FOUR ANSWERS OF IT ─────────────────
+ *
+ * `MarkOf` is the one resolver, and it answers four things rather than two: the
+ * ink, the fill, whether the square stands at the ATTESTED step, and whether a
+ * square prints at all. This file used to read the first two and take the other
+ * two on faith, so `STATUS: ACTIVE` printed the reporting square beside a word
+ * the vocabulary says was checked - the specimen step is half again the size,
+ * and a checked state that renders at the reporting size has lost its claim.
+ * Reading the whole resolver here means the ledger, the matrix cell, the
+ * register row and the record's STATUS row cannot disagree about a word, and
+ * the row's own words are still printed verbatim: the resolver decides the
+ * square, never the sentence.
  */
-const State = Row.state === undefined ? undefined : StateOf(Row.state);
+const State = Row.state === undefined ? undefined : MarkOf(Row.state);
 
 /** The ink the word and its square carry: the vocabulary's tone, never a page's. */
 const Tint = State?.tone ?? "ink";
@@ -72,6 +85,9 @@ const Tint = State?.tone ?? "ink";
 /** The square's fill: filled when the surface has the fact, hollow when it does
  *  not, the mark layer's bar while it is arriving. */
 const Fill = State?.fill ?? "known";
+
+/** Whether the square stands at the checked step, when the word was checked. */
+const Step = State?.attested ? "attested" : "rest";
 ---
 
 {
@@ -82,7 +98,7 @@ const Fill = State?.fill ?? "known";
 				`record-ledger__state--${Tint}`,
 			]}
 		>
-			<Mark kind="square" fill={Fill} tone={Tint} />
+			<Mark kind="square" fill={Fill} tone={Tint} size={Step} />
 			{Row.value}
 		</span>
 	) : Row.links !== undefined && Row.links.length > 0 ? (
