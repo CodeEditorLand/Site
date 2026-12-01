@@ -124,8 +124,6 @@ const VerifyPage = ({
 					OnVerify={OnVerify || HandleVerify}
 
 					OnResend={OnResend || HandleResend}
-
-					OnNavigate={Navigate}
 				/>
 			)}
 
@@ -146,9 +144,8 @@ const VerifyPage = ({
 							Text: "Continue to Homepage",
 							Variant: "default",
 							ClassName: "auth-shell__primary",
+							Href: "/",
 						}}
-
-						OnAction={() => Navigate("/")}
 					/>
 				</AuthReport>
 			)}
@@ -185,13 +182,12 @@ const VerifyPage = ({
 							OnAction={() => Navigate("/Verify")}
 						/>
 
-						<button
-							type="button"
+						<a
 							className="auth-shell__alternate"
-							onClick={() => Navigate("/Account/SignIn")}
+							href="/Account/SignIn"
 						>
 							{"Sign In"}
-						</button>
+						</a>
 					</div>
 				</AuthReport>
 			)}

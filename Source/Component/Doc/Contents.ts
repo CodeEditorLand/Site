@@ -7,7 +7,7 @@
  * module wires every root it finds, so the two instances share one behaviour and
  * which of them is painted is the CSS's business, not this module's.
  *
- * Five rules it keeps:
+ * Six rules it keeps:
  *
  * - **It reads the DOM, it does not guess.** The anchors point at the ids the
  *   markdown pipeline wrote, and the marked element is whatever element carries
@@ -32,6 +32,10 @@
  *   the reading band; the current entry is the first of them in document order.
  *   Nothing is written unless the answer differs from the one already marked, so
  *   a reader scrolling through a section costs zero DOM writes.
+ * - **A register scrolls itself.** The marked row is brought into the register by
+ *   writing the register's own `scrollTop` - never by `scrollIntoView`, which
+ *   scrolls every scrollable ancestor and so can move the page under a reader who
+ *   was reading it. The rail follows the reader; the page never follows the rail.
  *
  * The band is the header's band, not a second opinion: `-25% 0px -60% 0px` is the
  * `rootMargin` `Component/Layout/Header.tsx` uses to decide which section the
@@ -116,6 +120,15 @@ export const WireContents = (): void => {
 	 * `html` and `body` are refused: the flow register's list is inside a
 	 * `<details>` in the document, and revealing a row there would scroll the
 	 * PAGE, which is the reader's own business and not a marking's.
+	 *
+	 * A box that holds the article body is refused for the same reason, and it
+	 * is the reason the viewport is not a frame either: the page's own scroller
+	 * is an ancestor that reports `overflow-y: auto` with more content than it
+	 * shows, and a write to its `scrollTop` is a write to the page - a row
+	 * leaving the rail's edge would take the document with it, which is exactly
+	 * the jump this tracker used to cause at the foot of a long article. The
+	 * rail sits BESIDE the body, so a register can never contain it; a box that
+	 * does is the page, whatever its class or its height.
 	 */
 	const Register = (From: HTMLElement): HTMLElement | null => {
 		for (let Node = From.parentElement; Node; Node = Node.parentElement) {
@@ -125,12 +138,13 @@ export const WireContents = (): void => {
 
 			const Overflow = getComputedStyle(Node).overflowY;
 
-			if (
-				/(auto|scroll)/.test(Overflow) &&
-				Node.scrollHeight > Node.clientHeight + 1
-			) {
-				return Node;
-			}
+			if (!/(auto|scroll)/.test(Overflow)) continue;
+
+			if (Node.scrollHeight <= Node.clientHeight + 1) continue;
+
+			if (Node.contains(Body)) return null;
+
+			return Node;
 		}
 
 		return null;
@@ -145,6 +159,21 @@ export const WireContents = (): void => {
 	 * mark brought to them. Instant, not smooth - the mark is a position, and
 	 * motion is for a change of state a reader did not cause (`DESIGN.md`
 	 * §2.9); this one they did.
+	 *
+	 * THE WRITE IS THE REGISTER'S OWN `scrollTop`, NOT `scrollIntoView`.
+	 * `scrollIntoView` scrolls every scrollable ancestor, so the row it was
+	 * asked to reveal could take the document with it - and the row that
+	 * leaves this box is exactly the last heading of an article, which becomes
+	 * current as the reader reaches the foot of it. That call yanked the page
+	 * back up under the reader at the end of every long document. One property
+	 * on one box cannot move anything above the register.
+	 *
+	 * The row's start goes to the register's start rather than to the nearer
+	 * edge, because that is the register's own resting position: the rows are
+	 * `scroll-snap-align: start` (`Doc/_Contents.scss`), so a start-aligned
+	 * write is already a snap position and the browser's proximity snap has
+	 * nothing to re-align - a nearest-edge write would land between two snap
+	 * points and could be pulled back off the row it was revealing.
 	 */
 	const Reveal = (Link: HTMLAnchorElement): void => {
 		const Box = Register(Link);
@@ -157,7 +186,11 @@ export const WireContents = (): void => {
 
 		if (Row.top >= Frame.top && Row.bottom <= Frame.bottom) return;
 
-		Link.scrollIntoView({ block: "nearest", inline: "nearest" });
+		const Delta = Row.top - Frame.top;
+
+		if (Math.abs(Delta) < 1) return;
+
+		Box.scrollTop += Delta;
 	};
 
 	const Paint = (Current: string | null): void => {

@@ -24,7 +24,6 @@ const DynamicForgotPassword = ({
 	Content,
 	OnSubmit,
 	OnResend,
-	OnNavigate,
 	IsLoading = false,
 	ErrorMessage,
 }: Property) => {
@@ -148,13 +147,9 @@ const DynamicForgotPassword = ({
 						</>
 					)}
 
-					<button
-						type="button"
-						className="auth-shell__alternate"
-						onClick={() => OnNavigate?.("/Account/SignIn")}
-					>
+					<a className="auth-shell__alternate" href="/Account/SignIn">
 						{BackToSignIn}
-					</button>
+					</a>
 				</div>
 			)}
 		</>

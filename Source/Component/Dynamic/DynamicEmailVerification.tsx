@@ -49,7 +49,6 @@ const DynamicEmailVerification = ({
 	UserEmail,
 	OnVerify,
 	OnResend,
-	OnNavigate,
 }: Property) => {
 	const { t: T } = useTranslation("verify");
 
@@ -265,8 +264,8 @@ const DynamicEmailVerification = ({
 					FullWidth: true,
 					Variant: "default",
 					ClassName: "auth-shell__primary",
+					Href: "/Dashboard",
 				}}
-				OnAction={() => OnNavigate?.("/Dashboard")}
 			/>
 		</AuthReport>
 	);
@@ -287,8 +286,8 @@ const DynamicEmailVerification = ({
 					FullWidth: true,
 					Variant: "default",
 					ClassName: "auth-shell__primary",
+					Href: "/Account/SignIn",
 				}}
-				OnAction={() => OnNavigate?.("/Account/SignIn")}
 			/>
 		</AuthReport>
 	);

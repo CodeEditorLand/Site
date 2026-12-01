@@ -189,8 +189,10 @@
 //    `STATUS: SOURCE ACTIVE`, because those are the page's to spend and a status
 //    is not.
 //
-// The island's markup, its words and its body are untouched. It is a component
-// this surface does not own; these are the four things the page hands it.
+// The island's words and its body are its own: this surface hands it four things
+// and writes no rule over its markup. What changed inside it - the Build Variants
+// table moving onto `UI/Table`'s frame, and the sub-blocks taking the level the
+// region's `h3` leaves them - is the island's own composition, not a page rule.
 
 .download-transparency {
 	padding-block: 0;
@@ -210,9 +212,14 @@
 	transition: none;
 }
 
-// 4. Its three sub-headings are `h3`s, so they are the S heading - 18px, 500,
-//    1.25 - and the ladder sets them (`_Type.scss`, THE ELEMENT LADDER). No rule
-//    here overrides them: a label is not a heading, and the test is that a
-//    heading is larger than the body it introduces - 13px under a 16px
-//    paragraph is the demotion the ladder exists to undo. Their words are
-//    unchanged; only the tier.
+// 4. Its three sub-headings are `h4`s in this placement - the region publishes
+//    the `h3` that introduces them, and three `h3`s under an `h3` would read as
+//    three more regions - so they sit one level down from where they sat when
+//    the island printed its own chapter head. The tier is unchanged: the ladder
+//    (`_Type.scss`, THE ELEMENT LADDER) gives `h3`-`h6` the same S step - 18px,
+//    500 - so the level moved and the type did not. No rule here overrides them:
+//    a label is not a heading, and the test is that a heading is larger than the
+//    body it introduces - 13px under a 16px paragraph is the demotion the ladder
+//    exists to undo. The card titles inside the two sets follow the same rule,
+//    one level under the sub-block that owns them. Their words are unchanged;
+//    only the tier.

@@ -36,7 +36,6 @@ const DynamicResetPassword = ({
 	Content,
 	Token: PropToken,
 	OnReset,
-	OnNavigate,
 	IsLoading = false,
 	ErrorMessage,
 }: Property) => {
@@ -208,8 +207,8 @@ const DynamicResetPassword = ({
 						Text: BackToSignIn,
 						Variant: "default",
 						ClassName: "auth-shell__primary",
+						Href: "/Account/SignIn",
 					}}
-					OnAction={() => OnNavigate?.("/Account/SignIn")}
 				/>
 			</AuthReport>
 		);
@@ -236,8 +235,8 @@ const DynamicResetPassword = ({
 						Text: GoToSignIn,
 						Variant: "default",
 						ClassName: "auth-shell__primary",
+						Href: "/Account/SignIn",
 					}}
-					OnAction={() => OnNavigate?.("/Account/SignIn")}
 				/>
 			</AuthReport>
 		);

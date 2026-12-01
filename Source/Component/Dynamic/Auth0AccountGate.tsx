@@ -178,13 +178,16 @@ export default ({
 						"Account creation is disabled while the portal flow is being finished. Existing sign-in remains available for configured accounts.",
 				})}
 				Action={
-					<a className="inline-block" href="/Account/SignIn">
-						<jelly-button className="auth-shell__primary">
-							{T("registrationComingSoon.signIn", {
+					<DynamicButton
+						Content={{
+							Text: T("registrationComingSoon.signIn", {
 								defaultValue: "Sign In",
-							})}
-						</jelly-button>
-					</a>
+							}),
+							Variant: "default",
+							ClassName: "auth-shell__primary",
+							Href: "/Account/SignIn",
+						}}
+					/>
 				}
 			/>
 		);
@@ -291,13 +294,16 @@ export default ({
 							)}
 						</div>
 
-						<a className="inline-block" href="/Dashboard">
-							<jelly-button className="auth-shell__primary">
-								{T("dashboard", {
+						<DynamicButton
+							Content={{
+								Text: T("dashboard", {
 									defaultValue: "Go to Dashboard",
-								})}
-							</jelly-button>
-						</a>
+								}),
+								Variant: "default",
+								ClassName: "auth-shell__primary",
+								Href: "/Dashboard",
+							}}
+						/>
 
 						<button
 							type="button"

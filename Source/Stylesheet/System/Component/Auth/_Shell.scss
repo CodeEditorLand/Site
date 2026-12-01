@@ -321,16 +321,24 @@
 }
 
 /* Anything that is not a Jelly element - the native submit buttons the two
-   credential forms need as their default button, the two account surfaces, and
-   the OAuth result page's links - has no Jelly body to read the properties
-   above, so it keeps a hit area of its own. `:where()` holds the selector's
-   specificity at the block's own, so a utility on the element still wins. */
+   credential forms need as their default button, the two account surfaces, the
+   OAuth result page's links, and a navigation this site renders as an anchor
+   instead of a Jelly button - has no Jelly body to read the properties above,
+   so it keeps a hit area of its own. `:where()` holds the selector's
+   specificity at the block's own, so a utility on the element still wins.
+
+   The fill and the label colour are not restated here: `UI/Button`'s variant
+   classes already paint them, and `--jelly-fill` / `--jelly-label` are the same
+   two values. What an anchor does need is the line rule: the global prose
+   underline (`System/_Global.scss`, a bare `a`) would draw a second line under
+   a filled primary, so the primary states its own - none. */
 .auth-shell__primary:where(:not(jelly-button)) {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: var(--space-tight);
 	padding: var(--space-reading) var(--space-group);
+	text-decoration: none;
 }
 
 .auth-shell__primary:disabled {

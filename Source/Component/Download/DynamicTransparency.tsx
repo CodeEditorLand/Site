@@ -20,6 +20,22 @@
  * The markup, the centred heading, the three sub-blocks and the
  * `Verify in source code` link are this file's content and are printed as
  * `Content` hands them over.
+ *
+ * **The Build Variants table is not this file's.** It was a hand-written
+ * `<table>` with its own `overflow-x-auto` frame and its own cell classes; it is
+ * now `UI/Table` - the same frame `RecordMatrix` and `DynamicTable` draw - with
+ * `bordered` for the ledger's one hairline and `pinFirst` so the profile's name
+ * stays attached to its row when the five columns are read in a narrow band.
+ * The rich cells are this file's: a `Badge` in the tier and the status, the
+ * feature column's own `wrap`. The frame brings the scroll container, so there
+ * is exactly one here.
+ *
+ * **The verification claim was not.** The sentence said "Every combination
+ * verified." over a table that records a tier, a workbench and a declared state
+ * - no run, no result, and nothing in the content module that could carry one.
+ * The line now says what the table is and what it does not state, and the
+ * permutation figure is named as the manifest's declaration rather than a count
+ * of these rows.
  */
 import {
 	Code,
@@ -40,6 +56,17 @@ import { useEffect, useRef } from "react";
 import { Badge, type BadgeTone } from "../UI/Badge";
 
 import { RichText } from "../UI/RichText";
+
+import {
+	Table,
+	TableBody,
+	TableCaption,
+	TableCell,
+	TableEmpty,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "../UI/Table";
 
 import type Property from "../Dynamic/Interface/Property/Transparency.js";
 
@@ -257,6 +284,32 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 		return TransparencyIconRegistry[IconName] || null;
 	};
 
+	/**
+	 * The sub-blocks' heading level, which follows the arm this island is in.
+	 *
+	 * On `/Download` the island is a REGION'S BODY: the record publishes the
+	 * page's `h2` (`Download/Record.astro`) and `Region` publishes the
+	 * `/TRANSPARENCY` `h3`, so a sub-block under it is an `h4` - three `h3`s
+	 * under an `h3` would read as three more regions.
+	 *
+	 * The `Title` arm above prints the island's own centred chapter head as an
+	 * `h2`, and a sub-block under that is an `h3`. The level belongs to the
+	 * placement, not to the caller, so it is decided here once rather than
+	 * repeated in the markup.
+	 */
+	const SubHeading = Title === undefined ? "h4" : "h3";
+
+	/**
+	 * A card's title, one level under the sub-block that owns it - `h5` in the
+	 * region arm, `h4` when the island prints its own chapter head.
+	 *
+	 * The element is a level, not a size: the ladder gives `h3`-`h6` the same S
+	 * step, and these titles carry `text-sm` of their own, so the card reads
+	 * exactly as it did. What changes is the outline - a card title is not a
+	 * sibling of the heading that introduces its set.
+	 */
+	const CardHeading = Title === undefined ? "h5" : "h4";
+
 	return (
 		<section
 			id="Transparency"
@@ -280,7 +333,9 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 
 				{/* Telemetry Policy */}
 				<div className="mb-16">
-					<h3 className="mb-2 text-foreground">Telemetry Policy</h3>
+					<SubHeading className="mb-2 text-foreground">
+						Telemetry Policy
+					</SubHeading>
 					<p className="mb-8 text-muted-foreground">
 						Full disclosure on what Land collects - and what it does
 						not.
@@ -295,9 +350,9 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 									className="TransparencyCard StaccatoCard StaccatoBorderShimmer flat flex flex-col space-y-4 bg-card p-6"
 								>
 									<div className="flex items-start justify-between">
-										<h4 className="font-mono text-sm font-medium text-card-foreground">
+										<CardHeading className="font-mono text-sm font-medium text-card-foreground">
 											{Item.Title}
-										</h4>
+										</CardHeading>
 										<div className="ml-4 flex items-center gap-3">
 											<Badge
 												tone={
@@ -346,86 +401,109 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 
 				{/* Build Variants */}
 				<div className="mb-16">
-					<h3 className="mb-2 text-foreground">Build Variants</h3>
+					<SubHeading className="mb-2 text-foreground">
+						Build Variants
+					</SubHeading>
 					<p className="mb-8 text-foreground opacity-70">
 						{Variant.length} named profiles across{" "}
-						{MatrixPermutation} test permutations. Every combination
-						verified.
+						{MatrixPermutation} declared permutations. Each row
+						carries the profile's tier, the workbench it targets and
+						its declared state; the table records no verification
+						result.
 					</p>
-					<div className="overflow-x-auto">
-						<table className="w-full border-collapse">
-							<thead>
-								<tr className="border-b border-[var(--Border)]">
-									<th className="px-4 py-3 text-left font-mono text-sm uppercase tracking-rule text-muted-foreground">
-										Profile
-									</th>
-									<th className="px-4 py-3 text-left font-mono text-sm uppercase tracking-rule text-muted-foreground">
-										Tier
-									</th>
-									<th className="px-4 py-3 text-left font-mono text-sm uppercase tracking-rule text-muted-foreground">
-										Workbench
-									</th>
-									<th className="px-4 py-3 text-left font-mono text-sm uppercase tracking-rule text-muted-foreground">
-										Features
-									</th>
-									<th className="px-4 py-3 text-left font-mono text-sm uppercase tracking-rule text-muted-foreground">
-										Status
-									</th>
-								</tr>
-							</thead>
-							<tbody>
-								{Variant.map((Item) => (
-									<tr
-										key={Item.Identifier}
 
-										className="border-b border-[var(--Border)] last:border-b-0"
-									>
-										<td className="whitespace-nowrap px-4 py-3 align-middle font-mono text-foreground">
+					{/*
+					 * The table is `UI/Table`'s frame, not this file's markup.
+					 * The five columns are the schema the baseline printed and the
+					 * nine rows are `Content.Variant`, unchanged; what the frame
+					 * brings is the one scroll container (so there is no second
+					 * `overflow-x-auto` here), the hairline rules, the mono
+					 * register head and the print release.
+					 *
+					 * `bordered` is the frame's ledger treatment: a rule between
+					 * rows, the head in the register's mute, the card behind the
+					 * table - the same treatment the release manifest's own
+					 * matrix carries above this region.
+					 *
+					 * `pinFirst` keeps `Profile` attached to its cells while the
+					 * frame scrolls sideways: five columns in a narrow band are
+					 * read one row at a time, and a row without its name is a row
+					 * of unlabelled values.
+					 *
+					 * The rich cells are this file's: a `Badge` in `Tier` and in
+					 * `Status`, the status dot's ink taken from the row's own
+					 * data, and `wrap` on `Features` so the one free-text column
+					 * reflows instead of forcing the whole table wide.
+					 */}
+					<Table bordered pinFirst>
+						<TableCaption>
+							One row per named build profile.{" "}
+							<RichText Text="`MatrixPermutation`" /> is the
+							manifest's declared figure and is not counted from
+							these rows. Source:{" "}
+							<RichText Text="`Transparency()` in `Component/Download/Data.ts`" />
+							.
+						</TableCaption>
+
+						<TableHeader>
+							<TableRow>
+								<TableHead>Profile</TableHead>
+								<TableHead>Tier</TableHead>
+								<TableHead>Workbench</TableHead>
+								<TableHead>Features</TableHead>
+								<TableHead>Status</TableHead>
+							</TableRow>
+						</TableHeader>
+
+						<TableBody>
+							{Variant.length === 0 ? (
+								<TableEmpty
+									colSpan={5}
+									statement="A named build profile would be listed here, with its tier, the workbench it targets and its state."
+									cause="The build manifest declares no profile, so the head above is the only part of this table that is still true."
+								/>
+							) : (
+								Variant.map((Item) => (
+									<TableRow key={Item.Identifier}>
+										<TableCell className="font-mono text-foreground">
 											{Item.Name}
-										</td>
-										<td className="whitespace-nowrap px-4 py-3 align-middle text-foreground">
+										</TableCell>
+										<TableCell>
 											<Badge
 												tone={
 													TierTone[Item.Tier] ??
 													"quiet"
 												}
-
 												className="StaccatoBadge"
 											>
 												{Item.Tier}
 											</Badge>
-										</td>
-										<td className="px-4 py-3 text-foreground">
-											{Item.Workbench}
-										</td>
-										<td className="px-4 py-3 text-foreground opacity-70">
+										</TableCell>
+										<TableCell>{Item.Workbench}</TableCell>
+										<TableCell wrap className="opacity-70">
 											{Item.Feature}
-										</td>
-										<td className="whitespace-nowrap px-4 py-3 align-middle text-foreground">
+										</TableCell>
+										<TableCell>
 											<Badge className="StaccatoBadge">
 												{Item.Status}
-
 												{"\u2001"}
-
 												<span
 													className={`StaccatoDot flat h-2 w-2 ${VariantStatusColor[Item.Status]}`}
-
 													aria-hidden="true"
 												/>
 											</Badge>
-										</td>
-									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
+										</TableCell>
+									</TableRow>
+								))
+							)}
+						</TableBody>
+					</Table>
 				</div>
-
 				{/* Deployment Strategies */}
 				<div className="mb-16">
-					<h3 className="mb-2 text-foreground">
+					<SubHeading className="mb-2 text-foreground">
 						Deployment Strategies
-					</h3>
+					</SubHeading>
 					<p className="mb-8 text-foreground opacity-70">
 						Four deployment modes from development to production.
 					</p>
@@ -439,9 +517,9 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 									className="TransparencyCard StaccatoCard StaccatoBorderShimmer flat flex flex-col space-y-4 bg-card p-6"
 								>
 									<div className="flex items-start justify-between">
-										<h4 className="font-mono text-sm font-medium text-card-foreground">
+										<CardHeading className="font-mono text-sm font-medium text-card-foreground">
 											{Item.Name}
-										</h4>
+										</CardHeading>
 										{Icon && (
 											<div
 												className="flat ml-4 flex h-10 w-10 shrink-0 items-center justify-center bg-secondary"
@@ -472,8 +550,8 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 													// clipboard unavailable
 												}
 											}}
-											aria-label="Copy command"
-											title="Copy command"
+											aria-label={`Copy command: ${Item.Name}`}
+											title={`Copy command: ${Item.Name}`}
 											className="flat RichTextCopyButton ml-2 inline-flex h-[1.1em] w-[1.1em] shrink-0 items-center justify-center opacity-50 transition-opacity hover:opacity-100"
 										>
 											<Copy
