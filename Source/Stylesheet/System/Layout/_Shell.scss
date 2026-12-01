@@ -668,7 +668,7 @@ $RowFloorCard: 24rem;
 // Between them the paper and the rail share the desk, and the paper is centred
 // in what the rail leaves. Above 84rem the rails are at the page's edges.
 
-@container shell (min-width: 58rem) and (max-width: 83.99rem) {
+@container shell (min-width: #{$ReadingTwoColumn}) and (max-width: #{$ReadingThreeColumn - 0.01rem}) {
 	// THE TWO-COLUMN FORM: rail, desk, paper - and the register as a bar.
 	//
 	// A wrapping flex row, not a grid, for the reason the file's head states:
@@ -784,7 +784,7 @@ $RowFloorCard: 24rem;
 	}
 }
 
-@container shell (min-width: 84rem) {
+@container shell (min-width: #{$ReadingThreeColumn}) {
 	// THE THREE-COLUMN FORM: the rails at the page's edges, the desks between
 	// them and the paper, the plate at its own measure in the middle. One
 	// template per combination of slots, because a missing rail must not leave
@@ -874,7 +874,7 @@ $RowFloorCard: 24rem;
 // the query container (`container: shell / inline-size`), and a container query
 // cannot style the container itself - only its descendants. The grid is the
 // descendant that reads them.
-@container shell (min-width: 58rem) {
+@container shell (min-width: #{$ReadingTwoColumn}) {
 	.PageShell[data-layout="reading"][data-measure="full"] .PageShell__grid {
 		--ShellPaper: minmax(0, 1fr);
 		--ShellDesk: var(--Desk);

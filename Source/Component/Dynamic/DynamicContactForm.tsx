@@ -173,7 +173,9 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 	 */
 	const {
 		State: CopyState,
+
 		Copy: WriteCopy,
+
 		Reset: ResetCopy,
 	} = useCopyReceipt(
 		() => ({

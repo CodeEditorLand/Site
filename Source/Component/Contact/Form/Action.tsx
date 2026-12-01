@@ -93,9 +93,11 @@ export const Action = ({
 	 */
 	const Classes = cn(
 		"contact-form__action",
+
 		Tier === "primary"
 			? "emphasis-expressive"
 			: "contact-form__action--plain",
+
 		Destructive && "contact-form__action--destructive",
 	);
 
