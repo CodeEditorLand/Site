@@ -73,6 +73,8 @@
  */
 import Mark from "../Mark/Mark.astro";
 
+import { MatrixCopy } from "../UI/Matrix/Data.js";
+
 import { Tone } from "../Surface/State.js";
 
 import type { MatrixColumn, MatrixDensity } from "./Type.js";
@@ -183,12 +185,23 @@ const shellClass = [
  *
  * This is the ragged-row guard: the row is indexed by the column, not the
  * other way round, so a row with fewer values than there are columns still
- * renders exactly one cell per column - the missing ones empty - instead of
- * throwing or shifting the columns. Values past the last column are not
- * rendered, because a cell with no header is an unlabelled column.
+ * renders exactly one cell per column instead of throwing or shifting the
+ * columns. Values past the last column are not rendered, because a cell with
+ * no header is an unlabelled column.
+ *
+ * A cell the row does not carry is not a blank value. The matrix was not told
+ * that fact, so printing nothing for it makes the reader read "empty" where the
+ * honest answer is "not stated" - and it made the control disagree with itself,
+ * because `MatrixControl` already maps a blank cell to `UNAVAILABLE` when it
+ * builds the facet. The absence is stated in the vocabulary's own word, which
+ * `Tone()` recognises, so it earns the state's mark and tone like any other
+ * state word. An explicitly empty string in the content still prints as
+ * nothing: that is a value the caller chose.
  */
 const valueAt = (row: MatrixRow, index: number): string =>
-	row.cells?.[index] ?? "";
+	index < (row.cells?.length ?? 0)
+		? (row.cells[index] ?? "")
+		: MatrixCopy.Unavailable;
 
 /**
  * The mark class a value earns. `yes` and `no` are the two verdicts the
