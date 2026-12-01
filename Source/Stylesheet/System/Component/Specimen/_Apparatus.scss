@@ -900,11 +900,22 @@
 	@include track(var(--track-row));
 }
 
-.specimen-families__register-word {
+/* The line is `Register`'s; the index keeps its inks and its gap. The mark is
+   not coloured here on purpose - the index reads the whole line in one ink and
+   the figure is the part that steps back. */
+.specimen-families__register .register-line__printed {
+	display: contents;
+}
+
+.specimen-families__register .register-line__mark {
+	color: inherit;
+}
+
+.specimen-families__register .register-line__label {
 	color: var(--Foreground);
 }
 
-.specimen-families__register-count {
+.specimen-families__register .register-line__count {
 	color: var(--MuteForeground);
 }
 

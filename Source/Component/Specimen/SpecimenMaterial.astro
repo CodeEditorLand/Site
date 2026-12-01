@@ -41,6 +41,8 @@
  * No script and no hydration: material is printed.
  */
 import type { MaterialSpecimen } from "../../Content/Specimen/Page.js";
+import Register from "../Record/Register.astro";
+import { RegisterCount } from "../Record/RegisterLine.js";
 
 interface Props {
 	/** The specimens, in the strip's order. The block sorts nothing. */
@@ -72,16 +74,10 @@ const Paint = (Token: string): string => `var(${Token})`;
 	class:list={["specimen-material", ClassName]}
 	aria-label={`${label}: ${items.length} specimens`}
 >
-	<p class="specimen-material__register">
-		<span class="specimen-material__register-mark" aria-hidden="true">
-			#
-		</span>
-		<span class="specimen-material__register-word">{label}</span>
-		<span class="specimen-material__register-sep" aria-hidden="true">
-			{"\u2001"}
-		</span>
-		<span class="specimen-material__register-count">{count}</span>
-	</p>
+	<Register
+		register={RegisterCount(label, count, { separator: "quad" })}
+		class="specimen-material__register"
+	/>
 
 	<ul class="specimen-material__strip">
 		{items.length === 0 ? (

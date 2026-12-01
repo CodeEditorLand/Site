@@ -40,6 +40,8 @@
  * No script and no hydration: an index is printed.
  */
 import type { Family } from "../../Content/Specimen/Families.js";
+import Register from "../Record/Register.astro";
+import { RegisterCount } from "../Record/RegisterLine.js";
 
 interface Props {
 	/** The bands, in the order they are read. The block sorts nothing. */
@@ -73,14 +75,10 @@ const OpensGroup = (Index: number): boolean =>
 	class:list={["specimen-families", ClassName]}
 	aria-label={`${label}: ${families.length} bands`}
 >
-	<p class="specimen-families__register">
-		<span class="specimen-families__register-mark" aria-hidden="true">#</span>
-		<span class="specimen-families__register-word">{label}</span>
-		<span class="specimen-families__register-sep" aria-hidden="true">
-			{"\u2001"}
-		</span>
-		<span class="specimen-families__register-count">{count}</span>
-	</p>
+	<Register
+		register={RegisterCount(label, count, { separator: "quad" })}
+		class="specimen-families__register"
+	/>
 
 	{families.length === 0 ? (
 		<p class="specimen-families__empty">{empty}</p>

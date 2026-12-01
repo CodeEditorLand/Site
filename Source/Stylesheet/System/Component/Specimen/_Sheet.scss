@@ -49,15 +49,22 @@
 	@include hairline(bottom);
 }
 
-.specimen-sheet__register-mark {
+/* The line's four parts are `Register`'s (`Component/Record/Register.astro`):
+   the sheet prints the site's register, not a copy of it. The printed run is
+   `display: contents` so its parts sit on this line's own gap instead of
+   arriving as one box; the hidden spoken run is out of flow and never enters
+   the line. The inks stay the sheet's - the component owns the parts, the block
+   owns the ink. */
+.specimen-sheet__register .register-line__printed {
+	display: contents;
+}
+
+.specimen-sheet__register .register-line__mark {
 	color: var(--Mark);
 }
 
-.specimen-sheet__register-word {
-	color: var(--Foreground);
-}
-
-.specimen-sheet__register-count {
+.specimen-sheet__register .register-line__label,
+.specimen-sheet__register .register-line__count {
 	color: var(--Foreground);
 }
 

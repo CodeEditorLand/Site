@@ -38,6 +38,8 @@
  * No script and no hydration: a sheet is printed.
  */
 import type { Part } from "../../Content/Specimen/Parts.js";
+import Register from "../Record/Register.astro";
+import { RegisterCount } from "../Record/RegisterLine.js";
 
 interface Props {
 	/** The cells, in the sheet's order. The block sorts nothing. */
@@ -77,16 +79,10 @@ const Disposition = {
 	class:list={["specimen-sheet", ClassName]}
 	aria-label={`${label}: ${rows.length} parts`}
 >
-	<p class="specimen-sheet__register">
-		<span class="specimen-sheet__register-mark" aria-hidden="true">
-			#
-		</span>
-		<span class="specimen-sheet__register-word">{label}</span>
-		<span class="specimen-sheet__register-sep" aria-hidden="true">
-			{"\u2001"}
-		</span>
-		<span class="specimen-sheet__register-count">{count}</span>
-	</p>
+	<Register
+		register={RegisterCount(label, count, { separator: "quad" })}
+		class="specimen-sheet__register"
+	/>
 
 	{rows.length === 0 ? (
 		<p class="specimen-sheet__empty">{empty}</p>

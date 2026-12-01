@@ -50,12 +50,17 @@
 	@include hairline(bottom);
 }
 
-.specimen-material__register-mark {
+/* The line is `Register`'s; the strip keeps its inks and its gap. */
+.specimen-material__register .register-line__printed {
+	display: contents;
+}
+
+.specimen-material__register .register-line__mark {
 	color: var(--Mark);
 }
 
-.specimen-material__register-word,
-.specimen-material__register-count {
+.specimen-material__register .register-line__label,
+.specimen-material__register .register-line__count {
 	color: var(--Foreground);
 }
 

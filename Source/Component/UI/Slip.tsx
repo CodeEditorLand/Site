@@ -4,6 +4,13 @@ import * as React from "react";
 
 import { cn } from "./Utility";
 
+import type { Register } from "../Record/RegisterLine.js";
+import {
+	RegisterCount,
+	RegisterCountText,
+	RegisterSeparatorText,
+} from "../Record/RegisterLine.js";
+
 /**
  * Slip - the small parts every control surface shares.
  *
@@ -76,11 +83,25 @@ export interface SlipHead {
 }
 
 /**
+ * The slip's register, built through `RegisterLine.ts`'s one constructor.
+ *
+ * A slip's register and a record's register are the same line in two faces -
+ * the mark, the name, the separator and the figure - so the figure is padded
+ * and the state word takes the figure's cell by the same rule here as in
+ * `Register.astro`. Two renderers that each spelled the line out could
+ * disagree, and one of them would be the one a reader who cannot see the
+ * panel gets.
+ */
+const SlipLine = (head: SlipHead): Register =>
+	RegisterCount(head.Name, head.State ?? head.Count ?? 0);
+
+/**
  * The register line. `aria-hidden` on purpose: the same information reaches a
  * screen reader through the surface's own `aria-label`, and a `role="menu"` may
  * not carry loose text children. The count is a fact about the slip, not an
  * announcement to make every time the list changes.
  */
+
 export const SlipRegister = ({
 	head,
 	className,
@@ -106,18 +127,23 @@ export const SlipRegister = ({
 			</React.Fragment>
 		))}
 
-		<span className="Slip__Rule">/</span>
+		<span className="Slip__Rule">
+			{RegisterSeparatorText(SlipLine(head)).trim()}
+		</span>
 
 		{head.State === undefined ? (
 			<span className="Slip__Count">
-				{String(head.Count ?? 0).padStart(2, "0")}
+				{RegisterCountText(SlipLine(head))}
 			</span>
 		) : (
 			<span
 				className="Slip__Count Slip__Count--state"
 				data-state={head.State}
 			>
-				{head.State}
+				{RegisterCountText(
+					SlipLine(head),
+					head.State === "LOADING" ? "loading" : "rest",
+				)}
 			</span>
 		)}
 
