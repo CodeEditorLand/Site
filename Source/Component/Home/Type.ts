@@ -58,3 +58,30 @@ export type RecordAnatomyCard = Pick<
  * skin - a typo here is a card with no surface, and the type is what prevents it.
  */
 export type RecordCardKind = "feature" | "element";
+
+/**
+ * The arm a collection prints when it is handed no record.
+ *
+ * A set of none is stated, not drawn: an empty grid is a layout that has failed
+ * quietly, and a surface that says nothing where its records would be has said
+ * something untrue about them. The three parts are the register's own grammar -
+ * the vocabulary's key, the state's word, the sentence that says what would be
+ * here and why it is not - so an absence reads like a record with three facts
+ * rather than a placeholder with none.
+ *
+ * The WORDS are the caller's, never the collection's: "no records" is a
+ * sentence about a page's subject, and a block that supplied its own would be
+ * writing the page's copy. This type is only the shape both collections agree
+ * on; `FeatureSet` and `ArchitectureBand` each take the sentence from the
+ * content module that owns the set.
+ */
+export interface SetEmpty {
+	/** The vocabulary's key - `RECORDS:`. Absent, the value stands alone. */
+	readonly key?: string;
+
+	/** The state's word - `UNAVAILABLE`, `NONE`. */
+	readonly value: string;
+
+	/** The sentence saying what would be here, and why it is not. */
+	readonly note?: string;
+}

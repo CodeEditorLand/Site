@@ -1,0 +1,134 @@
+---
+/**
+ * BlogCard - one article of the blog index, as a whole-card link.
+ *
+ * ─── WHAT IT OWNS ─────────────────────────────────────────────────────────
+ * The `<li>` and everything inside it: the anchor, the white card, the tag row,
+ * the title at the rank the card's place gives it, the summary, and the foot
+ * with the author, the date and the reading time. It owns the seed scatter too
+ * - the two custom properties `.StaccatoCard` reads are this card's skin, so the
+ * card writes them and the caller only says which number to write.
+ *
+ * What it does NOT own is placement: the `<ul>` is the caller's (`ShellRow` on
+ * `/Blog`), the lead is a flag the caller raises on the row it chose, and the
+ * seed is an input. That is the split - the caller places, the card composes -
+ * and it is why this file has no grid rule and no floor of its own except the
+ * lead's, which is the one place the card speaks about the line it sits on.
+ *
+ * ─── THE LEAD IS A RANK, NOT A FLAG PINNED TO A CARD ──────────────────────
+ * `lead` says "this is the article the archive opens with". On `/Blog` the page
+ * raises it on `rows[0]` - the first row of the newest-first sort - so the rank
+ * is read off the collection's own chronology rather than stored as a second
+ * fact that could drift from it. A list with no chronology of its own (an
+ * alphabetised set, a hand-picked set) has no lead: it prints every card at the
+ * same rank, which is what "no artificial lead" means.
+ *
+ * The lead is not a bigger card. It is the same card at the L tier: its title
+ * becomes the `h2` where the others are `h3` (so the type ladder assigns L and
+ * S from the element), its inset steps to the group distance, and its summary
+ * takes the standfirst measure. Everything else - tags, foot, anchor, surface -
+ * is identical, which is why this is one component and not two.
+ *
+ * ─── ONE DESTINATION, ONE CONTROL ─────────────────────────────────────────
+ * The anchor wraps the card, so the whole card is one target and the title is
+ * not a second nested link. That is the card's combination: a single
+ * destination, a single control. If a card ever needs a second legitimate
+ * action, it stops being this card - the title becomes the link and the actions
+ * move into an `UI/ActionRail` beside it, because an anchor inside an anchor is
+ * not a layout problem, it is an unusable control.
+ *
+ * No script and no hydration directive: the card is static.
+ */
+import type { BlogRow, BlogSeed } from "./Type.js";
+
+interface Props {
+	/** The article, as `Blog/Data.ts` built the row. */
+	row: BlogRow;
+
+	/**
+	 * The archive's lead: the newest article, at the full measure and the L
+	 * tier. Raised by the caller on the row its own order put first.
+	 */
+	lead?: boolean;
+
+	/**
+	 * The card's deterministic scatter: the two small integers `.StaccatoCard`
+	 * multiplies into a few pixels of offset and half a degree of rotation.
+	 *
+	 * Absent, the card sits square - the identity seed, which is what the lead
+	 * gets on `/Blog` because a 51rem card rotated by half a degree lifts one
+	 * corner 7px off the line. The caller derives it from the row's position so
+	 * two builds of one collection place the cards identically.
+	 */
+	seed?: BlogSeed;
+}
+
+const { row, lead = false, seed } = Astro.props;
+
+/**
+ * The scatter, as the two custom properties the vendor skin reads. Written only
+ * when a seed was handed in: `.StaccatoCard` falls back to `0` for both, so an
+ * absent seed and the identity seed are the same card.
+ */
+const Scatter = seed
+	? `--StaccatoSeed:${seed.step};--StaccatoSeedPhase:${seed.phase}`
+	: undefined;
+---
+
+<li class:list={["blog-card", lead ? "blog-card--lead" : null]}>
+	<a class="blog-card__link" href={row.href}>
+		<article class="blog-card__surface StaccatoCard" style={Scatter}>
+			{row.tags.length > 0 ? (
+				<ul class="blog-card__tags">
+					{row.tags.map((Tag) => (
+						<li class="blog-card__tag">
+							{/*
+							 * The chip is the design system's badge with this
+							 * card's ink: transparent fill, the card's own
+							 * foreground, no radius. The size stays the
+							 * component's (`_Global.scss`), and the lead's
+							 * step up is the stylesheet's one per-context
+							 * rule - not a second badge.
+							 */}
+							<jelly-badge
+								variant="platinum"
+								shape="square"
+								style="--jelly-fill:transparent;--jelly-label:var(--CardForeground);--jelly-badge-radius:0"
+							>
+								{Tag}
+							</jelly-badge>
+						</li>
+					))}
+				</ul>
+			) : null}
+
+			{/*
+			 * The rank decides the element: the lead's title is the page's
+			 * second heading and the rest are third. The stylesheet restates
+			 * both as classes because `.blog-card__title` declares the S tier
+			 * and a class outranks the element rule in every layer.
+			 */}
+			{lead ? (
+				<h2 class="blog-card__title">{row.title}</h2>
+			) : (
+				<h3 class="blog-card__title">{row.title}</h3>
+			)}
+			<p class="blog-card__summary">{row.summary}</p>
+
+			<p class="blog-card__foot">
+				<span class="blog-card__author">{row.author}</span>
+				{/*
+				 * The date and the reading time are one stamp: the foot may
+				 * break after the author, never between these two, so a
+				 * reading time can never drop under its own date.
+				 */}
+				<span class="blog-card__foot-stamp">
+					<time class="blog-card__date" datetime={row.date}>
+						{row.date}
+					</time>
+					<span class="blog-card__read">{row.readTime}</span>
+				</span>
+			</p>
+		</article>
+	</a>
+</li>

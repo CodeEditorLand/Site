@@ -21,21 +21,12 @@
 //   .blog-index__archive-wrap    the grid's measure and the close
 //   .blog-index__archive     the section the grid sits in
 //   .blog-index__grid        the cards, on the shell's capacity line
-//   .blog-index__item        one card's cell
-//   .blog-index__item--lead  the newest article's cell: the full measure
-//   .blog-index__link        the whole-card link
-//   .blog-index__card        the white card
-//   .blog-index__tags        the card's tag row
-//   .blog-index__tag         one chip
-//   .blog-index__title       the article's title, at the heading step
-//   .blog-index__summary     the article's summary
-//   .blog-index__foot        author / date / reading time, one row
-//   .blog-index__author      the author
-//   .blog-index__foot-stamp  the date and the reading time, kept together
-//   .blog-index__date        the publication date
-//   .blog-index__read        the reading-time label
 //   .blog-index__empty       the empty state, when the collection is bare
 //   .blog-index__back        the back-to-top row
+//
+// The cards themselves are `BlogCard`'s, and their names are `Blog/_Card.scss`'s
+// (`blog-card`, `blog-card__link`, `blog-card__surface` and the four parts inside
+// it). This file places them; that one composes them.
 //
 // THE SHELL IS FULL WIDTH, THE MEASURES ARE INSIDE IT. Before this, `.blog-index`
 // carried the page's one container (`max-inline-size: 56rem`) and every child
@@ -53,8 +44,8 @@
 // tags, another a three-word title carrying three.
 //
 // So the archive has two gears. The newest article takes the full measure as a
-// LEAD card at the L tier (`.blog-index__item--lead`, the first row of the
-// sorted list); the other seven sit in the shell's capacity line
+// LEAD card at the L tier (`.blog-card--lead`, the first row of the sorted
+// list); the other seven sit in the shell's capacity line
 // (`Layout/_Shell.scss`, `.PageShell__row`), whose track count is decided by
 // what one card can hold rather than by the viewport. All eight keep their
 // tags, title, summary and foot, and every card keeps its `StaccatoCard` seed
@@ -102,6 +93,18 @@
 // The plate's media: the register line and its measures, in two columns above
 // 768px so four facts read across rather than down. It is the figure's content,
 // not a block - the plate is the block, and this is what it shows.
+//
+// ─── WHY NOT `RecordInstrument` ───────────────────────────────────────────
+// The block layer already has a measured panel, and this plate is deliberately
+// not it. `RecordInstrument` prints one cell per measure with `SOURCE:` and
+// `AS OF:` under each - a set of figures that may each have come from somewhere
+// else. These four are one claim about one archive and share one provenance
+// (`Source/Content/blog/*.md`, printed once by the figure's caption channel), so
+// the instrument's per-cell source line would either repeat one path four times
+// or ask the page for four provenances it does not have. The plate is a figure
+// whose media is a register: a `dl` of `LABEL:` / figure / unit, at the register
+// voice. Two consumers would be the point at which that row/value grammar is
+// worth extracting; there is one.
 .blog-index__register {
 	display: flex;
 	flex-direction: column;
@@ -254,218 +257,11 @@
 	list-style: none;
 }
 
-// The lead takes the whole line, and it does it through the same mechanism: it
-// declares its own floor as the full measure, so the line breaks after it and no
-// rule outside the row has to know it is a lead. Its width is not a taste -
-// two tracks and the gap are 2 x 24.5 + 2 = 51rem, which is this page's measure
-// exactly, so the lead is the grid's own unit at double size.
-.blog-index__item--lead {
-	--row-floor: 100%;
-}
-
-// The cell is a flex box so the card fills it. It carries no `min-inline-size`:
-// the row's floor IS the item's minimum, and a `0` here would be the one
-// declaration that could squeeze a card below what it needs.
-.blog-index__item {
-	display: flex;
-}
-
-// The anchor wraps the card, so the whole card is one target and the title is
-// not a second nested link.
-//
-// ─── THE CARD ANSWERS WITH ITS TITLE, NOT BY FADING ───────────────────────
-// The hover was `opacity: 0.8`: the card receded from the page under the
-// pointer. That is a state present in the DOM and absent from the page - the
-// failure `DESIGN-COMPLETE.md` §0.3 names - and on a creme field it reads as the
-// card being disabled by the reader's attention rather than offered to it.
-//
-// The block link's marker is its destination label (`State/_Card.scss`): the
-// TITLE takes the accent and the rule follows it, because the title is the place
-// the pointer is about to open. The excerpt, the date and the tags are the
-// card's context and keep their ink.
-.blog-index__link {
-	display: block;
-	inline-size: 100%;
-	color: inherit;
-	text-decoration: none;
-}
-
-.blog-index__link:hover .blog-index__title,
-.blog-index__link:focus-visible .blog-index__title {
-	color: var(--Accent);
-	text-decoration: underline;
-	text-decoration-thickness: 1px;
-	text-decoration-color: currentColor;
-	text-underline-offset: var(--optical-underline-offset);
-}
-
-// The card's inset is the reading role - the same 1rem `.doc-card__link` pays on
-// the documentation index - so a card at its 24rem floor is a card and not a
-// column with text in it. The lead pays the group inset instead: it is the
-// page's one larger card, and the step up is space before it is type.
-.blog-index__card {
-	display: flex;
-	flex-direction: column;
-	block-size: 100%;
-	box-sizing: border-box;
-	padding: var(--space-reading);
-	background: var(--Card);
-	color: var(--CardForeground);
-}
-
-.blog-index__item--lead .blog-index__card {
-	padding: var(--space-group);
-}
-
-// ─── Inside the card ──────────────────────────────────────────────────────
-
-.blog-index__tags {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-tight);
-
-	margin: 0 0 var(--space-tight);
-	padding: 0;
-
-	list-style: none;
-}
-
-// One chip per list item, and the item cannot compress its chip: the automatic
-// minimum size of a flex item is its content's min-content size, and a
-// `jelly-badge`'s label is `white-space: nowrap` inside its own shadow tree
-// (`Vendor/JellyUI/src/components/badge/badge.css`). So the tag row never
-// squishes a chip - it wraps - and the article page's identical row
-// (`Blog/_Article.scss`) needs no second fix. What the row needed was a card
-// wide enough to print three chips on a line, which is the floor on the grid.
-.blog-index__tag {
-	display: flex;
-}
-
-// The title's measure is the number the floor is built from: 32ch at the heading
-// tier is 345.6px, and with the card's inset it is the 24rem track floor. It is
-// also a real bound - a card title that ran the full content box at the one-track
-// width would be a 71ch line, which is a headline no reader tracks. This
-// collection's titles run from 22 to 102 characters: at 33ch the median prints in
-// two lines and the longest takes three or four.
-.blog-index__title {
-	margin: 0 0 var(--space-tight);
-	max-inline-size: 32ch;
-	font-size: var(--type-heading);
-	font-weight: 500;
-	line-height: 1.25;
-	color: var(--CardForeground);
-	text-wrap: balance;
-}
-
-// 62ch is the caption/standfirst measure (`DESIGN.md` §2.7, and the article
-// page's own `--MeasureOpening`): it changes nothing at two tracks, where the
-// card is already 37ch, and it keeps the one-track card - the full 51rem - from
-// setting a 80ch sentence across the page.
-.blog-index__summary {
-	margin: 0 0 var(--space-reading);
-	max-inline-size: 62ch;
-	color: var(--CardForeground);
-	white-space: pre-line;
-	text-wrap: pretty;
-}
-
-// The footer row is pushed to the card's floor so a card closes on its own foot,
-// and its facts are spread across it: the author at the start, the date and the
-// reading time at the end.
-//
-// ─── THE DATE AND THE READ TIME ARE ONE OBJECT ────────────────────────────
-// They sit together in `__foot-stamp`, which never breaks between them, so the
-// only place this row can wrap is after the author. That is the whole rule: a
-// reading time that drops under its own date reads as two facts, and the pair is
-// one. The three strings are 301.6px of type at the S tier, so the row is one
-// line from a ~366px viewport up (every card the two-track grid prints, and every
-// card on any phone wider than that); below it - and 320px is the floor - the
-// author takes its own line and `2026-05-23  3 min read` stays together under it.
-// No rule can do better at 320px without truncating a fact, and truncating one
-// would be the worse defect.
-.blog-index__foot {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: var(--space-tight);
-
-	margin: auto 0 0;
-
-	font-size: var(--TypeScaleS);
-	line-height: 1.2;
-	color: var(--CardForeground);
-}
-
-.blog-index__foot-stamp {
-	display: flex;
-	align-items: baseline;
-	gap: var(--space-tight);
-
-	white-space: nowrap;
-}
-
-.blog-index__date {
-	font-family: var(--FontMono);
-	font-variant-numeric: tabular-nums;
-	opacity: 0.7;
-}
-
-.blog-index__read {
-	white-space: nowrap;
-}
-
-// ─── The lead's tier ──────────────────────────────────────────────────────
-//
-// The lead is not a bigger card: it is the same card at the L tier, and every
-// part of it steps up one rung rather than gaining anything. The title is an
-// `h2` in the markup (see `BlogIndex.astro`) where the other seven are `h3`, so
-// the type ladder's own assignment is L for the lead and S for the rest
-// (`System/_Type.scss`: `h1, h2` share the L tier, `h3` is the S heading). Both
-// are restated here as classes because the shared `.blog-index__title` declares
-// the card's S tier, and a class outranks the element rule in every layer.
-//
-// The leading is the one value the ladder's 1.05 does not fit: a title that runs
-// four or five lines needs more air than a one-word page title, which is why the
-// page's own `h1` takes 1.15 a few rules above.
-.blog-index__item--lead .blog-index__title {
-	margin-block-end: var(--space-reading);
-	max-inline-size: 30ch;
-	font-size: var(--type-section);
-	line-height: 1.1;
-	letter-spacing: var(--track-join);
-}
-
-// The lead's tag row steps its closing distance up with the title: 8px is the
-// row rhythm between a label and a value at the S tier, and a 52px title needs
-// the paragraph distance above it, not the label distance.
-.blog-index__item--lead .blog-index__tags {
-	margin-block-end: var(--space-reading);
-}
-
-// The summary at the standfirst tier, capped at the article page's own opening
-// measure - so a lead card and the article it opens set their standfirst to the
-// same width.
-.blog-index__item--lead .blog-index__summary {
-	max-inline-size: var(--MeasureOpening);
-	font-size: var(--type-sub);
-	line-height: var(--type-sub-line);
-}
-
-// The foot at the body tier: on a 51rem card there is room for the three facts to
-// read as a line rather than as a caption, and the lead is the one card where
-// that is true.
-.blog-index__item--lead .blog-index__foot {
-	font-size: var(--type-body);
-}
-
-// The chips at the S tier's floor rather than the meta floor. The 13px default is
-// `_Global.scss`'s (`--jelly-badge-font-size: var(--type-meta)`), so this is the
-// one place the badge's own size is set per card - and it is set here, not in the
-// markup, so the chip stays one component with one size rule per context.
-.blog-index__item--lead .blog-index__tag jelly-badge {
-	--jelly-badge-font-size: var(--TypeScaleS);
-}
+// ─── The lead and the cards ───────────────────────────────────────────────
+// The cell, the whole-card link, the white surface, the four parts inside it and
+// the lead's tier are `BlogCard`'s (`Component/Blog/BlogCard.astro`) and live in
+// `Blog/_Card.scss`. This file owns the row they sit on, which is why the floor
+// above is here and the card's inset is not.
 
 // ─── The close and the empty state ────────────────────────────────────────
 

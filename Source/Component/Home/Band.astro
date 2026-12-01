@@ -37,11 +37,30 @@
  * `wide` and `tight` are kept as aliases (`break` and `beat`) for a band written
  * before the ladder existed: an alias is the nearest rung of its register, so an
  * un-updated band still speaks at the right volume rather than at a default.
+ * The names and the resolution are `Component/Record/Band.ts`'s - one table for
+ * the whole site, so `RecordBand` cannot read `wide` as anything else.
+ *
+ * THE STAMP IS A RUN OF SPANS, and `Home/StampRun` prints it: its text in the
+ * inks the data gives it, its label's colon and its separators as the grammar's
+ * marks. The line is not retyped here, so a stamp line that gains a mark prints
+ * it on every band at once.
  */
-import type { BandHead } from "../../Content/Home/Type.js";
+import type { BandHead, StampLine, StampSpan } from "../../Content/Home/Type.js";
+import type { Interval } from "../Record/Type.js";
 
-/** The page's four intervals, plus the two register names they replaced. */
-type Rhythm = "rest" | "beat" | "break" | "turn" | "wide" | "tight";
+import { HeadingIDOf, IntervalOf } from "../Record/Band.js";
+import type { IntervalAlias } from "../Record/Band.js";
+
+import StampRun from "./StampRun.astro";
+
+/**
+ * The page's four intervals, plus the two register names they replaced.
+ *
+ * The names and the resolution are `Record/Band.ts`'s: the ladder is one
+ * vocabulary for every band on the site, and a second copy of its alias table
+ * here is a second place for `wide` to mean something else.
+ */
+type Rhythm = Interval | IntervalAlias;
 
 interface Props {
 	/** The band's own data, from `Content/Home/Band.ts`. */
@@ -70,31 +89,44 @@ interface Props {
 	 */
 	index?: string;
 
-	/** The band's interval: `rest`, `beat`, `break` or `turn`. Defaults to `beat`. */
+	/**
+	 * The band's interval: `rest`, `beat`, `break` or `turn`, or one of the two
+	 * register names the ladder replaced (`wide`, `tight`). Defaults to `beat`,
+	 * and the resolution is `Record/Band.ts`'s `IntervalOf`.
+	 */
 	rhythm?: Rhythm;
 }
 
 const { head, series, index = "01", rhythm = "beat" } = Astro.props;
 
-/** The alias map: a register name resolves to its nearest rung. */
-const IntervalOf: Record<Rhythm, string> = {
-	rest: "rest",
-	beat: "beat",
-	break: "break",
-	turn: "turn",
-	wide: "break",
-	tight: "beat",
-};
-
 /** The one heading id the band's `aria-labelledby` points at. */
-const HeadingID = `${head.ID}Heading`;
+const HeadingID = HeadingIDOf(head.ID);
+
+/**
+ * One stamp line, as the run `StampRun` prints.
+ *
+ * The label's colon is a MARK, not a `":"` typed into the template: the mark
+ * layer prints the glyph and the one gap that follows it, so the line cannot
+ * carry a space beside a mark (`Mark/_Punctuation.scss`). A line with no terms
+ * prints its whole text; a line with neither prints nothing at all rather than
+ * an empty run.
+ */
+const RunOf = (Line: StampLine): readonly StampSpan[] => {
+	const Label: readonly StampSpan[] =
+		Line.Label === undefined ? [] : [{ Text: Line.Label }, { Mark: "colon" }];
+
+	const Body: readonly StampSpan[] =
+		Line.Terms ?? (Line.Text === undefined ? [] : [{ Text: Line.Text }]);
+
+	return [...Label, ...Body];
+};
 ---
 
 <section
 	id={head.ID}
 	aria-labelledby={HeadingID}
 	class="home-band"
-	data-interval={IntervalOf[rhythm]}
+	data-interval={IntervalOf(rhythm)}
 >
 	<div class="home-band__inner">
 		<div class="home-band__head">
@@ -121,25 +153,7 @@ const HeadingID = `${head.ID}Heading`;
 			{head.Stamp && (
 				<div class="home-band__stamp">
 					{head.Stamp.map((Line) => (
-						<span class="home-band__stamp-line">
-							{Line.Label && <Fragment>{Line.Label}: </Fragment>}
-							{Line.Terms
-								? Line.Terms.map((Term, Index) => (
-										<Fragment>
-											{Index > 0 && " / "}
-											<span
-												style={
-													Term.Ink === undefined
-														? undefined
-														: `color:${Term.Ink}`
-												}
-											>
-												{Term.Text}
-											</span>
-										</Fragment>
-									))
-								: Line.Text}
-						</span>
+						<span class="home-band__stamp-line"><StampRun spans={RunOf(Line)} /></span>
 					))}
 				</div>
 			)}

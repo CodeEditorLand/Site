@@ -153,6 +153,37 @@ const FeatureOne: readonly CardRecord[] = FeatureCards.slice(0, 1);
 /** The wall's first three records. */
 const ElementThree = ElementCards(T).slice(0, 3);
 
+/** The wall's first four records, read in order, under two authored rows. */
+const ElementSequence = ElementCards(T).slice(0, 4);
+
+/** The wall's first record alone, for the arm that reads at a reading measure. */
+const ElementOne = ElementCards(T).slice(0, 1);
+
+/**
+ * The wall's printed arms, as the props each one hands the band.
+ *
+ * The wall's `cards`, `flow` and `breakBefore` are development-time choices - the
+ * ordered reading is authored where the specimen is assembled, never picked at
+ * run time - so the lab states them here, one arm per state, rather than growing
+ * a picker. `sequence` breaks after the first and second records: one record,
+ * one record, then a pair, which is a grouping the wall would not choose on its
+ * own - its spans alone make two pairs.
+ */
+const WallArm = (Variant: string | undefined) =>
+	Variant === "three"
+		? { cards: ElementThree }
+		: Variant === "one"
+			? { cards: ElementOne }
+			: Variant === "none"
+				? { cards: [] }
+				: Variant === "sequence"
+					? {
+							cards: ElementSequence,
+							flow: "sequence" as const,
+							breakBefore: [1, 2] as const,
+						}
+					: {};
+
 /** The first release state alone. */
 const ReleaseOne = ReleaseCards.slice(0, 1);
 
@@ -413,11 +444,7 @@ const SkinClass = (Entry: Specimen): string => {
 									}
 								/>
 							) : Entry.kind === "architecture" ? (
-								<ArchitectureBand
-									{...(Entry.variant === "three"
-										? { cards: ElementThree }
-										: {})}
-								/>
+								<ArchitectureBand {...WallArm(Entry.variant)} />
 							) : Entry.kind === "roadmap" ? (
 								<RoadmapBand
 									{...(Entry.variant === "one"

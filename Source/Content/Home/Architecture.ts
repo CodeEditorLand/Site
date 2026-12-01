@@ -283,3 +283,25 @@ const CardOf =
 /** The fifteen cards, in the baseline's order and at the baseline's widths. */
 export const ElementCards = (T: HomeTranslate): readonly ElementCard[] =>
 	Order.map(CardOf(T));
+
+/**
+ * The arm the wall prints when it is handed no record.
+ *
+ * It lives with the records because it is a sentence about this wall, not about
+ * collections: `ArchitectureBand` takes the words from its caller, and a wall of
+ * none printed with a generic absence would be the block writing the page's
+ * copy. The band defaults to this, because the fifteen are this module's own
+ * set; a wall assembled on another page states its own absence in that page's
+ * voice.
+ *
+ * The homepage never prints it - its fifteen are `Order`'s, not a caller's - but
+ * the wall accepts an alternate set, and an alternate set of none is a state the
+ * band has to be able to state rather than draw as an empty grid.
+ */
+export const ElementEmpty = {
+	key: "RECORDS:",
+
+	value: "UNAVAILABLE",
+
+	note: "The wall files no record: the band was handed an empty set, and a wall of none is stated rather than drawn as an empty grid.",
+} as const;

@@ -8,7 +8,11 @@
  *          the programme run, `STATUS: PREPARING`, the facts ledger) beside
  *          the evidence plate, one divider-ink gutter between them
  *   two    the four tier bands, on the creme field, outlined and unfilled -
- *          the one place on the site a card is drawn without a white fill
+ *          the one place on the site a card is drawn without a white fill.
+ *          The section is `Component/Portal/TierSet.astro` and one band is
+ *          `Component/Portal/TierRecord.astro`: this page names the movement,
+ *          anchors it and hands it the table, and no longer carries a tier's
+ *          anatomy in its own template
  *   three  the credit strip, the page's only centred block
  *
  * The two bands a rebuild added here (`CodeEditorLand Portal Roadmap`, `What
@@ -22,7 +26,7 @@
  *   stays. The claim under it, `〈FOUR MODES〉`, is a claim and keeps its
  *   brackets (§1.5).
  * - **`h2` count is four, and each is a containment stamp.** The four plan
- *   names print as `〈CLOUD PLAN〉` … `〈ENTERPRISE PLAN〉`, as the baseline
+ *   names print as `〈CLOUD PLAN〉` ... `〈ENTERPRISE PLAN〉`, as the baseline
  *   printed them (Appendix B).
  * - **Features are record rows, not headings.** A feature is a marker, a name
  *   and the clause that qualifies the name - never an `h3`, so the page's
@@ -44,7 +48,6 @@
  *   whole surface, and the two compose.
  * - **U+2001 is the only separator.** No middle dot anywhere on the page.
  */
-import FieldRecordAction from "../Component/Brand/FieldRecordAction.astro";
 import FieldRecordDataCard from "../Component/Brand/FieldRecordDataCard.astro";
 import { FieldRecordEvidence } from "../Component/Brand/FieldRecordEvidence";
 import { FieldRecordSeal } from "../Component/Brand/FieldRecordSeal";
@@ -52,9 +55,8 @@ import { Header } from "../Component/Layout/Header";
 import Containment from "../Component/Mark/Containment.astro";
 import Mark from "../Component/Mark/Mark.astro";
 import Route from "../Component/Mark/Route.astro";
-import SurfaceBadge from "../Component/Surface/SurfaceBadge.astro";
+import TierSet from "../Component/Portal/TierSet.astro";
 import SurfaceHead from "../Component/Surface/SurfaceHead.astro";
-import SurfaceStatusLine from "../Component/Surface/SurfaceStatusLine.astro";
 import { SurfaceLives } from "../Content/Surface/Life.js";
 import { PortalPage } from "../Content/Surface/Portal.js";
 import Base from "../Layout/Base.astro";
@@ -205,115 +207,17 @@ const Plan = [{ key: "PLAN", value: "PLANNED" }];
 
 	<!-- Movement two: the four tier bands. Outlined and unfilled - the one
 	 place a card is drawn on the field (`DESIGN-COMPLETE.md` §3.9, build 3).
-	 Each band is the baseline's: the `#` marker and the seal, the bracketed
-	 plan name, the protocol line, the two status rows, the feature records,
-	 the capability run, and the one action. -->
-	<section
+	 The section and its two-column composition belong to `TierSet`; the card
+	 belongs to `TierRecord`; the page names the movement, anchors it and hands
+	 it the table. Each band is the baseline's: the `#` marker and the seal, the
+	 bracketed plan name, the protocol line, the two status rows, the feature
+	 records, the capability run, and the one action. -->
+	<TierSet
 		id="portal-tiers"
-		aria-label="Authentication Tiers"
-		class="w-full py-16 sm:py-20"
-	>
-		<div class="container mx-auto px-4">
-			<div class="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2">
-				{Page.tiers.map((Tier) => (
-					<article
-						id={`tier-${Tier.index.split("_")[0].toLowerCase()}`}
-						class="flex h-full flex-col border border-border p-5"
-					>
-						<div class="flex items-start justify-between gap-3">
-							<span class="font-mono type-meta uppercase tracking-rule text-[var(--Mark)]">
-								# {Tier.index}
-							</span>
-							<FieldRecordSeal element={Tier.seal} size="s" />
-						</div>
-
-						{/* The plan name is a containment stamp: `〈CLOUD PLAN〉`,
-						    as the baseline printed it (Appendix B). One renderer,
-						    so the pair is even and no template space gets inside. */}
-						<div class="PortalTierRule mt-3 pt-3">
-							<h2 class="font-mono text-card-foreground font-medium uppercase tracking-row">
-								<Containment label={Tier.title} ink={`var(--${Tier.ink})`} />
-							</h2>
-							<p class="font-mono text-card-foreground type-meta uppercase tracking-rule mt-1"><Route line={`/PROTOCOL:${Tier.protocol}`} keyInk="var(--SemanticSky)" valueInk="var(--CardForeground)" /></p>
-						</div>
-
-						{/* The register, one scale down: `STATUS: PREPARING` from the
-							    state table, `PLAN: PLANNED` as its declaration. */}
-						<div class="PortalTierDivider" aria-hidden="true"></div>
-						<div class="portal-tier__status">
-							<SurfaceStatusLine
-								states={Tier.states}
-								declarations={Plan}
-							/>
-						</div>
-
-						<div class="PortalTierDivider" aria-hidden="true"></div>
-						<div>
-							<p class="font-mono type-meta text-muted-foreground tracking-rule uppercase">
-								BADGE:
-							</p>
-							<div class="mt-2">
-								<SurfaceBadge label={Tier.badge} tone="mute" />
-							</div>
-						</div>
-
-						{/* A feature is one record of the tier's set: a marker, a
-							    name and the clause that qualifies it. It is a
-							    row, not an `h3` - the rebuild turned each of these
-							    into a headed chip, which cost the clause and added
-							    28 headings to a page that had none. */}
-						<div class="PortalTierDivider" aria-hidden="true"></div>
-						<div>
-							<p class="font-mono type-meta text-muted-foreground tracking-rule uppercase">
-								FEATURES:
-							</p>
-							<ul class="portal-tier__features mt-2">
-								{Tier.features.map((Feature) => (
-									<li class="portal-tier__feature">
-										<span
-											class="portal-tier__feature-index"
-											aria-hidden="true"
-										>
-											{Feature.marker}
-										</span>
-										<span class="portal-tier__feature-name">
-											{Feature.name}
-										</span>
-										<span class="portal-tier__feature-description">
-											{Feature.description}
-										</span>
-									</li>
-								))}
-							</ul>
-						</div>
-
-						<div class="PortalTierDivider" aria-hidden="true"></div>
-						<div>
-							<p class="font-mono type-meta text-muted-foreground tracking-rule uppercase">
-								CAPABILITIES:
-							</p>
-							<ul class="portal-tier__capabilities mt-2">
-								{Tier.capabilities.map((Capability) => (
-									<li class="portal-tier__capability">
-										{Capability}
-									</li>
-								))}
-							</ul>
-						</div>
-
-						<div class="PortalTierDivider" aria-hidden="true"></div>
-						<div class="mt-auto pt-3">
-							<FieldRecordAction
-								label={Tier.action.label}
-								href={Tier.action.href}
-								variant="button"
-							/>
-						</div>
-					</article>
-				))}
-			</div>
-		</div>
-	</section>
+		label="Authentication Tiers"
+		tiers={Page.tiers}
+		declarations={Plan}
+	/>
 
 	<!-- Movement three: the credits. The page's only centred block. -->
 	<section

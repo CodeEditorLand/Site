@@ -1,19 +1,61 @@
-// Element - the fifteen-card masonry in the architecture band.
+// Element - the element records in the architecture band.
 //
 // Publishes:
+//   .home-element__wall   the box the wall is measured in - its query container
 //   .home-element__grid   the twelve-column wall
+//   .home-element__empty  the wall's arm for a set of none
+//   .home-element         one record card in the wall
 //
-// The wall is irregular on purpose. Every card carries `--masonry-col`, its own
-// width out of twelve, so a row of cards rarely sums to twelve and the right edge
-// stays ragged. That is the band's whole visual idea: fifteen records of unequal
-// weight rather than an even grid of equal tiles, and it is why the grid is
-// `grid-auto-flow: dense` - a narrow card fills a gap an earlier row left instead
-// of leaving it empty.
+// ─── THE WALL IS IRREGULAR ON PURPOSE ─────────────────────────────────────
+// Every card carries `--masonry-col`, its own width out of twelve, so the cards
+// of one row are rarely equal and the right edge stays ragged. That is the
+// band's whole visual idea: fifteen records of unequal weight rather than an
+// even grid of equal tiles.
 //
-// Below `lg` the wall becomes two columns and then one, and the span is ignored:
-// an unequal width is a property of the wide reading, not of the narrow one.
+// ─── THE WALL IS MEASURED BY ITS OWN BOX ──────────────────────────────────
+// The three readings used to be viewport steps (`bp(768px)`, `bp(1024px)`), so a
+// wall printed in a 500px pane at a 1280 window was told it had 1280px to spend:
+// twelve tracks of 27px, a four-column card 156px wide, and a full working
+// register inside it. A wall is read at whatever measure it is given, so the box
+// declares itself a container and the grid and the cards ask that - the same
+// technique `Record/_Trace.scss` already uses for the trace's two readings.
+//
+// The container is the WRAPPER and not the grid, because an element cannot be
+// queried from inside itself and the grid is the element whose track count has
+// to change. The wrapper is a plain block: it takes its width from the band and
+// never from its contents, which is the one condition `inline-size` containment
+// requires - the grid keeps deriving nothing from containment and its own
+// `max-inline-size` still decides the measure it prints at.
+//
+// THE THREE THRESHOLDS ARE MEASUREMENTS, NOT TASTE:
+//
+//   42rem (672px)  two cards. A record's reading measure is 20rem
+//                  (`Component/Home/_Record.scss` measures its floor from the
+//                  register's own rows), so two of them plus the 1rem gap is
+//                  41rem, taken at the site's nearest step above it. Each card
+//                  then prints 328px.
+//   58rem (928px)  twelve tracks. At `lg` the band's inner measure is 944px
+//                  (1024 minus the 2 × 40px gutter), and a four-column card -
+//                  the narrowest width the baseline authors - is 304px there.
+//                  58rem is that measure with 16px of slack, so the twelve
+//                  tracks open where they always opened: at `lg`, give or take
+//                  one gutter step. Below it the same twelve tracks would give a
+//                  four-column card under 300px, and the two-column reading is
+//                  the wider card.
+//   below          one column. A card is a record, not a tile: it takes the
+//                  measure rather than a fraction of it.
+//
+// The homepage's own reading is therefore unchanged at every step of the site's
+// ladder (640 → one, 768 → two, 1024 and up → twelve), while a wall in a 500px
+// pane gets the one-column reading it can actually hold.
 
 @use "../../Mixin" as *;
+
+// THE QUERY CONTAINER. Named `wall`, so a second container on an ancestor (a
+// pane, a card, the stage) cannot be mistaken for this one.
+.home-element__wall {
+	container: wall / inline-size;
+}
 
 .home-element__grid {
 	display: grid;
@@ -21,15 +63,110 @@
 	gap: 1rem;
 	max-inline-size: 80rem;
 	margin-inline: auto;
+}
 
-	@include bp(768px) {
+// Two cards, at the two-card measure above.
+@container wall (min-width: 42rem) {
+	.home-element__grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
+}
 
-	@include bp(1024px) {
+// Twelve tracks, at the measure `lg` has always given the wall.
+@container wall (min-width: 58rem) {
+	.home-element__grid {
 		grid-template-columns: repeat(12, minmax(0, 1fr));
+	}
+}
+
+/* ─── THE TWO PLACEMENTS ────────────────────────────────────────────────── */
+
+// `wall` (the default, and the homepage's) packs densely: a narrow card fills a
+// gap an earlier row left instead of leaving it empty. That is the keeper's
+// treatment and it is right where the records are independent - a classification
+// whose visual order carries no meaning.
+//
+// `sequence` packs sparsely: the cursor never goes backwards, so the visual
+// order is the source order and the reading order a keyboard walks is the order
+// the caller wrote. Dense packing is what a sequential set must not use, because
+// it can print a later record beside an earlier one and leave focus walking a
+// different path than the eye.
+//
+// Both are wide-reading rules: below 58rem every card is one track and the flow
+// has nothing to place. No tabindex, no duplicated DOM and no order property -
+// the source order is the order, and the layout only decides where a row ends.
+@container wall (min-width: 58rem) {
+	.home-element__grid[data-flow="wall"] {
 		grid-auto-flow: dense;
 	}
+
+	.home-element__grid[data-flow="sequence"] {
+		grid-auto-flow: row;
+	}
+
+	.home-element {
+		grid-column: span var(--masonry-col, 6);
+	}
+
+	// An authored row: the card opens a line even when the tracks before it are
+	// not full. Both ends are stated because `grid-column: span n` puts the span
+	// on the START line, so `grid-column-start: 1` alone would replace the width
+	// with a single track. Here the break is the start line and the span moves to
+	// the end, which is the one form that carries both.
+	.home-element__grid[data-flow="sequence"] .home-element[data-wall-break] {
+		grid-column-start: 1;
+		grid-column-end: span var(--masonry-col, 6);
+	}
+}
+
+// A wall of one is one record, and one record is read at a reading measure - not
+// as a twelfth of a wall it does not fill, and not as the full 80rem a paragraph
+// cannot be read across. 44rem is the site's own reading stage (`/Specimen`
+// prints the bands at that measure). The span is ignored here: one card is not a
+// width out of twelve.
+.home-element__grid[data-count="1"] {
+	grid-template-columns: minmax(0, var(--wall-one, 44rem));
+}
+
+.home-element__grid[data-count="1"] .home-element {
+	grid-column: auto;
+}
+
+/* ─── A SET OF NONE ─────────────────────────────────────────────────────── */
+
+// The wall's absence, in the register's own grammar: the vocabulary's key, the
+// state's word, and the sentence that says what would be here and why it is not.
+// The same arm `FeatureSet` prints for its plate (`_Set.scss`), in this family's
+// own classes - a set of none is stated, not drawn, and an empty grid is a
+// layout that has failed quietly.
+.home-element__empty {
+	margin-block: 0 var(--space-group);
+
+	@include hairline(top);
+	padding-block-start: var(--space-tight);
+
+	font-family: var(--FontMono);
+	font-size: var(--type-meta);
+	line-height: var(--type-meta-line);
+}
+
+.home-element__empty-key {
+	color: var(--MuteForeground);
+}
+
+.home-element__empty-value {
+	color: var(--Foreground);
+	letter-spacing: var(--track-row);
+}
+
+.home-element__empty-note {
+	display: block;
+
+	margin-block-start: var(--space-tight);
+
+	max-inline-size: 68ch;
+
+	color: var(--MuteForeground);
 }
 
 .home-element {
@@ -38,10 +175,6 @@
 	   the element's tint would say the card is the element. */
 	--card-fill: var(--Mute);
 	min-inline-size: 0;
-
-	@include bp(1024px) {
-		grid-column: span var(--masonry-col, 6);
-	}
 }
 
 // THE TIGHT BAND. The wall is the dossier's appendix: fifteen records the reader
@@ -122,4 +255,25 @@
 .home-element[data-depth="plate"] .home-record__working {
 	padding-block-start: 0.75rem;
 	border-block-start: 2px solid var(--Divider);
+}
+
+/* ─── ON PAPER THE WALL IS A COLUMN ─────────────────────────────────────── */
+
+// A sheet is 793px of CSS measure, which is the two-column reading: fifteen dense
+// records across two columns of paper is a table read as a layout. The wall
+// prints as one column of cards instead - the appendix of a document, one record
+// per line, which is what `/Specimen`'s matrix has always claimed of it. The
+// spans are ignored because a printed card takes the sheet's measure.
+//
+// The break rule is repeated with the card's own attribute so it is beaten here:
+// an authored row is a screen reading, and paper has one column to open rows in.
+@media print {
+	.home-element__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.home-element__grid .home-element,
+	.home-element__grid .home-element[data-wall-break] {
+		grid-column: auto;
+	}
 }

@@ -9,7 +9,7 @@
 /Contact                  /Contact/Sale/            200
 /Contact/                 /Contact/Sale/            200
 
-# ── VARIANT REWRITES (200) - 1526 rules ──
+# ── VARIANT REWRITES (200) - 1482 rules ──
 # Case permutations, plurals, aliases → canonical content.
 /account                              /Account/                             200
 /ACCOUNT                              /Account/                             200
@@ -1465,50 +1465,6 @@
 /sign-in/                             /Account/SignIn/                      200
 /sign-up                              /Account/SignUp/                      200
 /sign-up/                             /Account/SignUp/                      200
-/specimen                             /Specimen/                            200
-/SPECIMEN                             /Specimen/                            200
-/specimen_reference                   /Specimen/Reference/                  200
-/specimen_reference/                  /Specimen/Reference/                  200
-/specimen_states                      /Specimen/States/                     200
-/specimen_states/                     /Specimen/States/                     200
-/specimen-reference                   /Specimen/Reference/                  200
-/specimen-reference/                  /Specimen/Reference/                  200
-/specimen-states                      /Specimen/States/                     200
-/specimen-states/                     /Specimen/States/                     200
-/specimen/                            /Specimen/                            200
-/SPECIMEN/                            /Specimen/                            200
-/specimen/reference                   /Specimen/Reference/                  200
-/specimen/Reference                   /Specimen/Reference/                  200
-/specimen/REFERENCE                   /Specimen/Reference/                  200
-/Specimen/reference                   /Specimen/Reference/                  200
-/SPECIMEN/reference                   /Specimen/Reference/                  200
-/SPECIMEN/REFERENCE                   /Specimen/Reference/                  200
-/specimen/reference/                  /Specimen/Reference/                  200
-/specimen/Reference/                  /Specimen/Reference/                  200
-/specimen/REFERENCE/                  /Specimen/Reference/                  200
-/Specimen/reference/                  /Specimen/Reference/                  200
-/SPECIMEN/reference/                  /Specimen/Reference/                  200
-/SPECIMEN/REFERENCE/                  /Specimen/Reference/                  200
-/specimen/states                      /Specimen/States/                     200
-/specimen/States                      /Specimen/States/                     200
-/specimen/STATES                      /Specimen/States/                     200
-/Specimen/states                      /Specimen/States/                     200
-/SPECIMEN/states                      /Specimen/States/                     200
-/SPECIMEN/STATES                      /Specimen/States/                     200
-/specimen/states/                     /Specimen/States/                     200
-/specimen/States/                     /Specimen/States/                     200
-/specimen/STATES/                     /Specimen/States/                     200
-/Specimen/states/                     /Specimen/States/                     200
-/SPECIMEN/states/                     /Specimen/States/                     200
-/SPECIMEN/STATES/                     /Specimen/States/                     200
-/specimenreference                    /Specimen/Reference/                  200
-/specimenreference/                   /Specimen/Reference/                  200
-/specimens                            /Specimen/                            200
-/SPECIMENS                            /Specimen/                            200
-/specimens/                           /Specimen/                            200
-/SPECIMENS/                           /Specimen/                            200
-/specimenstates                       /Specimen/States/                     200
-/specimenstates/                      /Specimen/States/                     200
 /start                                /                                     200
 /start/                               /                                     200
 /status                               /Status/                              200
@@ -1665,9 +1621,6 @@
 /Motion                   /Motion/                  200
 /OAuth/Success            /OAuth/Success/           200
 /Portal                   /Portal/                  200
-/Specimen                 /Specimen/                200
-/Specimen/Reference       /Specimen/Reference/      200
-/Specimen/States          /Specimen/States/         200
 /Status                   /Status/                  200
 /Verify                   /Verify/                  200
 /Visit                    /Visit/                   200

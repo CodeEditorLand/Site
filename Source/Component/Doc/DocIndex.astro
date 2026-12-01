@@ -1,13 +1,13 @@
 ---
 /**
  * DocIndex - one chapter of the documentation index: a `RecordBand` at
- * `tone="bare"` wrapping the chapter's card grid, and one `RecordEntry` per
- * card inside the `jelly-card` that card already had.
+ * `tone="bare"` wrapping the chapter's card grid, and one `DocCard` per page in
+ * the chapter's order.
  *
- * The composition is the baseline's - a `<section>` whose `h2` is the section
- * name over a three-column card grid, with the grid, the counts and the anchor
- * id intact - and the section grammar around it belongs to the block layer
- * instead of this file:
+ * ─── WHAT THIS FILE OWNS ──────────────────────────────────────────────────
+ * The chapter: its anchor id, its heading, the count in its kicker, and the
+ * order its cards print in. Not the card - `DocCard` owns that, in both ranks -
+ * and not the grid's shape, which is the stylesheet's (`Doc/_Index.scss`).
  *
  * - **The chapter is a band.** `RecordBand` at `tone="bare"` prints the kicker
  *   and the chapter's single `h2`; a bare band paints no border, no fill and no
@@ -15,24 +15,32 @@
  *   (`DESIGN-COMPLETE.md` §4.3). The band is a chapter wrapper, never a card:
  *   the ten grids stay ten grids, which is the baseline composition and the
  *   reason §5.4 row 23 dropped the row-ledger rewrite.
- * - **The card is an entry.** `RecordEntry` at `surface="bare"` is the record's
- *   anatomy - index marker, glyph, name, body - inside the `jelly-card` the
- *   card already had, so the entry never becomes a second surface.
- * - **The card is still the way in.** The `jelly-card`'s anchor is the page's,
- *   not the entry's: it carries the inset, the hover ink and the whole-card
- *   target the card has always had. The entry therefore takes no `href` - the
- *   block never renders a second anchor inside one that already leads
- *   somewhere - and its decorative glyph is the `DocLink.Blank` grammar's own
- *   arrow: `↗` for a destination that opens in its own tab, `→` for one that
- *   stays in the page.
+ * - **The card is `DocCard`'s, at its marked rank.** A page filed under a
+ *   section hands the card its `index` - its position in the chapter - and the
+ *   card prints the record's anatomy inside the `jelly-card` it already had:
+ *   marker, glyph, name, body. The anchor is the card's, not the entry's, so
+ *   there is never a second anchor inside the one that already leads somewhere,
+ *   and the glyph is the `DocLink.Blank` grammar's own arrow.
  * - **The index marker is the card's position in its chapter**, two digits,
  *   printed as written (`01`..`16`). This file derives it from the card's
- *   position and hands it to `RecordEntry`, which prints it verbatim - the order
- *   is the chapter's, and the padding is decided once, here.
+ *   position and hands it to `DocCard`, which prints it verbatim - the order is
+ *   the chapter's, and the padding is decided once, here.
+ *
+ * ─── WHY THE GRID IS NOT THE SHELL'S CAPACITY LINE ────────────────────────
+ * `/Blog`'s archive sits on `ShellRow`, because its floor is one card's measured
+ * minimum and the row is as wide as the page. This grid is different in both
+ * halves of that sentence: it sits inside the reading shell's main track (26ch
+ * of rail out of a 72rem shell), so its column - not the window - is the measure,
+ * and its floor is a card's LEGIBILITY (15rem: ~19ch of title, ~27ch of note),
+ * not a display heading's measure. The two floors are 24rem and 15rem, so the
+ * shared line would have to be told a number it cannot derive. What is shared is
+ * the principle - a track count decided by what one card can hold - and the
+ * stylesheet states it as a container query on the body the grid sits in
+ * (`Doc/_Index.scss`, THE COLUMN IS THE MEASURE, NOT THE WINDOW).
  *
  * Two notes a caller should know:
  *
- * - **The `h2` is the band's, the `h3` is the entry's.** A card title is a
+ * - **The `h2` is the band's, the `h3` is the card's.** A card title is a
  *   level below the chapter it is filed under, so the heading order stays
  *   `h1` (the page) → `h2` (the chapter) → `h3` (the card).
  * - **The anchor id is the section's slug**, on the chapter wrapper, so
@@ -42,7 +50,7 @@
  * No script and no hydration directive: the chapter is static.
  */
 import RecordBand from "../Record/RecordBand.astro";
-import RecordEntry from "../Record/RecordEntry.astro";
+import DocCard from "./DocCard.astro";
 
 import { GetI18n } from "../../Library/I18n/Server";
 
@@ -78,19 +86,17 @@ const Kicker = `/${section.Heading.toUpperCase()}\u2001${section.Rows.length}\u2
  * The card's body is the page's own sentence; a page that has none says so in
  * the record grammar instead of leaving the slot empty, because a grid of cards
  * is a set and a card two lines shorter than its neighbours reads as damage.
- * `◎` is the grammar's mark for a fallback and `UNAVAILABLE` is the
- * vocabulary's word for a fact the tree cannot fill - never a zero, never a
- * blank cell.
+ * The `◎` is the card's mark, not this string's: `DocCard` prints it in both
+ * ranks, so a caller that translates the sentence passes the words only.
  */
-const Absent = `◎ ${T("index.note.absent", {
+const Absent = T("index.note.absent", {
 	ns: "doc",
 	defaultValue: "DESCRIPTION: UNAVAILABLE",
-})}`;
+});
 
 /**
- * The card's marker: its position in the chapter, two digits. `RecordEntry`
- * prints it verbatim, so the padding is decided here - a rail number is `01`,
- * not `1`.
+ * The card's marker: its position in the chapter, two digits. `DocCard` prints
+ * it verbatim, so the padding is decided here - a rail number is `01`, not `1`.
  */
 const Marker = (Position: number): string =>
 	String(Position + 1).padStart(2, "0");
@@ -102,27 +108,7 @@ const Marker = (Position: number): string =>
 	>
 		<ul class="doc-grid">
 			{section.Rows.map((Card, Position) => (
-				<li class="doc-card">
-					<jelly-card
-						class="doc-card__surface"
-						style="--jelly-fill:var(--Card);--jelly-radius:0;--jelly-card-font-size:inherit;--jelly-card-padding-block:0;--jelly-card-padding-inline:0"
-					>
-						<a
-							class="doc-card__link"
-							href={Card.Href}
-							target={Card.Blank ? "_blank" : undefined}
-							rel={Card.Blank ? "noopener noreferrer" : undefined}
-						>
-							<RecordEntry
-								index={Marker(Position)}
-								name={Card.Label}
-								glyph={Card.Blank ? "↗" : "→"}
-								body={Card.Note ?? Absent}
-								surface="bare"
-							/>
-						</a>
-					</jelly-card>
-				</li>
+				<DocCard card={Card} index={Marker(Position)} absent={Absent} />
 			))}
 		</ul>
 	</RecordBand>

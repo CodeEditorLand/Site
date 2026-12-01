@@ -1,0 +1,55 @@
+---
+/**
+ * StampRun - one run of a mono stamp line: its text in its inks, and the
+ * grammar's punctuation as marks.
+ *
+ * ─── WHY THIS BLOCK EXISTS ────────────────────────────────────────────────
+ * `Content/Home/Type.ts` declares a stamp line as a run of `StampSpan`s - text
+ * in an ink, or a MARK named by its role (`colon`, `slash`, `separator`,
+ * `relation`, `square`) - and three places printed one: the homepage band's head
+ * stamp, a release card's stamp, and a release card's manifest row. Two of them
+ * read the mark arm. The band's head did not: a `StampMarkSpan` printed nothing
+ * where a mark stood, and the label's colon and the separators between terms
+ * were typed into the template as `": "` and `" / "`.
+ *
+ * A typed space beside a mark is the defect the mark layer exists to remove
+ * (`Mark/_Punctuation.scss`: every mark prints `--mark-gap` on the side away
+ * from the thing it belongs to, and a literal space beside one is the defect, in
+ * the markup and in the content string alike). The run is printed here once, so
+ * a caller hands in spans and cannot type the gap - and a stamp that gains a
+ * mark gains it everywhere at once.
+ *
+ * ─── THE SEGMENTS ARE THE LINE ────────────────────────────────────────────
+ * No whitespace between them. A whitespace-only line between two elements in an
+ * `.astro` template survives as a text node and collapses to a real space, which
+ * is what once put air on one side of a containment pair and none on the other
+ * (`Component/Home/ReleaseCard.astro`). The map below is therefore one
+ * expression, and the block contributes no character of its own - the caller's
+ * line owns its own spacing, which for a stamp line is a `display: block` span
+ * per line.
+ *
+ * No script and no hydration: a stamp is printed once and never changes.
+ *
+ * ─── WHY IT LIVES UNDER `Home/` ───────────────────────────────────────────
+ * All three callers are homepage components and the type it prints
+ * (`Content/Home/Type.ts`'s `StampLine` / `StampSpan`) is declared beside them.
+ * The trigger to promote it: the first page outside the homepage that prints a
+ * stamp - that page moves this block and the two types into `Record/`, where the
+ * mono stamp is a record grammar and not one page's opening.
+ */
+import Mark from "../Mark/Mark.astro";
+
+import type { StampSpan } from "../../Content/Home/Type.js";
+
+interface Props {
+	/** The run, in print order. */
+	spans: readonly StampSpan[];
+}
+
+const { spans } = Astro.props;
+
+/** A segment's ink, as the one style it prints. */
+const Ink = (Value?: string) => (Value === undefined ? undefined : `color:${Value}`);
+---
+
+{spans.map((Span) => ("Mark" in Span ? <Mark kind={Span.Mark} tone={Span.Tone} inline style={Ink(Span.Ink)} /> : <span style={Ink(Span.Ink)}>{Span.Text}</span>))}

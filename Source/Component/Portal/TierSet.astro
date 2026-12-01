@@ -1,0 +1,88 @@
+---
+/**
+ * TierSet - the portal's authentication tiers as one section: the frame, the
+ * two-column composition and the records in it. No page around it.
+ *
+ * ─── WHAT IT OWNS, AND WHAT IT DOES NOT ───────────────────────────────────
+ * `pages/Portal.astro` prints three movements, and this is the middle one: a
+ * `py-16 sm:py-20` section on the creme field, a `max-w-5xl` measure, and four
+ * outlines two abreast from 768px and stacked below it. The section's anchor
+ * (`#portal-tiers`) and its accessible name are the page's words, handed in;
+ * the grid and the order the records print in are this block's. The card itself
+ * is `TierRecord`, which composes the site's own marks rather than restating
+ * them.
+ *
+ * ─── THE COMPOSITION IS THE KEEPER'S ──────────────────────────────────────
+ * `data-layout="paired"` names it: four equal-rank tiers, two per line, the
+ * heads aligned at the top of the pair and the actions aligned at the bottom,
+ * with each card keeping its natural height where the content differs. It is
+ * the composition the baseline drew and `DESIGN-COMPLETE.md` §3.9 keeps, and it
+ * is chosen here at development time because the subject decides it - the four
+ * plans are alternatives to one another, so they are read side by side, never
+ * as a sequence.
+ *
+ * ─── THE OTHER COMPOSITIONS ARE AUTHORED, NOT SWITCHED ────────────────────
+ * The programme names three more readings of the same data, and none of them is
+ * a mode a reader toggles:
+ *
+ *   dossier     one tier per readable row, its features and capabilities in two
+ *               subcolumns where the row is wide enough - for a page whose
+ *               subject is one plan among four rather than the choice itself
+ *   comparison  a `RecordMatrix` of the facts the four actually share, beside
+ *               the full records - and only where equivalent axes exist, never
+ *               by inferring support from a missing row
+ *   single      one record in a record/reading shell - when the owner asks for
+ *               a tier's own page, with the same `TierRecord` and the same
+ *               action
+ *
+ * Each would be its own arm of this block (or its own block) with a real caller.
+ * Adding one without a page that prints it would be an arm nobody exercises, so
+ * this file states the composition it has and leaves the others to the page that
+ * needs them. All of them use the same `PortalTier` data and the same
+ * qualifiers: no composition may shorten a clause to a yes/no or drop a
+ * capability to fit a column.
+ *
+ * No `<script>` and no `client:*`: a set is structure.
+ */
+import type { PortalTier } from "../../Content/Surface/Portal.js";
+import type { Declaration } from "../Surface/State.js";
+
+import TierRecord from "./TierRecord.astro";
+
+interface Props {
+	/** The tiers, in the order the grid prints them. */
+	tiers: readonly PortalTier[];
+
+	/** The `PLAN:` declaration every record prints beside its state. */
+	declarations?: readonly Declaration[];
+
+	/** The section's accessible name: `Authentication Tiers`. */
+	label: string;
+
+	/** The section's id - the anchor a reader's link points at. */
+	id?: string;
+
+	/** Extra classes from the page, appended after the section's own. */
+	class?: string;
+}
+
+const { tiers, declarations = [], label, id, class: Class } = Astro.props;
+---
+
+<section
+	id={id}
+	aria-label={label}
+	class:list={["w-full py-16 sm:py-20", Class]}
+>
+	<div class="container mx-auto px-4">
+		<div
+			class="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2"
+			data-layout="paired"
+			data-count={tiers.length}
+		>
+			{tiers.map((Tier) => (
+				<TierRecord tier={Tier} declarations={declarations} />
+			))}
+		</div>
+	</div>
+</section>

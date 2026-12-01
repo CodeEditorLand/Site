@@ -1,0 +1,57 @@
+---
+/**
+ * TierField - one labelled field of a tier record.
+ *
+ * ─── WHAT IT IS ───────────────────────────────────────────────────────────
+ * The tier card prints three fields - `BADGE:`, `FEATURES:`, `CAPABILITIES:` -
+ * and each is the same two parts in the same order: a field label at the meta
+ * step, and the block it names one interval below. Three copies of that pair is
+ * three chances for the interval to drift, and the pair is the register the rest
+ * of the record grammar already prints (`STATUS:`, `ROUTE:`, `SOURCE:`).
+ *
+ * ─── THE LABEL IS THE BLOCK'S ACCESSIBLE NAME ─────────────────────────────
+ * `id` is required, and the caller points the block it prints at it
+ * (`aria-labelledby`): a reader is told which field the rows belong to instead
+ * of being handed a list with no name. The label carries its own colon - the
+ * colon is part of the label (`DESIGN-COMPLETE.md` §1.5) - so this file prints
+ * the word exactly as the caller wrote it and appends nothing.
+ *
+ * ─── THE INTERVAL IS THE FIELD'S ──────────────────────────────────────────
+ * The one step between a label and its body lives in
+ * `System/Component/_Portal.scss` (`.portal-tier__field`'s `row-gap`), not at
+ * the three call sites: a field whose label sits closer than its neighbour's
+ * reads as a different register, and the card is one column of three of them.
+ *
+ * The body is a wrapper, and that is not decoration: a grid item is blockified,
+ * so a `<jelly-badge>` slotted straight into the field would become a block and
+ * stretch across the column instead of sitting at its own width. The wrapper is
+ * the grid's second row and the control inside it keeps the display it was
+ * built with.
+ *
+ * No `<script>` and no `client:*`: a field is printed.
+ */
+interface Props {
+	/** The label, printed verbatim with its colon: `FEATURES:`. */
+	label: string;
+
+	/** The id the field's own block points its `aria-labelledby` at. */
+	id: string;
+
+	/** Extra classes from the caller, appended after the field's own. */
+	class?: string;
+}
+
+const { label, id, class: Class } = Astro.props;
+---
+
+<div class:list={["portal-tier__field", Class]}>
+	<p
+		class="font-mono type-meta text-muted-foreground tracking-rule uppercase"
+		id={id}
+	>
+		{label}
+	</p>
+	<div class="portal-tier__field-body">
+		<slot />
+	</div>
+</div>

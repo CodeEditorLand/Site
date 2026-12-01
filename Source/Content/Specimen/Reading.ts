@@ -1747,7 +1747,7 @@ export const Improvements: readonly Improvement[] = [
 
 		found: "A page with no `description` printed a card with a title and nothing under it, in a grid where every other card had two lines. The card did not say the description was missing; it closed up, and a card two lines shorter than its neighbours reads as a card that failed to load - the exact adverse state the brief says must be designed rather than left to chance.",
 
-		built: "`DocCard.absent` prints `◎ DESCRIPTION: UNAVAILABLE` in the note's own slot, at the note's own size, in the meta voice - so the grid's rows keep their height and the missing fact is stated in the vocabulary's word rather than as a blank. `DocIndex` passes the same sentence into the card body's `RecordEntry`, so the index grid and the feature cards answer the same way.",
+		built: "`DocCard.absent` prints `◎ DESCRIPTION: UNAVAILABLE` in the note's own slot, at the note's own size, in the meta voice - so the grid's rows keep their height and the missing fact is stated in the vocabulary's word rather than as a blank. The same card prints the same sentence in its marked rank's record body, so the index grid and the feature cards answer the same way, and the `◎` is the card's in both.",
 	},
 
 	{
@@ -1847,9 +1847,9 @@ export const Observations: readonly Observation[] = [
 	{
 		component: "DOCINDEX",
 
-		found: "The index's cards are built twice: `DocCard` for the three ways in, and the same anatomy written inline in `DocIndex` for the chapter grids, because a chapter card carries a `RecordEntry` with an index marker and a glyph that `DocCard` has no slot for. The two answer the missing-description question with two mechanisms - a note slot and a body string - and only the string is the block's own grammar.",
+		found: "The index's cards were built twice - `DocCard` for the three ways in, and the same anatomy written inline in `DocIndex` for the chapter grids - and the missing-description question was answered two ways, a marked note slot on one rank and a body string with a typed glyph on the other. Both ranks are now `DocCard`: the host, the anchor, the `target`/`rel` pair, the heading rank and the absence sentence are the card's, a marked card hands its body to `RecordEntry`, and a caller passes the words without the `◎` because the mark is the card's.",
 
-		owner: "A later card on the documentation index. The fix is one card with a `RecordEntry` and an optional `level`, which would let `DocCard` and `DocIndex` share the anatomy; it changes the feature cards' markup, so it wants the owner's reading of the three ways in before it moves.",
+		owner: "Resolved on this surface. One difference survives by design: the record's body takes a string, so the marked rank prints the `◎` as text where the unmarked rank prints it as a styled mark. `RecordEntry`'s own empty-state arm is not the answer - it says the RECORD is empty, which is a different claim from one field of it being unwritten. If the record's body ever takes a node, the two ranks can share the mark as well.",
 	},
 
 	{

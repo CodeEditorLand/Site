@@ -1,11 +1,22 @@
 /* ─── Portal Authentication Tiers ─────────────────────────
  *
+ * Two lives, one file, and they are named so neither is mistaken for the other:
+ *
+ * - **The `PortalTier*` rules** are the `Dynamic/` bridge's tier skin. That
+ *   component (`Component/Dynamic/DynamicPortal.tsx`) is a legacy adapter, not
+ *   the `/Portal` page, and it still prints these classes; they move with it
+ *   when it is retired, not before.
+ * - **The `portal-tier__*` rules and `.PortalTierDivider` / `.PortalTierRule`**
+ *   are the live page's record, printed by `Component/Portal/TierRecord.astro`
+ *   and `TierSet.astro`. Lower-case and double-underscore is the live grammar;
+ *   `PascalCase` is the bridge's.
+ *
  * Three-tier color system derived from Protocol Spine:
  * Cloud = IPC blue (#3b82f6 / --SpineIPC)
  * Provider = WASM purple (#a855f7 / --SpineWASM)
  * LocalFirst = TCP orange (#f97316 / --SpineTCP)
  *
- * Layout: Login box (left, white bg) | Feature description (right)
+ * Layout (bridge only): Login box (left, white bg) | Feature description (right)
  * All borders use the tier's protocol color.
  * ────────────────────────────────────────────────────────── */
 
@@ -427,6 +438,37 @@
 .portal-tier__status .surface__declare-key,
 .portal-tier__status .surface__declare-value {
 	font-size: var(--type-meta);
+}
+
+/* ─── A tier's labelled fields ─────────────────────────────────────────────
+ *
+ * `BADGE:`, `FEATURES:` and `CAPABILITIES:` are one register: a field label at
+ * the meta step, and the block it names one interval below. `TierField` prints
+ * all three, so the interval is stated once here rather than as an `mt-2` at
+ * three call sites that can drift apart.
+ *
+ * The label keeps its own id, and the block under it points `aria-labelledby`
+ * at it: a reader is told which field the rows belong to instead of being handed
+ * a list with no name. That is why the field is a grid of two rows rather than a
+ * paragraph followed by a block - the two parts are one field.
+ */
+.portal-tier__field {
+	display: grid;
+	row-gap: 0.5rem;
+	min-inline-size: 0;
+}
+
+/* The body is the field's second row, and it is a wrapper rather than the
+   slotted block itself because a grid item is BLOCKIFIED: a `<jelly-badge>`
+   placed straight into the field would become a block and stretch across the
+   column instead of sitting at its own width. Inside a wrapper it keeps the
+   display it was built with, and the lists stay full-width blocks as before.
+
+   It also takes the grid item's floor. Without it the item's automatic minimum
+   is its longest word, so one long capability would widen the card instead of
+   wrapping inside it. */
+.portal-tier__field-body {
+	min-inline-size: 0;
 }
 
 /* ─── A tier's capability run, as a ledger ─────────────────────────────────

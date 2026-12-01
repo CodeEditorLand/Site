@@ -761,6 +761,22 @@
 	max-inline-size: 60rem;
 }
 
+// The wall's own stage: the sheet's full measure, and the row's spec above it
+// rather than beside it.
+//
+// The architecture wall's twelve-track reading needs 58rem of the wall's own
+// box (`Home/_Element.scss` measures the threshold from the record's floor), and
+// the row's 15rem spec column leaves a `wide` stage about 800px - under it. The
+// wall would then print its two-column reading on a sheet whose row claims
+// twelve columns. A full-measure artifact gets the full measure: the stage spans
+// both tracks and the label sits above the artifact it labels, which is the same
+// stacking the row already takes below 900px.
+.specimen-composition__stage--wall {
+	grid-column: 1 / -1;
+
+	max-inline-size: none;
+}
+
 .specimen-composition__stage--band {
 	max-inline-size: 44rem;
 }

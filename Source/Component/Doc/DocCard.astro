@@ -1,49 +1,110 @@
 ---
 /**
- * DocCard - one card of the documentation index: a title, the page's
- * `description` under it, and the whole card as the way in.
+ * DocCard - one card of the documentation index: a Jelly surface, one native
+ * anchor, a heading at the card's rank, and the page's `description` under it.
  *
+ * ─── THE CARD IS THE LINK ─────────────────────────────────────────────────
  * The destination is an ANCHOR, not a click handler: the card is reachable from
  * the keyboard, opens in a new tab with the platform's own gesture, and needs no
  * script. The surface is a `jelly-card` and the anchor fills it, so the whole
- * card is the target.
+ * card is the target - and it stays one target for exactly as long as there is
+ * nothing else to press inside it. A card that grows a second action stops being
+ * this card: its title becomes the link and the actions move into an
+ * `UI/ActionRail` beside it, because an anchor inside an anchor is not a layout
+ * problem, it is an unusable control.
  *
- * `level` is the one thing a caller decides:
+ * ─── TWO RANKS, ONE ANATOMY ───────────────────────────────────────────────
+ * `level` is the heading rank, and it follows the card's place in the tree:
  *
- * - `3` - a page inside a section (`<h3>`), the section's `h2` above it.
  * - `2` - one of the three ways in, which has no section above it, so the card's
- *   own title is the level-two heading.
+ *   own title is the level-two heading. It prints its title and the page's
+ *   description, and it is the one larger card (`.doc-card--feature`).
+ * - `3` - a page filed under a section, its section's `h2` above it.
  *
- * A page with no `description` still prints a note: `◎ DESCRIPTION: UNAVAILABLE`
- * in the note's own slot, at the note's own size. A card that closed up by two
- * lines would be a card that read as a failure rather than as a page whose
- * description has not been written yet, and the grid is a set - the set's rows
- * are the same height or the reader counts the difference as damage.
+ * A card filed under a section also carries its `index`: its position in the
+ * chapter, two digits, printed verbatim - the order is the chapter's and the
+ * padding is decided once, by the caller. A marked card hands its body to
+ * `RecordEntry`, so the card prints the record's own anatomy - marker, glyph,
+ * name, body - inside the surface it already had. That is the whole difference
+ * between the two ranks: the same host, the same anchor, the same absence rule,
+ * and a body that is either a title-and-note pair or a record entry.
+ *
+ * The glyph is the card's, not the caller's: `DocLink.Blank` already means
+ * "opens in its own tab", and `Type.ts` says the arrow follows from that one
+ * flag - `↗` for a destination in its own tab, `→` for one that stays in the
+ * page.
+ *
+ * ─── A PAGE WITH NO DESCRIPTION STILL PRINTS A NOTE ───────────────────────
+ * `◎ DESCRIPTION: UNAVAILABLE` in the note's own slot, at the note's own size. A
+ * card that closed up by two lines would be a card that read as a failure rather
+ * than as a page whose description has not been written yet, and the grid is a
+ * set - the set's rows are the same height or the reader counts the difference
+ * as damage. `UNAVAILABLE` is the vocabulary's word for a fact the tree cannot
+ * fill, never a zero and never a blank cell.
+ *
+ * The marked rank states the same absence in the same words, inside the record's
+ * body. It does not use `RecordEntry`'s `state="empty"` arm: that arm says the
+ * RECORD is empty (and prints `STATUS: EMPTY`), while this card is filed and only
+ * one of its fields is missing - a different claim, and the wrong one.
  *
  * No script and no hydration directive: the card is static.
  */
+import RecordEntry from "../Record/RecordEntry.astro";
+
 import type { DocLink } from "./Type.js";
 
-interface Props {
+interface Shared {
 	/** The card's content. */
 	card: DocLink;
 
-	/** The card's heading level: `2` above the sections, `3` inside one. */
-	level?: 2 | 3;
-
 	/**
-	 * What the card prints when the page has no `description`.
+	 * What the card prints when the page has no `description` - the sentence
+	 * without the mark, which the card adds in both ranks.
 	 *
-	 * Absent, the card says so in the record grammar rather than closing up:
-	 * a grid of cards is a set, and a card that is two lines shorter than its
+	 * Absent, the card says so in the record grammar rather than closing up: a
+	 * grid of cards is a set, and a card that is two lines shorter than its
 	 * neighbours reads as a card that failed to load, not as a page whose
-	 * description has not been written. `UNAVAILABLE` is the vocabulary's word
-	 * for a fact the tree cannot fill - never a zero, never a blank cell.
+	 * description has not been written. A caller that translates the sentence
+	 * passes it here; it never passes the `◎`, because the mark is the card's.
 	 */
 	absent?: string;
 }
 
-const { card, level = 3, absent = "DESCRIPTION: UNAVAILABLE" } = Astro.props;
+/**
+ * A card's rank decides both its heading level and its body, so the two cannot
+ * disagree: a marked card is a record entry (always an `h3`), and an unmarked
+ * one prints its own title at whichever level its place in the tree gives it.
+ */
+type Props =
+	| (Shared & {
+			/** `2` above the sections, `3` inside one. */
+			level?: 2 | 3;
+
+			/** No marker: the card prints its own title and note. */
+			index?: undefined;
+	  })
+	| (Shared & {
+			/** A record entry's name is an `h3`. */
+			level?: 3;
+
+			/** The card's position in its chapter, two digits, printed verbatim. */
+			index: string;
+	  });
+
+const {
+	card,
+	level = 3,
+	index,
+	absent = "DESCRIPTION: UNAVAILABLE",
+} = Astro.props;
+
+/**
+ * The rank: a marked card is the record's anatomy, an unmarked one is a title
+ * and a note. `index !== undefined` rather than truthiness - an empty marker is
+ * a caller's mistake, and it should print as an empty marker, not silently
+ * become the other rank.
+ */
+const Marked = index !== undefined;
 ---
 
 <li class:list={["doc-card", level === 2 ? "doc-card--feature" : null]}>
@@ -57,20 +118,35 @@ const { card, level = 3, absent = "DESCRIPTION: UNAVAILABLE" } = Astro.props;
 			target={card.Blank ? "_blank" : undefined}
 			rel={card.Blank ? "noopener noreferrer" : undefined}
 		>
-			{level === 2 ? (
-				<h2 class="doc-card__title">{card.Label}</h2>
+			{Marked ? (
+				<RecordEntry
+					index={index}
+					name={card.Label}
+					glyph={card.Blank ? "↗" : "→"}
+					body={card.Note ?? `◎ ${absent}`}
+					surface="bare"
+				/>
 			) : (
-				<h3 class="doc-card__title">{card.Label}</h3>
-			)}
-			{card.Note ? (
-				<p class="doc-card__note">{card.Note}</p>
-			) : (
-				<p class="doc-card__note doc-card__note--absent" data-state="empty">
-					<span class="doc-card__mark" aria-hidden="true">
-						◎
-					</span>
-					{absent}
-				</p>
+				<>
+					{level === 2 ? (
+						<h2 class="doc-card__title">{card.Label}</h2>
+					) : (
+						<h3 class="doc-card__title">{card.Label}</h3>
+					)}
+					{card.Note ? (
+						<p class="doc-card__note">{card.Note}</p>
+					) : (
+						<p
+							class="doc-card__note doc-card__note--absent"
+							data-state="empty"
+						>
+							<span class="doc-card__mark" aria-hidden="true">
+								◎
+							</span>
+							{absent}
+						</p>
+					)}
+				</>
 			)}
 		</a>
 	</jelly-card>

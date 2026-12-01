@@ -1,7 +1,8 @@
 // The Blog surface - one partial per component, wired in load order.
 //
-// Two components carry classes of their own:
+// Three components carry classes of their own:
 //
+//   Card     BlogCard.astro     one article's cell, link, surface and its parts
 //   Listing  BlogIndex.astro    the record header and the archive index
 //   Article  BlogArticle.astro  the reading surface one article is read on
 //
@@ -15,5 +16,6 @@
 //
 // It is not added there by this card - that file is shared and V1 wires every
 // page partial into it in one pass before the build.
+@use "Card";
 @use "Listing";
 @use "Article";

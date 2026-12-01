@@ -28,8 +28,11 @@
  *
  * ─── THE ARCHIVE: A LEAD, THEN A CAPACITY LINE ───────────────────────────
  * Eight cards, each a whole-card link, on the shell's capacity row - `ShellRow`,
- * which renders `.PageShell__row` at `tracks={3}` and `floor="card"`. Two rules
- * decide the row:
+ * which renders `.PageShell__row` at `tracks={3}` and `floor="card"`. The card
+ * itself is `BlogCard`'s: the `<li>`, the anchor, the surface, the tag row, the
+ * title at its rank's element and the foot all live there, so this page decides
+ * the ORDER and the row, and the card decides what one article looks like. Two
+ * rules decide the row:
  *
  *   the lead   `rows[0]` - the newest by `publishedAt` - takes the full measure
  *              and the L tier. It is the first row of the sorted list, not a
@@ -46,6 +49,18 @@
  * unchanged. The plate is above both, and the header keeps its `mb-24`, so the
  * first screen still shows the heading and the top edge of the lead.
  *
+ * ─── NO `EditorialSet`, AND THE TRIGGER FOR ONE ──────────────────────────
+ * The card is its own component; the collection is not. A reusable editorial set
+ * would own the capacity row, the empty arm and the plate, and it would have one
+ * caller today - `/Blog` is the only page on the site that prints an ordered
+ * collection of dated entries. `/Doc`'s index is not a second caller: its cards
+ * are reference records at a different floor (15rem against this row's 24rem) in
+ * a different container (the reading column, not the page), so folding it in
+ * would be the wrapper-with-one-shape this programme forbids. The trigger is a
+ * second page printing dated, ordered entries; when one exists, this row, this
+ * plate and this card are what it composes from, and the set is worth extracting
+ * then.
+ *
  * No script and no hydration directive: the index is static.
  */
 import RecordFigure from "../Record/RecordFigure.astro";
@@ -53,8 +68,9 @@ import Register from "../Record/Register.astro";
 import type { Register as RegisterShape } from "../Record/RegisterLine.js";
 import Trail from "../Route/Trail.astro";
 import ShellRow from "../Shell/ShellRow.astro";
+import BlogCard from "./BlogCard.astro";
 
-import type { BlogRow, BlogTrailItem } from "./Type.js";
+import type { BlogRow, BlogSeed, BlogTrailItem } from "./Type.js";
 import { TrailOf } from "./Data.js";
 import type { FieldRecordStatusState } from "../Brand/FieldRecordStatus";
 
@@ -144,13 +160,17 @@ const PlateState: FieldRecordStatusState | undefined =
  * deterministic numbers reproduce that placement without shipping the engine,
  * and the seed is stable between builds because it is the row's own position.
  *
- * Position 0 - the lead - resolves to `0 / 0`, which is the one card that sits
- * square. That is not a special case in the CSS: a 51rem card rotated by half a
- * degree lifts one corner 7px off the line, so the lead's seed is the identity's,
- * not a second rule.
+ * The derivation is this page's, not the card's: the archive is a sequence, the
+ * position is a fact about that sequence, and the card only applies what it is
+ * handed. Position 0 - the lead - resolves to `0 / 0`, which is the one card
+ * that sits square. That is not a special case in the CSS: a 51rem card rotated
+ * by half a degree lifts one corner 7px off the line, so the lead's seed is the
+ * identity's, not a second rule.
  */
-const Seed = (Position: number): string =>
-	`--StaccatoSeed:${Position % 3};--StaccatoSeedPhase:${Position % 2}`;
+const Seed = (Position: number): BlogSeed => ({
+	step: Position % 3,
+	phase: Position % 2,
+});
 ---
 
 <div class="blog-index">
@@ -216,79 +236,20 @@ const Seed = (Position: number): string =>
 				 * measured minimum), so the track count follows what a card can hold
 				 * and no page writes a custom property to say it. The element stays a
 				 * `<ul>`: the cards are a list, and a layout is not a reason to lose
-				 * that. The lead's cell declares its own floor as the full measure,
+				 * that - `BlogCard` renders each `<li>`, this row only places them.
+				 * The lead's cell declares its own floor as the full measure,
 				 * which is how it takes the first line without a second layout
-				 * mechanism. See `Blog/_Listing.scss` and `Layout/_Shell.scss`
+				 * mechanism. See `Blog/_Card.scss` (the lead's floor and its tier),
+				 * `Blog/_Listing.scss` (this row) and `Layout/_Shell.scss`
 				 * (THE NAMED FLOORS).
 				 */}
 				<ShellRow as="ul" class="blog-index__grid" tracks={3} floor="card">
 					{rows.map((Row, Position) => (
-						<li
-							class:list={[
-								"blog-index__item",
-								Position === 0
-									? "blog-index__item--lead"
-									: null,
-							]}
-						>
-							<a class="blog-index__link" href={Row.href}>
-								<article
-									class="blog-index__card StaccatoCard"
-									style={Seed(Position)}
-								>
-									{Row.tags.length > 0 ? (
-										<ul class="blog-index__tags">
-											{Row.tags.map((Tag) => (
-												<li class="blog-index__tag">
-													<jelly-badge
-														variant="platinum"
-														shape="square"
-														style="--jelly-fill:transparent;--jelly-label:var(--CardForeground);--jelly-badge-radius:0"
-													>
-														{Tag}
-													</jelly-badge>
-												</li>
-											))}
-										</ul>
-									) : null}
-
-									{Position === 0 ? (
-										<h2 class="blog-index__title">
-											{Row.title}
-										</h2>
-									) : (
-										<h3 class="blog-index__title">
-											{Row.title}
-										</h3>
-									)}
-									<p class="blog-index__summary">
-										{Row.summary}
-									</p>
-
-									<p class="blog-index__foot">
-										<span class="blog-index__author">
-											{Row.author}
-										</span>
-										{/*
-										 * The date and the reading time are one stamp: the foot may
-										 * break after the author, never between these two, so a
-										 * reading time can never drop under its own date.
-										 */}
-										<span class="blog-index__foot-stamp">
-											<time
-												class="blog-index__date"
-												datetime={Row.date}
-											>
-												{Row.date}
-											</time>
-											<span class="blog-index__read">
-												{Row.readTime}
-											</span>
-										</span>
-									</p>
-								</article>
-							</a>
-						</li>
+						<BlogCard
+							row={Row}
+							lead={Position === 0}
+							seed={Seed(Position)}
+						/>
 					))}
 				</ShellRow>
 			</section>

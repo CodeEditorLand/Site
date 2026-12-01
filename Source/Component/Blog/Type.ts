@@ -46,6 +46,27 @@ export interface BlogRow {
 }
 
 /**
+ * One card's place in the archive's scatter: the two small integers the card
+ * multiplies into its own offset and rotation.
+ *
+ * The values are derived from the row's POSITION, so the same collection order
+ * always places the cards identically and two builds of one commit print the
+ * same page. That is a property of the order, not of the article: inserting a
+ * new entry shifts the seeds of every card after it, which is honest - the
+ * archive is a sequence and its cards are placed along it. A per-article seed
+ * would have to be derived from something stable like the slug, and that is a
+ * different look (`--StaccatoSeed` is a position, not an identity), so it is a
+ * separate decision if a collection ever wants it.
+ */
+export interface BlogSeed {
+	/** The offset step: `.StaccatoCard` multiplies it into a few pixels. */
+	readonly step: number;
+
+	/** The phase step: the second axis of the same offset. */
+	readonly phase: number;
+}
+
+/**
  * One row of the in-page contents list: a `##` heading's own words, linked by
  * the id the markdown pipeline actually wrote.
  *

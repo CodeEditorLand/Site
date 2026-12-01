@@ -1,17 +1,75 @@
 ---
 /**
- * ArchitectureBand - `#testimonials`: all fifteen element records, as a wall.
+ * ArchitectureBand - `#testimonials`: the element records, as a wall.
  *
- * Twelve columns from `lg`, two below it, one below `md`. Each card takes its
- * own width out of the twelve (`--masonry-col`), so the band reads as a
- * staggered wall with ragged edges - which is the one genuinely irregular layout
- * on the page and the reason it is not a plain grid.
+ * Twelve columns, two, one - decided by the WALL'S OWN MEASURE and not by the
+ * window. Each card takes its own width out of the twelve (`--masonry-col`), so
+ * the band reads as a staggered wall with ragged edges - which is the one
+ * genuinely irregular layout on the page and the reason it is not a plain grid.
+ *
+ * ─── THE WALL IS MEASURED BY THE BOX IT IS GIVEN ──────────────────────────
+ * The three readings used to be viewport steps (`bp(768px)`, `bp(1024px)`), so a
+ * wall printed in a 500px pane at a 1280 window was told it had 1280px to spend:
+ * twelve tracks of 27px and a four-column card 156px wide with a full working
+ * register inside it. The wall's reading is a property of its measure, so the
+ * box declares itself a container (`container: wall / inline-size`,
+ * `Home/_Element.scss`) and the grid and its cards ask that instead. The
+ * homepage's own reading is unchanged: at `lg` the band's measure is 944px,
+ * which is the threshold the twelve tracks have always started at.
+ *
+ * The container is the wrapper, not the grid, because an element cannot be
+ * queried from inside itself - and the grid is the element whose track count has
+ * to change. The wrapper is a plain block: it takes its width from the band and
+ * never from its contents, which is the one condition `inline-size` containment
+ * requires.
+ *
+ * ─── THE TWO PLACEMENTS ───────────────────────────────────────────────────
+ * `flow` is authored at development time, never a picker and never a guess:
+ *
+ *   wall      the default, and the homepage's: dense packing. A narrow card
+ *             backfills a gap an earlier row left, which is the ragged wall.
+ *             Right when the records are independent and their visual order
+ *             carries no meaning - a classification, not a sequence.
+ *   sequence  sparse packing: the cursor never goes backwards, so the visual
+ *             order IS the source order and the reading order a keyboard walks
+ *             is the order the caller wrote. Right for a linked or sequential
+ *             set, where dense packing could print a later record beside an
+ *             earlier one and leave focus to walk a different path than the eye.
+ *
+ * `breakBefore` states an authored row: the index of a record that opens a line
+ * even when the tracks before it are not full. It is honoured in the `sequence`
+ * reading only, because the wall's dense arm places cards to fill gaps and a
+ * break is the opposite instruction.
+ *
+ * The fifteen the homepage prints already fill every row exactly (each pair sums
+ * to twelve), so dense packing never reorders them and the keyboard path is the
+ * authored one. Dense is kept because it is the keeper's own treatment, not
+ * because the fifteen need it.
+ *
+ * ─── A SET OF NONE, AND A SET OF ONE ──────────────────────────────────────
+ * `cards` defaults to the fifteen this band files, and a caller may hand it any
+ * set - a shorter wall, a linked set, another page's records. Two of those sets
+ * have an arm of their own rather than a layout that has quietly failed:
+ *
+ *   none  the wall states the absence in the register's own grammar (the key,
+ *         the state's word, the sentence saying what would be here) instead of
+ *         printing an empty grid. The words are the caller's (`empty`), and the
+ *         band's default is `ElementEmpty` - this wall's own sentence.
+ *   one   a single record is read at a reading measure (44rem), not as a
+ *         twelfth of a wall it does not fill. Its span is ignored, because one
+ *         card is not a width out of twelve.
+ *
+ * The span each card prints is clamped to 1..12 at the card (`ElementCard`),
+ * because the grid can only take twelve and an invalid `span` is dropped by the
+ * browser rather than reported - a card that silently printed one track wide
+ * instead of failing loudly is the defect this closes.
  */
-import { ElementCards } from "../../Content/Home/Architecture.js";
+import { ElementCards, ElementEmpty } from "../../Content/Home/Architecture.js";
 import { BandOf, HomeBands, Sequence } from "../../Content/Home/Band.js";
 import { GetI18n } from "../../Library/I18n/Server";
 
 import type { ElementCard as ElementCardData } from "../../Content/Home/Type.js";
+import type { SetEmpty } from "./Type.js";
 
 import Band from "./Band.astro";
 import ElementCard from "./ElementCard.astro";
@@ -24,6 +82,26 @@ interface Props {
 	 * row of three rather than a grid with twelve empty cells.
 	 */
 	cards?: readonly ElementCardData[];
+
+	/**
+	 * How the wall places its cards. See the header: `wall` is the keeper's
+	 * dense packing, `sequence` keeps the visual order equal to the source
+	 * order. Absent, `wall`.
+	 */
+	flow?: "wall" | "sequence";
+
+	/**
+	 * The indices that open a row in the `sequence` reading - a record that
+	 * starts a line even when the tracks before it are not full. Authored, never
+	 * computed: a row boundary is a decision about the set, not a remainder.
+	 */
+	breakBefore?: readonly number[];
+
+	/**
+	 * The words a set of none prints. Defaults to this wall's own sentence
+	 * (`ElementEmpty`); a caller filing its own records states its own absence.
+	 */
+	empty?: SetEmpty;
 }
 
 const T = GetI18n();
@@ -31,12 +109,35 @@ const T = GetI18n();
 const Head = BandOf(HomeBands(T), "testimonials");
 
 const Cards = Astro.props.cards ?? ElementCards(T);
+
+const Empty = Astro.props.empty ?? ElementEmpty;
+
+const Flow = Astro.props.flow ?? "wall";
+
+/** The indices that open a row: a set, so a caller's list is read once. */
+const Breaks = new Set(Astro.props.breakBefore ?? []);
 ---
 
 <Band head={Head} series="CLASSIFICATION" rhythm={Sequence.testimonials}>
-	<div class="home-element__grid">
-		{Cards.map((Card) => (
-			<ElementCard card={Card} />
-		))}
+	<div class="home-element__wall">
+		{
+			Cards.length === 0 ? (
+				<p class="home-element__empty">
+					{Empty.key && <span class="home-element__empty-key">{Empty.key}</span>}
+					{Empty.key && " "}
+					<span class="home-element__empty-value">{Empty.value}</span>
+					{Empty.note && <span class="home-element__empty-note">{Empty.note}</span>}
+				</p>
+			) : (
+				<div class="home-element__grid" data-flow={Flow} data-count={Cards.length}>
+					{Cards.map((Card, Index) => (
+						<ElementCard
+							card={Card}
+							rowStart={Flow === "sequence" && Breaks.has(Index)}
+						/>
+					))}
+				</div>
+			)
+		}
 	</div>
 </Band>

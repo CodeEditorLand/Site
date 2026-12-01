@@ -19,7 +19,9 @@
  * `span` is the card's width in the twelve-column masonry. It is a custom
  * property rather than a class because the five widths the baseline uses are
  * values, not styles - the band sets the span per card and the stylesheet reads
- * it, so adding a width needs no new rule. `depth` is the same kind of authored
+ * it, so adding a width needs no new rule. The value is clamped to 1..12 where
+ * it is printed (`SpanOf`), because the grid drops an out-of-range span instead
+ * of reporting it. `depth` is the same kind of authored
  * fact: `record` is the wall's dense reading, `plate` adds the trace.
  *
  * The one element the record set draws without a device prints the seal's own
@@ -58,9 +60,35 @@ import type { ElementSeal } from "./Type.js";
 
 interface Props {
 	card: ElementCardData;
+
+	/**
+	 * Whether this card opens a row in the wall's `sequence` reading.
+	 *
+	 * The wall sets it from its authored `breakBefore`, and the stylesheet reads
+	 * it as `data-wall-break` to state the card's start line. Absent in the
+	 * `wall` reading, where dense packing decides placement and a break is the
+	 * opposite instruction.
+	 */
+	rowStart?: boolean;
 }
 
-const { card } = Astro.props;
+const { card, rowStart = false } = Astro.props;
+
+/**
+ * The card's width in the wall's twelve tracks, as the grid can take it.
+ *
+ * `Span` is a value the caller authors, and the grid accepts 1..12 and nothing
+ * else: `grid-column: span 13` is an invalid declaration, so the browser drops
+ * it and the card prints one track wide - a wrong width with no error. The bound
+ * is stated here, where the value is printed, so every caller gets a valid span
+ * without restating it. A span that is not a number at all falls to 6, the
+ * half-width the stylesheet's own fallback takes, rather than to an invalid
+ * declaration.
+ */
+const SpanOf = (Value: number): number =>
+	Number.isFinite(Value) ? Math.min(12, Math.max(1, Math.round(Value))) : 6;
+
+const Span = SpanOf(card.Span);
 
 const Seal = card.SealName as FieldRecordElement;
 
@@ -113,7 +141,8 @@ const TraceSteps = card.Trace.map((Step) => ({
 <RecordCard
 	kind="element"
 	data-depth={card.Depth}
-	style={`--masonry-col:${card.Span}`}
+	data-wall-break={rowStart ? "" : undefined}
+	style={`--masonry-col:${Span}`}
 >
 	<Fragment slot="head">
 		<ElementRecordHead index={card.Index} seal={Mark} />

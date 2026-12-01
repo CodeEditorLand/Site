@@ -40,9 +40,30 @@ export const Sequence = {
 	download: "beat",
 } as const;
 
-/** The roadmap's two-line stamp: the funder, then the phase in three inks. */
+/**
+ * The roadmap's two-line stamp: the funder, then the phase in three inks.
+ *
+ * Both lines are runs of SEGMENTS, and every mark in them is a mark: the colon
+ * that closes `FUNDING` and `PHASE`, and the separators between the phase's
+ * three terms, print the mark layer's glyph and gap
+ * (`Mark/_Punctuation.scss`) - so this file cannot type a space beside one, and
+ * the same line prints the same spacing wherever it is mounted. `Roadmap.ts`
+ * builds its manifest rows from the same shape.
+ */
 const RoadmapStamp: readonly StampLine[] = [
-	{ Text: "FUNDING: NLNET / NGI0 COMMONS FUND" },
+	{
+		Terms: [
+			{ Text: "FUNDING" },
+
+			{ Mark: "colon" },
+
+			{ Text: "NLNET" },
+
+			{ Mark: "separator" },
+
+			{ Text: "NGI0 COMMONS FUND" },
+		],
+	},
 
 	{
 		Label: "PHASE",
@@ -50,7 +71,11 @@ const RoadmapStamp: readonly StampLine[] = [
 		Terms: [
 			{ Text: "ACTIVE SOURCE", Ink: "var(--SpinegRPCFore)" },
 
+			{ Mark: "separator" },
+
 			{ Text: "INTEGRATION", Ink: "var(--SpineIPCFore)" },
+
+			{ Mark: "separator" },
 
 			{ Text: "RELEASE PREPARATION", Ink: "var(--SpineTCPFore)" },
 		],

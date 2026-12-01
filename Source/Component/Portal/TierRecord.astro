@@ -1,0 +1,191 @@
+---
+/**
+ * TierRecord - one authentication tier, printed as the portal's outlined record.
+ *
+ * ─── WHAT THIS OWNS ───────────────────────────────────────────────────────
+ * The whole card: the `<article>` and its anchor, the head row (`# CLOUD_01` and
+ * the 32px seal), the bracketed plan name and its protocol route, the two status
+ * rows, the badge, the feature records, the capability run and the one action.
+ * `pages/Portal.astro` wrote all of it inline, four times over a `map` - a page
+ * owning a record's anatomy is a page that grows a fifth tier by copying twenty
+ * lines and drifts from the four it already has.
+ *
+ * ─── WHAT IT DOES NOT OWN ─────────────────────────────────────────────────
+ * Not the data: `PortalTier` (`Content/Surface/Portal.ts`) already carries every
+ * fact - the marker, the seal, the ink, the protocol, the state rows, the badge,
+ * the features with their qualifying clause, the capability run, and the
+ * action's label and href. Not the composition: `TierSet` owns the section and
+ * the two-column grid. Not the marks: `Containment`, `Route`,
+ * `SurfaceStatusLine`, `SurfaceBadge`, `FieldRecordSeal` and
+ * `FieldRecordAction` are the site's renderers, and this file composes them
+ * rather than restating them.
+ *
+ * ─── THE MATERIAL IS THE KEEPER'S ONE EXCEPTION ───────────────────────────
+ * The four tier cards are the one place on the site a card is drawn on the creme
+ * field with no white fill - an outline and nothing else (`DESIGN-COMPLETE.md`
+ * §3.9, build 3). That is why the article is `border border-border` on the field
+ * and not a Jelly surface: a tier is a plan, not a shipped surface, and the
+ * outline says so. Do not convert it to Jelly for uniformity.
+ *
+ * ─── THE RANK IS THE PAGE'S ───────────────────────────────────────────────
+ * The plan name is the page's `h2` - four of them, one per tier, and the page
+ * prints no other level-two heading. A feature is a record row (a marker, a
+ * name, and the clause that qualifies the name), never a heading: the rebuild
+ * turned each into a headed chip, which cost the clause and added 28 `h3`s to a
+ * page the baseline printed with none. The clause is a qualifier, not a
+ * sentence - most rows end in `, planned` because the work has not shipped - and
+ * it prints in the same row so the name and its qualification are read together.
+ *
+ * ─── THE FOOT'S RULE TRAVELS WITH THE FOOT ────────────────────────────────
+ * The action sits at the bottom of every card in a pair (`mt-auto`), because the
+ * four outlines are read two abreast and two plans whose buttons sit at two
+ * heights read as two different weights. The rule above the action is inside
+ * that pushed block, not left behind under the capability run: a rule that opens
+ * a block belongs to the block it opens, and a divider stranded above a growing
+ * gap is a line separating nothing.
+ *
+ * ─── THE FIELDS ARE LABELLED, AND THE LABEL NAMES THE BLOCK ───────────────
+ * `BADGE:`, `FEATURES:` and `CAPABILITIES:` are one register, so `TierField`
+ * prints all three and owns their interval. Each label carries the id its own
+ * block points at (`aria-labelledby`), so the set a reader hears is named by the
+ * word the page prints over it instead of by nothing.
+ *
+ * ─── THE HEAD IS THIS FILE'S, AND THE HOMEPAGE'S IS NOT REUSED ────────────
+ * `Home/ElementRecordHead` prints the same row - a marker on the left, a 32px
+ * seal on the right - and it was read before this file was written. It is not
+ * adopted here: it is the same RANK but not the same skin. Its marker prints in
+ * `--CardForeground` where a tier's prints in `--Mark`, and its classes are the
+ * homepage record's (`.home-record__*`, `Component/Home/_Record.scss`), so
+ * mounting it on a tier would both repaint the marker and pull one family's
+ * skin into another's. A neutral head that both families share is the right end
+ * state, and it needs the homepage's two card families migrated in the same pass
+ * - a slice of its own, not a side effect of this one.
+ *
+ * A feature row is a marker, a name and its clause, and this file is its only
+ * consumer: it stays here. The moment a second real record prints the same three
+ * parts, the row becomes a block of its own - not before, because a shared row
+ * with one caller is a wrapper that hides nothing.
+ *
+ * No `<script>` and no `client:*`: a tier is a record, and a record is printed.
+ */
+import type { PortalTier } from "../../Content/Surface/Portal.js";
+import type { Declaration } from "../Surface/State.js";
+
+import FieldRecordAction from "../Brand/FieldRecordAction.astro";
+import { FieldRecordSeal } from "../Brand/FieldRecordSeal";
+import Containment from "../Mark/Containment.astro";
+import Route from "../Mark/Route.astro";
+import SurfaceBadge from "../Surface/SurfaceBadge.astro";
+import SurfaceStatusLine from "../Surface/SurfaceStatusLine.astro";
+
+import TierField from "./TierField.astro";
+
+interface Props {
+	/** The tier, exactly as the content table resolved it. */
+	tier: PortalTier;
+
+	/**
+	 * The declarations beside the tier's state: `PLAN: PLANNED`, handed down by
+	 * the set so a fifth tier cannot be added without them. `PLANNED` is not one
+	 * of §1.5's eight states, so it prints as a declaration next to the state
+	 * word rather than as a state the vocabulary does not own.
+	 */
+	declarations?: readonly Declaration[];
+
+	/** Extra classes from the caller, appended after the article's own. */
+	class?: string;
+}
+
+const { tier, declarations = [], class: Class } = Astro.props;
+
+/**
+ * The card's anchor, derived from the tier's marker exactly as the page derived
+ * it: `CLOUD_01` -> `tier-cloud`. Inbound links use these, so the formula is a
+ * contract rather than a preference - an id that changed would move a link a
+ * reader already holds.
+ */
+const Anchor = `tier-${tier.index.split("_")[0].toLowerCase()}`;
+
+/** The three field labels' ids, derived from the same anchor. */
+const BadgeID = `${Anchor}-badge`;
+
+const FeaturesID = `${Anchor}-features`;
+
+const CapabilitiesID = `${Anchor}-capabilities`;
+---
+
+<article id={Anchor} class:list={["flex h-full flex-col border border-border p-5", Class]}>
+	<div class="flex items-start justify-between gap-3">
+		<span class="font-mono type-meta uppercase tracking-rule text-[var(--Mark)]">
+			# {tier.index}
+		</span>
+		<FieldRecordSeal element={tier.seal} size="s" />
+	</div>
+
+	{/* The plan name is a containment stamp: `〈CLOUD PLAN〉`, as the baseline
+	    printed it (Appendix B). One renderer, so the pair is even and no
+	    template space gets inside it. The rule above the name opens the card's
+	    subject; the head above it is the record's identity. */}
+	<div class="PortalTierRule mt-3 pt-3">
+		<h2 class="font-mono text-card-foreground font-medium uppercase tracking-row">
+			<Containment label={tier.title} ink={`var(--${tier.ink})`} />
+		</h2>
+		<p class="font-mono text-card-foreground type-meta uppercase tracking-rule mt-1"><Route line={`/PROTOCOL:${tier.protocol}`} keyInk="var(--SemanticSky)" valueInk="var(--CardForeground)" /></p>
+	</div>
+
+	{/* The register, one scale down: `STATUS: PREPARING` from the state table,
+	    `PLAN: PLANNED` as its declaration. */}
+	<div class="PortalTierDivider" aria-hidden="true"></div>
+	<div class="portal-tier__status">
+		<SurfaceStatusLine states={tier.states} declarations={declarations} />
+	</div>
+
+	<div class="PortalTierDivider" aria-hidden="true"></div>
+	<TierField label="BADGE:" id={BadgeID}>
+		<SurfaceBadge label={tier.badge} tone="mute" />
+	</TierField>
+
+	<div class="PortalTierDivider" aria-hidden="true"></div>
+	<TierField label="FEATURES:" id={FeaturesID}>
+		<ul class="portal-tier__features" aria-labelledby={FeaturesID}>
+			{tier.features.map((Feature) => (
+				<li class="portal-tier__feature">
+					<span
+						class="portal-tier__feature-index"
+						aria-hidden="true"
+					>
+						{Feature.marker}
+					</span>
+					<span class="portal-tier__feature-name">
+						{Feature.name}
+					</span>
+					<span class="portal-tier__feature-description">
+						{Feature.description}
+					</span>
+				</li>
+			))}
+		</ul>
+	</TierField>
+
+	<div class="PortalTierDivider" aria-hidden="true"></div>
+	<TierField label="CAPABILITIES:" id={CapabilitiesID}>
+		<ul class="portal-tier__capabilities" aria-labelledby={CapabilitiesID}>
+			{tier.capabilities.map((Capability) => (
+				<li class="portal-tier__capability">
+					{Capability}
+				</li>
+			))}
+		</ul>
+	</TierField>
+
+	<div class="mt-auto">
+		<div class="PortalTierDivider" aria-hidden="true"></div>
+		<div class="pt-3">
+			<FieldRecordAction
+				label={tier.action.label}
+				href={tier.action.href}
+				variant="button"
+			/>
+		</div>
+	</div>
+</article>

@@ -909,11 +909,11 @@ export const Rows: readonly Row[] = [
 			),
 
 			narrow: B(
-				"below `lg` the twelve-column masonry collapses to two columns and the spans are ignored, which is the wall's own responsive arm",
+				"below 58rem of the wall's own measure the masonry collapses to two columns and the spans are ignored, and below 42rem to one - the wall reads its own box, not the window",
 			),
 
 			wide: B(
-				"a wide band gives the masonry its twelve columns and each card takes its `--masonry-col` span",
+				"a wall measuring 58rem or more gives the masonry its twelve columns, and each card takes its `--masonry-col` span",
 			),
 
 			incard: B("the card IS a Jelly surface"),
@@ -935,7 +935,7 @@ export const Rows: readonly Row[] = [
 			xl: X("A card prints no 240px seal."),
 
 			lone: B(
-				"a wall of one prints one card at its own span, and the ragged edge is the same edge",
+				"a wall of one prints one card at a reading measure (44rem); the span is ignored, because one card is not a width out of twelve",
 			),
 
 			noaction: B(
@@ -955,7 +955,7 @@ export const Rows: readonly Row[] = [
 
 		file: "COMPONENT/HOME/ARCHITECTUREBAND.ASTRO",
 
-		note: "`# CLASSIFICATION_01`: all fifteen element records as one ragged wall - twelve columns from `lg`, two below it, one below `md`.",
+		note: "`# CLASSIFICATION_01`: all fifteen element records as one ragged wall - twelve columns from 58rem of the wall's own measure, two below it, one below 42rem.",
 
 		cells: {
 			...Printed(
@@ -965,7 +965,7 @@ export const Rows: readonly Row[] = [
 			),
 
 			empty: B(
-				"an empty set prints the band's head and no wall; the wall has no empty arm of its own because the fifteen are the content module's own array",
+				"an empty set states its absence in the register's grammar - `RECORDS: UNAVAILABLE` and one sentence - instead of printing an empty grid; the words are the caller's, and the band's default is the wall's own sentence",
 			),
 
 			partial: B(
@@ -977,7 +977,7 @@ export const Rows: readonly Row[] = [
 			),
 
 			one: B(
-				"a wall of one prints one card; the masonry's spans make the ragged edge a single edge",
+				"a wall of one prints one card at a reading measure, not as a twelfth of a wall it does not fill",
 			),
 
 			many: B(
@@ -989,11 +989,11 @@ export const Rows: readonly Row[] = [
 			),
 
 			narrow: B(
-				"below `lg` the wall is two columns and the spans are ignored",
+				"below 58rem of its own measure the wall is two columns and the spans are ignored, and below 42rem one column",
 			),
 
 			wide: B(
-				"twelve columns at `lg` and up; the ragged edge is the point of the artifact",
+				"twelve columns from 58rem of the wall's own measure - the measure `lg` gives it; the ragged edge is the point of the artifact",
 			),
 
 			incard: X("A band is never a card."),
@@ -4081,7 +4081,7 @@ export const Rows: readonly Row[] = [
 
 		file: "COMPONENT/DYNAMIC/DYNAMICBLOGCARD.TSX",
 
-		note: "One blog entry as a card: tags, title, three-line summary, author and read time. LAB ONLY - `/Blog` prints `BlogIndex`'s own card, which carries the same five facts and the record grammar this one lacks.",
+		note: "One blog entry as a card: tags, title, three-line summary, author and read time. LAB ONLY - `/Blog` prints `BlogCard`, which carries the same five facts and the record grammar this one lacks.",
 
 		cells: {
 			...Leaf("article card", "the index that repeats it"),
@@ -4567,7 +4567,7 @@ export const Observations: readonly Observation[] = [
 	{
 		component: "DYNAMICBLOGCARD",
 
-		found: "The block prints `${ReadTime} min read` and an entry with no read time therefore prints `0 min read` - a zero where the vocabulary has `UNAVAILABLE`. Its title is also not a link: the card is a `<article>` and the anchor that makes it a card is `BlogIndex`'s, which is why the live index does not use it.",
+		found: "The block prints `${ReadTime} min read` and an entry with no read time therefore prints `0 min read` - a zero where the vocabulary has `UNAVAILABLE`. Its title is also not a link: the card is a `<article>` and the anchor that makes it a card is `BlogCard`'s, which is why the live index does not use it.",
 
 		owner: "`/Blog`'s surface owner. The fix is two lines and it belongs with the block's disposition: if the card is adopted, the read time becomes `RegisterUnavailable` and the title becomes the anchor; if it is retired, neither is worth doing.",
 	},
@@ -5180,12 +5180,12 @@ export const Verdicts: readonly Verdict[] = [
 
 		mounted_by: ["PAGES/SPECIMEN.ASTRO"],
 
-		duplicate: "BLOG/BLOGINDEX'S OWN CARD",
+		duplicate: "BLOG/BLOGCARD",
 
 		note: "One blog entry as a card: tags, title, summary, author, read time.",
 
 		decision:
-			"Retire. `/Blog` prints `BlogIndex`'s card, which carries the same five facts plus the record grammar and the anchor; this one prints `0 min read` for an entry with no read time and its title is not a link.",
+			"Retire. `/Blog` prints `BlogCard`, which carries the same five facts plus the record grammar and the anchor; this one prints `0 min read` for an entry with no read time and its title is not a link.",
 	},
 
 	{
@@ -5288,6 +5288,7 @@ export type Group =
 	| "marks"
 	| "record"
 	| "lab"
+	| "wall"
 	| "adverse";
 
 /** Which block a row mounts. The renderer switches on it and on nothing else. */
@@ -5347,12 +5348,13 @@ export interface Spec {
 export interface Specimen extends Spec {
 	/**
 	 * The stage's width: `narrow` is a real column (16rem), `wide` a wide band
-	 * (60rem), `band` the plate's own measure (44rem), `card` a white box that
+	 * (60rem), `wall` the sheet's full measure for an artifact whose own reading
+	 * needs it, `band` the plate's own measure (44rem), `card` a white box that
 	 * stands in for a Jelly surface. The stage is the sheet's, not the block's -
 	 * a block that is narrow because its container is narrow is the composition
 	 * the row exists to print.
 	 */
-	readonly width?: "narrow" | "band" | "wide" | "card";
+	readonly width?: "narrow" | "band" | "wide" | "wall" | "card";
 
 	/** The arm or ratio the block should print, where the block has one. */
 	readonly variant?: string;
@@ -5597,11 +5599,11 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "ARCHITECTUREBAND",
 
-		when: "All fifteen element records as one ragged wall: twelve columns from `lg`, two below it, the spans making the ragged edge that is the artifact's whole point.",
+		when: "All fifteen element records as one ragged wall: twelve columns from 58rem of the wall's own measure, two below it, the spans making the ragged edge that is the artifact's whole point.",
 
 		kind: "architecture",
 
-		width: "wide",
+		width: "wall",
 	},
 
 	{
@@ -5615,7 +5617,7 @@ export const Specimens: readonly Specimen[] = [
 
 		kind: "architecture",
 
-		width: "wide",
+		width: "wall",
 
 		variant: "three",
 	},
@@ -6395,6 +6397,54 @@ export const Specimens: readonly Specimen[] = [
 
 		variant: "nodestination",
 	},
+
+	{
+		mark: "CMP_69",
+
+		state_name: "A WALL IN ORDER",
+
+		component: "ARCHITECTUREBAND",
+
+		when: "Four records read in the order the caller wrote them: sparse placement, so no card backfills a gap an earlier one left, and two authored row breaks - one record, one record, then a pair. Dense packing would have put the third record in the first row's seven-column hole and left the keyboard walking a path the eye did not.",
+
+		kind: "architecture",
+
+		width: "wall",
+
+		variant: "sequence",
+	},
+
+	{
+		mark: "CMP_70",
+
+		state_name: "A WALL OF ONE",
+
+		component: "ARCHITECTUREBAND",
+
+		when: "One record read at a reading measure - 44rem - rather than as a twelfth of a wall it does not fill. The span is ignored, because one card is not a width out of twelve and a four-column sliver beside an empty wall is not a record.",
+
+		kind: "architecture",
+
+		width: "wall",
+
+		variant: "one",
+	},
+
+	{
+		mark: "CMP_71",
+
+		state_name: "A WALL OF NONE",
+
+		component: "ARCHITECTUREBAND",
+
+		when: "An empty set states its absence in the register's own grammar - the key, the state's word and the sentence saying what would be here - instead of printing an empty grid. The words are the caller's; the band's default is this wall's own sentence.",
+
+		kind: "architecture",
+
+		width: "wall",
+
+		variant: "none",
+	},
 ];
 
 /* ─── THE GROUPS ─────────────────────────────────────────────────────────── */
@@ -6417,7 +6467,9 @@ const GroupOf = (Row: Specimen): Group => {
 
 	if (At < 59) return "lab";
 
-	return "adverse";
+	if (At < 68) return "adverse";
+
+	return "wall";
 };
 
 /** The rows in one group, in reading order. */
@@ -6480,6 +6532,14 @@ export const Groups: readonly { key: Group; label: string; note: string }[] = [
 		label: "/THE LAB",
 
 		note: "The parts only this sheet mounts, printed at 1:1 rather than described: a protocol chip, a Jelly card with no sections, an article card, a table with no rows and a parsed string. Five rows for six parts, because `DynamicLabel` is printed by the input family's own plate above.",
+	},
+
+	{
+		key: "wall",
+
+		label: "/THE WALL'S OTHER ARMS",
+
+		note: "The architecture wall where its fifteen are not the set: four records read in the caller's order with two authored rows, one record at a reading measure, and a set of none stated in the register's grammar. The wall's own fifteen print in `/THE BANDS` at both lengths, so these three rows are the readings an alternate set gets.",
 	},
 
 	{

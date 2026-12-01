@@ -102,23 +102,12 @@
  * empty grid is a layout that has failed quietly.
  */
 import type { CardRecord } from "../../Content/Home/Type.js";
+import type { SetEmpty } from "./Type.js";
 
 import Register from "../Record/Register.astro";
 import { RegisterOf } from "../Record/RegisterLine.js";
 
 import FeatureCard from "./FeatureCard.astro";
-
-/** The arm a set of none prints, in the caller's own domain voice. */
-interface Empty {
-	/** The vocabulary's key - `RECORDS:`. Absent, the value stands alone. */
-	readonly key?: string;
-
-	/** The state's word - `UNAVAILABLE`, `NONE`. */
-	readonly value: string;
-
-	/** The sentence saying what would be here, and why it is not. */
-	readonly note?: string;
-}
 
 interface Props {
 	/**
@@ -140,7 +129,7 @@ interface Props {
 	as?: "div" | "ul" | "ol";
 
 	/** The arm a set of none prints. The words are the page's, not this block's. */
-	empty: Empty;
+	empty: SetEmpty;
 
 	/** The set's name on the extent figure: `# RECORDS / 03`. */
 	label?: string;

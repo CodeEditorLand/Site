@@ -8,7 +8,12 @@
 // Four decisions worth knowing before you compose a band:
 //
 // - The band is a section with the page's only level-two heading inside it. The
-//   page owns the only level-one heading; a block never renders one.
+//   page owns the only level-one heading; a block never renders one. The section
+//   is NAMED by that heading: a band handed an `id` gets `${id}Heading` on the
+//   `h2` and points `aria-labelledby` at it (`Band.ts` `HeadingIDOf`, the same
+//   derivation the homepage's bands use), and a band with no id is named by the
+//   heading's own words - a region a reader cannot identify is a `<section>`
+//   that may as well be a `<div>`.
 // - The kicker is printed exactly as the caller wrote it. The `/LABEL` voice is
 //   the caller's to supply - this block never invents the leading slash and
 //   never re-cases the text.
@@ -40,6 +45,8 @@
 // No client-side script and no hydration directive: the block is static.
 import type { Band } from "./Type.js";
 
+import { HeadingIDOf, IntervalOf } from "./Band.js";
+
 interface Props {
 	band: Band;
 
@@ -62,9 +69,33 @@ const tone = band.tone ?? "canvas";
  * boundary rule is the turn's, not a second decision a page could forget. A
  * `bare` band drops both - it is structure inside a Jelly card, and a chapter
  * rule drawn inside a card would be a boundary of nothing.
+ *
+ * The rung itself is `Band.ts`'s resolution - the one the homepage's bands read
+ * too - so a band that declares nothing is a beat here for the same reason it is
+ * one there, and the ladder's two older register names mean the same rung in
+ * both blocks.
  */
-const interval = tone === "bare" ? undefined : (band.interval ?? "beat");
+const interval = tone === "bare" ? undefined : IntervalOf(band.interval);
 const chapter = interval === "turn" ? "record-band--chapter" : undefined;
+
+/**
+ * The id the band's heading carries, and the name of the region around it.
+ *
+ * One section, one `h2`, and the section is named by that heading: the id is
+ * derived from the band's own id (`Band.ts` `HeadingIDOf`), so the two cannot be
+ * written by hand and drift apart - which is what the homepage's bands do and
+ * what this block did not.
+ *
+ * A band with no section id has no heading id either - an id nothing points at
+ * is an anchor pretending to be a destination - so the region is named by the
+ * heading's own words instead. A `<section>` with no accessible name is a
+ * `<section>` that may as well be a `<div>`: it announces nothing, and a reader
+ * moving between regions never learns what they moved between.
+ */
+const HeadingID = band.id === undefined ? undefined : HeadingIDOf(band.id);
+
+/** The region's name when there is no heading element to point at. */
+const Name = HeadingID === undefined ? band.heading : undefined;
 
 /** The band's state: `rest` prints its body, the other two print the absence. */
 const State = band.state ?? "rest";
@@ -93,12 +124,14 @@ const Absence = band.empty ?? "UNAVAILABLE";
 		Absent && "record-band--absent",
 	]}
 	id={band.id}
+	aria-labelledby={HeadingID}
+	aria-label={Name}
 	data-interval={interval}
 	data-state={State}
 >
 	<div class="record-band__inner">
 		<p class="record-band__kicker">{band.kicker}</p>
-		<h2 class="record-band__heading">{band.heading}</h2>
+		<h2 class="record-band__heading" id={HeadingID}>{band.heading}</h2>
 		{band.standfirst ? (
 			<p class="record-band__standfirst">{band.standfirst}</p>
 		) : null}

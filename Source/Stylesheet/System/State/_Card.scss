@@ -49,7 +49,7 @@
 // and a span that took this layer's hover would advertise a link that is not
 // there. `a:is(...)` is one character of specificity more than the prose default
 // and exactly the amount needed to state "a block link paints no line".
-$Card: "a:is(.doc-card__link, .doc-tile, .blog-index__link, .contact-hub__card, .hero-band__stack-tile, .home-platform__anchor, .record-stage__plate-label, .record-band__index-item, .surface-partner)";
+$Card: "a:is(.doc-card__link, .doc-tile, .blog-card__link, .contact-hub__card, .hero-band__stack-tile, .home-platform__anchor, .record-stage__plate-label, .record-band__index-item, .surface-partner)";
 
 // `.doc-services` is deliberately absent although the register is a block: its
 // anchor is the LABEL only (the note is a sibling outside it), so the partial
@@ -94,7 +94,7 @@ $Card: "a:is(.doc-card__link, .doc-tile, .blog-index__link, .contact-hub__card, 
 		h4,
 		.doc-card__title,
 		.doc-tile__label,
-		.blog-index__title,
+		.blog-card__title,
 		.contact-hub__name,
 		.surface-partner__name
 	) {
