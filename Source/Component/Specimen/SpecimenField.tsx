@@ -12,7 +12,7 @@ import {
 
 import { Checkbox } from "../UI/Checkbox";
 
-import { Field, FieldSet } from "../UI/Field";
+import { Field, FieldChoice, FieldSet } from "../UI/Field";
 
 import type { FieldProps } from "../UI/Field";
 
@@ -250,7 +250,7 @@ const Stage = ({ Row }: { Row: Specimen }) => {
 					const OptionId = `${Id}-${Option.replace(/\W/g, "")}`;
 
 					return (
-						<div className="Field__Choice" key={Option}>
+						<FieldChoice key={Option} ID={OptionId} Label={Option}>
 							<Checkbox
 								id={OptionId}
 								checked={Picked.includes(Option)}
@@ -264,15 +264,7 @@ const Stage = ({ Row }: { Row: Specimen }) => {
 									)
 								}
 							/>
-							<span className="Field__ChoiceBody">
-								<label
-									className="Field__ChoiceLabel"
-									htmlFor={OptionId}
-								>
-									{Option}
-								</label>
-							</span>
-						</div>
+						</FieldChoice>
 					);
 				})}
 			</FieldSet>
@@ -285,18 +277,13 @@ const Stage = ({ Row }: { Row: Specimen }) => {
 				Legend={Row.label}
 				{...(Row.hint === undefined ? {} : { Hint: Row.hint })}
 			>
-				<div className="Field__Choice">
+				<FieldChoice ID={Id} Label={Row.label}>
 					<Checkbox
 						id={Id}
 						checked={On}
 						onCheckedChange={(Next) => SetOn(Next === true)}
 					/>
-					<span className="Field__ChoiceBody">
-						<label className="Field__ChoiceLabel" htmlFor={Id}>
-							{Row.label}
-						</label>
-					</span>
-				</div>
+				</FieldChoice>
 			</FieldSet>
 		);
 	}
@@ -319,17 +306,13 @@ const Stage = ({ Row }: { Row: Specimen }) => {
 						const OptionId = `${Id}-${Option.replace(/\W/g, "")}`;
 
 						return (
-							<div className="Field__Choice" key={Option}>
+							<FieldChoice
+								key={Option}
+								ID={OptionId}
+								Label={Option}
+							>
 								<RadioGroupItem value={Option} id={OptionId} />
-								<span className="Field__ChoiceBody">
-									<label
-										className="Field__ChoiceLabel"
-										htmlFor={OptionId}
-									>
-										{Option}
-									</label>
-								</span>
-							</div>
+							</FieldChoice>
 						);
 					})}
 				</RadioGroup>
@@ -343,17 +326,9 @@ const Stage = ({ Row }: { Row: Specimen }) => {
 				Legend={Row.label}
 				{...(Row.hint === undefined ? {} : { Hint: Row.hint })}
 			>
-				<div className="Field__Choice">
+				<FieldChoice ID={Id} Label={Row.label} Note={On ? "ON" : "OFF"}>
 					<Switch id={Id} checked={On} onCheckedChange={SetOn} />
-					<span className="Field__ChoiceBody">
-						<label className="Field__ChoiceLabel" htmlFor={Id}>
-							{Row.label}
-						</label>
-						<span className="Field__ChoiceNote">
-							{On ? "ON" : "OFF"}
-						</span>
-					</span>
-				</div>
+				</FieldChoice>
 			</FieldSet>
 		);
 	}

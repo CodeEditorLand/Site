@@ -1,0 +1,86 @@
+---
+/**
+ * ReadingRail - the reading page's rail: the document's own index, in the two
+ * forms the reading language gives a rail.
+ *
+ * A reading page hands three tracks to its shell (`Shell/Language.ts`): a rail,
+ * a measure and a margin. The rail is the document's own contents - the reader
+ * consults it while reading, not once before starting - and it has two forms
+ * because the desk does:
+ *
+ *   column      above the two-column desk: the sticky register beside the
+ *               document, carrying the count and the reader's position, bounded
+ *               to the viewport so a twenty-six-clause document never pushes
+ *               the page it is read on.
+ *   disclosure  below it: the site's one disclosure (`UI/Fold`), above the
+ *               document, so the text is the first thing on the screen and the
+ *               whole list is one tap away.
+ *
+ * Both forms are `Trust/TrustContents`, which already owns them - the count,
+ * the position cell, the `§NN` list and the empty arm. What this block adds is
+ * the pairing: a page hands in one index and gets one rail, and which form is
+ * painted is decided in ONE place (`Reading/_Rail.scss`, querying the shell's
+ * own container), never by a breakpoint inside the fold and never by the page.
+ *
+ * Both registers carry `data-trust-contents`, so `Trust/TrustContents.ts` finds
+ * one behaviour. Exactly one is painted at any width, which is why they can
+ * print the same list twice: `display: none` removes the other from layout, from
+ * the tab order and from the accessibility tree.
+ *
+ * ─── WHY THIS IS A BLOCK AND NOT TWO CALLS PER PAGE ──────────────────────
+ * Four routes file as reading and each of them opens on its own contents. Two
+ * `TrustContents` calls per page would be eight places that have to agree about
+ * the variant pair and the wrapper; this is one call, and the pair is stated
+ * once.
+ *
+ * No script and no hydration: the marking is `Trust/TrustContents.ts`, wired by
+ * the reading pages themselves.
+ */
+import TrustContents from "../Trust/TrustContents.astro";
+
+import type { ReadingIndexItem } from "./Type.js";
+
+interface Props {
+	/** The document's own parts, in document order. */
+	items: readonly ReadingIndexItem[];
+
+	/**
+	 * The register's visible label and its accessible name - `Parts` for a
+	 * document whose divisions are parts, `Clauses` for one whose divisions are
+	 * numbered clauses.
+	 */
+	label: string;
+
+	/**
+	 * What the register says when the document files no part: what would be
+	 * here, why it is not. Absent, an empty index prints a count over an empty
+	 * list, which reads as a register that failed to render.
+	 */
+	empty?: string;
+
+	/** Extra classes from the page. */
+	class?: string;
+}
+
+const { items, label, empty, class: Class } = Astro.props;
+
+const Root = ["reading-rail", Class].filter(Boolean).join(" ");
+---
+
+<div class={Root}>
+	<TrustContents
+		class="reading-rail__column"
+		items={items}
+		label={label}
+		empty={empty}
+		variant="rail"
+	/>
+
+	<TrustContents
+		class="reading-rail__narrow"
+		items={items}
+		label={label}
+		empty={empty}
+		variant="disclosure"
+	/>
+</div>

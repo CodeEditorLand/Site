@@ -18,7 +18,7 @@
 // a Radix trigger or a six-slot code, which is what makes the family a family
 // rather than ten controls that happen to sit in a column.
 //
-// The neutralisation is scoped to `.Field .Field__Control > :is(input, …)`
+// The neutralisation is scoped to `.Field .Field__Control > :is(input, ...)`
 // (0,2,0) rather than a bare `[data-slot="input"]` (0,1,0), for two reasons: it
 // must not touch the account and verify surfaces that mount the same primitives
 // outside a field, and it must outrank `State/_Field.scss`'s state rules - which
@@ -923,6 +923,25 @@ $FieldControl: ':is(input, textarea, select, [data-slot="input"], [data-slot="te
 	cursor: pointer;
 }
 
+// A NATIVE mark is the same row as a kit mark. The contact form keeps native
+// controls - the browser's own autofill, its mobile pickers and its password
+// manager are the reason the request route is not a Radix form - so a native
+// checkbox or radio takes the same place, the same pointer and the field's own
+// accent here. Without this rule the row would have two grammars: a kit mark
+// that sits on the first line, and a native one that sits wherever the browser
+// left it.
+.Field__Choice > input[type="checkbox"],
+.Field__Choice > input[type="radio"] {
+	flex: 0 0 auto;
+
+	margin: 0;
+	margin-block-start: 0.15em;
+
+	accent-color: var(--Primary);
+
+	cursor: pointer;
+}
+
 .Field__ChoiceBody {
 	display: flex;
 	flex-direction: column;
@@ -933,6 +952,12 @@ $FieldControl: ':is(input, textarea, select, [data-slot="input"], [data-slot="te
 
 // A consent is a sentence, so it keeps body weight and sentence case; only a
 // field's own name sits at the meta register.
+//
+// The ink is read from the family's own property, with the token as its
+// fallback: a choice stands inside a `Field`/`FieldSet` on most surfaces and
+// borrows the block's ink there, but a lane may print one choice on its own
+// (the contact form's consent line), and a row that resolved to nothing would
+// inherit whatever the lane had last set.
 .Field__ChoiceLabel {
 	display: block;
 
@@ -940,7 +965,7 @@ $FieldControl: ':is(input, textarea, select, [data-slot="input"], [data-slot="te
 	font-size: var(--type-body);
 	line-height: var(--type-body-line);
 
-	color: var(--field-ink);
+	color: var(--field-ink, var(--Foreground));
 
 	overflow-wrap: anywhere;
 	text-wrap: pretty;
@@ -955,7 +980,21 @@ $FieldControl: ':is(input, textarea, select, [data-slot="input"], [data-slot="te
 	font-size: var(--type-caption);
 	line-height: var(--type-caption-line);
 
-	color: var(--field-quiet);
+	color: var(--field-quiet, var(--MuteForeground));
+}
+
+// A choice the set cannot be edited in: the sentence keeps its place and goes
+// quiet, the pointer stops offering a press. The control's own `disabled` is
+// the caller's - this is the row stating what the control already says.
+.Field__Choice[data-state="disabled"] {
+	cursor: not-allowed;
+}
+
+.Field__Choice[data-state="disabled"] .Field__ChoiceLabel,
+.Field__Choice[data-state="disabled"] .Field__ChoiceNote {
+	color: var(--field-quiet, var(--MuteForeground));
+
+	cursor: not-allowed;
 }
 
 // The group's own head carries the selection count, because a set of twelve

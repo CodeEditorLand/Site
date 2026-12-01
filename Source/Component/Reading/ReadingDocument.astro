@@ -34,6 +34,15 @@
  * The legal documents use `rail`: a 26-clause contents list is consulted while
  * reading, not scrolled past once, and the rail sits outside the measure so
  * navigation never narrows the prose.
+ *
+ * ─── THE PAGE'S RAIL IS NOT THIS ONE ─────────────────────────────────────
+ * A page filed as reading hands its rail to `PageShell`'s rail slot
+ * (`Reading/ReadingRail.astro`), because the rail is a page track and the shell
+ * owns the page's tracks - the shell decides when the desk can hold a column and
+ * when the register becomes a disclosure. `layout="rail"` is the OTHER job: a
+ * document read inside a wider track - a specimen sheet, a record - that
+ * carries its own index beside it with no page shell to hand it to. The four
+ * trust routes print the first; the lab prints the second.
  */
 import RecordLedger from "../Record/RecordLedger.astro";
 import TrustContents from "../Trust/TrustContents.astro";
@@ -64,8 +73,13 @@ interface Props {
 	/** The document's own headings, in document order. */
 	index?: readonly ReadingIndexItem[];
 
-	/** The index's visible label, and its accessible name. */
-	indexLabel: string;
+	/**
+	 * The index's visible label, and its accessible name - `Parts` for a
+	 * document whose divisions are parts, `Clauses` for one whose are numbered
+	 * clauses. Absent, the register is named `Contents`: a caller that files an
+	 * index has named a register, and a register with no name announces nothing.
+	 */
+	indexLabel?: string;
 
 	/**
 	 * Where the index sits. `stack` (the default) prints it between the facts
@@ -138,6 +152,9 @@ const {
 
 /** The keys a loading document shows when the page passed none. */
 const LoadingKeys = keys ?? ["CLAUSE", "HEADING", "EFFECTIVE"];
+
+/** The register's name: the caller's word, or the one the site gives a register. */
+const IndexLabel = indexLabel ?? "Contents";
 ---
 
 <article
@@ -170,21 +187,21 @@ const LoadingKeys = keys ?? ["CLAUSE", "HEADING", "EFFECTIVE"];
 			<TrustContents
 				class="reading-document__contents"
 				items={index}
-				label={indexLabel}
+				label={IndexLabel}
 				variant="rail"
 			/>
 			<TrustContents
 				class="reading-document__contents-narrow"
 				items={index}
-				label={indexLabel}
+				label={IndexLabel}
 				variant="disclosure"
 			/>
 		</>
 	)}
 
 	{index && index.length > 0 && layout === "stack" && (
-		<nav class="reading-document__index" aria-label={indexLabel}>
-			<p class="reading-document__index-label">{indexLabel}</p>
+		<nav class="reading-document__index" aria-label={IndexLabel}>
+			<p class="reading-document__index-label">{IndexLabel}</p>
 			{/*
 			 * The rows are `Trust/TrustContentsList`'s, the same list the clause
 			 * rail and its narrow disclosure print. The stacked register used to

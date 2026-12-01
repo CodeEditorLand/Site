@@ -140,6 +140,26 @@ interface Props {
 	/** The rail's accessible name. A rail without one is a list, not a landmark. */
 	railLabel?: string;
 
+	/**
+	 * What the rail holds, as the reading language's own vocabulary - never a
+	 * width.
+	 *
+	 * The reading arm's leading track is one track with two sizes, because the
+	 * two things the site hangs in it do not need the same room
+	 * (`_Mixin.scss`, THE READING LANGUAGE'S TRACKS):
+	 *
+	 *   run    a run of words - the lexicon's registers, the motion register's
+	 *          sections. 13rem, the width the layout layer declares for the
+	 *          language, and the default: a page that names nothing gets it.
+	 *   index  a numbered clause index - `§NN` plus a clause title. 20rem,
+	 *          because at 13rem the longer clause titles break into three lines.
+	 *
+	 * It is published as `data-rail` and turned into `--ShellRail` beside the
+	 * arithmetic that reads it, so no page states a measure of its own. The
+	 * other three languages have their own rail widths and do not read this.
+	 */
+	rail?: "run" | "index";
+
 	/** The margin's accessible name, when the margin is a landmark of its own. */
 	marginLabel?: string;
 
@@ -152,7 +172,8 @@ const {
 	language,
 	label,
 	measure = "prose",
-	railLabel,
+	trailLabel,
+	rail,
 	marginLabel,
 	class: ClassName,
 } = Astro.props;
@@ -218,6 +239,7 @@ const HasSeveralTracks = Tracks.includes("\u2001");
 	class:list={["PageShell", ClassName]}
 	data-layout={Spec.key}
 	data-measure={measure}
+	data-rail={rail}
 >
 	<div class="PageShell__declaration">
 		<p class="PageShell__record">

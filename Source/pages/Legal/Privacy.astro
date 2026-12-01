@@ -3,6 +3,8 @@ import { Header } from "../../Component/Layout/Header";
 import Base from "../../Layout/Base.astro";
 import { GetI18n } from "../../Library/I18n/Server";
 import ReadingDocument from "../../Component/Reading/ReadingDocument.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ReadingRail from "../Component/Reading/ReadingRail.astro";
 import BandFoot from "../../Component/Detail/BandFoot.astro";
 import TrustClause from "../../Component/Trust/TrustClause.astro";
 import { ComposeFacts } from "../../Component/Trust/Facts.js";
@@ -39,14 +41,18 @@ const LastUpdated = "May 29, 2026";
 			]}
 		/>
 
+		<PageShell
+			class="PageShell--flush"
+			rail="index"
+			railLabel="The policy's clauses"
+		>
+			<ReadingRail slot="rail" items={Index} label="Clauses" />
+
 		<ReadingDocument
 			kicker="/LEGAL"
 			heading="Privacy Policy"
 			standfirst="How we collect, use, and protect your personal data in connection with our website, editor, and related services."
 			rows={ComposeFacts(Ledger)}
-			index={Index}
-			indexLabel="Clauses"
-			layout="rail"
 			ledgerSurface="standard"
 			ledgerColumns={2}
 			bodyClass="LegalCard">
@@ -906,6 +912,7 @@ const LastUpdated = "May 29, 2026";
 				source="SOURCE/PAGES/LEGAL/PRIVACY.ASTRO"
 			/>
 		</ReadingDocument>
+		</PageShell>
 	</div>
 </Base>
 

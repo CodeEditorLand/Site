@@ -15,13 +15,21 @@ import {
 	type RequestConfig,
 } from "../../Library/Contact/Request.js";
 
+import { InstanceID } from "../../Function/Identity/Instance.js";
+
 import Auth0Provider from "../Provider/Auth0Provider.js";
+
+import { Action } from "../Contact/Form/Action";
+
+import { Receipt } from "../Contact/Form/Receipt";
 
 import { ActionRail } from "../UI/ActionRail";
 
+import { useCopyReceipt } from "../UI/Copy/Copy";
+
 import { FormSummary } from "../UI/FormSummary";
 
-import { Field as FieldFrame, FieldSet } from "../UI/Field";
+import { Field as FieldFrame, FieldChoice, FieldSet } from "../UI/Field";
 
 // ── Exported wrapper (Auth0 context) ──────────────────────────────────────
 
@@ -63,22 +71,6 @@ const ProviderLabel = (Sub?: string): string => {
 	return "Auth0";
 };
 
-// ── Required marker ───────────────────────────────────────────────────────
-
-/**
- * The asterisk every required label shares, so it is written once.
- *
- * Module-level rather than declared inside the form: a component defined in
- * another component's body is a new component type on every render, which
- * remounts its DOM. This one has no state, but it should still be a type, not a
- * value.
- */
-const RequiredMark = () => (
-	<span className="contact-form__required" aria-hidden="true">
-		*
-	</span>
-);
-
 // ── The form's surface ────────────────────────────────────────────────────
 
 /**
@@ -117,6 +109,14 @@ const Surface = {
  * mono label scale rather than the display scale - and every Tailwind string
  * inside the form was replaced by a class from `Contact/_Form.scss`, so the
  * form's anatomy is in one partial instead of in the markup.
+ *
+ * ─── THE FORM'S PARTS ARE THE SITE'S NOW ─────────────────────────────────
+ * A field is `UI/Field` (`FieldSet` for a set), a choice inside a set is
+ * `UI/FieldChoice`, a way to send is `Contact/Form/Action`, the clipboard's
+ * receipt is `Contact/Form/Receipt` over `useCopyReceipt`, and the three ways
+ * to send are arranged by `UI/ActionRail`. This file owns the request: its
+ * schema, its values, its validation, its payload and the pair reference. It
+ * owns no box, no row and no receipt of its own.
  */
 const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 	const { user: User } = useAuth0();
@@ -149,9 +149,41 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 	const [Values, SetValues] =
 		useState<Record<string, string | string[]>>(InitialValues);
 
-	const [CopyState, SetCopyState] = useState<"idle" | "copied">("idle");
-
 	const [Errors, SetErrors] = useState<Record<string, string>>({});
+
+	/** The subject and the reference every way to send quotes. */
+	const Subject = `[${Config.Code}-${PairId}] ${Config.Title} Request`;
+
+	const Reference = `${Config.Code}-${PairId}`;
+
+	/**
+	 * The clipboard's contract, from the site's one receipt hook.
+	 *
+	 * The hook classifies the write - `copied` only after it resolved, `denied`
+	 * when the browser refuses the permission, `error` when the write failed for
+	 * a reason that may clear - and it invalidates a settlement whose payload has
+	 * moved on. The form does not restate any of that, and it no longer swallows
+	 * the failure: the arm that used to be an empty `catch` is the two failure
+	 * receipts under the actions.
+	 *
+	 * `Hold: null` is this lane's one difference: a receipt that names the
+	 * reference the reader was told to quote stands until the form changes,
+	 * which `Reset` does on the first edit. A copy control in a table returns to
+	 * rest on the shared interval; a filed reference does not.
+	 */
+	const {
+		State: CopyState,
+		Copy: WriteCopy,
+		Reset: ResetCopy,
+	} = useCopyReceipt(
+		() => ({
+			Text: `To: ${Config.To}\nSubject: ${Subject}\n\n${BuildEmailBody(Config, Values, Year, PairId)}`,
+
+			Meta: Reference,
+		}),
+
+		{ Hold: null },
+	);
 
 	const HandleChange = (Id: string, Value: string | string[]) => {
 		SetValues((Prev) => ({ ...Prev, [Id]: Value }));
@@ -162,10 +194,10 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 		 * Editing a field invalidates the copy: the text in the clipboard no
 		 * longer matches the form, so the receipt that says it does has to go.
 		 * This is the only thing that clears it - the receipt stays on the page
-		 * until it stops being true, rather than leaving after three seconds
-		 * the way a toast does.
+		 * until it stops being true, rather than leaving after a few seconds the
+		 * way a toast does.
 		 */
-		SetCopyState("idle");
+		ResetCopy();
 	};
 
 	const HandleCheckboxGroup = (Id: string, Option: string) => {
@@ -252,16 +284,18 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 	 * `READY` - every required field carries a value: the link follows its
 	 * `mailto:` and the reader's mail client opens with the request in it.
 	 *
-	 * `PREPARING` - something is missing: the action is `aria-disabled`, and
+	 * `PREPARING` - something is missing: the action is unavailable, and
 	 * activating it does not open a half-written message. It files the errors,
 	 * renders the receipt, and moves the cursor to the first field that needs a
 	 * value. An action that refuses has to say why in the same gesture, which is
 	 * the whole reason the refusal is a state rather than a `disabled` attribute
-	 * on an anchor that no longer responds at all.
+	 * on a control that no longer responds at all.
+	 *
+	 * `Action` renders that state as the command arm - a destination that cannot
+	 * be followed yet loses its `href`, so nothing on the page offers the reader
+	 * a `mailto:` that would open an empty message.
 	 */
-	const HandlePrimary = (
-		Event: React.MouseEvent<HTMLAnchorElement>,
-	): void => {
+	const HandlePrimary = (Event: React.MouseEvent<HTMLElement>): void => {
 		const Next = ComputeErrors();
 
 		if (Object.keys(Next).length === 0) {
@@ -279,7 +313,17 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 		if (First) Focus(First.id);
 	};
 
-	const HandleCopy = async () => {
+	/**
+	 * Copy the request, and nothing else.
+	 *
+	 * The validation runs first and is the form's own: a request that cannot be
+	 * filed is refused here, with the cursor in the field that needs a value,
+	 * rather than written to a clipboard as a half-empty message. What the
+	 * clipboard then does - succeed, be refused by the browser, or fail for a
+	 * reason that may clear - is `useCopyReceipt`'s to classify and the
+	 * `Receipt`'s to print.
+	 */
+	const HandleCopy = (): void => {
 		const Next = ComputeErrors();
 
 		if (!ApplyErrors(Next)) {
@@ -290,19 +334,7 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 			return;
 		}
 
-		const Body = BuildEmailBody(Config, Values, Year, PairId);
-
-		const Subject = `[${Config.Code}-${PairId}] ${Config.Title} Request`;
-
-		const Full = `To: ${Config.To}\nSubject: ${Subject}\n\n${Body}`;
-
-		try {
-			await navigator.clipboard.writeText(Full);
-
-			SetCopyState("copied");
-		} catch {
-			// Clipboard not available
-		}
+		WriteCopy();
 	};
 
 	// Never call Validate() during render - it calls SetErrors which triggers
@@ -359,8 +391,6 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 	/** The primary action is armed only when the request is fileable. */
 	const Armed = FormState === "READY";
 
-	/** The required marker every label shares, so it is written once. */
-
 	return (
 		<div className="contact-form">
 			<div className="contact-form__inner">
@@ -377,7 +407,7 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 							className="contact-form__pair"
 							title="Pair reference - income code + instance ID. Quote this in all replies."
 						>
-							{Config.Code}-{PairId}
+							{Reference}
 						</span>
 						<span
 							className="contact-form__state"
@@ -449,16 +479,39 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 								.join(" ");
 
 							if (Field.type === "checkbox") {
+								/*
+								 * ONE CONSENT, AS ONE ROW.
+								 *
+								 * A consent is not a field with a frame: it is
+								 * a mark and the sentence the reader agrees to,
+								 * so the row is `UI/FieldChoice`'s and the
+								 * required marker is the family's. The input
+								 * stays this form's - native, so the browser
+								 * keeps its own checkbox behaviour - and it
+								 * keeps its `aria-invalid` and its described-by
+								 * list, which is what makes the refusal a
+								 * sentence the control points at rather than a
+								 * colour beside it.
+								 */
 								return (
 									<div
 										key={Field.id}
 										className="contact-form__field"
 									>
-										<label className="contact-form__check">
+										<FieldChoice
+											ID={Field.id}
+											Label={Field.label}
+											Required={Field.required}
+											Note={Field.hint}
+											NoteID={
+												Field.hint
+													? `${Field.id}-hint`
+													: undefined
+											}
+										>
 											<input
 												id={Field.id}
 												type="checkbox"
-												className="contact-form__checkbox"
 												checked={Value === "true"}
 												aria-invalid={
 													Error ? true : undefined
@@ -469,20 +522,14 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 												onChange={(E) =>
 													HandleChange(
 														Field.id,
-
 														E.target.checked
 															? "true"
 															: "false",
 													)
 												}
 											/>
-											<span className="contact-form__check-label">
-												{Field.label}
-												{Field.required && (
-													<RequiredMark />
-												)}
-											</span>
-										</label>
+										</FieldChoice>
+
 										{Error && (
 											<p
 												className="contact-form__error"
@@ -518,11 +565,15 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 								 * `<fieldset>` and its `<legend>` mean to a
 								 * screen reader.
 								 *
-								 * The OPTIONS stay this form's: the checkboxes,
-								 * the `contact-form__*` classes and
-								 * `HandleCheckboxGroup` are untouched, so the
-								 * request schema, the values, the handlers and
-								 * the mailto/receipt path do not move.
+								 * The OPTIONS are this form's values: the
+								 * `HandleCheckboxGroup` controller, the checked
+								 * state and the request schema do not move. Only
+								 * the row is the family's now - the mark, the
+								 * sentence and the required marker - and each
+								 * option's id is the field's own id plus the
+								 * option's authored word (`Function/Identity/
+								 * Instance.ts`), so two options of one field can
+								 * never publish the same address.
 								 */
 								return (
 									<FieldSet
@@ -538,30 +589,34 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 										ClassName="contact-form__field"
 									>
 										<div className="contact-form__options">
-											{Options.map((Opt) => (
-												<label
-													key={Opt}
+											{Options.map((Opt) => {
+												const OptionID = InstanceID(
+													Field.id,
+													Opt,
+												);
 
-													className="contact-form__option"
-												>
-													<input
-														type="checkbox"
-														className="contact-form__checkbox"
-														checked={Selected.includes(
-															Opt,
-														)}
-
-														onChange={() =>
-															HandleCheckboxGroup(
-																Field.id,
-
+												return (
+													<FieldChoice
+														key={Opt}
+														ID={OptionID}
+														Label={Opt}
+													>
+														<input
+															id={OptionID}
+															type="checkbox"
+															checked={Selected.includes(
 																Opt,
-															)
-														}
-													/>
-													{Opt}
-												</label>
-											))}
+															)}
+															onChange={() =>
+																HandleCheckboxGroup(
+																	Field.id,
+																	Opt,
+																)
+															}
+														/>
+													</FieldChoice>
+												);
+											})}
 										</div>
 									</FieldSet>
 								);
@@ -573,15 +628,25 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 								 * single value, so it is `Field`'s shape - the
 								 * name before the control, the hint and the
 								 * refusal together, and the ids printed on the
-								 * control itself. This arm printed all four by
-								 * hand; the text and textarea arms already take
-								 * the frame, and a third spelling is how the
-								 * three drift apart.
+								 * control itself.
+								 *
+								 * It stays a NATIVE `<select>` on purpose.
+								 * `UI/Select` is the site's slip-backed select,
+								 * and its own header warns that Radix wraps it
+								 * in a scroll lock that resets the window to the
+								 * top when it opens - correct for a control
+								 * opened from a fixed bar, wrong for a field
+								 * halfway down a request form. The native
+								 * control also keeps the platform's picker on a
+								 * phone and its autofill on a desktop, which is
+								 * the behaviour this route must not lose. Inside
+								 * a `Field` the box is the field's
+								 * (`_Input.scss`'s `$FieldControl` names a bare
+								 * `select`), so the family's surface is the one
+								 * that paints it.
 								 *
 								 * The schema, the options, the placeholder row
-								 * and `HandleChange` stay exactly as they were:
-								 * the frame is presentation, the controller is
-								 * still this form's.
+								 * and `HandleChange` stay exactly as they were.
 								 */
 								return (
 									<FieldFrame
@@ -594,12 +659,10 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 										ClassName="contact-form__field"
 									>
 										<select
-											className="contact-form__input"
 											value={(Value as string) || ""}
 											onChange={(E) =>
 												HandleChange(
 													Field.id,
-
 													E.target.value,
 												)
 											}
@@ -624,14 +687,13 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 								/*
 								 * THE FIELD FRAME, NOT A FOURTH COPY OF IT.
 								 *
-								 * This arm used to print its own label, hint, refusal and
-								 * described-by list - the same four parts `UI/Field` owns,
-								 * wired by hand and one edit away from disagreeing with the
-								 * field on the sign-in route. `Field` now prints the name
-								 * before the control, the hint and the refusal together,
-								 * and the ids it prints on the control it is given. The
-								 * request schema, the values, the handlers and the
-								 * mailto/receipt path are untouched.
+								 * This arm used to print its own label, hint,
+								 * refusal and described-by list - the same four
+								 * parts `UI/Field` owns, wired by hand and one
+								 * edit away from disagreeing with the field on
+								 * the sign-in route. The request schema, the
+								 * values, the handlers and the mailto/receipt
+								 * path are untouched.
 								 */
 								return (
 									<FieldFrame
@@ -645,13 +707,11 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 									>
 										<textarea
 											rows={4}
-											className="contact-form__input"
 											placeholder={Field.placeholder}
 											value={(Value as string) || ""}
 											onChange={(E) =>
 												HandleChange(
 													Field.id,
-
 													E.target.value,
 												)
 											}
@@ -673,13 +733,11 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 								>
 									<input
 										type={Field.type}
-										className="contact-form__input"
 										placeholder={Field.placeholder}
 										value={(Value as string) || ""}
 										onChange={(E) =>
 											HandleChange(
 												Field.id,
-
 												E.target.value,
 											)
 										}
@@ -698,103 +756,71 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 				>
 					{/* Option A - Email client. The one expressive element: this is
 					    the action the form exists for. */}
-					<a
-						href={MailtoHref}
-						onClick={HandlePrimary}
-						aria-disabled={Armed ? undefined : true}
-						className={[
-							"contact-form__action",
-
-							"emphasis-expressive",
-							...(Config.Destructive
-								? ["contact-form__action--destructive"]
-								: []),
-						].join(" ")}
-					>
-						<Mail aria-hidden="true" />
-						<span className="contact-form__action-text">
-							<span className="contact-form__action-title">
-								Open in email client
-							</span>
-							<span className="contact-form__action-note">
-								Opens your default mail app with the form
-								pre-filled as plain text - ready to review and
-								send.
-							</span>
-						</span>
-					</a>
+					<Action
+						Mark={<Mail aria-hidden="true" />}
+						Title="Open in email client"
+						Note="Opens your default mail app with the form pre-filled as plain text - ready to review and send."
+						Href={MailtoHref}
+						OnAction={HandlePrimary}
+						Unavailable={!Armed}
+						Tier="primary"
+						Destructive={Config.Destructive}
+					/>
 
 					{/* Option B - Copy text */}
-					<button
-						type="button"
-						onClick={HandleCopy}
-						className="contact-form__action contact-form__action--plain"
-					>
-						<Copy aria-hidden="true" />
-						<span className="contact-form__action-text">
-							<span className="contact-form__action-title">
-								{CopyState === "copied"
-									? "Copied to clipboard"
-									: "Copy request text"}
-							</span>
-							<span className="contact-form__action-note">
+					<Action
+						Mark={<Copy aria-hidden="true" />}
+						Title={
+							CopyState === "copied"
+								? "Copied to clipboard"
+								: "Copy request text"
+						}
+						Note={
+							<>
 								Copies a formatted plain-text version with pair
 								reference{" "}
 								<span className="contact-form__mono">
-									{Config.Code}-{PairId}
+									{Reference}
 								</span>{" "}
 								- paste into any email, ticket, or chat.
-							</span>
-						</span>
-					</button>
+							</>
+						}
+						OnAction={HandleCopy}
+						/*
+						 * A refused permission is not a failure that clears: the
+						 * browser will refuse the next press too. The row states
+						 * that, and the receipt says why and what to do instead -
+						 * a control that kept offering a retry that cannot work
+						 * would be the one thing `UI/Copy` refuses to draw.
+						 * `error` is NOT refused here: there the retry is real.
+						 */
+						Unavailable={CopyState === "denied"}
+					/>
 
 					{/* Option C - Conversation (GitHub / external) */}
 					{Config.ConversationHref && (
-						<a
-							href={Config.ConversationHref}
-
-							target="_blank"
-							rel="noopener noreferrer"
-							className="contact-form__action contact-form__action--plain"
-						>
-							<MessageSquare aria-hidden="true" />
-							<span className="contact-form__action-text">
-								<span className="contact-form__action-title">
-									Open a conversation
-								</span>
-								<span className="contact-form__action-note">
-									Start a public or private thread - good for
-									questions that benefit from community input.
-								</span>
-							</span>
-						</a>
+						<Action
+							Mark={<MessageSquare aria-hidden="true" />}
+							Title="Open a conversation"
+							Note="Start a public or private thread - good for questions that benefit from community input."
+							Href={Config.ConversationHref}
+							External
+						/>
 					)}
 				</ActionRail>
 
 				{/*
-				 * The receipt: the copy succeeded, and the reference it was
+				 * The receipt: what the clipboard did, and the reference it was
 				 * filed under. A state, not a toast - it stays until the reader
-				 * copies again, and it names the pair reference the note below
+				 * edits the form, and it names the pair reference the note below
 				 * then explains. `role="status"` so it is announced once.
 				 */}
-				{CopyState === "copied" && (
-					<p className="contact-form__receipt" role="status">
-						<span className="contact-form__receipt-word">
-							COPIED
-						</span>
-						<span className="contact-form__receipt-ref">
-							{Config.Code}-{PairId}
-						</span>
-						<span className="contact-form__receipt-note">
-							Paste it into any mail or ticket.
-						</span>
-					</p>
-				)}
+				<Receipt State={CopyState} Reference={Reference} />
 
 				{/* Pair reference explanation */}
 				<div className="contact-form__note">
 					<span className="contact-form__mono contact-form__mono--strong">
-						{Config.Code}-{PairId}
+						{Reference}
 					</span>{" "}
 					is your unique pair reference for this submission -{" "}
 					<span className="contact-form__mono">{Config.Code}</span>{" "}
@@ -802,7 +828,7 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 					<span className="contact-form__mono">{PairId}</span> is the
 					instance ID. Quote{" "}
 					<span className="contact-form__mono contact-form__mono--strong">
-						{Config.Code}-{PairId}
+						{Reference}
 					</span>{" "}
 					in any reply so our team can locate and track your request
 					immediately without searching by email address.

@@ -45,7 +45,23 @@ export interface CopyReceiptResult {
 
 export const useCopyReceipt = (
 	Payload: () => { Text: string; Meta: string } | null,
+
+	Options: { Hold?: number | null } = {},
 ): CopyReceiptResult => {
+	/*
+	 * How long a settled receipt stands.
+	 *
+	 * `CopiedInterval` is the control's own hold: a copy affordance inside a
+	 * table or a bar returns to rest, because the reader is still using it and
+	 * a row that keeps saying `✓ COPIED` is a row that has stopped being an
+	 * affordance. `null` is the other contract, and it is a real one: a receipt
+	 * that names a REFERENCE the reader was told to quote stands until it stops
+	 * being true, which is when the payload changes (`Reset`). The contact form
+	 * is that second case - its receipt is the evidence of what was filed, not
+	 * the state of a control.
+	 */
+	const Hold = Options.Hold === undefined ? CopiedInterval : Options.Hold;
+
 	const [State, SetState] = React.useState<CopyState>("idle");
 
 	const [Meta, SetMeta] = React.useState("");
@@ -131,13 +147,15 @@ export const useCopyReceipt = (
 			() => {
 				if (!Settle("copied", Next.Meta)) return;
 
+				if (Hold === null) return;
+
 				Timer.current = setTimeout(() => {
 					if (Generation.current !== Mine) return;
 
 					SetState("idle");
 
 					SetMeta("");
-				}, CopiedInterval);
+				}, Hold);
 			},
 
 			(Reason: unknown) => {
@@ -152,7 +170,7 @@ export const useCopyReceipt = (
 				);
 			},
 		);
-	}, [Clear, Payload]);
+	}, [Clear, Payload, Hold]);
 
 	return { State, Meta, Copy, Reset };
 };

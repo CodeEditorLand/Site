@@ -13,17 +13,9 @@
 //   .contact-form__handler          who the request is sent to
 //   .contact-form__handler-value    that address, at full ink
 //   .contact-form__fields           the field stack
-//   .contact-form__field            one field: label, control, hint, error
-//   .contact-form__label            a field label, at --type-meta
-//   .contact-form__required         the required marker, in --Destruct
-//   .contact-form__input            a text, email, select or textarea control
-//   .contact-form__hint             the hint under a control
-//   .contact-form__error            the error under a control, in --Destruct
-//   .contact-form__check            a single consent checkbox and its sentence
-//   .contact-form__check-label      that sentence, at body weight
-//   .contact-form__options          a checkbox group
-//   .contact-form__option           one option in that group
-//   .contact-form__checkbox         the checkbox itself
+//   .contact-form__field            one field's own gap inside the stack
+//   .contact-form__error            a consent line's refusal, in --Destruct
+//   .contact-form__options          a set's rows, one after another
 //   .contact-form__actions          the three ways to send (an `ActionRail`)
 //   .contact-form__actions-label    the question above them (the rail's `label`)
 //   .contact-form__action           one way to send (structure only)
@@ -35,30 +27,38 @@
 //   .contact-form__note             the pair reference explanation
 //   .contact-form__mono             a code inside running prose
 //   .contact-form__mono--strong     that code, at medium weight
-//   .contact-form__receipt          the copied receipt, under the actions
-//   .contact-form__receipt-word     `COPIED`
-//   .contact-form__receipt-ref      the pair reference that was copied
+//   .contact-form__receipt          the clipboard's receipt, under the actions
+//   .contact-form__receipt-mark     the state's mark, from `UI/Copy`
+//   .contact-form__receipt-word     `COPIED` / `DENIED` / `INTERRUPTED`
+//   .contact-form__receipt-ref      the reference, or the reason it failed
 //   .contact-form__receipt-note     what to do with it
+//
+// The FIELD is not this file's. A labelled control is `UI/Field` (a set is
+// `FieldSet`, a choice inside one is `FieldChoice`), and the box, the label,
+// the required marker, the hint, the refusal and the choice row are the family's
+// `System/UI/_Input.scss`. This file used to paint a second box on
+// `.contact-form__input` beside the field's own - a white field inside a white
+// field - and the family's rules won on specificity, so the lane's copy was a
+// shadow of a treatment it could not change. It is gone; the lane keeps only
+// what the family cannot know.
 //
 // Four decisions worth knowing:
 //
-// - A control sits on `--Card` with a hairline and square corners. The canvas is
-//   creme, so a white field is the one place the eye can type. The field block
-//   sits on one `jelly-card` - HEAD's card around the fields, restored as a
-//   design-system surface (`DESIGN.md` §1.7, §6.5) - and a field is told apart
-//   from that card by its hairline, never by a second fill.
+// - The field block sits on one `jelly-card` - HEAD's card around the fields,
+//   restored as a design-system surface (`DESIGN.md` §1.7, §6.5) - and a field
+//   is told apart from that card by its hairline, never by a second fill.
 // - Every state is a real state. A field carries `aria-invalid` and points at
 //   its own hint and error; an error draws on the control's edge and is
 //   repeated once in a receipt at the head of the block; the primary action is
-//   armed only at `READY` and is `aria-disabled` before that; a copy success
-//   prints a receipt under the actions. None of these is a coloured `<div>`.
+//   armed only at `READY` and is `aria-disabled` before that; the clipboard's
+//   receipt prints what the write actually did. None of these is a coloured
+//   `<div>`.
 // - The primary action is the published `.emphasis-expressive` tier, and it is
 //   the only expressive element in the form. A destructive request keeps the
 //   tier and swaps its ink to `--Destruct`, so ERASE still reads as the request
 //   that cannot be undone.
-// - Focus is an outline at the hairline width, in `--Primary`, offset 0 - this
-//   lane's local spelling of the site's focus ring. No shadow, no colour that is
-//   not a token.
+// - Focus is the field family's ring inside a field; this lane's own outline
+//   belongs to the actions and the consent, which are not fields.
 
 @use "../../Mixin" as *;
 
@@ -198,43 +198,9 @@
 	min-width: 0;
 }
 
-.contact-form__label {
-	@include mono-meta;
-	color: var(--Foreground);
-}
-
-.contact-form__required {
-	margin-inline-start: var(--space-tight);
-	color: var(--Destruct);
-}
-
-// The one surface the reader types on: white field, hairline, square corners
-// (radius is a token whose value is 0 - this file never restates it).
-.contact-form__input {
-	width: 100%;
-	padding: var(--space-tight) var(--space-reading);
-	background: var(--Card);
-	color: var(--CardForeground);
-	font-family: var(--FontMono);
-	font-size: var(--type-body);
-	line-height: var(--type-body-line);
-	@include hairline;
-}
-
-.contact-form__input:focus-visible {
-	outline: var(--BorderWidth) var(--BorderStyle) var(--Primary);
-	outline-offset: 0;
-}
-
-.contact-form__hint {
-	margin: 0;
-	font-size: var(--type-caption);
-	line-height: var(--type-caption-line);
-	color: var(--MuteForeground);
-}
-
 // An error is a sentence, not a mark: it says what is missing, in the one ink
-// the site reserves for it.
+// the site reserves for it. The consent line prints it under its row; every
+// other field's refusal is `UI/Field`'s foot.
 .contact-form__error {
 	margin: 0;
 	font-size: var(--type-caption);
@@ -242,43 +208,14 @@
 	color: var(--Destruct);
 }
 
-// ─── Checkboxes ───────────────────────────────────────────────────────────
-
-.contact-form__check {
-	display: flex;
-	align-items: flex-start;
-	gap: var(--space-tight);
-	cursor: pointer;
-}
-
-// A consent line is a sentence, so it keeps body weight and sentence case -
-// only the field labels above sit at meta weight.
-.contact-form__check-label {
-	font-size: var(--type-body);
-	line-height: var(--type-body-line);
-	color: var(--Foreground);
-}
-
+// ─── A set's rows ─────────────────────────────────────────────────────────
+//
+// The rows are `Field__Choice`s, and a choice carries its own interval and the
+// hairline that separates it from the next one. The set therefore adds no gap
+// of its own: a gap beside a seam is two separations for one boundary, the same
+// rule `_Input.scss` states for the code's cells.
 .contact-form__options {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-tight);
-}
-
-.contact-form__option {
-	display: flex;
-	align-items: center;
-	gap: var(--space-tight);
-	cursor: pointer;
-	font-size: var(--type-body);
-	line-height: var(--type-body-line);
-	color: var(--Foreground);
-}
-
-.contact-form__checkbox {
-	accent-color: var(--Primary);
-	flex-shrink: 0;
-	margin: 0;
+	display: block;
 }
 
 // ─── The three ways to send ───────────────────────────────────────────────
@@ -398,11 +335,13 @@
 // does not print today) and `.contact-form__state` (the state word above the
 // title, which is the form's own status and not a refusal).
 
-// ─── The copied state: the receipt ────────────────────────────────────────
+// ─── The receipt: what the clipboard did ──────────────────────────────────
 //
-// What was copied and the reference it was filed under. A state that stays on
-// the page, not a toast that leaves before it is read: the note under it then
-// explains what the reference is for.
+// The state, the reference it was filed under, and what to do with it. A state
+// that stays on the page, not a toast that leaves before it is read: the note
+// under it then explains what the reference is for. The word, the mark and the
+// reason come from `UI/Copy`'s vocabulary (`Contact/Form/Receipt.tsx` reads
+// them), so a refusal here reads the same as a refusal in any other control.
 
 .contact-form__receipt {
 	display: flex;
@@ -424,6 +363,27 @@
 	@include track;
 
 	color: var(--Foreground);
+}
+
+// The mark is the state's own, from `UI/Copy`'s vocabulary: `✓` for a write the
+// clipboard took, `◎` for the two that it did not. It is a mark in the row, not
+// a glyph typed into the lane.
+.contact-form__receipt-mark {
+	color: var(--Foreground);
+}
+
+// A receipt that did not copy states it in the refusal's ink, so the mark, the
+// word and the reason read as one fact rather than as a quiet note.
+.contact-form__receipt[data-state="denied"],
+.contact-form__receipt[data-state="error"] {
+	border-color: color-mix(in srgb, var(--Destruct) 40%, transparent);
+}
+
+.contact-form__receipt[data-state="denied"] .contact-form__receipt-mark,
+.contact-form__receipt[data-state="error"] .contact-form__receipt-mark,
+.contact-form__receipt[data-state="denied"] .contact-form__receipt-word,
+.contact-form__receipt[data-state="error"] .contact-form__receipt-word {
+	color: var(--Destruct);
 }
 
 .contact-form__receipt-ref {
@@ -471,16 +431,9 @@
 
 // ─── Control states ───────────────────────────────────────────────────────
 //
-// A control that carries an error draws the error's ink on its own edge, so the
-// eye finds the field before it reads the sentence. A disabled control keeps
-// its place and its label and loses its fill.
-
-.contact-form__input[aria-invalid="true"] {
-	border-color: var(--Destruct);
-}
-
-.contact-form__input:disabled {
-	background: var(--Mute);
-	color: var(--MuteForeground);
-	cursor: not-allowed;
-}
+// A control's own edge, fill and disabled wash are the field family's
+// (`System/UI/_Input.scss`): a `Field` states `invalid` on the box and draws the
+// 2px rule on the leading edge, and a native control inside it keeps its value
+// readable when it is disabled. The lane used to restate both on its own input
+// class, and the family's rules won on specificity - a shadow of a treatment the
+// lane could not change. There is one owner, and it is the family.

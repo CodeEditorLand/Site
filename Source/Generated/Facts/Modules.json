@@ -470,6 +470,28 @@
 			"Reached": true
 		},
 		{
+			"Path": "Component/Contact/Form/Action.tsx",
+			"Kind": "component",
+			"Carries": "Exports ActionProps, Action.",
+			"Lines": 140,
+			"Readers": 1,
+			"ReadBy": [
+				"Component/Dynamic/DynamicContactForm.tsx"
+			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Contact/Form/Receipt.tsx",
+			"Kind": "component",
+			"Carries": "Exports ReceiptProps, Receipt.",
+			"Lines": 88,
+			"Readers": 1,
+			"ReadBy": [
+				"Component/Dynamic/DynamicContactForm.tsx"
+			],
+			"Reached": true
+		},
+		{
 			"Path": "Component/Contact/Register.ts",
 			"Kind": "component",
 			"Carries": "Register - the hub's index as records, with the two facts a reader chooses by.",
@@ -1087,7 +1109,7 @@
 			"Path": "Component/Dynamic/DynamicContactForm.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 814,
+			"Lines": 840,
 			"Readers": 1,
 			"ReadBy": [
 				"Component/Contact/ContactWorkspace.astro"
@@ -2824,11 +2846,12 @@
 			"Path": "Component/Shell/Split.astro",
 			"Kind": "component",
 			"Carries": "Split - the site's one seam-and-two-tracks composition.",
-			"Lines": 102,
-			"Readers": 2,
+			"Lines": 104,
+			"Readers": 3,
 			"ReadBy": [
 				"Component/Contact/ContactWorkspace.astro",
-				"Component/Shell/ShellPanes.astro"
+				"Component/Shell/ShellPanes.astro",
+				"pages/Download.astro"
 			],
 			"Reached": true
 		},
@@ -2948,7 +2971,7 @@
 			"Path": "Component/Specimen/SpecimenField.tsx",
 			"Kind": "component",
 			"Carries": "Exports SpecimenField.",
-			"Lines": 495,
+			"Lines": 470,
 			"Readers": 1,
 			"ReadBy": [
 				"pages/Specimen.astro"
@@ -4973,14 +4996,14 @@
 			"Kind": "function",
 			"Carries": "InstanceID - the address of one instance of a repeated block.",
 			"Lines": 32,
-			"Readers": 7,
+			"Readers": 8,
 			"ReadBy": [
+				"Component/Dynamic/DynamicContactForm.tsx",
 				"Component/More/StatusBoard.astro",
 				"Component/Record/RecordPlate.astro",
 				"Component/Record/RecordPlateSet.astro",
 				"Component/Record/RecordStamp.astro",
-				"Component/Record/RecordTranscript.astro",
-				"Component/Specimen/SpecimenGallery.astro"
+				"Component/Record/RecordTranscript.astro"
 			],
 			"Reached": true
 		},
@@ -5426,7 +5449,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6601,
+			"Lines": 6624,
 			"Readers": 1,
 			"ReadBy": [
 				"Library/Index/Register.ts"
@@ -6105,7 +6128,7 @@
 			"Path": "pages/Contents.astro",
 			"Kind": "route",
 			"Carries": "Contents - the index.",
-			"Lines": 593,
+			"Lines": 597,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6159,7 +6182,7 @@
 			"Path": "pages/Download.astro",
 			"Kind": "route",
 			"Carries": "Download - the installation contract: can I install this today, and if not, what can I do instead? The page is one artifact, opened by the keeper masthead: 1.",
-			"Lines": 249,
+			"Lines": 248,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6587,14 +6610,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2489,
+		"Files": 2491,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
 		"Elements": 15,
 		"Blocks": 21,
-		"Modules": 523,
-		"Read": 455,
+		"Modules": 525,
+		"Read": 457,
 		"Declared": 20
 	}
 }

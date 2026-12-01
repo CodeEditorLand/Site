@@ -605,4 +605,108 @@ export const FieldSet = ({
 
 FieldSet.displayName = "FieldSet";
 
+export interface FieldChoiceProps {
+	/**
+	 * The control's id, as the label points at it.
+	 *
+	 * `ID` is the house spelling (an acronym is cased in full). `Field`'s `Id`
+	 * predates the rule and is left for the pass that renames the whole family -
+	 * renaming one prop of four would make one component read two ways.
+	 */
+	ID: string;
+
+	/**
+	 * The row's sentence, printed exactly as authored. A consent is a sentence,
+	 * not a field label: it keeps its full wording, its own case and no colon.
+	 */
+	Label: string;
+
+	/** A second line under the sentence: a consequence, a state, a format. */
+	Note?: string | undefined;
+
+	/**
+	 * The id the note answers to. A control that names its description in
+	 * `aria-describedby` points at this; a note that is not a description (a
+	 * switch's `ON`, a consequence) passes none, so no id is invented for it.
+	 */
+	NoteID?: string | undefined;
+
+	/** The choice must be made: the row prints the family's required marker. */
+	Required?: boolean | undefined;
+
+	/**
+	 * The choice cannot be changed. The row states it in the family's quiet ink;
+	 * the control itself is the caller's, and the caller disables it there.
+	 */
+	Disabled?: boolean | undefined;
+
+	/** Classes from the caller, appended to the row. */
+	ClassName?: string | undefined;
+
+	/** Exactly one control: a checkbox, a radio, a switch, a native input. */
+	children: React.ReactNode;
+}
+
+/**
+ * FieldChoice - the row a set is made of: `[mark] [sentence (+note)]`.
+ *
+ * ─── WHY IT IS NOT A `<label>` ────────────────────────────────────────────
+ * The row prints the control, then the sentence as a `<label for>` beside it.
+ * It is not a label wrapped around the control: a label that contains a button
+ * re-dispatches the click to it, so a consent clicked once is toggled twice -
+ * the rule `_Input.scss` states for the kit's marks, and the reason a native
+ * input is drawn the same way here. A `for` is the association the platform has
+ * always had; it focuses the control, toggles it and names it, and needs no
+ * second attribute.
+ *
+ * ─── WHY IT IS A COMPONENT ────────────────────────────────────────────────
+ * The stylesheet has owned `.Field__Choice` and its body since the field family
+ * was built, and the lab typed the markup four times while the one production
+ * consumer (the contact form) typed its own two arms by hand - a consent row
+ * and an option row, in classes of its own. One row, one owner: the mark, the
+ * sentence, the required marker and the note are written once, and a set on any
+ * route is the same row as a set in the lab.
+ *
+ * The row carries no state of its own beyond `disabled`: a choice has no
+ * `invalid` of its own inside a set - the SET is refused as a set, and its
+ * refusal is `FieldSet`'s foot.
+ */
+export const FieldChoice = ({
+	ID,
+	Label,
+	Note,
+	NoteID,
+	Required = false,
+	Disabled = false,
+	ClassName,
+	children: Children,
+}: FieldChoiceProps) => (
+	<div
+		className={cn("Field__Choice", ClassName)}
+		data-state={Disabled ? "disabled" : undefined}
+	>
+		{Children}
+
+		<span className="Field__ChoiceBody">
+			<label className="Field__ChoiceLabel" htmlFor={ID}>
+				{Label}
+				{Required ? (
+					<span className="Field__Required" aria-hidden="true">
+						{" "}
+						*
+					</span>
+				) : null}
+			</label>
+
+			{Note ? (
+				<span className="Field__ChoiceNote" id={NoteID}>
+					{Note}
+				</span>
+			) : null}
+		</span>
+	</div>
+);
+
+FieldChoice.displayName = "FieldChoice";
+
 export default Field;

@@ -368,7 +368,18 @@
    right edge instead of hugging the rail on a wide screen. The container is the
    reading desk (`.trust-page`, `Trust/_Page.scss`), so the plate can reach its
    full width here as it does on a doc page or an article - one measure, three
-   surfaces. */
+   surfaces.
+
+   ─── THIS IS THE EMBEDDED FORM ───────────────────────────────────────────
+   A page filed as reading now hands its rail to `PageShell`'s rail slot
+   (`Reading/ReadingRail.astro`, which switches on the shell's own container).
+   What is left here is the other job: a document read INSIDE a wider track - a
+   specimen sheet, a record - that carries its own index beside it, where there
+   is no page shell to hand it to and the composition is the document's own.
+   The rail's width is the language's index role either way (`_Mixin.scss`), so
+   the two forms cannot drift; the threshold stays the viewport's here because
+   the article IS the composition and an element cannot query itself - the
+   page-level form queries the shell's box instead. */
 .reading-document--rail {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -383,7 +394,7 @@
 @include bp(1024px) {
 	.reading-document--rail {
 		grid-template-columns:
-			minmax(0, 20rem) minmax(var(--Desk), 1fr)
+			minmax(0, #{$ReadingRailIndex}) minmax(var(--Desk), 1fr)
 			minmax(0, var(--Measure)) minmax(var(--Desk), 1fr);
 		column-gap: 0;
 		align-items: start;

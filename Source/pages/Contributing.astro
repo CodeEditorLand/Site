@@ -4,6 +4,8 @@ import Base from "../Layout/Base.astro";
 import { GetI18n } from "../Library/I18n/Server";
 import { LinkMentions } from "../Library/CodeMentions";
 import ReadingDocument from "../Component/Reading/ReadingDocument.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ReadingRail from "../Component/Reading/ReadingRail.astro";
 import BandFoot from "../Component/Detail/BandFoot.astro";
 import TrustClause from "../Component/Trust/TrustClause.astro";
 import { ComposeFacts } from "../Component/Trust/Facts.js";
@@ -76,6 +78,14 @@ const Support = LinkFor("support");
 			trail={[{ label: "/HOME", href: "/" }, { label: "/CONTRIBUTING" }]}
 		/>
 
+		<PageShell
+			class="PageShell--flush"
+			rail="index"
+			railLabel="The guide's parts"
+			measure="full"
+		>
+			<ReadingRail slot="rail" items={Index} label="Parts" />
+
 		<ReadingDocument
 			kicker="/CONTRIBUTING"
 			heading={T("common.contributing.pageTitle", {
@@ -88,12 +98,10 @@ const Support = LinkFor("support");
 				}),
 			)}
 			rows={ComposeFacts(Ledger)}
-			index={Index}
-			indexLabel="Parts"
-			layout="rail"
 			ledgerSurface="standard"
 			ledgerColumns={2}
 			measure="full"
+			class="PageShell__wide"
 		>
 			<!-- Quick Links -->
 			<section class="reading-document__part" data-interval="beat">
@@ -648,6 +656,7 @@ const Support = LinkFor("support");
 				source="SOURCE/PAGES/CONTRIBUTING.ASTRO"
 			/>
 		</ReadingDocument>
+		</PageShell>
 
 		<!-- Back to top -->
 		<div class="trust-page__close">

@@ -98,6 +98,32 @@ $ShellStickyTop: calc(var(--HeaderHeight) + var(--space-tight));
 	// instead of four grid templates.
 	--ShellPaper: minmax(0, var(--Measure));
 	--ShellDesk: minmax(var(--Desk), 1fr);
+
+	// The two edge tracks, as values for the same reason - and because the rail
+	// is a ROLE rather than a width (`_Mixin.scss`, THE READING LANGUAGE'S
+	// TRACKS). A page names what its rail holds and never states a measure:
+	// `run` is the language's own 13rem, `index` is the 20rem a numbered clause
+	// index needs, and a page that names neither gets the language's.
+	--ShellRail: #{$ReadingRailRun};
+	--ShellMargin: #{$ReadingMargin};
+}
+
+.PageShell[data-layout="reading"][data-rail="index"] {
+	--ShellRail: #{$ReadingRailIndex};
+}
+
+// A shell mounted INSIDE a surface that already owns the page's container and
+// its opening air - the four trust documents, which open in `.trust-page`
+// (`Trust/_Page.scss`) so the breadcrumb above the shell and the closing rule
+// below it share one measure with the document between them. The shell gives up
+// its own container and its own opening so the two do not compound into a
+// double gutter; it keeps its query container, its declaration strip and every
+// track.
+.PageShell--flush {
+	max-inline-size: none;
+	margin-inline: 0;
+	padding-inline: 0;
+	padding-block-end: 0;
 }
 
 // A shell inside a surface that owns a narrower opening container (the contact
@@ -661,17 +687,13 @@ $RowFloorCard: 24rem;
 	}
 
 	.PageShell[data-layout="reading"] .PageShell__rail {
-		flex: 0 0 13rem;
-		position: sticky;
+		flex: 0 0 var(--ShellRail);
 
 		// The bar is above the rail, so the rail clears it: `--RailBar` is the
 		// bar's height and this is the one number the two share.
-		inset-block-start: calc(
-			var(--HeaderHeight) + var(--RailBar) + var(--space-tight)
+		@include reading-rail(
+			calc(var(--HeaderHeight) + var(--RailBar) + var(--space-tight))
 		);
-
-		padding-inline-end: var(--space-reading);
-		border-inline-end: 1px solid var(--Divider);
 	}
 
 	.PageShell[data-layout="reading"] .PageShell__main {
@@ -770,8 +792,8 @@ $RowFloorCard: 24rem;
 	.PageShell[data-layout="reading"] .PageShell__grid {
 		display: grid;
 		grid-template-columns:
-			minmax(0, 13rem) var(--ShellDesk) var(--ShellPaper)
-			var(--ShellDesk) minmax(0, 16rem);
+			minmax(0, var(--ShellRail)) var(--ShellDesk) var(--ShellPaper)
+			var(--ShellDesk) minmax(0, var(--ShellMargin));
 		grid-template-areas: "rail . paper . margin";
 		column-gap: 0;
 		align-items: start;
@@ -781,14 +803,14 @@ $RowFloorCard: 24rem;
 		.PageShell__grid:not(:has(.PageShell__rail)) {
 		grid-template-columns:
 			var(--ShellDesk) var(--ShellPaper) var(--ShellDesk)
-			minmax(0, 16rem);
+			minmax(0, var(--ShellMargin));
 		grid-template-areas: ". paper . margin";
 	}
 
 	.PageShell[data-layout="reading"]
 		.PageShell__grid:not(:has(.PageShell__margin)) {
 		grid-template-columns:
-			minmax(0, 13rem) var(--ShellDesk) var(--ShellPaper)
+			minmax(0, var(--ShellRail)) var(--ShellDesk) var(--ShellPaper)
 			var(--ShellDesk);
 		grid-template-areas: "rail . paper .";
 	}
@@ -807,11 +829,7 @@ $RowFloorCard: 24rem;
 	.PageShell[data-layout="reading"] .PageShell__rail {
 		grid-area: rail;
 
-		position: sticky;
-		inset-block-start: $ShellStickyTop;
-
-		padding-inline-end: var(--space-reading);
-		border-inline-end: 1px solid var(--Divider);
+		@include reading-rail;
 	}
 
 	.PageShell[data-layout="reading"] .PageShell__main {
@@ -825,12 +843,7 @@ $RowFloorCard: 24rem;
 	.PageShell[data-layout="reading"] .PageShell__margin {
 		grid-area: margin;
 
-		position: sticky;
-		inset-block-start: $ShellStickyTop;
-		z-index: 1;
-
-		padding-inline-start: var(--space-reading);
-		border-inline-start: 1px solid var(--Divider);
+		@include reading-margin;
 	}
 }
 

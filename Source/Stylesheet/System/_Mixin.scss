@@ -378,6 +378,86 @@
 /// interval never runs, and a transition does not. Its tokens are
 /// `--motion-reveal-duration` / `--motion-reveal-easing`.
 
+/// ─── THE READING LANGUAGE'S TRACKS ──────────────────────────────────────
+/// The reading language is `rail | desk | paper | desk | margin`
+/// (`Shell/Language.ts`). Two surfaces print it for the pages filed as reading
+/// - `PageShell`'s reading arm, which is the page's shell, and
+/// `Reading/Rail`, which is the rail a reading page hangs inside it - and a
+/// third, `Reading/_Document.scss`, prints it for a document that carries its
+/// own index when it is read inside a wider track. They are three jobs, not
+/// three skins, so they are not one component; but they print the same tracks,
+/// so the measures and the mechanisms are stated here once and read by all of
+/// them rather than written out at each call site.
+///
+/// THE RAIL IS A ROLE, NOT A WIDTH. A rail holds whatever the page is navigated
+/// by, and the two things the site puts in one do not need the same room:
+///
+///   run    13rem  a run of words - the lexicon's registers, the motion
+///                 register's thirteen sections. This is the width the layout
+///                 layer declares for the language (`Layout/_Index.scss`), so it
+///                 is the default and a page states nothing to get it.
+///   index  20rem  a numbered clause index. Its rows are `§NN` (a 3.25rem
+///                 column, `Trust/_Contents.scss`) plus a clause title, and at
+///                 13rem "Third-Party Licenses" breaks into three lines where
+///                 20rem sets it in two.
+///
+/// A page names the role; `PageShell` publishes it as `data-rail`, and
+/// `_Shell.scss` turns it into `--ShellRail` beside the arithmetic that reads
+/// it - the same shape as `ShellRow`'s named floors.
+$ReadingRailRun: 13rem;
+$ReadingRailIndex: 20rem;
+
+/// The apparatus column at the page's right edge. One width for every reading
+/// surface: a note, a ledger's rows and a register's segments all set at 26.7ch
+/// here, which is the measure the shell's bar state gives each segment.
+$ReadingMargin: 16rem;
+
+/// The two thresholds, computed from the tracks rather than chosen. The shell's
+/// content box is the window less its two gutters and its ceiling is 120rem:
+///
+///   two columns    rail (13rem) + the plate at its floor (72ch = 43.2rem at
+///                  the body tier) = 56.2rem, so at 58rem the paper sits at its
+///                  own measure with 0.9rem of air either side of it - the
+///                  narrowest desk that still shows a rail beside a document.
+///   three columns  rail (13rem) + a desk (2rem) + the plate at 77ch (46.5rem)
+///                  + a desk (2rem) + the margin (16rem) = 79.5rem, and at
+///                  84rem the desks are 68px each: the first desk in which the
+///                  margin can stand OUTSIDE the plate rather than under it.
+///
+/// Both are container widths, never viewport ones: a reading composition placed
+/// in a narrower slot re-composes instead of overflowing.
+$ReadingTwoColumn: 58rem;
+$ReadingThreeColumn: 84rem;
+
+/// reading-rail - the leading column of a reading composition: pinned under the
+/// running head, ruled on the edge that faces the paper, and set off from it by
+/// one reading step.
+///
+/// `$top` is the offset the column pins at, because a composition that also
+/// carries a pinned apparatus bar has to clear it: the bar is above the rail in
+/// that state, so the rail starts under `--RailBar` as well as the header.
+/// Everything else about the column is the language's and is stated here once.
+@mixin reading-rail($top: calc(var(--HeaderHeight) + var(--space-tight))) {
+	position: sticky;
+	inset-block-start: $top;
+
+	padding-inline-end: var(--space-reading);
+	border-inline-end: 1px solid var(--Divider);
+}
+
+/// reading-margin - the trailing column of a reading composition: the same pin,
+/// the same one-step rule, on the edge that faces the paper from the other
+/// side. The three states a margin can take (column, bar, stacked) belong to
+/// the composition that owns the desk, not to this mixin; this is the column.
+@mixin reading-margin {
+	position: sticky;
+	inset-block-start: calc(var(--HeaderHeight) + var(--space-tight));
+	z-index: 1;
+
+	padding-inline-start: var(--space-reading);
+	border-inline-start: 1px solid var(--Divider);
+}
+
 /// motion-interrupt - the refused action: "a short interrupted offset - NOT a
 /// playful shake". Transform-only, because an interruption moves the thing away
 /// from where the reader aimed and puts it back; it never changes its shape.

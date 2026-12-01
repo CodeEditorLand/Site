@@ -1,0 +1,64 @@
+// ReadingRail - the reading page's rail, in its two forms.
+//
+// Publishes:
+//   .reading-rail            the block, and the one place the two forms are paired
+//   .reading-rail__column    the sticky register beside the document
+//   .reading-rail__narrow    the site's disclosure above the document
+//
+// ─── THE SWITCH IS THE SHELL'S CONTAINER ──────────────────────────────────
+// A rail becomes a column when the desk can hold it beside the document and a
+// disclosure when it cannot, and "can hold it" is a fact about the box the
+// composition was given - not about the window. So both rules query
+// `container: shell / inline-size`, the query container `PageShell` declares,
+// and the block is only ever mounted in that shell's rail slot. A reading page
+// inside a narrower slot therefore folds its index at the width it actually has,
+// which is the whole reason the layer moved from `bp()` to `@container`.
+//
+// The threshold is `$ReadingTwoColumn` (`_Mixin.scss`, THE READING LANGUAGE'S
+// TRACKS): the rail plus the plate at its floor. It is the same number the
+// shell's own two-column arm opens at, so the register and the composition
+// beside it can never disagree about when the page has room for both.
+//
+// ─── ONE IS PAINTED, AND THE OTHER IS GONE ────────────────────────────────
+// `display: none` - not `visibility` and not a folded height - so the register
+// that is not painted takes no space, no tab stop and no accessible name. Both
+// registers print the same list on purpose: which one the reader meets is the
+// CSS's business, and the list itself is `TrustContentsList`'s once.
+//
+// ─── THE COLUMN SCROLLS ITSELF ────────────────────────────────────────────
+// The shell's rail slot is already sticky (`Layout/_Shell.scss`), so the column
+// does not pin a second time; what it does add is a bound. A twenty-six-clause
+// index is taller than a viewport, and a sticky element taller than its
+// container cannot be read from the top once the reader has scrolled past its
+// head - so the register is capped at the viewport it has and scrolls inside
+// that cap, with `overscroll-behavior: contain` keeping the gesture in the
+// register it started in. Nothing is clipped: the whole list is reachable, one
+// scroll at a time.
+@use "../../Mixin" as *;
+
+.reading-rail {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-inline-size: 0;
+}
+
+@container shell (min-width: #{$ReadingTwoColumn}) {
+	.reading-rail__narrow {
+		display: none;
+	}
+
+	.reading-rail__column {
+		max-block-size: calc(
+			100dvh - var(--HeaderHeight) - 2 * var(--space-group)
+		);
+
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+}
+
+@container shell (max-width: #{$ReadingTwoColumn - 0.01rem}) {
+	.reading-rail__column {
+		display: none;
+	}
+}

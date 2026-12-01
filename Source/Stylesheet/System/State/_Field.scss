@@ -39,7 +39,11 @@
 // loses the ring, because a control that cannot be changed must not advertise
 // that it is waiting for input.
 
-$Field: ':is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-otp-slot"], .SlipField, .SlipInput, .MatrixControl__Box, .contact-form__input, .auth-shell__field input, .auth-shell__field textarea, .search-field, .FieldRecordInput, .Input, .Textarea)';
+// `.contact-form__input` was the request form's own box class. It is gone: the
+// form's controls are bare `input`/`textarea`/`select` inside a `Field`, so the
+// family's box draws them (`System/UI/_Input.scss`, `$FieldControl`) and this
+// list would have put a second frame and a second focus ring inside it.
+$Field: ':is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="input-otp-slot"], .SlipField, .SlipInput, .MatrixControl__Box, .auth-shell__field input, .auth-shell__field textarea, .search-field, .FieldRecordInput, .Input, .Textarea)';
 
 // ─── REST ───────────────────────────────────────────────────────────────────
 
