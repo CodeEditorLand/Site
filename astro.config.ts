@@ -172,55 +172,44 @@ export default (await import("astro/config")).defineConfig({
 					(await import("@playform/compress")).default({
 						Logger: 1,
 
-						HTML: {
-							"html-minifier-terser": {
-								minifyCSS: false,
-
-								/*
-								 * Whitespace is React's, not the minifier's.
-								 *
-								 * `collapseWhitespace` rewrites text nodes in
-								 * the SSR output: `<span>/</span> <span>FEATURES</span>`
-								 * comes out as one `/FEATURES` node, and the
-								 * island then hydrates against a tree that no
-								 * longer matches the vdom React rendered on the
-								 * server. React 19 reports that as error #418
-								 * ("the server rendered text didn't match the
-								 * client") and regenerates the subtree on the
-								 * client - on every page that carries an island,
-								 * which is all of them.
-								 *
-								 * Measured: with this off, a production build of
-								 * `/` and `/Download/` logs zero console errors;
-								 * with it on, both log #418.
-								 */
-								collapseWhitespace: false,
-							},
-						},
+						/*
+						 * No HTML minification.
+						 *
+						 * `html-minifier-terser` rewrites the document Astro
+						 * already rendered, and the islands then hydrate
+						 * against a tree React did not produce: React 19
+						 * raises error #418 ("the server rendered text
+						 * didn't match the client") and regenerates the
+						 * subtree on the client - on every page that carries
+						 * an island, which is all of them.
+						 *
+						 * It is the HTML step, not one option in it. Turning
+						 * `collapseWhitespace`, `collapseInlineTagWhitespace`,
+						 * `trimCustomFragments` and `minifyJS` off changed
+						 * nothing; turning `JavaScript` off changed nothing;
+						 * `COMPRESS=false` and `HTML: false` both clear it.
+						 *
+						 * The cost is ~18 KB per document before gzip, which
+						 * is almost entirely the whitespace this step was
+						 * removing. A hydration-clean tree is worth more.
+						 */
+						HTML: false,
 
 						CSS: {
 							csso: false,
 						},
 
-						JavaScript: {
-							terser: {
-								compress: {
-									passes: 2,
-
-									drop_console: !On,
-
-									dead_code: true,
-
-									unused: true,
-								},
-
-								mangle: false,
-
-								keep_classnames: true,
-
-								keep_fnames: true,
-							},
-						},
+						/*
+						 * No second pass over the JavaScript either.
+						 *
+						 * Vite has already minified these bundles, and this
+						 * block used to run terser over them again with
+						 * `compress.unused` and `dead_code` on. That is not
+						 * what caused #418 - the HTML step was - but a second
+						 * optimizer over already-minified vendor code buys
+						 * almost nothing and can only take things away.
+						 */
+						JavaScript: false,
 					}),
 				]
 			: []),
