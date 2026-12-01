@@ -90,9 +90,7 @@ const NotARow = (Row: HTMLElement): boolean => {
 const Eligible = (Shell: HTMLElement): HTMLElement[] =>
 	[...Shell.querySelectorAll("tbody tr")].filter(
 		(Row): Row is HTMLElement =>
-			Row instanceof HTMLElement &&
-			!Row.hidden &&
-			!NotARow(Row),
+			Row instanceof HTMLElement && !Row.hidden && !NotARow(Row),
 	);
 
 /** Tables that have already had their mount pass, so it is never animated. */
@@ -187,7 +185,9 @@ export const Sort = (
 
 	document.documentElement.dataset["sort"] = "running";
 
-	let Transition: ReturnType<NonNullable<TransitionDocument["startViewTransition"]>>;
+	let Transition: ReturnType<
+		NonNullable<TransitionDocument["startViewTransition"]>
+	>;
 
 	/*
 	 * `startViewTransition` is a young API and the call itself can throw (a

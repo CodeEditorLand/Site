@@ -256,8 +256,7 @@ export const Parts: readonly Part[] = [
 			{
 				key: "TAKES:",
 
-				value:
-					"Columns, Data, Striped, Hoverable, Bordered, Compact, OnRowClick, RowKey, Empty, Loading, Caption",
+				value: "Columns, Data, Striped, Hoverable, Bordered, Compact, OnRowClick, RowKey, Empty, Loading, Caption",
 
 				code: true,
 			},
@@ -271,8 +270,7 @@ export const Parts: readonly Part[] = [
 			{
 				key: "STYLESHEET:",
 
-				value:
-					"UI/_Display.scss (the frame, its density, pin, empty and busy states)",
+				value: "UI/_Display.scss (the frame, its density, pin, empty and busy states)",
 
 				code: true,
 			},

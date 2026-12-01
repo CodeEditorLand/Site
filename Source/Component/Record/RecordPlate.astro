@@ -48,13 +48,24 @@
  * empty frame is a hole. The frame therefore stays in both arms, and `next` says
  * what a reader can do about it.
  *
+ * The arm is resolved (`Brand/Evidence.ts`) rather than read off `state`: a
+ * plate handed no state and no capture is absent too, because a frame with
+ * nothing in it states nothing. The row itself is `EvidenceState`'s, so the
+ * plate, the figure and the hero print one tombstone.
+ *
  * No `<script>` and no `client:*`: a plate is printed. No lightbox, no zoom, no
  * hover treatment - the site has one image primitive and this block frames it.
  */
+import { EvidenceOf, HasPicture } from "../Brand/Evidence.js";
 import { FieldRecordEvidence } from "../Brand/FieldRecordEvidence";
-import { Tone } from "../Surface/State.js";
 
 import Mark from "../Mark/Mark.astro";
+
+import EvidenceState from "./EvidenceState.astro";
+
+import PlateFacts from "./PlateFacts.astro";
+
+import SourceLink from "./SourceLink.astro";
 
 import type { Plate } from "./Type.js";
 
@@ -72,11 +83,10 @@ type Props = Omit<Plate, "src" | "alt"> &
 
 const { plate, class: Class } = Astro.props;
 
-/** The image, when the caller set one. */
-const Image: Picture | undefined =
-	plate.src !== undefined && plate.alt !== undefined
-		? { src: plate.src, alt: plate.alt }
-		: undefined;
+/** The image, when the caller set one. An empty `src` is not a source. */
+const Image: Picture | undefined = HasPicture(plate.src, plate.alt)
+	? { src: plate.src as string, alt: plate.alt as string }
+	: undefined;
 
 /** Composed capture: the page handed the block its own media. */
 const Composed = Astro.slots.has("default");
@@ -87,13 +97,19 @@ const Wide = (plate.span ?? "wide") === "wide";
 
 const Ratio = plate.ratio ?? (Wide ? "21 / 9" : "16 / 9");
 
-/** The state word's tone, from the one table that decides tones. */
-const StateTone = plate.state
-	? (Tone(plate.state.toUpperCase()) ?? "ink")
-	: undefined;
+/**
+ * The tombstone, resolved from the declared state and the media the plate
+ * actually has.
+ *
+ * A plate with no `state` and no capture is ABSENT, not empty: the block used to
+ * key its tombstone off `state` alone, so a plate that declared nothing and
+ * carried nothing drew an empty 21:9 frame - the hole the tombstone exists to
+ * prevent. The resolver answers `absent` for it, and a declared `rest` with no
+ * capture is normalised to the same arm.
+ */
+const Reading = EvidenceOf(plate.state, Image !== undefined || Composed);
 
-/** The tombstone replaces the capture: the plate is not in the build. */
-const Absent = plate.state !== undefined;
+const Tombstone = Reading.arm === "rest" ? undefined : Reading;
 
 /** The register line's own id, so the figure's caption can name it. */
 const Id = `plate-${plate.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -104,39 +120,20 @@ const Id = `plate-${plate.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 		"record-plate",
 		Channel && "record-plate--channel",
 		Wide && "record-plate--wide",
-		Absent && "record-plate--absent",
+		Tombstone && "record-plate--absent",
 		Class,
 	]}
 	id={Id}
 	style={`--plate-ratio: ${Ratio}`}
 >
 	<div class="record-plate__frame">
-		{Absent ? (
-			<div class="record-plate__tombstone">
-				<span class="record-plate__tombstone-mark" aria-hidden="true">
-					&#9678;
-				</span>
-				<span
-					class:list={[
-						"record-plate__tombstone-state",
-						`record-plate__tombstone-state--${StateTone}`,
-					]}
-				>
-					<span class="record-plate__tombstone-key">STATUS:</span>
-					{plate.state?.toUpperCase()}
-				</span>
-				{plate.next ? (
-					<span class="record-plate__tombstone-next">
-						<span class="record-plate__tombstone-key">NEXT:</span>
-						{plate.next}
-					</span>
-				) : (
-					<span class="record-plate__tombstone-next record-plate__tombstone-next--absent">
-						<span class="record-plate__tombstone-key">NEXT:</span>
-						UNAVAILABLE
-					</span>
-				)}
-			</div>
+		{Tombstone ? (
+			<EvidenceState
+				word={Tombstone.word ?? "UNAVAILABLE"}
+				prefix="record-plate__tombstone"
+				next={plate.next}
+				nextAbsent
+			/>
 		) : Image ? (
 			<FieldRecordEvidence
 				src={Image.src}
@@ -183,20 +180,7 @@ const Id = `plate-${plate.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 						<p class="record-plate__caption">{plate.caption}</p>
 					) : null}
 
-					{plate.facts && plate.facts.length > 0 ? (
-						<dl class="record-plate__facts">
-							{plate.facts.map((Fact) => (
-								<div class="record-plate__fact">
-									<dt class="record-plate__fact-key">
-										{Fact.key}:
-									</dt>
-									<dd class="record-plate__fact-value">
-										{Fact.value}
-									</dd>
-								</div>
-							))}
-						</dl>
-					) : null}
+					<PlateFacts facts={plate.facts} />
 
 					<p class="record-plate__source">
 						<span class="record-plate__source-key">SOURCE:</span>
@@ -204,16 +188,11 @@ const Id = `plate-${plate.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 					</p>
 
 					{Image ? (
-						<p class="record-plate__capture-link">
-							<a
-								href={Image.src}
-								target="_blank"
-								rel="noreferrer"
-							>
-								<span aria-hidden="true">→</span>
-								{"\u2001"}OPEN THE CAPTURE
-							</a>
-						</p>
+						<SourceLink
+							href={Image.src}
+							label="OPEN THE CAPTURE"
+							class="record-plate__capture-link"
+						/>
 					) : null}
 				</div>
 			</details>
@@ -233,20 +212,7 @@ const Id = `plate-${plate.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 					<p class="record-plate__caption">{plate.caption}</p>
 				) : null}
 
-				{plate.facts && plate.facts.length > 0 ? (
-					<dl class="record-plate__facts">
-						{plate.facts.map((Fact) => (
-							<div class="record-plate__fact">
-								<dt class="record-plate__fact-key">
-									{Fact.key}:
-								</dt>
-								<dd class="record-plate__fact-value">
-									{Fact.value}
-								</dd>
-							</div>
-						))}
-					</dl>
-				) : null}
+				<PlateFacts facts={plate.facts} />
 
 				<p class="record-plate__source">
 					<span class="record-plate__source-key">SOURCE:</span>

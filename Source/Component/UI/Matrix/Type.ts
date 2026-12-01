@@ -70,12 +70,7 @@ export interface MatrixFacet {
  * before the attribute existed.
  */
 export type MatrixRowRole =
-	| "data"
-	| "total"
-	| "section"
-	| "loading"
-	| "empty"
-	| "void";
+	"data" | "total" | "section" | "loading" | "empty" | "void";
 
 /** One row of the matrix, read out of the printed table on mount. */
 export interface MatrixRow {
@@ -103,13 +98,7 @@ export interface MatrixRow {
 
 /** The note line's vocabulary, in the order the control checks it. */
 export type MatrixNoteKind =
-	| "none"
-	| "loading"
-	| "empty"
-	| "void"
-	| "narrowed"
-	| "more"
-	| "storage";
+	"none" | "loading" | "empty" | "void" | "narrowed" | "more" | "storage";
 
 /** The note line's kind and its sentence; the control adds a mark and a next. */
 export interface MatrixNote {

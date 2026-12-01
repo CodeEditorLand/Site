@@ -44,14 +44,24 @@
  * state and reason in the same grammar the present cells use, so the set reads
  * as one register of fifteen attempts rather than as a broken gallery.
  *
+ * A cell that declares no state and carries no capture is the same absent arm,
+ * and says the same word: the frame's `◎` is the grammar's mark and never the
+ * whole statement, because a glyph a screen reader is told to skip cannot be the
+ * only place a set admits it has no picture. The arm is resolved
+ * (`Brand/Evidence.ts`) from the cell's own state and its capture, so a cell
+ * that is merely unphotographed and a cell whose state was declared read alike -
+ * the fact is the same one, and no reason or link is invented for it.
+ *
  * `window` is the too-much state: a set of two hundred plates prints the first
  * twelve and names the rest on the foot, because a page that renders two hundred
  * figures has stopped being a field and started being a directory.
  *
  * No `<script>` and no `client:*`: a plate-set is printed.
  */
+import { EvidenceOf, HasSource } from "../Brand/Evidence.js";
 import { FieldRecordEvidence } from "../Brand/FieldRecordEvidence";
-import { Tone } from "../Surface/State.js";
+
+import Mark from "../Mark/Mark.astro";
 
 import type { PlateSet } from "./Type.js";
 
@@ -136,9 +146,28 @@ const Id = `plates-${set.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 	) : (
 		<ol class="record-plate-set__field">
 			{Printed.map((Cell) => {
-				const Tone_ = Cell.state
-					? (Tone(Cell.state.toUpperCase()) ?? "ink")
-					: undefined;
+				/**
+				 * The cell's arm, resolved from its own state and the capture it
+				 * actually carries.
+				 *
+				 * A cell with no state and no capture is ABSENT and says so: the
+				 * set used to print a decorative `◎` in the frame with no word
+				 * anywhere, so a cell that was simply not photographed looked
+				 * exactly like a cell whose frame had not loaded. The word is
+				 * the same one a declared state prints, because it is the same
+				 * fact - nothing is invented, and no reason or link is added.
+				 */
+				const Reading = EvidenceOf(
+					Cell.state,
+					HasSource(Cell.src) && Cell.alt !== undefined,
+				);
+
+				/** The set is being read and this cell has no state of its own. */
+				const Skeleton = Cell.state === undefined && State === "loading";
+
+				/** The word the cell states; none when it shows its capture. */
+				const Word =
+					Skeleton || Reading.arm === "rest" ? undefined : Reading.word;
 
 				return (
 					<li class="record-plate-set__cell">
@@ -146,18 +175,18 @@ const Id = `plates-${set.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 							<span class="record-plate-set__cell-index">
 								{Cell.index}
 							</span>
-							{Cell.state ? (
+							{Word ? (
 								<span
 									class:list={[
 										"record-plate-set__cell-state",
-										`record-plate-set__cell-state--${Tone_}`,
+										`record-plate-set__cell-state--${Reading.tone ?? "ink"}`,
 									]}
 								>
 									<span
 										class="record-plate-set__cell-marker"
 										aria-hidden="true"
 									/>
-									{Cell.state.toUpperCase()}
+									{Word}
 								</span>
 							) : null}
 						</p>
@@ -165,22 +194,21 @@ const Id = `plates-${set.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 						<div
 							class:list={[
 								"record-plate-set__frame",
-								Cell.state && "record-plate-set__frame--absent",
+								Word && "record-plate-set__frame--absent",
 							]}
 						>
-							{Cell.state ? (
-								<span
+							{Word ? (
+								<Mark
+									kind="fallback"
 									class="record-plate-set__absent"
-									aria-hidden="true"
-								>
-									&#9678;
-								</span>
-							) : State === "loading" ? (
+								/>
+							) : Skeleton ? (
 								<span
 									class="record-plate-set__skeleton"
 									aria-hidden="true"
 								/>
-							) : Cell.src !== undefined &&
+							) : Reading.arm === "rest" &&
+							  HasSource(Cell.src) &&
 							  Cell.alt !== undefined ? (
 								Cell.href === undefined ? (
 									<FieldRecordEvidence
@@ -200,14 +228,7 @@ const Id = `plates-${set.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 										/>
 									</a>
 								)
-							) : (
-								<span
-									class="record-plate-set__absent"
-									aria-hidden="true"
-								>
-									&#9678;
-								</span>
-							)}
+							) : null}
 						</div>
 
 						<p class="record-plate-set__subject">

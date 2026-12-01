@@ -317,7 +317,11 @@ function TableLoading({ columns, rows = 3, className }: TableLoadingProps) {
 	return (
 		<>
 			{Array.from({ length: rows }, (_, RowIndex) => (
-				<TableRow key={RowIndex} data-state="loading" className={className}>
+				<TableRow
+					key={RowIndex}
+					data-state="loading"
+					className={className}
+				>
 					{Array.from({ length: columns }, (_, ColumnIndex) => (
 						<TableCell key={ColumnIndex}>
 							<span className="TableBar" aria-hidden="true" />

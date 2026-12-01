@@ -2,9 +2,11 @@ import React from "react";
 
 import { cn } from "../UI/Utility";
 
+import { EvidenceOf, HasSource } from "./Evidence.js";
+
 /**
- * FieldRecordEvidence - the evidence plate: one image, and the two states it has
- * when there is no image.
+ * FieldRecordEvidence - the raw evidence media: one photograph in the site's one
+ * frame, and the arms it has when there is no photograph.
  *
  * ─── A PLATE IS EVIDENCE, NOT DECORATION ──────────────────────────────────
  * The block renders one photograph, `object-fit: cover`, with no text on it. It
@@ -20,36 +22,57 @@ import { cn } from "../UI/Utility";
  * the pair becomes a browser error message. A broken glyph is not an adverse
  * state; it is an absence the design never drew.
  *
- * So the block has three states, and two of them are compositions:
+ * So the block prints one of four arms, and the arm is RESOLVED rather than
+ * trusted (`Brand/Evidence.ts`):
  *
  *   rest     the photograph, `object-fit: cover`, and no text on it;
- *   absent   `src` is missing or empty: the plate keeps its frame, its measure
- *            and its place in the pair, prints the grammar's `◎`, the row
- *            `PLATE: UNAVAILABLE` and - under it - the description that would
- *            have been the image's alt text. Nothing is invented and nothing is
- *            lost: the sentence a reader needs ("what would be here") is the
- *            sentence the alt already carried.
  *   loading  the plate has not arrived: the same frame, the same measure, and
  *            three barred lines where the drawing will be. No spinner - the
  *            brief is explicit that the skeleton is drawn in the record grammar,
  *            and a spinner in a 51% panel is a machine apologising.
+ *   absent   there is no photograph: the plate keeps its frame, its measure and
+ *            its place in the pair, prints the grammar's `◎`, the row
+ *            `PLATE: UNAVAILABLE` and - under it - the description that would
+ *            have been the image's alt text. Nothing is invented and nothing is
+ *            lost: the sentence a reader needs ("what would be here") is the
+ *            sentence the alt already carried.
+ *   failed   a capture was taken and did not arrive: the same frame, the same
+ *            description, and the vocabulary's own word for it, `INTERRUPTED`.
  *
- * The absence is announced with `role="img"` and the description as its
- * accessible name, because that is exactly what an image is to a screen reader:
- * one thing, named. A reader who cannot see the panel gets the same sentence
- * either way, which is the test the whole adverse-state rule exists for.
+ * `absent` and `failed` are two arms and not one because the state table draws
+ * them differently: `UNAVAILABLE` is hollow (the build does not know) and
+ * `INTERRUPTED` is filled (an incident is known). Collapsing them would print
+ * "not known" for "went wrong".
+ *
+ * ─── THE IMPOSSIBLE PAIR, NORMALISED ──────────────────────────────────────
+ * This block used to fall into the absent arm when it was told
+ * `state: "rest"` with no `src` - and print it under `data-plate="rest"`, so a
+ * surface that showed `UNAVAILABLE` said in its markup that it was at rest. The
+ * resolver answers `absent` for that pair, so the attribute and the words now
+ * agree, and `data-plate` is the arm that actually rendered.
+ *
+ * A `src` that is set and fails to load is NOT one of these arms. It is a
+ * runtime fact the browser discovers after paint, and this block ships no
+ * JavaScript at all - it is printed by Astro with no hydration, so an `onError`
+ * here would never run, and making it run would turn every plate on the site
+ * into a client island. The page declares what it knows (`failed` when its own
+ * capture pipeline reported a failure); a broken URL is a deployment defect, and
+ * the browser's own alt text is what a reader gets until it is fixed.
  *
  * ─── ONE NAME PER IMAGE ───────────────────────────────────────────────────
  * The image carries `alt` and no `aria-label`: two names for one thing is the
  * same sentence twice, and `aria-label` wins, so the `alt` would be dead weight
- * in the accessible tree. The alt is the description and the only one.
+ * in the accessible tree. The alt is the description and the only one. In the
+ * arms with no photograph the frame is the image - `role="img"` with the
+ * description as its accessible name - because that is exactly what a missing
+ * image is to a screen reader: one thing, named.
  *
  * ─── NO NUMBER, NO INK, NO MOTION ─────────────────────────────────────────
- * Nothing here paints a colour: the frame is the site's divider ink, the `◎` is
- * the mark layer's fallback glyph in the muted ink, and the two words are the
- * vocabulary's. A plate that has failed is not allowed to invent an urgency of
- * its own - `UNAVAILABLE` is the word the site uses for a fact that exists and
- * is empty, and a plate that is not there is that fact.
+ * Nothing here paints a colour of its own: the frame is the site's divider ink,
+ * the `◎` is the mark layer's fallback glyph, the colon is the mark layer's, and
+ * the word is the vocabulary's. A plate that has failed is not allowed to invent
+ * an urgency of its own - the block that owns the record's tombstone (`RecordFigure`,
+ * `RecordPlate`, `RecordHero`) prints the tone; this primitive prints the fact.
  */
 
 export interface FieldRecordEvidenceProps {
@@ -61,7 +84,7 @@ export interface FieldRecordEvidenceProps {
 
 	/**
 	 * The image's description - and, when there is no image, the description of
-	 * what the plate would have shown. Required in both states: an uncaptioned
+	 * what the plate would have shown. Required in every arm: an uncaptioned
 	 * figure is decoration, and an unexplained absence is a hole.
 	 */
 	alt: string;
@@ -71,16 +94,14 @@ export interface FieldRecordEvidenceProps {
 
 	/**
 	 * The plate's state, where the caller knows it. `absent` is also derived
-	 * from an empty `src`, so a caller that has nothing to pass passes nothing.
+	 * from an empty `src`, so a caller that has nothing to pass passes nothing;
+	 * `rest` with nothing to rest on resolves to `absent` rather than printing a
+	 * frame that claims a photograph it does not have.
 	 */
-	state?: "rest" | "loading" | "absent";
+	state?: "rest" | "loading" | "absent" | "failed";
 
 	className?: string;
 }
-
-/** Whether the plate has an image at all. */
-const HasPlate = (src: string | undefined): src is string =>
-	typeof src === "string" && src.trim().length > 0;
 
 const FieldRecordEvidence: React.FC<FieldRecordEvidenceProps> = ({
 	src,
@@ -89,9 +110,9 @@ const FieldRecordEvidence: React.FC<FieldRecordEvidenceProps> = ({
 	state,
 	className,
 }) => {
-	const Arm = state ?? (HasPlate(src) ? "rest" : "absent");
+	const Reading = EvidenceOf(state, HasSource(src));
 
-	if (Arm === "rest" && HasPlate(src)) {
+	if (Reading.arm === "rest" && HasSource(src)) {
 		return (
 			<div
 				className={cn("overflow-hidden", className)}
@@ -113,29 +134,37 @@ const FieldRecordEvidence: React.FC<FieldRecordEvidenceProps> = ({
 	}
 
 	/**
-	 * The two arms that have no photograph share one frame: the plate's own box,
-	 * a hairline, and the grammar. They differ in what the middle says -
-	 * `UNAVAILABLE` with the description under it, or `LOADING` with the drawing
-	 * barred - and in nothing else, so a plate that is late and a plate that will
-	 * never come are read at the same measure.
+	 * The arms that have no photograph share one frame: the plate's own box, a
+	 * hairline, and the grammar. They differ in what the middle says -
+	 * `UNAVAILABLE` with the description under it, `INTERRUPTED` with the same
+	 * description, or `LOADING` with the drawing barred - and in nothing else, so
+	 * a plate that is late, a plate that failed and a plate that will never come
+	 * are read at the same measure.
 	 */
+	const Word = Reading.word ?? "UNAVAILABLE";
+
 	return (
 		<div
 			className={cn("FieldRecordPlate", className)}
-			data-plate={Arm}
+			data-plate={Reading.arm}
 			role="img"
-			aria-label={Arm === "loading" ? `Plate loading: ${alt}` : alt}
+			aria-label={
+				Reading.arm === "loading" ? `Plate loading: ${alt}` : alt
+			}
 		>
 			<p className="FieldRecordPlate__mark" aria-hidden="true">
-				◎
+				<span className="MarkFallback" />
 			</p>
 
 			<p className="FieldRecordPlate__line">
-				<span className="FieldRecordPlate__key">PLATE:</span>{" "}
-				{Arm === "loading" ? "LOADING" : "UNAVAILABLE"}
+				<span className="FieldRecordPlate__key">
+					PLATE
+					<span className="MarkColon" aria-hidden="true" />
+				</span>
+				{Word}
 			</p>
 
-			{Arm === "loading" ? (
+			{Reading.arm === "loading" ? (
 				<div className="FieldRecordPlate__bars" aria-hidden="true">
 					<span className="FieldRecordPlate__bar" />
 					<span className="FieldRecordPlate__bar" />

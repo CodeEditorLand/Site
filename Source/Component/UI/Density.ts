@@ -82,11 +82,13 @@ export const IsDensity = (Value: unknown): Value is DensityPreference =>
  */
 export const ReadDensity = (): {
 	Value: DensityPreference;
+
 	Remembered: boolean;
 } => {
 	const Painted = document.documentElement.getAttribute(DensityAttribute);
 
 	let Remembered = true;
+
 	let Stored: string | null = null;
 
 	try {

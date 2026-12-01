@@ -20,7 +20,9 @@
  *                                  rendered element, framed the same way
  *                   neither     -> the caption alone, no frame drawn around
  *                                  nothing (a figure whose evidence is its
- *                                  sentence)
+ *                                  sentence). It is a declared arm, printed as
+ *                                  `record-figure--caption-only`: a capture that
+ *                                  is missing is `state`, never silence.
  *                   captionPlacement? -> `below` (default) or `channel`
  *                   folio?      -> the figure's own folio, printed above the caption
  *                   open?       -> the caption becomes the disclosure's summary
@@ -57,7 +59,9 @@
  * arriving (`LOADING`). The frame then prints the mark, the vocabulary's word
  * and - through the caption - what the missing evidence would have shown. That
  * is the difference between a record and a broken image: the browser's own
- * broken-image glyph is not in the site's grammar.
+ * broken-image glyph is not in the site's grammar. The row is `EvidenceState`'s
+ * and the word is `Brand/Evidence.ts`'s, so the figure, the plate and the hero
+ * print one tombstone rather than three that look alike.
  *
  * No `<script>` and no `client:*`: this block ships zero JavaScript. No
  * lightbox, no zoom, no hover treatment.
@@ -67,10 +71,14 @@
  * figures appear in - the `FIGURE:` key in the channel placement names the part,
  * not the order.
  */
+import { EvidenceOf, HasPicture } from "../Brand/Evidence.js";
 import { FieldRecordEvidence } from "../Brand/FieldRecordEvidence";
-import { Tone } from "../Surface/State.js";
 
 import Mark from "../Mark/Mark.astro";
+
+import EvidenceState from "./EvidenceState.astro";
+
+import SourceLink from "./SourceLink.astro";
 
 import type { Figure } from "./Type.js";
 
@@ -121,7 +129,7 @@ const {
  * it is never half-set.
  */
 const IsPicture = (Value: Props): Value is Props & Picture =>
-	Value.src !== undefined;
+	HasPicture(Value.src, Value.alt);
 
 const Image = IsPicture(Astro.props)
 	? { src: Astro.props.src, alt: Astro.props.alt }
@@ -136,43 +144,50 @@ const Composed = Astro.slots.has("default");
 /** The caption's placement, and whether the plate escapes the container. */
 const Channel = captionPlacement === "channel";
 
-/** The state word's tone, from the one table that decides tones. */
-const StateTone = state ? (Tone(state.toUpperCase()) ?? "ink") : undefined;
+/**
+ * The tombstone, when the caller declared a state.
+ *
+ * The declaration wins over the media - a capture that is known to be gone is
+ * gone even if a stale `src` still points at it - and `Brand/Evidence.ts`
+ * resolves the impossible pair (a declared `rest` with nothing to rest on) into
+ * the absent arm, so the frame never states a fact it is not in. The word and
+ * its ink are the resolver's; `EvidenceState` prints the row.
+ */
+const Reading =
+	state === undefined
+		? undefined
+		: EvidenceOf(state, Image !== undefined || Composed);
 
-/** The tombstone replaces the media: the evidence is not there. */
-const Absent = state !== undefined;
+const Tombstone =
+	Reading === undefined || Reading.arm === "rest" ? undefined : Reading;
+
+/**
+ * The caption-only arm: no image, no composed block, no state.
+ *
+ * It is a real figure - one whose evidence is its sentence - and it is a
+ * DECLARED arm rather than the residue of a missing prop: the figure prints
+ * `record-figure--caption-only`, so the page and the DOM both say which arm
+ * rendered. A capture that is missing is `state`, never silence.
+ */
+const CaptionOnly = Reading === undefined && Image === undefined && !Composed;
 ---
 
 <figure
 	class:list={[
 		"record-figure",
 		Channel && "record-figure--channel",
-		Absent && "record-figure--absent",
+		Tombstone && "record-figure--absent",
+		CaptionOnly && "record-figure--caption-only",
 		open && "record-figure--open",
 		Class,
 	]}
 >
-	{Absent ? (
-		<div class="record-figure__absent">
-			<span class="record-figure__absent-mark" aria-hidden="true">
-				&#9678;
-			</span>
-			<span
-				class:list={[
-					"record-figure__absent-state",
-					`record-figure__absent-state--${StateTone}`,
-				]}
-			>
-				<span class="record-figure__absent-key">STATUS:</span>
-				{state.toUpperCase()}
-			</span>
-			{next ? (
-				<span class="record-figure__absent-next">
-					<span class="record-figure__absent-key">NEXT:</span>
-					{next}
-				</span>
-			) : null}
-		</div>
+	{Tombstone ? (
+		<EvidenceState
+			word={Tombstone.word ?? "UNAVAILABLE"}
+			prefix="record-figure__absent"
+			next={next}
+		/>
 	) : Image ? (
 		<div class="record-figure__media">
 			<FieldRecordEvidence
@@ -224,16 +239,11 @@ const Absent = state !== undefined;
 						</span>
 					</span>
 					{Image ? (
-						<p class="record-figure__source-link">
-							<a
-								href={Image.src}
-								target="_blank"
-								rel="noreferrer"
-							>
-								<span aria-hidden="true">→</span>
-								{"\u2001"}OPEN THE SOURCE
-							</a>
-						</p>
+						<SourceLink
+							href={Image.src}
+							label="OPEN THE SOURCE"
+							class="record-figure__source-link"
+						/>
 					) : null}
 				</div>
 			</details>

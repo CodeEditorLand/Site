@@ -87,6 +87,7 @@ export const useCopyReceipt = (
 
 			Clear();
 		},
+
 		[Clear],
 	);
 
@@ -146,6 +147,7 @@ export const useCopyReceipt = (
 
 				Settle(
 					Denied ? "denied" : "error",
+
 					Denied ? CopyCopy.denied.Meta : CopyCopy.error.Meta,
 				);
 			},

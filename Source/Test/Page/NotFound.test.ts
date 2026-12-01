@@ -58,9 +58,13 @@ describe("the 404", () => {
 
 		expect(Text(".record-hero__route")).toContain("/No/Such/Route");
 
-		expect(Page.querySelector(".record-hero__route .MarkSlash")).not.toBeNull();
+		expect(
+			Page.querySelector(".record-hero__route .MarkSlash"),
+		).not.toBeNull();
 
-		expect(Page.querySelector(".record-hero__route .MarkColon")).not.toBeNull();
+		expect(
+			Page.querySelector(".record-hero__route .MarkColon"),
+		).not.toBeNull();
 
 		expect(Text(".record-hero__status")).toContain("INTERRUPTED");
 

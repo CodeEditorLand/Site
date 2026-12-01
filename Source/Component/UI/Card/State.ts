@@ -20,8 +20,4 @@
  */
 
 export type CardStateKind =
-	| "loading"
-	| "empty"
-	| "error"
-	| "stale"
-	| "archived";
+	"loading" | "empty" | "error" | "stale" | "archived";

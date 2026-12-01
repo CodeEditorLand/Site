@@ -1,0 +1,48 @@
+---
+/**
+ * PlateFacts - a plate's manifest rows, printed once.
+ *
+ * ─── WHY IT IS ITS OWN FILE ───────────────────────────────────────────────
+ * `RecordPlate` prints its facts in two arms - inside the folded apparatus when
+ * the channel opens, and in the channel itself when it does not - and the two
+ * lists were typed twice, declaration for declaration. Astro's frontmatter is
+ * TypeScript, not JSX, so a block cannot hold one list in a variable and print
+ * it in two places; the list has to be a component or it has to be duplicated.
+ *
+ * This is that component and nothing more: the plate's own `<dl>`, at the
+ * plate's own classes, from `plate.facts`. It is not a ledger and it must not
+ * become one - a ledger is a block with a frame and a register line, and a
+ * plate's apparatus is a register inside the plate, with no frame of its own
+ * (`RecordPlate`'s GRAMMAR: "a leaf may not hold a block"). The styles are
+ * `Record/_Plate.scss`'s `.record-plate__facts` family; this file owns the
+ * markup and the empty arm only.
+ *
+ * ─── THE EMPTY ARM IS SILENCE ─────────────────────────────────────────────
+ * A plate with no facts prints no list at all, rather than an empty `<dl>` or a
+ * `UNAVAILABLE` row: the facts are the manifest's own rows and a plate whose
+ * manifest records none has nothing to disclose, which is different from a fact
+ * that could not be read. The plate's `source` still prints - the citation is
+ * required - so the apparatus never becomes a blank.
+ */
+import type { LedgerRow } from "./Type.js";
+
+interface Props {
+	/** The manifest's rows, in the order the manifest records them. */
+	facts?: readonly LedgerRow[];
+}
+
+const { facts } = Astro.props;
+---
+
+{
+	facts && facts.length > 0 ? (
+		<dl class="record-plate__facts">
+			{facts.map((Fact) => (
+				<div class="record-plate__fact">
+					<dt class="record-plate__fact-key">{Fact.key}:</dt>
+					<dd class="record-plate__fact-value">{Fact.value}</dd>
+				</div>
+			))}
+		</dl>
+	) : null
+}

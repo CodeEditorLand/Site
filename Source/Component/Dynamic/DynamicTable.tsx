@@ -197,12 +197,18 @@ const DynamicTable = <T extends Record<string, unknown>>({
 						next={
 							EmptyNext === undefined
 								? undefined
-								: { label: EmptyNext.Label, href: EmptyNext.Href }
+								: {
+										label: EmptyNext.Label,
+										href: EmptyNext.Href,
+									}
 						}
 					/>
 				) : (
 					Rows.map((Row, RowIndex) => (
-						<TableRow key={KeyOf(Row, RowIndex)} className={RowClass(RowIndex)}>
+						<TableRow
+							key={KeyOf(Row, RowIndex)}
+							className={RowClass(RowIndex)}
+						>
 							{ColumnList.map((Column) => {
 								const Value = Row[Column.Key];
 

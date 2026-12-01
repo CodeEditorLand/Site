@@ -154,7 +154,10 @@ const SpecimenLabel: React.FC<SpecimenLabelProps> = ({
 
 			<div className="mt-3 border-t border-border pt-3">
 				<p className="font-mono text-sm font-medium uppercase tracking-rule">
-					<StatusText value={record.Status.Value} tone={record.Status.Tone} />
+					<StatusText
+						value={record.Status.Value}
+						tone={record.Status.Tone}
+					/>
 				</p>
 			</div>
 

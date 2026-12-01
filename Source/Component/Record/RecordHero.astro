@@ -59,16 +59,17 @@
 import FieldRecordAction from "../Brand/FieldRecordAction.astro";
 import FieldRecordDataCard from "../Brand/FieldRecordDataCard.astro";
 import FieldRecordIndex from "../Brand/FieldRecordIndex.astro";
+import { EvidenceOf, HasSource } from "../Brand/Evidence.js";
 import { FieldRecordEvidence } from "../Brand/FieldRecordEvidence";
 import { FieldRecordSeal } from "../Brand/FieldRecordSeal";
 import { FieldRecordStatus } from "../Brand/FieldRecordStatus";
 import { RouteText, StampText } from "../Brand/SemanticLedger";
 
-import { Tone } from "../Surface/State.js";
-
 import Mark from "../Mark/Mark.astro";
 
 import ActionRail from "../UI/ActionRail.astro";
+
+import EvidenceState from "./EvidenceState.astro";
 
 import RecordLedger from "./RecordLedger.astro";
 
@@ -106,6 +107,36 @@ const Marker = index.replace(/^#\s*/, "");
  * thing.
  */
 const Composed = Astro.slots.has("default");
+
+/**
+ * The evidence image, when the page handed over a real pair. An empty `src` is
+ * not a source: the panel would print a broken glyph and the source link would
+ * open the page it is already on.
+ */
+const Picture =
+	evidence !== undefined &&
+	HasSource(evidence.src) &&
+	evidence.alt !== undefined
+		? { src: evidence.src, alt: evidence.alt }
+		: undefined;
+
+/**
+ * The panel's arm, resolved from the declared state and the media the artifact
+ * actually has (`Brand/Evidence.ts`).
+ *
+ * An evidence object that carries neither a picture nor a state is the ABSENT
+ * arm, not an empty column: the panel keeps its place and its gutter and says
+ * `UNAVAILABLE`, because a hero whose evidence vanished must not collapse into a
+ * one-column record - the pair IS the artifact.
+ */
+const Reading =
+	evidence === undefined
+		? undefined
+		: EvidenceOf(evidence.state, Picture !== undefined || Composed);
+
+/** The tombstone, when the panel is in one of the arms without a picture. */
+const Tombstone =
+	Reading !== undefined && Reading.arm !== "rest" ? Reading : undefined;
 
 /**
  * Whether the artifact has an evidence panel at all. Neither an image nor
@@ -191,39 +222,17 @@ const SEAL = "m";
 
 		{HasEvidence && (
 			<div class="record-hero__evidence">
-				{evidence?.state ? (
-					<div class="record-hero__tombstone">
-						<span
-							class="record-hero__tombstone-mark"
-							aria-hidden="true"
-						>
-							&#9678;
-						</span>
-						<span
-							class:list={[
-								"record-hero__tombstone-state",
-								`record-hero__tombstone-state--${Tone(evidence.state.toUpperCase()) ?? "ink"}`,
-							]}
-						>
-							<span class="record-hero__tombstone-key">
-								STATUS<Mark kind="colon" />
-							</span>
-							{evidence.state.toUpperCase()}
-						</span>
-						{evidence.next ? (
-							<span class="record-hero__tombstone-next">
-								<span class="record-hero__tombstone-key">
-									NEXT<Mark kind="colon" />
-								</span>
-								{evidence.next}
-							</span>
-						) : null}
-					</div>
-				) : evidence?.src && evidence.alt ? (
+				{Tombstone ? (
+					<EvidenceState
+						word={Tombstone.word ?? "UNAVAILABLE"}
+						prefix="record-hero__tombstone"
+						next={evidence?.next}
+					/>
+				) : Picture ? (
 					<FieldRecordEvidence
-						src={evidence.src}
-						alt={evidence.alt}
-						position={evidence.position}
+						src={Picture.src}
+						alt={Picture.alt}
+						position={evidence?.position}
 						className="record-hero__plate"
 					/>
 				) : (

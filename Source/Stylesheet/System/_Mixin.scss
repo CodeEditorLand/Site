@@ -209,6 +209,58 @@
 	gap: var(--space-group);
 }
 
+// ─── THE NATIVE DISCLOSURE ────────────────────────────────────────────────
+//
+// A record block that folds its apparatus uses the browser's own `<details>`:
+// no script, no lightbox, and a summary a reader can find with the page's own
+// search. Two blocks already did - `RecordFigure` folds its caption and
+// `RecordPlate` folds its channel - and they had written the frame twice, the
+// same six declarations each, so a change to the summary's cursor or the body's
+// rule had to be made in two places.
+//
+// What this owns is the FRAME and nothing else: the summary is the caller's
+// content (a caption, a `FIGURE:` row), and the host's stylesheet still owns the
+// block's own geometry. `$wrap` is the one difference between the two summaries
+// that exists for a reason - a caption may wrap, a single labelled row may not -
+// so it is an argument rather than a second mixin.
+//
+// The fold mark's turn is NOT here. `Mark/_Arrow.scss` owns it for every
+// disclosure on the site (`details[open] .MarkFold`), and a block that also
+// wrote `transform: rotate(90deg)` on its own summary was turning the mark a
+// second time - the individual `rotate` property and `transform` compose, so the
+// mark ended at 180 degrees while every other fold on the site ended at 90.
+@mixin disclosure-summary($wrap: false) {
+	cursor: pointer;
+	list-style: none;
+	display: flex;
+
+	@if $wrap {
+		flex-wrap: wrap;
+	}
+
+	align-items: baseline;
+	gap: var(--space-tight);
+
+	&::-webkit-details-marker {
+		display: none;
+	}
+
+	.mark {
+		flex: 0 0 auto;
+	}
+}
+
+/// disclosure-body - the panel a summary opens: one column of the block's own
+/// parts, under the rule that separates the apparatus from the claim.
+@mixin disclosure-body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-tight);
+	margin-block-start: var(--space-tight);
+	padding-block-start: var(--space-tight);
+	border-block-start: var(--BorderWidth) var(--BorderStyle) var(--Border);
+}
+
 // ─── MOTION ───────────────────────────────────────────────────────────────
 //
 // One mixin per relationship `DesignSystem-Motion.md` names. Each writes the

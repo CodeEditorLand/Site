@@ -50,7 +50,9 @@ describe("DynamicHeroSection", () => {
 		// The `↳` is the mark layer's now (`Mark/_Punctuation.scss`): a span
 		// whose glyph is `::before` content, so it is not in the text. The
 		// assertion is the mark's presence and the relation's own words.
-		expect(container.querySelector(".hero-band__relation .MarkRelation")).not.toBeNull();
+		expect(
+			container.querySelector(".hero-band__relation .MarkRelation"),
+		).not.toBeNull();
 
 		expect(container).toHaveTextContent("EDITOR WITHOUT CHROMIUM");
 	});
@@ -144,9 +146,7 @@ describe("DynamicHeroSection", () => {
 		expect(screen.getByText("STATUS")).toBeInTheDocument();
 
 		expect(
-			container.querySelector(
-				".hero-band__status .MarkColon",
-			),
+			container.querySelector(".hero-band__status .MarkColon"),
 		).not.toBeNull();
 
 		expect(screen.getByText("SOURCE ACTIVE")).toBeInTheDocument();

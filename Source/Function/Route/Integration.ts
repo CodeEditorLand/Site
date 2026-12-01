@@ -484,7 +484,9 @@ const RouteRedirectIntegration = (): AstroIntegration => ({
 			// `index.html` natively - the behaviour the bare-path rules were
 			// already relying on - and an unknown path gets `404.html`, which
 			// is a designed page. `/Visit` is still reachable at its own URL.
-			RedirectLine.push("# ── No catch-all: Pages serves index.html and 404.html ──");
+			RedirectLine.push(
+				"# ── No catch-all: Pages serves index.html and 404.html ──",
+			);
 
 			const RedirectContent = RedirectLine.join("\n") + "\n";
 

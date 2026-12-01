@@ -210,7 +210,9 @@ export const StatusText: React.FC<StatusTextProps> = ({
 	const Mark = MarkOf(value, tone);
 
 	const ValueColor =
-		Mark.tone === "quiet" ? "var(--MuteForeground)" : "var(--CardForeground)";
+		Mark.tone === "quiet"
+			? "var(--MuteForeground)"
+			: "var(--CardForeground)";
 
 	return (
 		<span className={className}>

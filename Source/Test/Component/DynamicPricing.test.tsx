@@ -96,10 +96,15 @@ const Text = (Node: ParsedElement | null): string =>
  */
 const MarkGlyph: Readonly<Record<string, string>> = {
 	MarkColon: ": ",
+
 	MarkSlash: " / ",
+
 	MarkSeparator: " / ",
+
 	MarkRelation: "↳ ",
+
 	MarkFallback: "◎ ",
+
 	MarkSquare: "▮ ",
 };
 

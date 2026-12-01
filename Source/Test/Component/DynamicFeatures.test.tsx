@@ -127,14 +127,17 @@ describe("FeatureBand", () => {
 
 		expect(Keys.map((Key) => Text(Key))).toEqual([
 			"ROLE",
+
 			"BOUNDARY",
+
 			"LOAD",
+
 			"PHASE",
 		]);
 
-		expect(Keys.map((Key) => Key.querySelectorAll(".MarkColon").length)).toEqual(
-			[1, 1, 1, 1],
-		);
+		expect(
+			Keys.map((Key) => Key.querySelectorAll(".MarkColon").length),
+		).toEqual([1, 1, 1, 1]);
 
 		expect(
 			All(".home-record__value", Mountain).map((Value) => Text(Value)),

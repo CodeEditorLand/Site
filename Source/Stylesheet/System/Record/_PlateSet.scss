@@ -217,13 +217,16 @@
 
 // The cell's absent mark sits where the capture would be centred, at the same
 // weight on every absent cell - so fifteen absent cells read as one field and not
-// as fifteen different failures.
+// as fifteen different failures. It carries no gap after itself: the word it
+// belongs to is printed in the cell's head, and a mark centred in a frame has
+// nothing to its right to be spaced from.
 .record-plate-set__absent {
 	position: absolute;
 	inset: 0;
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	margin-inline-end: 0;
 	font-size: var(--type-section);
 	line-height: 1;
 	color: var(--MuteForeground);

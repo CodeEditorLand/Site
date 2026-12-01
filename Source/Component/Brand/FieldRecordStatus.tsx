@@ -95,7 +95,9 @@ const FieldRecordStatus: React.FC<FieldRecordStatusProps> = ({
 	const Mark = MarkOf(status, tone);
 
 	const ValueColor =
-		Mark.tone === "quiet" ? "var(--MuteForeground)" : "var(--CardForeground)";
+		Mark.tone === "quiet"
+			? "var(--MuteForeground)"
+			: "var(--CardForeground)";
 
 	/**
 	 * The value the row prints: the caller's copy with its key stripped, or the

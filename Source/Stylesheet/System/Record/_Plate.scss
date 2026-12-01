@@ -129,7 +129,11 @@
 .record-plate__tombstone-state {
 	display: flex;
 	align-items: center;
-	gap: var(--space-tight);
+
+	/* The key's `:` is a mark and prints its own `--mark-gap`
+	   (`Mark/_Punctuation.scss`): a `gap` here would be a second inset beside a
+	   mark that already has one. */
+	column-gap: 0;
 	@include mono-meta;
 	@include track(var(--track-row));
 	color: var(--Foreground);
@@ -316,32 +320,11 @@
 }
 
 .record-plate__summary {
-	cursor: pointer;
-	list-style: none;
-	display: flex;
-	align-items: baseline;
-	gap: var(--space-tight);
-}
-
-.record-plate__summary::-webkit-details-marker {
-	display: none;
-}
-
-.record-plate__summary .mark {
-	flex: 0 0 auto;
-}
-
-.record-plate__apparatus[open] .record-plate__summary .mark {
-	transform: rotate(90deg);
+	@include disclosure-summary;
 }
 
 .record-plate__apparatus-body {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-tight);
-	margin-block-start: var(--space-tight);
-	padding-block-start: var(--space-tight);
-	border-block-start: var(--BorderWidth) var(--BorderStyle) var(--Border);
+	@include disclosure-body;
 }
 
 .record-plate__capture-link {

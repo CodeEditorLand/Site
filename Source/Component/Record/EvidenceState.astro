@@ -1,0 +1,116 @@
+---
+/**
+ * EvidenceState - the tombstone's one row: the fallback mark, the state word and
+ * the next step, in the grammar every evidence carrier prints.
+ *
+ * ─── WHAT IT IS ───────────────────────────────────────────────────────────
+ * Four blocks printed this row by hand - `RecordFigure`'s absent arm,
+ * `RecordPlate`'s tombstone, `RecordHero`'s evidence panel and (in a different
+ * composition) `RecordPlateSet`'s cell head - and they had already drifted:
+ * three typed `STATUS:` and `NEXT:` as strings while the hero wrote them as the
+ * mark layer's colon, and all four typed the `◎` glyph as a literal character
+ * in a span of its own. The glyph is `Mark kind="fallback"` and the colon is
+ * `Mark kind="colon"`; the mark layer owns their ink, their size and the 0.5ch
+ * of air beside them, and a literal cannot carry any of the three.
+ *
+ * So the row is here, once:
+ *
+ *   ◎
+ *   STATUS: UNAVAILABLE
+ *   NEXT: OPEN THE ELEMENT'S MANUAL
+ *
+ * ─── THE HOST KEEPS ITS OWN GEOMETRY, AND ITS OWN CLASSES ─────────────────
+ * A tombstone is a different SHAPE in each carrier - the figure's is an 11rem
+ * column with the word at its floor, the plate's fills a 9rem band, the hero's
+ * sits in the evidence panel's own height - so this component prints no box of
+ * its own and no spacing of its own. It prints the row and takes the host's BEM
+ * prefix:
+ *
+ *   prefix="record-figure__absent"  ->  .record-figure__absent
+ *                                       .record-figure__absent-mark
+ *                                       .record-figure__absent-state
+ *                                       .record-figure__absent-state--ink
+ *                                       .record-figure__absent-key
+ *                                       .record-figure__absent-next
+ *
+ * Every carrier already names its parts that way, so no selector is renamed and
+ * no stylesheet is touched: the host keeps the `flex-direction`, the `gap`, the
+ * `justify-content` and the padding it already had, and this file owns only the
+ * four parts' words and marks.
+ *
+ * ─── THE NEXT STEP IS THE HOST'S DECISION ─────────────────────────────────
+ * A figure prints `NEXT:` only when the caller gave one; a plate always prints
+ * it, because a plate that says it is missing and does not say what to do about
+ * it is a dead end (`RecordPlate` passes `nextAbsent` and gets
+ * `NEXT: UNAVAILABLE` in the muted ink). Neither is this component's opinion,
+ * so both are props.
+ *
+ * ─── THE TONE IS LOOKED UP, NEVER CHOSEN ──────────────────────────────────
+ * `Surface/State.ts` is the one table that decides what a state word looks
+ * like. This row asks it, so a caller cannot print `UNAVAILABLE` in the
+ * attested green - and a word outside the eight prints in `ink`, because a
+ * fact that merely looks like a status is not one.
+ */
+import { Tone } from "../Surface/State.js";
+
+import Mark from "../Mark/Mark.astro";
+
+interface Props {
+	/** The word the tombstone states: the vocabulary's, or the caller's own. */
+	word: string;
+
+	/**
+	 * The host block's BEM prefix. The component prints the block and its four
+	 * parts from it, so each carrier keeps the classes its stylesheet owns.
+	 */
+	prefix: string;
+
+	/** The next step, printed when the host has one to give. */
+	next?: string;
+
+	/**
+	 * The host always states a next step: when it has none, the row prints
+	 * `NEXT: UNAVAILABLE` in the muted ink rather than vanishing. A plate sets
+	 * this; a figure and a hero do not.
+	 */
+	nextAbsent?: boolean;
+
+	/** Extra classes from the host, appended after the block's own. */
+	class?: string;
+}
+
+const { word, prefix, next, nextAbsent = false, class: Class } = Astro.props;
+
+/** The word as it prints: the caller's value, upper-cased, never re-worded. */
+const Word = word.trim().toUpperCase();
+
+/** The ink, from the one state table. */
+const Ink = Tone(Word) ?? "ink";
+
+/** The next step, when the host states one - given, or its absence. */
+const Next = next ?? (nextAbsent ? "UNAVAILABLE" : undefined);
+
+/** The next row's muted arm: the host had nothing to name and said so. */
+const NextAbsent = nextAbsent && next === undefined;
+---
+
+<div class:list={[prefix, Class]}>
+	<Mark kind="fallback" class={`${prefix}-mark`} />
+
+	<span class:list={[`${prefix}-state`, `${prefix}-state--${Ink}`]}>
+		<span class={`${prefix}-key`}>STATUS<Mark kind="colon" /></span>
+		{Word}
+	</span>
+
+	{Next ? (
+		<span
+			class:list={[
+				`${prefix}-next`,
+				NextAbsent && `${prefix}-next--absent`,
+			]}
+		>
+			<span class={`${prefix}-key`}>NEXT<Mark kind="colon" /></span>
+			{Next}
+		</span>
+	) : null}
+</div>

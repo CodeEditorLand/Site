@@ -339,28 +339,28 @@ export const Field = ({
 				<div className="Field__Head">
 					{Name}
 
-				{IsReadOnly || Meta || Limit !== undefined ? (
-					<p className="Field__Meta">
-						{IsReadOnly ? <span>READ-ONLY</span> : null}
+					{IsReadOnly || Meta || Limit !== undefined ? (
+						<p className="Field__Meta">
+							{IsReadOnly ? <span>READ-ONLY</span> : null}
 
-						{Meta ? <span>{Meta}</span> : null}
+							{Meta ? <span>{Meta}</span> : null}
 
-						{Limit !== undefined ? (
-							<span
-								className="Field__Counter"
-								data-over={Over || undefined}
+							{Limit !== undefined ? (
+								<span
+									className="Field__Counter"
+									data-over={Over || undefined}
 
-								data-near={Near || undefined}
-							>
-								{Length} / {Limit}
-							</span>
-						) : null}
-					</p>
-				) : null}
+									data-near={Near || undefined}
+								>
+									{Length} / {Limit}
+								</span>
+							) : null}
+						</p>
+					) : null}
 
-				{HeadAction ? (
-					<Slot className="Field__HeadAction">{HeadAction}</Slot>
-				) : null}
+					{HeadAction ? (
+						<Slot className="Field__HeadAction">{HeadAction}</Slot>
+					) : null}
 				</div>
 			) : null}
 

@@ -174,9 +174,13 @@ const ScanMatrix = (
 	Target: string,
 ): {
 	Found: boolean;
+
 	Rows: MatrixRow[];
+
 	Head: string[];
+
 	Corner: string;
+
 	Width: number;
 } => {
 	const Shell = document.getElementById(Target);
@@ -238,6 +242,7 @@ const ScanMatrix = (
 	const Width = Rows.reduce(
 		(Wide, Row) =>
 			Row.Role === "data" ? Math.max(Wide, Row.Cells.length) : Wide,
+
 		0,
 	);
 
@@ -510,6 +515,7 @@ const MatrixControl = ({
 	 */
 	const LabelOf = React.useCallback(
 		(Entry: MatrixFacet): string => Head[Number(Entry.Key)] || Entry.Label,
+
 		[Head],
 	);
 
@@ -754,13 +760,21 @@ const MatrixControl = ({
 		if (!Bridge?.Sort(Shell, Apply)) Apply();
 	}, [
 		Head.length,
+
 		Matched,
+
 		Narrowed,
+
 		Rows,
+
 		Sections,
+
 		Shown,
+
 		Target,
+
 		Totals,
+
 		Width,
 	]);
 

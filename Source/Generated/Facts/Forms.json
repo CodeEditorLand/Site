@@ -1,25 +1,15 @@
 {
 	"_Generated": {
 		"By": "Source/Script/Register.ts",
-		"From": [
-			"Source/pages/**",
-			"Source/Component/Record/**"
-		],
-		"Transform": [
-			"Facts"
-		],
+		"From": ["Source/pages/**", "Source/Component/Record/**"],
+		"Transform": ["Facts"],
 		"Note": "The artifact set, measured: for each of the fourteen blocks, the routes whose import tree mounts it.",
 		"Rule": "Generated. Change the tree or the page, then run `node Source/Script/Register.ts` - never this file."
 	},
 	"Forms": [
 		{
 			"Block": "RecordHero",
-			"Routes": [
-				"/404",
-				"/Compare",
-				"/Contents",
-				"/Specimen"
-			],
+			"Routes": ["/404", "/Compare", "/Contents", "/Specimen"],
 			"Count": 4
 		},
 		{
@@ -39,10 +29,7 @@
 		},
 		{
 			"Block": "RecordPair",
-			"Routes": [
-				"/Download",
-				"/Specimen"
-			],
+			"Routes": ["/Download", "/Specimen"],
 			"Count": 2
 		},
 		{
@@ -70,11 +57,7 @@
 		},
 		{
 			"Block": "RecordArchive",
-			"Routes": [
-				"/Contents",
-				"/Doc",
-				"/Specimen"
-			],
+			"Routes": ["/Contents", "/Doc", "/Specimen"],
 			"Count": 3
 		},
 		{
@@ -92,12 +75,7 @@
 		},
 		{
 			"Block": "RecordCompare",
-			"Routes": [
-				"/Compare",
-				"/Download",
-				"/Specimen",
-				"/Status"
-			],
+			"Routes": ["/Compare", "/Download", "/Specimen", "/Status"],
 			"Count": 4
 		},
 		{
@@ -126,29 +104,17 @@
 		},
 		{
 			"Block": "RecordInstrument",
-			"Routes": [
-				"/Contents",
-				"/Download",
-				"/Specimen",
-				"/Status"
-			],
+			"Routes": ["/Contents", "/Download", "/Specimen", "/Status"],
 			"Count": 4
 		},
 		{
 			"Block": "RecordPlateSet",
-			"Routes": [
-				"/Contents",
-				"/Download",
-				"/Specimen"
-			],
+			"Routes": ["/Contents", "/Download", "/Specimen"],
 			"Count": 3
 		},
 		{
 			"Block": "RecordEntry",
-			"Routes": [
-				"/Doc",
-				"/Specimen"
-			],
+			"Routes": ["/Doc", "/Specimen"],
 			"Count": 2
 		},
 		{
@@ -203,20 +169,12 @@
 		},
 		{
 			"Block": "RecordTrace",
-			"Routes": [
-				"/",
-				"/Compare",
-				"/Specimen",
-				"/Status"
-			],
+			"Routes": ["/", "/Compare", "/Specimen", "/Status"],
 			"Count": 4
 		},
 		{
 			"Block": "RecordFailure",
-			"Routes": [
-				"/",
-				"/Specimen"
-			],
+			"Routes": ["/", "/Specimen"],
 			"Count": 2
 		},
 		{
@@ -233,11 +191,7 @@
 		},
 		{
 			"Block": "RecordFigure",
-			"Routes": [
-				"/404",
-				"/Blog",
-				"/Specimen"
-			],
+			"Routes": ["/404", "/Blog", "/Specimen"],
 			"Count": 3
 		},
 		{
@@ -277,29 +231,17 @@
 		},
 		{
 			"Block": "RecordStamp",
-			"Routes": [
-				"/Contents",
-				"/Download",
-				"/Specimen"
-			],
+			"Routes": ["/Contents", "/Download", "/Specimen"],
 			"Count": 3
 		},
 		{
 			"Block": "RecordInset",
-			"Routes": [
-				"/Blog/:Slug",
-				"/Doc/:Slug",
-				"/Specimen"
-			],
+			"Routes": ["/Blog/:Slug", "/Doc/:Slug", "/Specimen"],
 			"Count": 3
 		},
 		{
 			"Block": "RecordTranscript",
-			"Routes": [
-				"/Doc/:Slug",
-				"/Download",
-				"/Specimen"
-			],
+			"Routes": ["/Doc/:Slug", "/Download", "/Specimen"],
 			"Count": 3
 		}
 	]

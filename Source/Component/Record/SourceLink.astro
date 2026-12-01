@@ -1,0 +1,51 @@
+---
+/**
+ * SourceLink - the one line in an evidence channel that opens the capture at
+ * full size.
+ *
+ * ─── WHAT IT OWNS ─────────────────────────────────────────────────────────
+ * `RecordFigure` and `RecordPlate` both end their apparatus with the same
+ * mechanic: a second tab, no referrer, the grammar's arrow, the field separator,
+ * and a label the block names (`OPEN THE SOURCE`, `OPEN THE CAPTURE`). They were
+ * typed twice, and the thing that has to stay true - a new tab that does not
+ * hand the destination a referrer - was stated in two places.
+ *
+ * This is that mechanic and nothing else. The host still owns the line's class
+ * (`record-figure__source-link`, `record-plate__capture-link`) and its own ink
+ * rules; this file owns the anchor, the target, the rel and the label.
+ *
+ * ─── THE GLYPH IS STILL THE TYPED ONE, ON PURPOSE ─────────────────────────
+ * The arrow here is the site's existing treatment: a `→` in a span the screen
+ * reader skips, then U+2001, then the label. The mark layer draws the same glyph
+ * (`Mark kind="arrow"`, `--mark-arrow`) with its own ink and its own 0.5ch gap,
+ * and moving these two lines onto it would change both the arrow's ink and the
+ * space beside it on two live surfaces - a mark-layer pass across the twenty-five
+ * files that type `→`, not an evidence-family change. Sharing the mechanic
+ * without re-spacing it is what this file is for; the glyph stays where the
+ * mark-layer slice will pick it up.
+ *
+ * ─── NO SCRIPT ────────────────────────────────────────────────────────────
+ * An anchor with a real `href` is the whole control. No lightbox, no preview,
+ * no handler: a reader who wants the capture at full size opens it in the tab
+ * the link already opens.
+ */
+interface Props {
+	/** The media the line opens. Only rendered when a caller has a real source. */
+	href: string;
+
+	/** The line's own words: `OPEN THE SOURCE`, `OPEN THE CAPTURE`. */
+	label: string;
+
+	/** The host's class for the line - its measure, ink and margin. */
+	class?: string;
+}
+
+const { href, label, class: Class } = Astro.props;
+---
+
+<p class:list={[Class]}>
+	<a href={href} target="_blank" rel="noreferrer">
+		<span aria-hidden="true">→</span>
+		{"\u2001"}{label}
+	</a>
+</p>
