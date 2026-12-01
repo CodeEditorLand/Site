@@ -1,1 +1,0 @@
-import{t}from"./LocaleSwitcher.Bvnb1xTt.js";export{t as LocaleSwitcher,t as default};

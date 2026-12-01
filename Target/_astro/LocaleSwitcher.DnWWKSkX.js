@@ -1,0 +1,1 @@
+import{t}from"./LocaleSwitcher.Q0rS-EwC.js";export{t as LocaleSwitcher,t as default};
