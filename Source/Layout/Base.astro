@@ -17,6 +17,20 @@ import { ClaimsPath } from "../Function/Route/Registry";
 import { GetI18n } from "../Library/I18n/Server";
 
 /**
+ * The Jelly bundle, as a URL Vite content-hashes.
+ *
+ * Read here, in the frontmatter, rather than inside a client `<script>`: a
+ * `?url` import executed on the client can only *inject* the tag after that
+ * script has run, so the module is discovered a full round trip after the
+ * document is parsed and can never be preloaded. Every `jelly-*` element on
+ * the page stays undefined until then, and the whole page upgrades in one
+ * long task when it lands. Handing the URL to the markup instead lets the
+ * parser's own scan see it and start the fetch alongside the stylesheet and
+ * the fonts.
+ */
+import JellyScriptURL from "../../Vendor/JellyUI/dist/jelly.js?url";
+
+/**
  * THE FRAME'S CONTRACT. `Base.astro` owns the document shell and nothing else:
  *
  *   <html>    the language, the direction, and the two attributes the shell's
@@ -309,15 +323,33 @@ const LayoutSpec = LanguageOf(RawPath);
 		/>
 		<meta name="apple-mobile-web-app-title" content="Code Editor Land" />
 		<link rel="manifest" href="/Favicon/site.webmanifest" />
-		<script>
-			import jellyUrl from "../../Vendor/JellyUI/dist/jelly.js?url";
-			document.head.appendChild(
-				Object.assign(document.createElement("script"), {
-					type: "module",
-					src: jellyUrl,
-				}),
-			);
-		</script>
+		{/*
+			The Jelly bundle: registered once, for the whole document.
+
+			This is a plain tag in the head, and that placement is the fix for a
+			regression the previous version of this block caused. It used to be
+			a client script that appended its own `<script type="module">` at
+			runtime: a tag created by JavaScript is invisible to the preload
+			scanner, so the browser could not know the URL until that script had
+			already run, and the bundle cost one serial round trip after the
+			document was parsed - on every page, with nothing able to preload
+			it. Every `jelly-card`, `jelly-button` and `jelly-icon-button` in the
+			body sat undefined until then (unstyled by their own shadow sheets),
+			and the whole page upgraded in one long task when it finally landed.
+
+			In the head, the tag is part of the parser's own scan: the fetch
+			starts in parallel with the stylesheet and the fonts instead of one
+			hop behind them, so the upgrade happens as early as the document
+			allows.
+
+			`is:inline` is deliberate - Astro must emit this verbatim. Bundling
+			it would move the URL back inside a JavaScript module and undo the
+			whole point. No `crossorigin` is written here: the build's own
+			CrossOrigin transform stamps it on every `<script`, and a
+			`modulepreload` carrying a different credentials mode than the tag
+			would make the browser fetch the bundle twice.
+		*/}
+		<script is:inline type="module" src={JellyScriptURL}></script>
 	</head>
 	<body>
 		<a
