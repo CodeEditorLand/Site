@@ -66,23 +66,19 @@ export default ({
 				className="inline-flex items-center font-medium text-foreground hover:underline"
 				aria-label={T("actions.signIn", { defaultValue: "Sign In" })}
 			>
+				{/*
+				 * Label only - no icon.
+				 *
+				 * The same header renders "Sign In" two ways: this slot on the
+				 * auth pages (Dashboard, Account), and the static action on
+				 * every other page (`Header.tsx`, `AuthSlot === undefined`).
+				 * The static arm prints `HeaderActionLabel` and nothing else,
+				 * so the inline LogIn glyph that used to sit here was the one
+				 * page where the same words, pointing at the same href, wore a
+				 * different shape - and a hand-written SVG at that, bypassing
+				 * the icon registry in `DynamicButton.tsx`.
+				 */}
 				{T("actions.signIn", { defaultValue: "Sign In" })}
-				{"\u2001"}
-				<svg
-					className="h-4 w-4"
-					xmlns="http://www.w3.org/2000/svg"
-					viewBox="0 0 24 24"
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="2"
-					strokeLinecap="round"
-					strokeLinejoin="round"
-					aria-hidden="true"
-				>
-					<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-					<polyline points="10 17 15 12 10 7" />
-					<line x1="15" y1="12" x2="3" y2="12" />
-				</svg>
 			</a>
 		);
 	}

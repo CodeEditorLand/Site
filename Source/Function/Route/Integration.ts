@@ -441,11 +441,25 @@ const RouteRedirectIntegration = (): AstroIntegration => ({
 			for (const Path of SortedCanonical) {
 				if (Path === "/") {
 					RedirectLine.push(`${Pad("/", 26)}${Pad("/", 26)}200`);
-				} else {
-					RedirectLine.push(
-						`${Pad(Path, 26)}${Pad(Path + "/", 26)}200`,
-					);
+
+					continue;
 				}
+
+				// The bare path serves the directory index (Pages does that on
+				// its own), and the slash form is what a shared link usually
+				// carries - so BOTH have to be listed here.
+				//
+				// Listing only the bare path was the bug: every rule in this
+				// file keys on the bare form, so a direct request for
+				// `/Download/` matched nothing and fell through to the
+				// `/* -> /Visit/` catch-all, which serves the "Resolving This
+				// Address" interstitial that meta-refreshes to `/`. Every
+				// trailing-slash URL on the site landed on the home page.
+				RedirectLine.push(`${Pad(Path, 26)}${Pad(Path + "/", 26)}200`);
+
+				RedirectLine.push(
+					`${Pad(Path + "/", 26)}${Pad(Path + "/index.html", 26)}200`,
+				);
 			}
 
 			RedirectLine.push("");
