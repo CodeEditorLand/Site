@@ -328,13 +328,16 @@ const markOf = (value: string): string => {
  * THE SQUARE'S INK AND FILL ARE THE VOCABULARY'S, NOT THIS BLOCK'S.
  *
  * `Surface/State.ts` is the one table that says what a state word means: its
- * tone (the word's ink), its fill (whether the surface HAS the thing) and its
- * claim (checked, reported, or unknown). The block used to keep its own copy of
- * the fill rule, and the copy is how `ACTIVE` and `VERIFIED` once printed the
- * hollow square that means "not known". A cell that states a condition now
- * reads `StateOf(value)` and passes `fill` and `tone` from it, so the matrix,
- * the register, the badge and the record's STATUS row cannot disagree about
- * what a word looks like.
+ * tone (the word's ink), its fill (whether the surface HAS the thing), its claim
+ * (checked, reported, or unknown) and whether a square prints at all. The block
+ * used to keep its own copy of the fill rule, and the copy is how `ACTIVE` and
+ * `VERIFIED` once printed the hollow square that means "not known". A cell that
+ * states a condition now reads `MarkOf(value)` and passes its four answers on:
+ * the ink, the fill, the ATTESTED step (`size` - a checked state's square is
+ * half again the reporting one) and whether the word is a state at all. So the
+ * matrix, the ledger, the register, the badge and the record's STATUS row cannot
+ * disagree about what a word looks like, and the cell's own word is still
+ * printed verbatim.
  */
 
 /** A header cell's classes: its own, plus the centre modifier when asked. */
