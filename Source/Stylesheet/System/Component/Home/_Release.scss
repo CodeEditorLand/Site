@@ -33,12 +33,8 @@
 @use "../../Mixin" as *;
 
 .home-manifest {
-	--jelly-fill: var(--Card);
-	--jelly-radius: 0;
-	--jelly-color-border-default: var(--Border);
-	--jelly-card-padding-block: 0;
-	--jelly-card-padding-inline: 0;
-	--jelly-card-font-size: inherit;
+	/* The roadmap plate is a card: the material is the contract's
+	   (`UI/_Display.scss`, THE MATERIAL) and this rule owns only its measure. */
 	max-inline-size: 72rem;
 	margin-inline: auto;
 }

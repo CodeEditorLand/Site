@@ -22,14 +22,21 @@
  * name so it is reviewable in a diff, where a quad and a space look the same.
  */
 
-import type { MatrixDensity } from "./Type";
+import type { DensityPreference } from "../Density";
 
 /** The field-record separator: U+2001, never U+00B7. */
 export const Quad = "\u2001";
 
-/** The two rhythms, in the order the switch prints them. */
+/**
+ * The two rhythms, in the order the switch prints them.
+ *
+ * The values are `UI/Density.ts`'s preference - the switch is the preference's
+ * only face, and the words here are the control's voice for it. The key and the
+ * attribute are NOT here: they belong to the preference, not to one control's
+ * copy.
+ */
 export const DensityItems: readonly {
-	Value: MatrixDensity;
+	Value: DensityPreference;
 
 	Label: string;
 }[] = [
@@ -38,12 +45,27 @@ export const DensityItems: readonly {
 	{ Value: "compact", Label: "COMPACT" },
 ];
 
-/** The storage key. One key, one preference, every matrix on the site. */
-export const DensityKey = "land:density";
-
 export const MatrixCopy = {
-	/** The register line's `/` name. */
+	/**
+	 * The screen register's `/` name. It names the BAND, not the count: the
+	 * line under it is `# FILTER / 06 OF 08`, and the two figures are what
+	 * move. Paper does not print this word - the sheet's tools are gone, so
+	 * `Print/_Table.scss` prints the table's own name in the `TableRegister`
+	 * grammar instead.
+	 */
 	Register: "FILTER",
+
+	/**
+	 * What the sheet says when the reader had narrowed before printing it.
+	 *
+	 * The sheet prints the WHOLE register - every real row, because paper has
+	 * no window - so the count on it is the matrix's and not the screen's
+	 * slice. A reader who filtered and then printed is owed that sentence:
+	 * without it the only figure on the sheet is a number they cannot tell is
+	 * the whole set or the view. It prints only when there was something to
+	 * release, so an unfiltered sheet carries no sentence it does not need.
+	 */
+	PrintScope: "FILTER NOT APPLIED TO THIS SHEET",
 
 	FacetLabel: "FACET:",
 
@@ -112,7 +134,9 @@ export const MatrixCopy = {
 
 	/**
 	 * The narrowed state: the register is counting a slice, not the matrix.
-	 * Printed on screen and on paper, because paper drops the filter field.
+	 * It prints in the screen register's note, which is hidden on paper - the
+	 * note describes a window the sheet does not have. Paper states the scope
+	 * in `PrintScope`, beside the count of the whole set.
 	 */
 	NarrowedMark: "FILTERED",
 

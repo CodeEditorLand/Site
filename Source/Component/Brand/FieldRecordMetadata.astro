@@ -6,13 +6,19 @@
  * A description list, not a table: the rows are one key and one value each,
  * and `dt`/`dd` is what tells a reader (and a screen reader) which half is
  * which. The key keeps its colon inside the `dt`, so the pair reads as one
- * sentence when the list is flattened.
+ * sentence when the list is flattened - and it keeps EXACTLY one: `Key()`
+ * (`Mark/Punctuation.ts`) prints the label verbatim and appends the closing
+ * colon only when the data did not already write it, so a content table that
+ * spells `TARGET:` and one that spells `TARGET` both print `TARGET:` rather
+ * than `TARGET::`.
  *
  * The rows are printed in the order given. See `FieldRecordMetadata/Type.ts`
  * for the two prop names that carry them.
  *
  * No `<script>` and no `client:*`: this block ships zero JavaScript.
  */
+import { Key } from "../Mark/Punctuation.js";
+
 import type { Props } from "./FieldRecordMetadata/Type.js";
 
 const { pairs, rows, className, class: Class } = Astro.props;
@@ -31,7 +37,7 @@ const Items = pairs || rows || [];
 				class="text-field-s font-mono uppercase tracking-wider opacity-70"
 				style="color:var(--CardForeground)"
 			>
-				{Pair.label}:
+				{Key(Pair.label)}
 			</dt>
 			<dd class="text-field-s font-mono uppercase tracking-wider">
 				{Pair.value}

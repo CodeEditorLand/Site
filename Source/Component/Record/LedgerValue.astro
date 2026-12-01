@@ -26,7 +26,7 @@
  */
 import Mark from "../Mark/Mark.astro";
 
-import { Tone } from "../Surface/State.js";
+import { StateOf } from "../Surface/State.js";
 
 import type { LedgerRow } from "./Type.js";
 
@@ -37,29 +37,41 @@ interface Props {
 
 const { row: Row } = Astro.props;
 
-/** The vocabulary's tone for a value that is a state word. */
-const Tint = Row.state === undefined ? undefined : (Tone(Row.state) ?? "ink");
-
 /**
- * The mark a state row's square takes, from the mark layer's own adverse arms:
- * a loading word gets the bar, a word for a fact that has gone or has not come
- * gets the quiet square, a fact the surface cannot state gets the hollow one -
- * and a fact the surface IS asserting (`READY`, `ACTIVE`, `VERIFIED`,
- * `INTERRUPTED`) gets the filled square.
+ * The vocabulary's whole answer for a value that is a state word: its ink, its
+ * square's fill and its claim - from the one table that decides them
+ * (`Surface/State.ts`), not from a second ladder here.
  *
- * The last arm used to be missing: every recognised state except `loading`
- * printed the hollow square, so a row that said `VERIFIED` printed the mark that
- * means "not known". The vocabulary has eight words and two of them mean the
- * opposite of unknown; a resolver that cannot tell them apart is not resolving.
+ * The row's `state` is the record layer's lower-case spelling (`loading`,
+ * `archived`); `StateOf` is case-insensitive and trimmed, so the case is mapped
+ * at this adapter and nowhere else, exactly as the ledger's type contract
+ * intends.
+ *
+ * ─── WHY THE LADDER THAT USED TO BE HERE WAS WRONG ────────────────────────
+ *
+ * This file used to resolve the fill itself, and it disagreed with the table in
+ * the one arm that matters: it printed `PREPARING` and `ARCHIVED` as `stale` -
+ * the same square, filled, at quiet ink - while every other carrier
+ * (`SurfaceState`, `StateBadge`, `FieldRecordStatus`, a matrix cell) printed
+ * them `unknown` - the same square, HOLLOW. `the-mark-set` keeper: "filled is
+ * known, hollow is not", and `Surface/State.ts` names the three words that print
+ * hollow because the surface does not HAVE the thing: `UNAVAILABLE` (not
+ * measured), `PREPARING` (not yet), `ARCHIVED` (not now).
+ *
+ * `stale` is a different fact and a different word: it is a reading that is OLD,
+ * and it keeps its filled square with the age printed beside it (`AS OF:` in the
+ * row's own note channel - see `_Adverse.scss`). A not-yet and a not-now are not
+ * stale readings, and one word printed two shapes in two carriers is the drift
+ * this row exists to prevent.
  */
-const Fill =
-	Row.state === "loading"
-		? "loading"
-		: Row.state === "archived" || Row.state === "preparing"
-			? "stale"
-			: Row.state === "unavailable"
-				? "unknown"
-				: "known";
+const State = Row.state === undefined ? undefined : StateOf(Row.state);
+
+/** The ink the word and its square carry: the vocabulary's tone, never a page's. */
+const Tint = State?.tone ?? "ink";
+
+/** The square's fill: filled when the surface has the fact, hollow when it does
+ *  not, the mark layer's bar while it is arriving. */
+const Fill = State?.fill ?? "known";
 ---
 
 {

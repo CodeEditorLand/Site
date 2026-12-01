@@ -82,6 +82,7 @@ import {
 	ContentsOnward,
 	DeclaredColumns,
 	FormColumns,
+	FormCorner,
 	IndexRecord,
 	Marks,
 	RecordRows,
@@ -506,6 +507,7 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 		<RecordMatrix
 			id="forms-matrix"
 			columns={FormColumns}
+			corner={FormCorner}
 			rows={FormRows}
 			caption={FormsCaption}
 		/>

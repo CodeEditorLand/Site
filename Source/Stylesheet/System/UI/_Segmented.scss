@@ -71,6 +71,18 @@
 	color: var(--Foreground);
 }
 
+// A control that cannot be used yet says so in the cell, not in a tooltip: the
+// ink stays at the mute the resting cell already uses and the pointer stops
+// claiming a target. The chosen cell keeps its marker - it is still the value -
+// and loses only the hover that would have promised a change.
+.Segmented__Cell:disabled {
+	cursor: not-allowed;
+}
+
+.Segmented__Cell:disabled:hover {
+	color: var(--MuteForeground);
+}
+
 .Segmented__Cell:focus-visible {
 	outline: 2px solid var(--Accent);
 	outline-offset: 2px;

@@ -50,7 +50,7 @@ import type Property from "./Interface/Property/Hero.js";
  *   │  〈NO ELECTRON〉           │                              │
  *   │  /COMPAT: VS CODE          │                              │
  *   │  EXTENSIONS / UNMODIFIED   │                              │
- *   │  WALK␁LISTEN␁SIGNAL …      │                              │
+ *   │  WALK␁LISTEN␁SIGNAL ...      │                              │
  *   │  STATUS: SOURCE ACTIVE     │                              │
  *   │  [MAJOR BLANK BAND 15-25%] │                              │
  *   │  LAND:                     │                              │
@@ -134,20 +134,14 @@ import type Property from "./Interface/Property/Hero.js";
  * cannot hold.
  */
 
-/** The card's frame ink: the record panel is a warm-white Jelly surface. */
+/**
+ * The card's own ink. The surface - fill, rule, radius and the zero internal
+ * padding the inset spends - is the card contract's (`UI/_Display.scss`, THE
+ * MATERIAL), read through `CardMaterial` on the host below. What is left here is
+ * the one property that is this hero's: the label ink the slotted badges
+ * inherit from the card they sit in.
+ */
 const CardInk = {
-	"--jelly-fill": "var(--Card)",
-
-	"--jelly-radius": "0",
-
-	"--jelly-color-border-default": "var(--Border)",
-
-	"--jelly-card-padding-block": "0",
-
-	"--jelly-card-padding-inline": "0",
-
-	"--jelly-card-font-size": "inherit",
-
 	"--jelly-label": "var(--CardForeground)",
 } as CSSProperties;
 
@@ -380,7 +374,10 @@ const DynamicHeroSection = ({
 			>
 				{/* ══ PANEL 1 - THE FIELD RECORD ═════════════════════════════ */}
 				<div className="hero-band__record">
-					<jelly-card className="hero-band__card" style={CardInk}>
+					<jelly-card
+						className="CardMaterial hero-band__card"
+						style={CardInk}
+					>
 						<div className="CornerMarkShell hero-band__inset">
 							<CornerFrame />
 

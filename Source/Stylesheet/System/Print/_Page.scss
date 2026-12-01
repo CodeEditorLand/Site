@@ -55,8 +55,8 @@
 	.Palette,
 	.PaletteTrigger,
 
-	/* the matrix band's inputs: the table they narrow still prints, and the
-	   band's register and note still say what was narrowed */
+	/* the matrix band's inputs: the table they narrow prints whole, and the
+	   band prints one register line for it (`Print/_Table.scss`) */
 	.MatrixControl__Tools,
 
 	/* the copy controls: paper has no clipboard */
@@ -106,13 +106,16 @@
 	 * element pinned for the length of a screen prints once, where it started,
 	 * with its reserved space still above it. `inset: auto` matters as much as
 	 * `static` - a sticky element's offsets stay in effect on a static box in
-	 * some engines. */
+	 * some engines.
+	 *
+	 * A TABLE's pin is not in this list. `[data-slot="table-head"]`, the
+	 * frame's leading column and the matrix's label are all released by
+	 * `Print/_Table.scss`, which owns the table's paper for both carriers and
+	 * states the release once (`Mixin/table-print-unpin`). */
 	[class*="__pinned"],
 	[class*="__rail"],
 	[class*="__margin"],
 	.PageShell__margin,
-	.record-matrix__label,
-	.record-matrix__corner,
 	.DocSidebar {
 		position: static !important;
 		inset: auto !important;

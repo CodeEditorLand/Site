@@ -9,9 +9,12 @@
  *
  * - `Scope` - the facts that bound the check (what record, which route, what
  *   produced the link, how long the window is). The audit's ledger column.
- * - `Matrix` - the five states the link can be in, read across three questions.
+ * - `Matrix` - the five states the link can be in, read across two questions.
  *   The audit itself. Every row is a branch the route's own state machine has,
- *   so the matrix cannot describe a state the page does not print.
+ *   so the matrix cannot describe a state the page does not print. The state is
+ *   the row's NAME (`corner`), not a column: a head that printed `STATE` as a
+ *   value column was one field wider than its body and named every value by its
+ *   neighbour.
  * - `Well` - the route's query contract, as a command well. The audit is
  *   repeatable because the reader can see what the link is made of.
  * - `Adverse` - the three ways the check can fail, each stated in the STATUS
@@ -42,8 +45,18 @@ export interface VerifySurface {
 	/** The register's label: the scope ledger prints `# CHECK / 06` from it. */
 	readonly scopeLabel: string;
 
-	/** The audit's columns. */
+	/** The audit's columns: what each state means, and what the reader does. */
 	readonly columns: readonly MatrixColumn[];
+
+	/**
+	 * The head of the row-label column: `STATE`.
+	 *
+	 * The five rows ARE the link's states (`PENDING`, `VERIFIED`), so the state
+	 * is the row's own name and belongs in the corner. Printed as a value column
+	 * it made the head one field wider than the body - `STATE` sat over the
+	 * `WHAT IT MEANS` values, and every column was named by its neighbour.
+	 */
+	readonly corner: string;
 
 	/** The audit's rows: the link's five states, read across the columns. */
 	readonly rows: readonly AuditRow[];
@@ -113,8 +126,9 @@ export const VerifyAudit = (
 		},
 	],
 
+	corner: T("layout.verify.column.state", { defaultValue: "STATE" }),
+
 	columns: [
-		{ label: T("layout.verify.column.state", { defaultValue: "STATE" }) },
 		{
 			label: T("layout.verify.column.means", {
 				defaultValue: "WHAT IT MEANS",

@@ -762,6 +762,15 @@ export interface MatrixRow {
 	/**
 	 * One value per column, in the order the columns are given. Absent for a
 	 * section row, which names a run of rows and carries no values of its own.
+	 *
+	 * A cell the row does not carry (a short row, or a hole) is ABSENCE: the
+	 * block prints the vocabulary's `UNAVAILABLE` with the state's hollow square
+	 * and marks the cell `data-empty`, so a reader and a control both read "not
+	 * stated" rather than "empty". An explicitly empty string is a different
+	 * fact - a value the caller chose to print as nothing, because it does not
+	 * apply to that row - and it prints as nothing, with no `data-empty`. `"0"`
+	 * is a real zero and prints as a value. The block never replaces a blank
+	 * with a word, and never replaces absence with a blank.
 	 */
 	cells?: readonly string[];
 

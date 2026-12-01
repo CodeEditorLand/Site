@@ -1,0 +1,48 @@
+---
+/**
+ * Card - the static counterpart of `UI/Card.tsx`: the same insert, the same
+ * state, no hydration.
+ *
+ * The homepage's records mounted `<jelly-card>` by hand and each one restated
+ * the surface's six Jelly properties, so a card that gained a state, an inset or
+ * a rule had to be found in every file that printed one. This file is that
+ * mount: `CardMaterial` is the material (`UI/_Display.scss`, THE MATERIAL),
+ * `data-slot="card"` is the hook the state rules answer, and the state is
+ * `Card/State.ts`'s - the union the React counterpart reads, not a second copy
+ * of it.
+ *
+ * It is a thin wrapper on purpose. A card's parts are the record's own blocks
+ * (`RecordAnatomy`, a ledger, a claim, a plate); the surface is the only thing
+ * this file owns, so the slot is the whole body and there is nothing to name.
+ *
+ * No `<script>` and no `client:*`: the card ships zero JavaScript. `state` is
+ * an attribute, not behaviour, and a static page that prints `LOADING` prints it
+ * because the build knew the body was not there - not because a client was
+ * waiting for one.
+ *
+ * `className` is the published class prop, `class` the one every `.astro` host in
+ * this tree writes; both land on the element, in that order, after the block's
+ * own. Everything else - `style`, `data-*`, `id`, `aria-*` - passes through
+ * untouched, so a caller's `style` overrides exactly the properties it names.
+ */
+import type { CardStateKind } from "./Card/State.js";
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+	/** Extra classes from the host, appended after the block's own. */
+	className?: string;
+
+	/** The body's state. Omitted means a card at rest: no state ink, no state edge. */
+	state?: CardStateKind;
+}
+
+const { className, class: Class, state, ...Rest } = Astro.props;
+---
+
+<jelly-card
+	class:list={["CardMaterial", className, Class]}
+	data-slot="card"
+	data-state={state}
+	{...Rest}
+>
+	<slot />
+</jelly-card>

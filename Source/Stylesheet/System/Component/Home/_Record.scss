@@ -44,11 +44,15 @@
 @use "../../Mixin" as *;
 
 .home-card {
-	--jelly-radius: 0;
-	--jelly-color-border-default: var(--Border);
-	--jelly-card-padding-block: 0;
-	--jelly-card-padding-inline: 0;
-	--jelly-card-font-size: inherit;
+	/* The record's own inset, on the card contract's knobs (`UI/_Display.scss`,
+	   THE MATERIAL). The contract's default is the field record's 2.75rem; a
+	   homepage record is read at the tighter measure, 1.25rem, which is the
+	   20px step the floor below is measured with. The Jelly insert keeps its
+	   own padding at zero and the record spends the inset - the record's rules
+	   run the card's full width, and a padded host would draw them inside it. */
+	--card-padding-block: 1.25rem;
+	--card-padding-inline: 1.25rem;
+
 	display: block;
 	block-size: 100%;
 }
@@ -90,7 +94,7 @@
 .home-record {
 	display: flex;
 	flex-direction: column;
-	padding: 1.25rem;
+	padding: var(--card-padding-block) var(--card-padding-inline);
 	min-inline-size: 0;
 }
 

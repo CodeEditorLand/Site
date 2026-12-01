@@ -12,7 +12,14 @@
  * caller that writes neither gets no list at all rather than an empty `dl`.
  */
 export interface Pair {
-	/** Mono key, e.g. `TARGET`, `LICENSE`, `SIGNAL`. Printed with its colon. */
+	/**
+	 * Mono key, e.g. `TARGET`, `LICENSE`, `SIGNAL`.
+	 *
+	 * Printed with EXACTLY one closing colon (`Mark/Punctuation.ts`'s `Key()`),
+	 * so a table that writes `TARGET` and one that writes `TARGET:` both print
+	 * `TARGET:` - the data owns the key, the renderer only guarantees the one
+	 * colon the grammar asks for.
+	 */
 	label: string;
 
 	/** Ink value, printed at the same weight as the key. */

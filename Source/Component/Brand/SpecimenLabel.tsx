@@ -41,7 +41,13 @@ export interface SpecimenLabelProps {
  * creme canvas (NO --Card white background - the canvas shows through),
  * hairline rgba(7,7,7,0.08) rules between rows, dense left-aligned mono
  * uppercase ledger type, and a small seal as the specimen anchor. The STATUS
- * row takes no hue: the attested tone is a shape, never the accent.
+ * row takes no hue: the attested tone is a shape, never the accent - and the
+ * shape is now actually printed. `StatusText` used to print the value alone and
+ * leave the square to `FieldRecordStatus`, which this label does not compose,
+ * so a specimen's `STATUS: ACTIVE` rendered exactly like an ordinary fact. Both
+ * renderers read `MarkOf()` (`Surface/State.ts`) and the record's own tone is
+ * passed through, so the row carries the state's square at the record's step
+ * without the label growing a second status grammar.
  *
  * The field-record grammar is preserved (# INDEX, 〈STAMP〉, /ROUTE, PROGRAM,
  * TITLE:, STATUS:, metadata rows) but stamps render at ledger scale
@@ -60,8 +66,6 @@ const SpecimenLabel: React.FC<SpecimenLabelProps> = ({
 	action,
 }) => {
 	const Index = record.Index.replace(/^#\s*/, "");
-
-	const IsSpecimen = record.Status.Tone === "specimen";
 
 	return (
 		<div className={cn("flex flex-col", className)}>
@@ -150,13 +154,7 @@ const SpecimenLabel: React.FC<SpecimenLabelProps> = ({
 
 			<div className="mt-3 border-t border-border pt-3">
 				<p className="font-mono text-sm font-medium uppercase tracking-rule">
-					<StatusText
-						value={record.Status.Value}
-						active={
-							IsSpecimen ||
-							record.Status.Value.toUpperCase().includes("ACTIVE")
-						}
-					/>
+					<StatusText value={record.Status.Value} tone={record.Status.Tone} />
 				</p>
 			</div>
 

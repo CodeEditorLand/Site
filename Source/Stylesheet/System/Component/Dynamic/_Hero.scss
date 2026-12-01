@@ -166,19 +166,19 @@
 }
 
 .hero-band__inset {
-	// THE CARD'S OWN INSET, on the card's own two knobs. 2.75rem block and
-	// 1.5rem inline are the values the Portal hero's `FieldRecordDataCard`
-	// publishes (`--card-padding-block` / `--card-padding-inline`), and they are
-	// the same knobs `.record-hero__inset` reads - so the two heroes' cards can
-	// no longer drift apart, and a host that tightens one tightens the other.
+	// THE CARD'S OWN INSET, on the card contract's two knobs
+	// (`UI/_Display.scss`, THE MATERIAL): `.hero-band__card` carries
+	// `CardMaterial`, so 2.75rem block and 1.5rem inline arrive here by
+	// inheritance - the same pair the Portal's `FieldRecordDataCard` publishes
+	// and `.record-hero__inset` reads. Neither hero restates the measure, so
+	// the two cards cannot drift apart and a host that tightens one tightens
+	// the other.
 	//
 	// This rule spends the card's full inset and does not give any of it to
 	// the blank interval: a plate, a claim, a stamp block, a status, a ledger
 	// and an action all sitting in a 40px inset read as a panel with a border,
 	// and the reference is a card with air inside it. The interval is bought
 	// from the pair's block height instead (`--hero-pair-block`).
-	--card-padding-block: 2.75rem;
-	--card-padding-inline: 1.5rem;
 
 	position: relative;
 	display: flex;

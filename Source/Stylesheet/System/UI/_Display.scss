@@ -442,24 +442,17 @@
 // Paper has no scroll, so the pin is released and the frame prints every row.
 // The head repeats on each printed page because a table that breaks across a
 // page without its head is a page of unlabelled figures.
-
-@media print {
-	[data-slot="table-container"] {
-		max-block-size: none;
-
-		@include table-print-scroll;
-
-		border: 0;
-	}
-
-	[data-slot="table-head"] {
-		@include table-print-unpin;
-	}
-
-	[data-slot="table"] thead {
-		display: table-header-group;
-	}
-}
+//
+// That release is NOT written here, and this block used to try. A print rule
+// that names `[data-slot="table-container"]` loses to the frame's own
+// declarations above, which carry `[data-sticky="true"]` or
+// `[data-bordered="true"]` as well - one attribute more specific - so every
+// declaration in the old block was dead for any table that had actually asked
+// for a frame, and a sticky frame kept its 32rem cap and its scroll on paper.
+// The paper release for BOTH carriers lives in `Print/_Table.scss`, which loads
+// last and forces it, and the head's `table-header-group` is `Print/_Break.scss`.
+// What this partial states is the screen; what paper does to it is the print
+// layer's, and one owner is what keeps the two from disagreeing.
 
 /* ═══ TABS ═════════════════════════════════════════════════════════════════ */
 
@@ -2260,7 +2253,75 @@
 // because it cannot be: it is a composition rule, and the matrix's `IN A CARD`
 // cell states it.
 
+// ─── THE MATERIAL, PUBLISHED ONCE ─────────────────────────────────────────
+//
+// Three hosts print a card surface: the React `Card` (a `jelly-card`), the
+// homepage's records (a `jelly-card` mounted by `FeatureCard` / `ElementCard`
+// and by the two Home manifests), and the white corner-mark frame
+// (`FieldRecordDataCard`, a plain `div`). They share one material and differ in
+// exactly one thing: the white frame draws its edge as four corner marks on
+// `--Card`, and the Jelly insert draws Jelly's own canvas hairline.
+//
+// So the material is stated once, here, as five custom properties, and every
+// host reads the same names:
+//
+//   --card-fill            the surface's fill                  (`--Card`)
+//   --card-rule            the hairline it is drawn in         (`--Border`)
+//   --card-radius          its corner                          (0 - the identity is flat)
+//   --card-padding-block   the body's inset, block             (2.75rem)
+//   --card-padding-inline  the body's inset, inline            (1.5rem)
+//
+// The Jelly insert maps those onto Jelly's element properties in one rule
+// below; the white frame reads them directly through `.CardMaterial__Body`. A
+// family that needs a different fill or a tighter inset sets ONE of the five on
+// its own class (`--card-fill: var(--Mute)`), never the six Jelly properties -
+// that was the duplication this replaced: the same six-property style string
+// was written into ten files, and a card that took a caller's `style` lost all
+// six at once (`UI/Card` spread the caller's `style` over its defaults).
+//
+// The inset is the same pair `FieldRecordDataCard` has always published and
+// `.record-hero__inset` / `.hero-band__inset` have always read, so a host that
+// tightens a card tightens its body with it - the sentence both hero
+// stylesheets already wrote about the frame is now true of the insert too.
+//
+// §1.3: never a card inside a card. That is a composition rule and it stays
+// unenforced here; the matrix's `IN A CARD` cell states it.
+
+.CardMaterial {
+	--card-fill: var(--Card);
+	--card-rule: var(--Border);
+	--card-radius: 0px;
+	--card-padding-block: 2.75rem;
+	--card-padding-inline: 1.5rem;
+
+	border-radius: var(--card-radius);
+}
+
+/* THE JELLY INSERT. The contract, translated into the properties Jelly's
+   canvas and card body answer. `--jelly-card-color: inherit` must outrank
+   `_Global.scss`'s `jelly-card` default (ink on the card surface), which is why
+   this selector carries the class instead of a zero-specificity `:where()`: the
+   insert's ink belongs to the record inside it, not to the card's chrome.
+   `--jelly-radius` is not restated - `_Global.scss` sets it `!important` for
+   every Jelly host, and the contract's own `border-radius` covers the box. */
+jelly-card.CardMaterial {
+	--jelly-fill: var(--card-fill);
+	--jelly-color-border-default: var(--card-rule);
+	--jelly-card-color: inherit;
+	--jelly-card-padding-block: 0px;
+	--jelly-card-padding-inline: 0px;
+	--jelly-card-font-size: inherit;
+}
+
+/* THE WHITE FRAME'S BODY. The frame publishes the inset; its one padded body
+   spends it. The frame itself never pads - the corner marks are drawn at the
+   card's edge, not inside its inset. */
+.CardMaterial__Body {
+	padding: var(--card-padding-block) var(--card-padding-inline);
+}
+
 [data-slot="card"],
+.CardMaterial,
 jelly-card {
 	&[data-state="loading"] {
 		color: var(--state-ink-quiet);

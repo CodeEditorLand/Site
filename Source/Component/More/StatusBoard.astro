@@ -62,11 +62,15 @@
  *
  * No script and no hydration: a board is a printed page.
  */
-import { Tone } from "../Surface/State.js";
+import { Padded } from "../Record/RegisterLine.js";
+
+import { StateOf } from "../Surface/State.js";
 
 import Mark from "../Mark/Mark.astro";
 
 import type { BoardColumn, BoardRow } from "../../Content/More/Status.js";
+
+import type { MarkFill } from "../Mark/Type.js";
 
 import type { StatusTone } from "../../Content/Record/FieldRecord.js";
 
@@ -90,13 +94,54 @@ interface Props {
 
 const { columns, caption, empty, class: Class } = Astro.props;
 
-/** The word's ink, from the one table that decides tones. */
-const ToneOf = (State: string): StatusTone =>
-	Tone(State.toUpperCase()) ?? "ink";
+/**
+ * The word's ink and its square's fill, from the one table that decides them
+ * (`Surface/State.ts`).
+ *
+ * `Tone()` and `StateOf()` already match case-insensitively and trimmed, so the
+ * column's word is passed exactly as the content writes it - no local
+ * re-casing, which is the adapter's job and is already done once, there.
+ *
+ * The FILL is the half this block used to omit: it passed a tone and no fill, so
+ * the mark layer's default (`known`) printed a FILLED square for every row,
+ * including a word the surface cannot state. `the-mark-set`: filled is known,
+ * hollow is not - a board whose `UNAVAILABLE` row printed a filled square was
+ * telling the reader the fact was there.
+ */
+const ToneOf = (State: string): StatusTone => StateOf(State)?.tone ?? "ink";
 
-/** A row's index inside its column, for the row's own id. */
-const RowId = (Column: BoardColumn, Row: BoardRow, Index: number): string =>
-	`board-${Column.key}-${Index + 1}`;
+const FillOf = (State: string): MarkFill => StateOf(State)?.fill ?? "known";
+
+/**
+ * A row's own id, from the record's identity rather than its position.
+ *
+ * The id used to be the row's index inside its column (`board-in-force-3`), so
+ * an anchor to a record moved to whatever record happened to sit third the next
+ * time the board printed - a record's address changing because another record
+ * above it was retired. The board's rows carry the record's own marker
+ * (`LAND_01`), which is stable and unique across the whole board, so the id is
+ * derived from that.
+ *
+ * The COLUMN ids are untouched: `#board-${Column.key}` is the board's jump-link
+ * contract (`pages/Status.astro`), and only a column can be a destination of a
+ * shelf. No inbound link names a row, so no published anchor is broken by the
+ * change; the index arm remains only for a row that arrives without a marker.
+ */
+const Slug = (Mark: string): string =>
+	Mark.trim()
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-+|-+$/g, "");
+
+const RowId = (
+	Column: BoardColumn,
+	Row: BoardRow,
+	Index: number,
+): string => {
+	const Identity = Slug(Row.mark);
+
+	return `board-${Column.key}-${Identity === "" ? Index + 1 : Identity}`;
+};
 ---
 
 <section class:list={["status-board", Class]}>
@@ -120,7 +165,7 @@ const RowId = (Column: BoardColumn, Row: BoardRow, Index: number): string =>
 								{Column.label}
 							</span>
 							<span class="status-board__count">
-								{Column.rows.length}
+								{Padded(Column.rows.length)}
 							</span>
 						</p>
 						<p class="status-board__words">
@@ -162,6 +207,7 @@ const RowId = (Column: BoardColumn, Row: BoardRow, Index: number): string =>
 												<Mark
 													kind="square"
 													tone={ToneOf(Row.state)}
+													fill={FillOf(Row.state)}
 												/>
 												{Row.state}
 											</span>
@@ -188,6 +234,7 @@ const RowId = (Column: BoardColumn, Row: BoardRow, Index: number): string =>
 												<Mark
 													kind="square"
 													tone={ToneOf(Row.state)}
+													fill={FillOf(Row.state)}
 												/>
 												{Row.state}
 											</span>

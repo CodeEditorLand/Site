@@ -4,11 +4,13 @@
  *
  * The bar is server-rendered (the island's first render is the SSR HTML), so a
  * reader with JS off still gets the register line, the count the page measured,
- * the facet field and the density switch; what they do not get is a filter, and
- * the table they can see is complete. `client:visible` because the bar is only
- * worth hydrating when it is on screen - and because a control that hydrates on
- * load on every matrix of every page would spend the budget of a page whose
- * matrix is two thousand pixels below the fold.
+ * the facet field and the density switch. What they do not get is a filter, and
+ * the table they can see is complete: the tools render DISABLED until the island
+ * is live, so the bar says what it will do instead of offering a click that
+ * cannot land. `client:visible` because the bar is only worth hydrating when it
+ * is on screen - and because a control that hydrates on load on every matrix of
+ * every page would spend the budget of a page whose matrix is two thousand
+ * pixels below the fold.
  *
  * The count is handed in rather than measured here: the page knows how many rows
  * it gave the matrix, and a bar that counted the DOM on the server would be
@@ -22,7 +24,13 @@ interface Props {
 	/** The id of the matrix shell this control drives. */
 	Target: string;
 
-	/** The columns a reader may narrow by, in the matrix's own order. */
+	/**
+	 * The columns a reader may narrow by, in the matrix's own order.
+	 *
+	 * A selection over the table's schema, not a copy of it: it may name fewer
+	 * columns than the table prints, and the control takes the names from the
+	 * head row.
+	 */
 	Facets: readonly MatrixFacet[];
 
 	/** The matrix's own name, printed at the register line's end. */

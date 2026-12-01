@@ -58,6 +58,7 @@ import Base from "../Layout/Base.astro";
 
 import {
 	ArmsColumns,
+	ArmsCorner,
 	ArmsRows,
 	Bands,
 	ExpandRecords,
@@ -72,6 +73,7 @@ import {
 	SkeletonArrived,
 	SkeletonSpec,
 	SortColumns,
+	SortCorner,
 	SortFacets,
 	SortRows,
 	SpecimenNotes,
@@ -324,8 +326,9 @@ const ReducedNote = {
 				<RecordMatrix
 					id="motion-sort"
 					columns={SortColumns}
+					corner={SortCorner}
 					rows={SortRows}
-					caption="Eight classes, three columns. Narrow the facet or type in the match field: the rows travel to their new places and the table itself does not crossfade."
+					caption="Eight classes, two columns. Narrow the facet or type in the match field: the rows travel to their new places and the table itself does not crossfade."
 				/>
 			</MotionSpecimen>
 
@@ -426,6 +429,7 @@ const ReducedNote = {
 		>
 			<RecordMatrix
 				columns={ArmsColumns}
+				corner={ArmsCorner}
 				rows={ArmsRows}
 				caption="Nine adverse states and the motion each one gets. Seven of them get none, which is the design: an absence, a stale reading and a refusal are facts, and a fact that moved would be a claim the page cannot support."
 				density="dense"

@@ -165,6 +165,7 @@ export const CopyReceipt = ({
 	Label,
 	OnCopy,
 	className,
+	Disabled,
 }: {
 	State: CopyState;
 
@@ -177,28 +178,38 @@ export const CopyReceipt = ({
 	OnCopy: () => void;
 
 	className?: string;
+
+	/**
+	 * Whether the control can act at all - the server-rendered form of an island
+	 * that has not hydrated, or a payload that does not exist yet.
+	 *
+	 * It is the native `disabled` and not a state: the receipt's five states
+	 * describe what the clipboard DID, and "the script has not run" is not one
+	 * of them. The label stays readable, so the bar still says what it will do.
+	 */
+	Disabled?: boolean;
 }) => {
 	const Words = CopyCopy[State];
 
 	const Text = State === "idle" && Label ? Label : Words.Label;
+
+	const Refused =
+		Disabled || State === "empty" || State === "denied" ? true : undefined;
 
 	return (
 		<button
 			type="button"
 			className={cn("Copy", className)}
 			data-state={State}
+			disabled={Disabled}
 			// Two states are refused, not merely reported. `empty` has nothing to
 			// write; `denied` had the write refused by the browser and the permission
 			// is not coming back this session - so both are `aria-disabled`, both stop
 			// offering the action, and both keep the label readable. `error` is NOT:
 			// the retry is real there, and a control that says it is disabled would
 			// take away the one thing the reader can still do.
-			aria-disabled={
-				State === "empty" || State === "denied" ? true : undefined
-			}
-			onClick={
-				State === "empty" || State === "denied" ? undefined : OnCopy
-			}
+			aria-disabled={Refused}
+			onClick={Refused ? undefined : OnCopy}
 		>
 			<span className="Copy__Mark" aria-hidden="true">
 				{Words.Mark}

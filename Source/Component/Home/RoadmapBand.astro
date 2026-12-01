@@ -22,6 +22,8 @@ import type { ReleaseCard as ReleaseCardData } from "../../Content/Home/Type.js"
 import Band from "./Band.astro";
 import ReleaseCard from "./ReleaseCard.astro";
 
+import Card from "../UI/Card.astro";
+
 interface Props {
 	/**
 	 * The release states the plate holds. Defaults to the page's two. One state
@@ -41,7 +43,7 @@ const States = Astro.props.cards ?? ReleaseCards;
 ---
 
 <Band head={Head} series="CONDITIONS" rhythm={Sequence.pricing}>
-	<jelly-card class="home-manifest">
+	<Card class="home-manifest">
 		{/*
 		 * The grid lives on this div, not on the Jelly surface: Jelly's shadow
 		 * `.card` is a block wrapper, so slotted children are laid out inside
@@ -49,14 +51,14 @@ const States = Astro.props.cards ?? ReleaseCards;
 		 * thing that makes the two states two columns.
 		 */}
 		<div class="home-manifest__grid">
-			{States.map((Card, Index) => (
+			{States.map((CardData, Index) => (
 				<>
 					{Index > 0 && (
 						<div class="home-manifest__gutter" aria-hidden="true" />
 					)}
-					<ReleaseCard card={Card} />
+					<ReleaseCard card={CardData} />
 				</>
 			))}
 		</div>
-	</jelly-card>
+	</Card>
 </Band>

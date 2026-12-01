@@ -24,21 +24,21 @@
 // it, which is not a matrix, it is a smear.
 //
 // The cards are the element's own tint, not white: `FeatureCard` hands each
-// `jelly-card` its `--jelly-fill` from `JellyCardFill(card.SealName)`, the
-// semantic per-element fill that carries the element's identity. The
-// `.home-feature` rule below is the *fallback* for a card whose seal resolves to
-// no fill - it is not the intended colour, and it must stay weaker than the
-// inline property so the per-element identity wins.
+// card its `--card-fill` from `JellyCardFill(card.SealName)`, the semantic
+// per-element fill that carries the element's identity. The contract's own
+// default (`UI/_Display.scss`, THE MATERIAL) is the white insert, and it stays
+// the fallback for a card whose seal resolves to no fill; the inline property is
+// what lets the per-element identity win.
 //
 // The specimen strip is the observation layer's own block, so it is not a card:
 // it takes the matrix's measure, opens on the record layer's hairline and keeps
 // the block's own anatomy. Its three rows read across one line, because a
-// specimen label is read as a label - `SPECIES: … TEMP: … WIND: …` - not as a
+// specimen label is read as a label - `SPECIES: ... TEMP: ... WIND: ...` - not as a
 // three-storey ledger under six records.
 //
 // ─── THE TRACK COUNT IS THE RECORD'S CAPACITY, NOT THE WINDOW'S ───────────
 //
-// This was `repeat(2, …)` from `bp(768px)` and `repeat(var(--feature-tracks), …)`
+// This was `repeat(2, ...)` from `bp(768px)` and `repeat(var(--feature-tracks), ...)`
 // from `bp(1024px)`: a column count decided by the viewport, for cards whose
 // content has a floor. The record's floor is measured in
 // `Component/Home/_Record.scss` (THE CARD'S MEASURED FLOOR) - 316.66px of content,
@@ -246,10 +246,6 @@ $feature-pair: $feature-floor * 2 + 0.0625rem;
 
 .home-feature__subset-key {
 	color: var(--MuteForeground);
-}
-
-.home-feature {
-	--jelly-fill: var(--Card);
 }
 
 // The observation layer's filed strip: the record's `SPECIES:` / `TEMP:` /

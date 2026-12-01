@@ -90,6 +90,19 @@
 	cursor: not-allowed;
 }
 
+// A receipt the island has not armed yet (`disabled`, written by the server) is
+// the same refusal as the two states above, and it says so before the click
+// rather than after it: the words go quiet and the mark keeps its resting ink,
+// so the hover that would promise a write is dropped.
+.Copy:disabled {
+	cursor: not-allowed;
+}
+
+.Copy:disabled .Copy__Label,
+.Copy:disabled:hover .Copy__Mark {
+	color: var(--MuteForeground);
+}
+
 .Copy:hover .Copy__Mark {
 	color: var(--Foreground);
 }

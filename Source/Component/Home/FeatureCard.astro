@@ -10,9 +10,10 @@
  * semantic per-element fill - the same colour the element wears everywhere else
  * on the site, resolved from the record's own seal rather than from a position
  * in the list, so a reordered card keeps its element's colour and an unknown
- * element still gets a stable one. It is handed to the `jelly-card` as
- * `--jelly-fill`; the partial's `.home-feature` fill is the fallback, and an
- * inline property is what lets the identity win.
+ * element still gets a stable one. It is handed to `Card` as the contract's
+ * `--card-fill` (`UI/_Display.scss`, THE MATERIAL), which the Jelly insert maps
+ * onto its own `--jelly-fill`; the white insert is the contract's default, and
+ * an inline property is what lets the identity win.
  *
  * The name row is `MOUNTAIN:` with a trailing colon because the baseline printed
  * it as a label rather than as a title - the element is being addressed, not
@@ -25,6 +26,8 @@ import { JellyCardFill } from "../Dynamic/Interface/Card/Jelly.js";
 
 import Arrow from "./Arrow.astro";
 import RecordAnatomy from "./RecordAnatomy.astro";
+
+import Card from "../UI/Card.astro";
 
 import type { CardRecord } from "../../Content/Home/Type.js";
 
@@ -40,7 +43,7 @@ const Seal = card.SealName as FieldRecordElement;
 const Fill = JellyCardFill(card.SealName);
 ---
 
-<jelly-card class="home-card home-feature" style={`--jelly-fill:${Fill}`}>
+<Card class="home-card home-feature" style={`--card-fill:${Fill}`}>
 	<article class="home-record">
 		<div class="home-record__head">
 			<span class="home-record__index">{card.Index}</span>
@@ -67,4 +70,4 @@ const Fill = JellyCardFill(card.SealName);
 			</div>
 		</RecordAnatomy>
 	</article>
-</jelly-card>
+</Card>

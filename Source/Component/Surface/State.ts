@@ -7,12 +7,24 @@
  * specimen marker beside the word, because a status that renders exactly like
  * an ordinary fact has lost its state.
  *
- * This module is the one table that decides two things per word: whether the
- * word is a state at all, and which of §1.5's three tones it carries. It is
+ * This module is the one table that decides three things per word: whether the
+ * word is a state at all, which of §1.5's three tones it carries, and how the
+ * state's square is drawn - filled, hollow or the loading bar. It is
  * deliberately small, because every renderer in the family reads it -
  * `SurfaceState.astro` (the register), `StateBadge` (the React islands' twin),
- * `SurfaceChips.astro` (a chip run), and through them every account, verify,
- * OAuth, portal and dashboard route.
+ * `FieldRecordStatus` (the record's STATUS row), `RecordMatrix` (a cell that
+ * states a condition), and through them every account, verify, OAuth, portal
+ * and dashboard route.
+ *
+ * ─── THE FILL IS NOT THE TONE ─────────────────────────────────────────────
+ *
+ * A tone is ink; a fill is whether the surface HAS the thing. `UNAVAILABLE` and
+ * `READY` share the `ink` tone and print opposite squares, and `ACTIVE` and
+ * `VERIFIED` share the `specimen` tone with a filled square at the attested
+ * step. A renderer that derived the fill from the tone would print "not known"
+ * for `ACTIVE` - which is the one thing a checked state is not. So the square's
+ * fill and the claim behind it are stated here, once, and a block passes the
+ * word rather than choosing a shape.
  *
  * The eight values are §1.5's, and only those eight:
  *
@@ -33,6 +45,8 @@
  * again would be the third place to change when it grows.
  */
 import type { StatusTone } from "../../Content/Record/FieldRecord.js";
+
+import type { MarkFill } from "../Mark/Type.js";
 
 /** One state row: the key it is stated under, the word, and §1.5's tone. */
 export interface SurfaceState {
@@ -74,23 +88,64 @@ export const StateTerms = [
 /** One of the eight state values. */
 export type StateTerm = (typeof StateTerms)[number];
 
-/** §1.5's tone per state word. The table is total over the eight, and closed. */
-const ToneByWord: Readonly<Record<string, StatusTone>> = {
-	READY: "ink",
+/**
+ * What a state word claims about the surface.
+ *
+ * - `attested` - the state was CHECKED (`ACTIVE`, `VERIFIED`): the square is
+ *   filled and stands at the attested step.
+ * - `reporting` - the surface states a condition it knows (`READY`, `LOADING`,
+ *   `PREPARING`, `INTERRUPTED`, `ARCHIVED`): the square is the reporting step.
+ * - `unknown` - the surface cannot state the condition (`UNAVAILABLE`): the
+ *   square is hollow, because the surface does not know it.
+ *
+ * The claim is not the fill. `PREPARING` and `ARCHIVED` are reported - the
+ * surface knows them - and their square is hollow because the surface does not
+ * HAVE the thing yet; `LOADING` is reported and its square is the mark's bar.
+ * A renderer that read the claim as the fill would print "not known" for "not
+ * yet", which is the same mistake in the other direction.
+ */
+export type StateClaim = "attested" | "reporting" | "unknown";
 
-	ACTIVE: "specimen",
+/** The ink, the square's fill and the claim of one state word. */
+export interface StateSemantics {
+	/** The word's ink: §1.5's three tones, never a page's choice. */
+	readonly tone: StatusTone;
 
-	LOADING: "ink",
+	/** The square's fill: filled, hollow or the loading bar. */
+	readonly fill: MarkFill;
 
-	PREPARING: "quiet",
+	/** Whether the state was checked, reported or cannot be stated. */
+	readonly claim: StateClaim;
+}
 
-	VERIFIED: "specimen",
+/**
+ * §1.5's eight values, each with its tone, its square's fill and its claim.
+ *
+ * The table is total over the eight and closed: a word outside it is not a
+ * state, and `StateOf` answers `undefined` rather than guessing. The fill
+ * choices are the mark set's, not this table's invention - `the-mark-set`
+ * keeper: filled is known, hollow is not, and the bar is "not yet". The three
+ * words that print hollow are the three where the surface does not have the
+ * thing: `UNAVAILABLE` (not measured), `PREPARING` (not yet), `ARCHIVED` (not
+ * now). `INTERRUPTED` is filled because an incident is known even though it is
+ * adverse; hollowness would say the state was unknown, which an incident is not.
+ */
+const SemanticsByWord: Readonly<Record<string, StateSemantics>> = {
+	READY: { tone: "ink", fill: "known", claim: "reporting" },
 
-	UNAVAILABLE: "ink",
+	ACTIVE: { tone: "specimen", fill: "known", claim: "attested" },
 
-	INTERRUPTED: "ink",
+	LOADING: { tone: "ink", fill: "loading", claim: "reporting" },
 
-	ARCHIVED: "quiet",
+	PREPARING: { tone: "quiet", fill: "unknown", claim: "reporting" },
+
+	VERIFIED: { tone: "specimen", fill: "known", claim: "attested" },
+
+	UNAVAILABLE: { tone: "ink", fill: "unknown", claim: "unknown" },
+
+	INTERRUPTED: { tone: "ink", fill: "known", claim: "reporting" },
+
+	ARCHIVED: { tone: "quiet", fill: "unknown", claim: "reporting" },
 };
 
 /**
@@ -108,15 +163,86 @@ export const Word = (Label: string): string => {
 };
 
 /**
- * The tone of a state word, or `undefined` when the word is not a state.
+ * The tone, the fill and the claim of a state word, or `undefined` when the
+ * word is not a state.
+ *
  * Matching is case-insensitive and whitespace-trimmed, so `Not Connected` and
- * `NOT CONNECTED` are the same word - and `STATUS: LOADING` is `LOADING`.
+ * `NOT CONNECTED` are the same word - and `STATUS: LOADING` is `LOADING`. This
+ * is the ONE resolver: a block that prints a state's square passes the word it
+ * already has, and the table decides the ink and the shape together.
+ */
+export const StateOf = (Label: string): StateSemantics | undefined =>
+	SemanticsByWord[Word(Label).toUpperCase()];
+
+/**
+ * The tone of a state word, or `undefined` when the word is not a state.
+ *
+ * Kept as its own name because most callers want only the ink - a register row
+ * that tints a word, a chip that is not a mark. It reads the same table, so it
+ * cannot disagree with `StateOf`.
  */
 export const Tone = (Label: string): StatusTone | undefined =>
-	ToneByWord[Word(Label).toUpperCase()];
+	StateOf(Label)?.tone;
 
 /** Whether a value is a state rather than a fact. */
-export const IsState = (Label: string): boolean => Tone(Label) !== undefined;
+export const IsState = (Label: string): boolean => StateOf(Label) !== undefined;
+
+/**
+ * A state's mark, resolved for one renderer: the ink, the square's fill, the
+ * square's step and whether a square is printed at all.
+ *
+ * ─── WHY THIS IS HERE AND NOT IN EACH RENDERER ────────────────────────────
+ *
+ * Two React renderers print a `STATUS:` row - `FieldRecordStatus` (a record
+ * card's row) and `StatusText` (the ink-on-creme specimen label) - and each one
+ * had its own version of two decisions:
+ *
+ *   ATTESTED   is this square the checked step (half again) or the reporting
+ *              one? For the eight words the table answers; for a word the
+ *              union cannot describe, only the caller's register can.
+ *   MARKED     does this row print a square at all? A word outside the eight
+ *              with no attested register is a value, not a state, and a square
+ *              beside it would claim a state the vocabulary never stated.
+ *
+ * Written twice, they disagreed: the specimen label's row printed no square at
+ * all, so `STATUS: ACTIVE` on a specimen sheet rendered exactly like an
+ * ordinary fact - the one failure `DESIGN-COMPLETE.md` §1.5 names. One resolver,
+ * two renderers, one answer.
+ *
+ * `Register` is the caller's tone for a word the eight do not describe. It is
+ * used ONLY then: for the eight, the table decides and a caller's tone cannot
+ * disagree with the word.
+ */
+export interface StateMark {
+	/** The ink the word and its square carry. */
+	readonly tone: StatusTone;
+
+	/** The square's fill: filled, hollow or the mark layer's bar. */
+	readonly fill: MarkFill;
+
+	/** Whether the square stands at the checked step. */
+	readonly attested: boolean;
+
+	/** Whether the renderer prints a square at all. */
+	readonly marked: boolean;
+}
+
+export const MarkOf = (Label: string, Register?: StatusTone): StateMark => {
+	const State = StateOf(Label);
+
+	return {
+		tone: State?.tone ?? Register ?? "ink",
+
+		fill: State?.fill ?? "known",
+
+		attested:
+			State === undefined
+				? Register === "specimen"
+				: State.claim === "attested",
+
+		marked: State !== undefined || Register === "specimen",
+	};
+};
 
 /**
  * One row, composed from a key and a term, with the term's tone looked up - so

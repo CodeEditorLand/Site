@@ -2,42 +2,43 @@ import React from "react";
 
 import { cn } from "./Utility";
 
+import type { CardStateKind } from "./Card/State.js";
+
 /**
  * Card - a white insert lying on the creme field.
  *
- * ─── THE SURFACE IS A KEEPER ─────────────────────────────────────────────
+ * ─── THE SURFACE IS A KEEPER ────────────────────────────────────────────────
  * `Card` is a `jelly-card` with the insert's fill, radius 0 and no padding of its
  * own. `KEEPERS.md` states the Jelly surfaces are the design system's surface family
  * and not a decoration to be replaced, so nothing here swaps one for a `<div>` and a
- * set of utilities: the fill, the radius and the padding are the element's own custom
- * properties (`--jelly-fill`, `--jelly-radius`, `--jelly-card-padding-*`), set from
- * the site's tokens.
+ * set of utilities: the fill, the radius, the rule and the inset are the card's
+ * material, published once as custom properties by `UI/_Display.scss`
+ * (THE MATERIAL) and read here as the `CardMaterial` class.
  *
- * ─── THE CARD'S OWN STATE ────────────────────────────────────────────────
+ * That class is the whole of the surface. The properties used to be an inline
+ * style on this element, which meant any caller that passed a `style` - and
+ * `DynamicCard` passes one on every card - replaced the six of them with its
+ * own single property, and the card silently lost its fill, its radius and its
+ * padding. A class cannot be replaced by an attribute; a caller's `style` now
+ * overrides exactly the properties it names and nothing else.
+ *
+ * ─── THE CARD'S OWN STATE ───────────────────────────────────────────────────
  * A card that failed to load its body, a card whose values are older than its
  * as-of, a card with nothing in it yet - all three rendered as a card that worked,
  * which is the one thing a dossier may not do. The card carries its state on
  * `data-state` (the stylesheet answers the edge and the ink), and `CardState` prints
- * the sentence at its foot:
+ * the sentence at its foot. The state words are `Card/State.ts`'s, because
+ * `UI/Card.astro` is the same card in the static tree and the two may not drift.
  *
- *   loading    the body has not arrived
- *   empty      the body arrived and holds nothing
- *   error      the body failed
- *   stale      the body's values are older than their as-of
- *   archived   the record the card names is no longer current
- *
- * ─── AND THE REGISTER ITS HEADER PRINTS ─────────────────────────────────
+ * ─── AND THE REGISTER ITS HEADER PRINTS ─────────────────────────────────────
  * `CardRegister` is `# RELEASE_01 / 04` - the mark, the name, the count - because a
  * card on this site opens the way a record opens, and a title alone is a title.
  *
- * ─── NEVER A CARD INSIDE A CARD ─────────────────────────────────────────
+ * ─── NEVER A CARD INSIDE A CARD ─────────────────────────────────────────────
  * §1.3. That is a composition rule and it cannot be enforced in a component; the
  * specimen matrix's `IN A CARD` cell states it, and the card inside a card is
  * marked `NOT APPLICABLE` there with its reason.
  */
-
-/** The states a card's body can be in. */
-type CardStateKind = "loading" | "empty" | "error" | "stale" | "archived";
 
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 	/** The body's state. Omitted means a card at rest: no state ink, no state edge. */
@@ -51,17 +52,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
 				ref={ref as unknown as React.Ref<HTMLElement>}
 				data-slot="card"
 				data-state={state}
-				className={cn("text-card-fg", className)}
-				style={
-					{
-						"--jelly-fill": "var(--Card)",
-						"--jelly-radius": "0px",
-						"--jelly-card-color": "inherit",
-						"--jelly-card-padding-block": "0px",
-						"--jelly-card-padding-inline": "0px",
-						"--jelly-card-font-size": "inherit",
-					} as React.CSSProperties
-				}
+				className={cn("CardMaterial text-card-fg", className)}
 				{...props}
 			>
 				{children}

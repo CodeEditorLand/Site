@@ -40,12 +40,22 @@
 	 * not. The bar becomes the printer's own mark for "not yet set" - a dotted
 	 * rule - and the `WAITING ON:` line beside it still names what is being
 	 * waited for. The keys around it print, because a skeleton keeps its keys:
-	 * the schema is the part of the record that is already known. */
+	 * the schema is the part of the record that is already known.
+	 *
+	 * `Mixin/value-bar` has two carriers, and they are the last two names in
+	 * the list: `.TableBar` in the framed table and `.record-matrix__bar` in
+	 * the matrix. The bar is one object - the matrix's skeleton and the frame's
+	 * are the same skeleton - so the paper arm names the object's two carriers
+	 * rather than six of its eight callers. Unnamed, both printed as a filled
+	 * block: the matrix's three skeleton rows under a head that was still
+	 * telling the truth. */
 	.StateBusy__Bar,
 	.detail-leader__bar,
 	.EdgeLeaf__bar,
 	.MotionSkeleton__Bar,
 	.record-ledger__bar,
+	.TableBar,
+	.record-matrix__bar,
 	.ShellState__bar {
 		background: none !important;
 		border: 0;

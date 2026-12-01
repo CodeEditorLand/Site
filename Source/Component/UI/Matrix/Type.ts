@@ -12,23 +12,40 @@
  * cells by it - a column has no id in a printed table, and inventing one would
  * mean touching every matrix on the site to serve one control.
  *
- * ─── WHY DENSITY IS TWO VALUES AND NOT THREE ───────────────────────────────
+ * The list is a SELECTION over the schema, not a copy of it: a caller may offer
+ * fewer columns than the table prints (`/Motion` offers one of three), and the
+ * control takes the schema - the void row's width and the copied columns - from
+ * the head row. `Label` is therefore the name for a table that has no head to
+ * read, not a second name for a column the head already names.
  *
- * `compact` and `comfortable` are the two rhythms the Record layer already has:
- * its reading rhythm, and `record-matrix--dense` (halved row padding, same
- * type, same rules). A third step would be a size, and size is not a density -
- * the identity has one type ladder and the reader does not get to change it.
+ * ─── WHAT THIS FOLDER DOES NOT OWN ────────────────────────────────────────
+ *
+ * Density. The switch in the control edits a DOCUMENT-wide preference, not a
+ * matrix's own rhythm, so the preference's type, key and attribute live in
+ * `UI/Density.ts` and this folder only prints the switch. The block's local arm
+ * (`RecordMatrix density="dense"`) is the author's and stays with the block.
  */
 
 export interface MatrixFacet {
-	/** The column's index, as a string: `"0"`, `"1"`, `"2"`. */
+	/**
+	 * The column's index in the schema, as a string: `"0"`, `"1"`, `"2"`.
+	 *
+	 * The index is the identity because the printed head row is the schema, and
+	 * a head cell has no id. The control reads the column's NAME from that head
+	 * row; this key only says which of its columns the menu offers.
+	 */
 	Key: string;
 
-	/** The column's header label, as the matrix prints it. */
+	/**
+	 * The column's name, for a table with no head row to read.
+	 *
+	 * A controlled matrix always prints its head, so this is the fallback and
+	 * not a second name: the field, the menu and the copied header all print
+	 * what the table prints, and a label that disagreed with the head would be
+	 * two names for one column.
+	 */
 	Label: string;
 }
-
-export type MatrixDensity = "compact" | "comfortable";
 
 /**
  * What a `<tr>` in a matrix body actually is.

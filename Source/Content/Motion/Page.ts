@@ -169,14 +169,15 @@ export const Bands = {
 export const SequenceCaption =
 	"Each edge is one motion with one interval. The two-node sequences are the common case - a state and the state it becomes - and the sort is the only one that begins and ends in the same word, which is exactly what it explains: the set did not change, only its order.";
 
-/** The adverse arms: which states move, which must not, and the reason. */
-export const ArmsColumns = [
-	{ label: "STATE" },
+/**
+ * The adverse arms: which states move, which must not, and the reason.
+ *
+ * The state is the row's NAME, so it heads the label column (`ArmsCorner`); a
+ * `STATE` value column made the head one field wider than the body.
+ */
+export const ArmsCorner = "STATE";
 
-	{ label: "MOTION" },
-
-	{ label: "WHY" },
-] as const;
+export const ArmsColumns = [{ label: "MOTION" }, { label: "WHY" }] as const;
 
 export const ArmsRows: readonly {
 	label: string;
@@ -792,14 +793,19 @@ export const SpecimenNotes = {
 		"Two arms of one state: the keys with their values barred, and the record that replaces them. The bars never pulse; the motion is the resolve that ends the wait, 320ms.",
 } as const;
 
-/** The sort specimen's matrix: eight classes, so the facet has something to narrow. */
-export const SortColumns = [
-	{ label: "MOTION" },
+/**
+ * The sort specimen's matrix: eight classes, so the facet has something to
+ * narrow.
+ *
+ * The class is the row's NAME, so it heads the label column (`SortCorner`)
+ * rather than printing as a value column. As a column it made the head one
+ * field wider than the body and named every value by its neighbour - and the
+ * facet, keyed by column index, was labelled `MOTION` while it narrowed
+ * `INTERVAL`.
+ */
+export const SortCorner = "MOTION";
 
-	{ label: "INTERVAL" },
-
-	{ label: "CURVE" },
-] as const;
+export const SortColumns = [{ label: "INTERVAL" }, { label: "CURVE" }] as const;
 
 export const SortRows: readonly {
 	label: string;
@@ -823,8 +829,8 @@ export const SortRows: readonly {
 	{ label: "SKELETON", cells: ["320 MS", "ARRIVE"] },
 ];
 
-/** The sort specimen's control: one facet, the matrix's first column. */
-export const SortFacets = [{ Key: "0", Label: "MOTION" }] as const;
+/** The sort specimen's control: one facet, the matrix's first value column. */
+export const SortFacets = [{ Key: "0", Label: "INTERVAL" }] as const;
 
 /** The expand specimen's records: one full, one partial, one gone. */
 export const ExpandRecords = [

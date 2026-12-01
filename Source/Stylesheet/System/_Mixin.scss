@@ -144,11 +144,19 @@
 
 /// table-print-unpin - the pin is a scroll behaviour and paper does not scroll:
 /// the head and the label column become ordinary cells again, in their rows.
+///
+/// `inset: auto` is as much a part of the release as `position: static`. A
+/// sticky box's offsets stay in effect on a static box in some engines
+/// (`Print/_Page.scss` states the same rule for the rails), so a label left at
+/// `inset-inline-start: 0` on a sheet that never scrolls is a cell holding a
+/// position that no longer exists.
 @mixin table-print-unpin($force: false) {
 	@if $force {
 		position: static !important;
+		inset: auto !important;
 	} @else {
 		position: static;
+		inset: auto;
 	}
 }
 

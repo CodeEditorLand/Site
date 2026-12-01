@@ -22,17 +22,66 @@
 // `MatrixControl` is a band of inputs over the table: a facet, a match field, a
 // density switch, a copy action, a register that counts the rows and a note that
 // states what was narrowed. On paper the inputs have no referent - there is
-// nothing to click - but the REGISTER and the NOTE are the two parts that say
-// what the reader is looking at. They print. A filtered table that printed
-// without its `NN OF NN` would be a table that quietly claimed to be the whole
-// set.
+// nothing to click - and the register and the note describe a slice the sheet
+// does not print. So the band prints one line instead (`MatrixControl__Print`):
+// the table's name and the rows it holds, plus the scope when the reader had
+// narrowed. A filtered table that printed without saying so would be a table
+// that quietly claimed to be the whole set.
 
-// The releases below are `Mixin/table-print-*`, shared with `UI/Table`'s own
-// print block: paper releases the scroll, the pin and the nowrap the same way
-// for a framed table and for a matrix, because both are the same object.
+// The releases below are `Mixin/table-print-*`, and this partial is their one
+// print owner for BOTH carriers: `UI/Table`'s framed table and
+// `Record/RecordMatrix`. A framed table declares its cap, its scroll and its
+// pin on the attributes the frame carries (`[data-sticky="true"]`,
+// `[data-pin-first="true"]`), which is one attribute more specific than a print
+// rule that names only `[data-slot="table-container"]` - so the releases here
+// are forced, exactly as the matrix's are, and the block partials state the
+// screen's rule rather than a paper rule that could not win.
 @use "../Mixin" as *;
 
 @media print {
+	/* ─── THE FRAMED TABLE ────────────────────────────────────────────────
+	 *
+	 * The frame is a window on screen: a cap (`--Table-Height`, 32rem) and a
+	 * scroll with a pinned head and a pinned leading column. Paper has no
+	 * window, so all three are released and every row prints.
+	 *
+	 * This block is FORCED because it has to beat the declarations in
+	 * `UI/_Display.scss` that carry one more attribute in their selector.
+	 * Unforced, the cap and the scroll survived to paper and the rows past
+	 * 32rem were dropped without a word - the failure `_State.scss` names for
+	 * a scroll container, and the reason `Mixin/table-print-scroll` takes
+	 * `$force` at all.
+	 *
+	 * The frame's EDGE is not dropped. On paper the edge is the table's own
+	 * rule and a framed table prints as a ruled box, the same way the matrix
+	 * prints its hairlines: a border is a composition paper can paint. */
+	[data-slot="table-container"] {
+		@include table-print-scroll(true);
+
+		max-block-size: none !important;
+		max-height: none !important;
+	}
+
+	[data-slot="table-head"] {
+		@include table-print-unpin(true);
+	}
+
+	/* The leading column pins on screen, and paper has nothing to pin it to.
+	   Without this release the first cell kept `z-index: 1`, an opaque
+	   `--Card` fill and a `--Border` seam on a sheet that never scrolls: a
+	   second vertical rule beside the frame's own, and a cell that could
+	   paint over its neighbours in an engine that keeps a sticky offset.
+	   It is the matrix label's release, one carrier over. */
+	[data-slot="table-container"][data-pin-first="true"] {
+		[data-slot="table-head"]:first-child,
+		[data-slot="table-cell"]:first-child,
+		[data-slot="table-row"] > th:first-child {
+			@include table-print-unpin(true);
+
+			border-inline-end: 0;
+		}
+	}
+
 	.record-matrix {
 		@include table-print-scroll(true);
 		padding-block-end: 0;
@@ -65,8 +114,10 @@
 		break-before: avoid;
 	}
 
-	/* The band's inputs are dropped; its register and its note print. The
-	   register line is the head of the table, so it stays with it. */
+	/* The band's INPUTS are dropped. Its register and its note are not
+	   printed as they stand either: both describe the screen's slice, and
+	   paper has neither the filter field nor the step control that made it.
+	   `MatrixControl__Print` is the one register the sheet prints. */
 	.MatrixControl__Tools {
 		display: none !important;
 	}
@@ -89,6 +140,25 @@
 		display: none !important;
 	}
 
+	/* ─── THE PRINTED REGISTER ────────────────────────────────────────────
+	 *
+	 * `# THE SUBSTITUTION / 08` - the `TableRegister` grammar, because on
+	 * paper the register is a static table's register and not a control's:
+	 * the table's own name, then the rows it holds. The screen's line opens
+	 * with the word `FILTER`, and that word has no referent on a sheet whose
+	 * tools are gone; a `FILTER / 08` would read as the size of a slice.
+	 *
+	 * It prints the register's TYPE - `mono-meta` at the row tracking, which
+	 * is what `UI/_Matrix.scss` sets on the screen's register - because the
+	 * print layer re-composes a treatment and may not delete one. Without it
+	 * the sheet's only register printed in the body's face at the body's
+	 * size, beside a head set in mono meta.
+	 *
+	 * When the reader had narrowed, the line states the scope of the sheet
+	 * (`MatrixControl__PrintScope`): the rows are the whole register and the
+	 * screen's filter is not applied to them. A reader who prints a filtered
+	 * view is asking exactly that question, and the sheet answers it instead
+	 * of leaving the answer to be inferred from a count. */
 	.MatrixControl__Print {
 		display: flex;
 		flex-wrap: wrap;
@@ -97,8 +167,21 @@
 
 		margin: 0;
 
+		@include mono-meta;
+		@include track(var(--track-row));
+
 		/* The printed register is the head of the table, so it stays with it. */
 		break-after: avoid;
+	}
+
+	.MatrixControl__PrintScope {
+		/* A note on the register, not another field of it: it takes the far end
+		   of the line, where the matrix's name sits on screen, in the note's
+		   ink and at the register's own tracking. It wraps rather than pushing
+		   the line past the measure - a sentence, not a label. */
+		margin-inline-start: auto;
+
+		color: var(--MuteForeground);
 	}
 
 	.record-matrix tbody tr[hidden] {

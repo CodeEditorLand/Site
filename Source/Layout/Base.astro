@@ -244,12 +244,20 @@ const LayoutSpec = LanguageOf(RawPath);
 			/*
 			 * Density, before first paint.
 			 *
-			 * The matrix control writes `data-density` on <html> and remembers the
-			 * choice in localStorage; this line applies the remembered value before
-			 * the sheet paints, so a reader who chose compact never sees a page
-			 * arrive comfortable and then jump. Five lines, no framework, and the
-			 * page is complete without it: the attribute's absence is the
-			 * comfortable default the site is built at.
+			 * The matrix control edits the reader's density preference through
+			 * `Component/UI/Density.ts`, which owns the key, the attribute and
+			 * the mapping; this line applies the remembered value before the
+			 * sheet paints, so a reader who chose compact never sees a page
+			 * arrive comfortable and then jump. It cannot import that module -
+			 * an inline script runs before any bundle is parsed, which is the
+			 * whole point of it - so the key and the value are repeated here as
+			 * literals, and this comment is the contract between the two
+			 * copies: a change to either is a change to both.
+			 *
+			 * The attribute is present only for `compact`; its absence IS the
+			 * built rhythm, so a page painted by this line and a page painted
+			 * by a control are the same page. Five lines, no framework, and the
+			 * page is complete without it.
 			 */
 			try {
 				var Density = localStorage.getItem("land:density");

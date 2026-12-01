@@ -17,6 +17,13 @@
  * state never spends it. It is the same square a stamp, a chip and a `STATUS:`
  * row print.
  *
+ * Its FILL is the state's too, and `StateOf()` decides it from the word: filled
+ * when the surface has the fact (`READY`, `ACTIVE`, `VERIFIED`, `INTERRUPTED`),
+ * hollow when it does not (`UNAVAILABLE`, `PREPARING`, `ARCHIVED`), and the
+ * loading bar for `LOADING`. Before the register passed it, every one of the
+ * eight printed a filled square, so `UNAVAILABLE` in a register read as a fact
+ * the surface had.
+ *
  * A state keeps its key, and the key keeps its colon: `STATUS:` then the word,
  * the same `KEY: WORD` grammar the state's own sentence prints elsewhere on the
  * site (`STATUS: LOADING`, `RECORD: EMPTY`). The key column is the ledger's
@@ -34,7 +41,11 @@
  *
  * No script and no hydration: a state register is static.
  */
+import { StateOf } from "./State.js";
+
 import type { SurfaceState as State } from "./State.js";
+
+import { Key } from "../Mark/Punctuation.js";
 
 import Mark from "../Mark/Mark.astro";
 
@@ -76,14 +87,18 @@ const {
 >
 	{states.map((Row) => (
 		<li class="surface__state-row">
-			<span class="surface__state-key">{Row.key}:</span>
+			<span class="surface__state-key">{Key(Row.key)}</span>
 			<span
 				class:list={[
 					"surface__state-word",
 					`surface__state-word--${Row.tone}`,
 				]}
 			>
-				<Mark kind="square" tone={Row.tone} />
+				<Mark
+					kind="square"
+					tone={Row.tone}
+					fill={StateOf(Row.value)?.fill ?? "known"}
+				/>
 				{Row.value}
 			</span>
 		</li>

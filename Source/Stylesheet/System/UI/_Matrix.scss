@@ -156,6 +156,17 @@
 	border-color: var(--Accent);
 }
 
+// The bar before its island has hydrated - and on a page whose script never
+// runs - renders its tools disabled, so a reader is told what the bar will do
+// without being offered a click that cannot land. The field keeps its frame and
+// its label, because the composition is the same bar; only the pointer and the
+// recessed fill say it is not answering yet.
+.MatrixControl__Box:has(input:disabled) {
+	cursor: not-allowed;
+
+	background: var(--Mute);
+}
+
 // The search input's own clear affordance is the browser's; the site's is the
 // bar's, and two clear buttons in one field is one too many.
 .MatrixControl__Box input::-webkit-search-cancel-button {
@@ -282,6 +293,19 @@
 
 :root[data-density="compact"] .record-ledger__row {
 	@include table-dense;
+}
+
+// The React frame is the third carrier of the same table (`UI/Table`, reached
+// through `DynamicTable` and `/Specimen`), and it answers `dense` locally. A
+// preference that reached only the two Astro carriers would be a switch that
+// quietly ignored a third of the site's tables, so the document arm reaches the
+// frame's slots too - the same `table-dense`, so a locally dense frame and a
+// preferred compact one cannot drift apart.
+:root[data-density="compact"] [data-slot="table-container"] {
+	[data-slot="table-head"],
+	[data-slot="table-cell"] {
+		@include table-dense;
+	}
 }
 
 // The archive's and the board's padding lives on the link, not on the row: the

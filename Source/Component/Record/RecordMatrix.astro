@@ -84,8 +84,18 @@
  *   vocabulary's mark and takes its tone. A comparison whose one honest answer is
  *   "not measured" must not read as a value that happens to be a word. The
  *   square's FILL follows the word rather than the tone - a checked state
- *   (`ACTIVE`, `VERIFIED`) prints filled and `UNAVAILABLE` prints hollow - because
- *   tone says how the word is inked and fill says whether the surface has it.
+ *   (`ACTIVE`, `VERIFIED`) prints filled and `UNAVAILABLE` prints hollow - and
+ *   both come from `Surface/State.ts`, the one table that says what a state
+ *   word means. A cell the row does not carry prints that same word, so a short
+ *   row states its absence instead of reading as a blank.
+ *
+ * ─── THE HEAD NAMES THE LABEL COLUMN ──────────────────────────────────────
+ * The first column is the row's name, and its head is `corner`. A matrix whose
+ * rows are states (`PENDING`, `VERIFIED`) and whose head prints `STATE` as a
+ * VALUE column has a head one field wider than its body: every value sits under
+ * the wrong name, and a control that narrows by column index narrows by the
+ * wrong one. A page that has a word for its label column passes `corner`; a
+ * page that does not leaves the corner empty, which is honest.
  *
  * ─── THE TOTAL ROW ────────────────────────────────────────────────────────
  * `MatrixRow.total` marks the row that sums the column above it. It prints
@@ -121,9 +131,7 @@ import Mark from "../Mark/Mark.astro";
 
 import { MatrixCopy } from "../UI/Matrix/Data.js";
 
-import { Tone } from "../Surface/State.js";
-
-import type { MarkFill } from "../Mark/Type.js";
+import { StateOf } from "../Surface/State.js";
 
 import type {
 	MatrixColumn,
@@ -256,7 +264,7 @@ const shellClass = [
 	.join(" ");
 
 /**
- * The value a row carries at a column index.
+ * The value a row carries at a column index, and whether the matrix had it.
  *
  * This is the ragged-row guard: the row is indexed by the column, not the
  * other way round, so a row with fewer values than there are columns still
@@ -264,19 +272,32 @@ const shellClass = [
  * columns. Values past the last column are not rendered, because a cell with
  * no header is an unlabelled column.
  *
- * A cell the row does not carry is not a blank value. The matrix was not told
- * that fact, so printing nothing for it makes the reader read "empty" where the
- * honest answer is "not stated" - and it made the control disagree with itself,
- * because `MatrixControl` already maps a blank cell to `UNAVAILABLE` when it
- * builds the facet. The absence is stated in the vocabulary's own word, which
- * `Tone()` recognises, so it earns the state's mark and tone like any other
- * state word. An explicitly empty string in the content still prints as
- * nothing: that is a value the caller chose.
+ * A cell the row does not carry is not a blank value, and it is not a zero.
+ * The matrix was not told that fact, so printing nothing for it makes the
+ * reader read "empty" where the honest answer is "not stated" - and it made the
+ * control disagree with itself, because a blank cell is a value the caller
+ * chose and `UNAVAILABLE` is the vocabulary's word for a fact the matrix does
+ * not have. So absence is stated in that word, and the cell says so in the
+ * markup too (`data-empty`), the same attribute `UI/Table`'s cell carries: one
+ * contract, two carriers.
+ *
+ * An explicitly empty string in the content is NOT absence. It prints as
+ * nothing and carries no `data-empty`, because a caller that wrote `""` chose
+ * a blank - the value is not applicable, or the column does not speak to that
+ * row. A real zero is the string `"0"`, which is a value like any other. The
+ * block never replaces an empty string with a word: only a cell the row does
+ * not carry earns `UNAVAILABLE`.
  */
-const valueAt = (row: MatrixRow, index: number): string =>
-	index < (row.cells?.length ?? 0)
-		? (row.cells?.[index] ?? "")
-		: MatrixCopy.Unavailable;
+const cellAt = (
+	row: MatrixRow,
+	index: number,
+): { value: string; absent: boolean } => {
+	const cell = row.cells?.[index];
+
+	return cell === undefined || cell === null
+		? { value: MatrixCopy.Unavailable, absent: true }
+		: { value: cell, absent: false };
+};
 
 /**
  * The mark class a value earns. `yes` and `no` are the two verdicts the
@@ -296,15 +317,25 @@ const markOf = (value: string): string => {
 	if (normalised === "yes") return " record-matrix__cell--yes";
 	if (normalised === "no") return " record-matrix__cell--no";
 
-	const tone = Tone(value);
+	const state = StateOf(value);
 
-	return tone === undefined
+	return state === undefined
 		? ""
-		: ` record-matrix__cell--state record-matrix__cell--${tone}`;
+		: ` record-matrix__cell--state record-matrix__cell--${state.tone}`;
 };
 
-/** Whether a value is a state word, and therefore carries the mark's square. */
-const isState = (value: string): boolean => Tone(value) !== undefined;
+/*
+ * THE SQUARE'S INK AND FILL ARE THE VOCABULARY'S, NOT THIS BLOCK'S.
+ *
+ * `Surface/State.ts` is the one table that says what a state word means: its
+ * tone (the word's ink), its fill (whether the surface HAS the thing) and its
+ * claim (checked, reported, or unknown). The block used to keep its own copy of
+ * the fill rule, and the copy is how `ACTIVE` and `VERIFIED` once printed the
+ * hollow square that means "not known". A cell that states a condition now
+ * reads `StateOf(value)` and passes `fill` and `tone` from it, so the matrix,
+ * the register, the badge and the record's STATUS row cannot disagree about
+ * what a word looks like.
+ */
 
 /** A header cell's classes: its own, plus the centre modifier when asked. */
 const columnClass = (column: MatrixColumn): string =>
@@ -317,40 +348,6 @@ const cellClass = (column: MatrixColumn, value: string): string =>
 	`record-matrix__cell${
 		column.align === "center" ? " record-matrix__cell--center" : ""
 	}${markOf(value)}`;
-
-/** The state word's tone, for the square that precedes it. */
-const stateTone = (value: string) => Tone(value) ?? "ink";
-
-/**
- * The state word's fill: whether the square is filled, hollow or a bar.
- *
- * The tone decides the word's INK; it does not decide whether the surface HAS
- * the thing. A filled square says the fact is known; a hollow one says it is
- * not, and the two must not be derived from the same three tones, because
- * `UNAVAILABLE` and `VERIFIED` share neither meaning nor shape.
- *
- * - `LOADING` prints the mark's own stand-in - a bar in the square's column.
- * - `UNAVAILABLE` (not measured), `PREPARING` (not yet) and `ARCHIVED` (not
- *   now) are hollow: the surface does not have the thing, or does not know it.
- * - every other recognised state - `READY`, `ACTIVE`, `VERIFIED`,
- *   `INTERRUPTED` - is a fact the surface is asserting, so the square is filled.
- *   An interruption is known even though it is adverse; hollowness would say
- *   the state was unknown, which is the one thing an incident is not.
- *
- * Before this resolver, every recognised state except `LOADING` printed
- * `unknown`, so `ACTIVE` and `VERIFIED` - the two words whose whole point is
- * that they were checked - printed the hollow square that means "not known".
- */
-const stateFill = (value: string): MarkFill => {
-	const word = value.trim().toUpperCase();
-
-	if (word === "LOADING") return "loading";
-
-	if (word === "UNAVAILABLE" || word === "PREPARING" || word === "ARCHIVED")
-		return "unknown";
-
-	return "known";
-};
 
 /**
  * The empty matrix's composed default. A caller that hands no sentence still
@@ -527,38 +524,52 @@ const RoleOf = (row: MatrixRow): MatrixRowRole =>
 										value column - a sum printed in the first
 										column would read as the total of that column
 										alone.
-									*/}
-									{row.total === true &&
-									(row.cells?.length ?? 0) === 1 &&
-									columns.length > 1 ? (
-										<td
-											class="record-matrix__cell"
-											colspan={columns.length}
-										>
-											{valueAt(row, 0)}
-										</td>
-									) : (
-										columns.map((column, index) => {
-											const value = valueAt(row, index);
 
-											return (
-												<td class={cellClass(column, value)}>
-													{isState(value) ? (
-														<span class="record-matrix__state">
-															<Mark
-																kind="square"
-																fill={stateFill(value)}
-																tone={stateTone(value)}
-															/>
-															{value}
-														</span>
-													) : (
-														value
-													)}
-												</td>
-											);
-										})
-									)}
+										The figure and a data cell are ONE renderer:
+										the map below prints every cell, and the
+										single total is the same cell at index 0
+										spanning the schema. The state mark follows
+										the value either way, so a total the page
+										could not state prints `UNAVAILABLE` with the
+										vocabulary's square rather than the bare word.
+									*/}
+									{columns.map((column, index) => {
+										const { value, absent } = cellAt(row, index);
+
+										const State = StateOf(value);
+
+										const Single =
+											row.total === true &&
+											(row.cells?.length ?? 0) === 1 &&
+											columns.length > 1;
+
+										if (Single && index > 0) return null;
+
+										return (
+											<td
+												class={
+													Single
+														? `record-matrix__cell${markOf(value)}`
+														: cellClass(column, value)
+												}
+												colspan={Single ? columns.length : undefined}
+												data-empty={absent ? "true" : undefined}
+											>
+												{State === undefined ? (
+													value
+												) : (
+													<span class="record-matrix__state">
+														<Mark
+															kind="square"
+															fill={State.fill}
+															tone={State.tone}
+														/>
+														{value}
+													</span>
+												)}
+											</td>
+										);
+									})}
 								</>
 							)}
 						</tr>

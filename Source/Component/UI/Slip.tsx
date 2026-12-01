@@ -433,6 +433,7 @@ export const Segmented = <Value extends string>({
 	OnChange,
 	Label,
 	className,
+	Disabled,
 }: {
 	Items: readonly { Value: Value; Label: string }[];
 
@@ -443,6 +444,16 @@ export const Segmented = <Value extends string>({
 	Label: string;
 
 	className?: string;
+
+	/**
+	 * Whether the control can be used yet.
+	 *
+	 * A segmented control is a choice, and a choice that cannot be made is
+	 * rendered as the native disabled radio it is - not as a live-looking cell
+	 * whose click is dropped. The server-rendered form of an island that has not
+	 * hydrated is exactly that case.
+	 */
+	Disabled?: boolean;
 }) => {
 	const Refs = React.useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -462,8 +473,11 @@ export const Segmented = <Value extends string>({
 		<div
 			role="radiogroup"
 			aria-label={Label}
+			aria-disabled={Disabled || undefined}
 			className={cn("Segmented", className)}
 			onKeyDown={(Event) => {
+				if (Disabled) return;
+
 				const From = Items.findIndex((Item) => Item.Value === Value);
 
 				if (Event.key === "ArrowRight" || Event.key === "ArrowDown") {
@@ -492,6 +506,7 @@ export const Segmented = <Value extends string>({
 						role="radio"
 						aria-checked={Checked}
 						tabIndex={Checked ? 0 : -1}
+						disabled={Disabled}
 						className="Segmented__Cell"
 						onClick={() => OnChange(Item.Value)}
 					>

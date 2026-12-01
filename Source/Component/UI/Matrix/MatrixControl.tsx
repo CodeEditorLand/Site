@@ -16,14 +16,18 @@ import {
 	SelectValue,
 } from "../Select";
 
-import { DensityItems, DensityKey, MatrixCopy, Pad, Quad } from "./Data";
+import {
+	ApplyDensity,
+	FollowDensity,
+	PaintDensity,
+	ReadDensity,
+} from "../Density";
 
-import type {
-	MatrixDensity,
-	MatrixFacet,
-	MatrixRow,
-	MatrixRowRole,
-} from "./Type";
+import type { DensityPreference } from "../Density";
+
+import { DensityItems, MatrixCopy, Pad, Quad } from "./Data";
+
+import type { MatrixFacet, MatrixRow, MatrixRowRole } from "./Type";
 
 /**
  * MatrixControl - the band above a matrix that narrows it, re-weighs it and
@@ -36,9 +40,12 @@ import type {
  * a second matrix rendered by this island - which would be two tables in the DOM
  * (one for a reader with JS, one without), two chances for them to disagree, and
  * a block that would have to learn to be a component. So the control reads the
- * table it was given, once, on mount: the row labels and the cells. The columns
- * come from the `Facets` prop, not from the head row. Everything it can do
- * afterwards is `hidden` on a `<tr>`, plus one composed row for the void.
+ * table it was given, once, on mount: the row labels, the cells, and the schema
+ * from the head row. `Facets` says which of those columns a reader may narrow
+ * by - it is a selection over the schema, never a second definition of it, so a
+ * facet list that is a subset cannot shorten the void row or narrow the copy.
+ * Everything it can do afterwards is `hidden` on a `<tr>`, plus one composed
+ * row for the void.
  *
  * The consequence is stated plainly: with JS off the control is still a bar with
  * its own register line and the table is complete - the bar's count reads the
@@ -58,9 +65,10 @@ import type {
  *
  * `compact` is not a modifier on one matrix: a reader who wants tighter rows
  * wants them on every matrix, ledger and archive of the document. The switch
- * writes `data-density` on `<html>`, and `Stylesheet/System/UI/_Matrix.scss`
- * answers it. The type never changes - only the block padding of a row - because
- * density is rhythm and size is the identity's.
+ * edits `UI/Density.ts`'s preference - the module owns the key, the attribute,
+ * the read and the announcement - and `Stylesheet/System/UI/_Matrix.scss`
+ * answers the attribute. The type never changes - only the block padding of a
+ * row - because density is rhythm and size is the identity's.
  *
  * ─── THE FOUR ADVERSE STATES ARE COMPOSED, NOT APOLOGISED FOR ─────────────
  *
@@ -82,10 +90,20 @@ interface MatrixControlProps {
 	/** The id of the matrix shell this control drives. */
 	Target: string;
 
-	/** The columns a reader may narrow by, in the matrix's own order. */
+	/**
+	 * The columns a reader may narrow by, in the matrix's own order.
+	 *
+	 * A selection over the table's schema, not a copy of it: it may name fewer
+	 * columns than the table prints. The names the menu and the field show come
+	 * from the head row, so this list never has to keep a label in step.
+	 */
 	Facets: readonly MatrixFacet[];
 
-	/** The matrix's own name, printed at the register line's end. */
+	/**
+	 * The matrix's own name: printed at the end of the screen register, and at
+	 * the head of the register the sheet prints (`# NAME / NN`, the static
+	 * table's grammar - `Print/_Table.scss`).
+	 */
 	Name: string;
 
 	/** How many rows the matrix has, counted on the server. */
@@ -97,9 +115,6 @@ interface MatrixControlProps {
 
 /** The facet field's sentinel: no column, no value. */
 const All = "all";
-
-/** The event one control raises so every other control on the page agrees. */
-const DensityEvent = "land:density-change";
 
 /**
  * The role a body row declares, or the role its class names when the markup
@@ -156,7 +171,13 @@ const RoleOf = (Row: Element): MatrixRowRole => {
  */
 const ScanMatrix = (
 	Target: string,
-): { Rows: MatrixRow[]; Head: string[]; Corner: string } => {
+): {
+	Found: boolean;
+	Rows: MatrixRow[];
+	Head: string[];
+	Corner: string;
+	Width: number;
+} => {
 	const Shell = document.getElementById(Target);
 
 	const Body = Shell?.querySelector("tbody");
@@ -172,23 +193,54 @@ const ScanMatrix = (
 		else Head.push(Label);
 	}
 
-	if (!Body) return { Rows: [], Head, Corner };
+	if (!Body) return { Found: false, Rows: [], Head, Corner, Width: 0 };
 
 	const Rows = [...Body.querySelectorAll("tr")].map((Row) => ({
 		Element: Row as HTMLTableRowElement,
 
 		Label: Row.querySelector("th")?.textContent?.trim() ?? "",
 
-		Cells: [...Row.querySelectorAll("td")].map(
-			(Cell) => Cell.textContent?.trim() ?? "",
-		),
+		Cells: [...Row.querySelectorAll("td")].map((Cell) => {
+			const Text = Cell.textContent?.trim() ?? "";
+
+			if (Text.length > 0) return Text;
+
+			/*
+			 * A cell the table does not have says so in `data-empty` - the same
+			 * attribute `UI/Table`'s cell carries - and prints `UNAVAILABLE` as
+			 * its word. An explicitly empty string is a value the page chose and
+			 * carries neither, so it stays empty here: the facet must not narrow
+			 * a blank as if it were a fact the table could not state.
+			 */
+			return Cell.getAttribute("data-empty") === "true"
+				? MatrixCopy.Unavailable
+				: "";
+		}),
 
 		Role: RoleOf(Row),
 
 		Key: Row.getAttribute("data-row-key") || null,
 	}));
 
-	return { Rows, Head, Corner };
+	/*
+	 * The body's own width, as a second statement of the schema.
+	 *
+	 * The head is the schema, and it is what the void row spans and the copy
+	 * exports. But a table can be handed to this control without a head (the
+	 * frame carriers print one only when the caller gave columns), and a
+	 * fallback that counted the FACETS would print a short void row for a
+	 * subset - the defect this split exists to close. The widest fact row is
+	 * the table's own answer, and it is only consulted when the head says
+	 * nothing. A total's single spanning figure and a section's spanning head
+	 * are not facts, so they cannot widen it.
+	 */
+	const Width = Rows.reduce(
+		(Wide, Row) =>
+			Row.Role === "data" ? Math.max(Wide, Row.Cells.length) : Wide,
+		0,
+	);
+
+	return { Found: true, Rows, Head, Corner, Width };
 };
 
 const MatrixControl = ({
@@ -202,7 +254,8 @@ const MatrixControl = ({
 
 	const [Facet, SetFacet] = React.useState<string>(All);
 
-	const [Density, SetDensity] = React.useState<MatrixDensity>("comfortable");
+	const [Density, SetDensity] =
+		React.useState<DensityPreference>("comfortable");
 
 	const [Rows, SetRows] = React.useState<MatrixRow[]>([]);
 
@@ -213,11 +266,24 @@ const MatrixControl = ({
 	const [Corner, SetCorner] = React.useState("");
 
 	/**
+	 * The body's own width, when the table prints no head to take it from.
+	 *
+	 * Zero until the scan runs; the void row only exists for a body that has
+	 * facts, so by the time it is composed this is at least one.
+	 */
+	const [Width, SetWidth] = React.useState(0);
+
+	/**
 	 * Whether the table has actually been read.
 	 *
 	 * `Rows.length > 0` cannot tell "a table with no rows" from "not read yet",
 	 * so an empty hydrated matrix and a pending one printed the same thing. The
 	 * scan either ran or it did not, and that is the honest flag.
+	 *
+	 * A scan that found no body is NOT a read of an empty table: the shell was
+	 * missing or the target was wrong, the control never saw a table, and it
+	 * keeps printing the figure the page measured instead of claiming `00 OF 00`
+	 * about a matrix it could not look at.
 	 */
 	const [Scanned, SetScanned] = React.useState(false);
 
@@ -239,6 +305,18 @@ const MatrixControl = ({
 	const [TableState, SetTableState] = React.useState<
 		"rest" | "loading" | "empty"
 	>("rest");
+
+	/**
+	 * Whether this island is awake at all.
+	 *
+	 * The switch edits the DOCUMENT's density, so its availability must not
+	 * depend on the table: a control whose target is missing still has a
+	 * density preference to offer. Every other tool needs the scan, and the
+	 * server-rendered bar renders all of them disabled, so a reader without
+	 * the page's script is told the truth by the markup rather than by a
+	 * control that looks live and does nothing.
+	 */
+	const [Mounted, SetMounted] = React.useState(false);
 
 	const [Page, SetPage] = React.useState(1);
 
@@ -287,58 +365,39 @@ const MatrixControl = ({
 
 		SetCorner(Found.Corner);
 
-		SetScanned(true);
+		SetWidth(Found.Width);
+
+		SetScanned(Found.Found);
 	}, [Target]);
 
 	// ── density, remembered ────────────────────────────────────────────────
 	React.useEffect(() => {
-		let Stored: string | null = null;
-
-		try {
-			Stored = window.localStorage.getItem(DensityKey);
-		} catch {
-			SetRemembered(false);
-		}
-
-		const Next: MatrixDensity =
-			Stored === "compact" ? "compact" : "comfortable";
-
-		SetDensity(Next);
-
-		document.documentElement.dataset["density"] = Next;
-
 		/*
-		 * A page can mount more than one matrix, and density is one
-		 * document-wide preference. A control that changes it has to tell its
-		 * siblings, or their switches keep printing the old value while the CSS
-		 * has already moved. Listening for the change - rather than re-reading
-		 * storage - closes the loop without a second source of truth.
+		 * The preference is the DOCUMENT's, not this control's: `UI/Density.ts`
+		 * owns the key, the attribute, the read and the announcement. Mounting
+		 * therefore asks the document what it is already painting at - the
+		 * before-paint script's answer, or a sibling control's - and only falls
+		 * back to storage when nothing has painted yet. It then paints the same
+		 * value back, so an island that arrives late cannot move the page, and
+		 * follows every later choice its siblings make.
 		 */
-		const Agree = (Event: Event): void => {
-			const Value = (Event as CustomEvent<MatrixDensity>).detail;
+		const { Value, Remembered: CanRemember } = ReadDensity();
 
-			if (Value === "compact" || Value === "comfortable") SetDensity(Value);
-		};
+		SetDensity(Value);
 
-		window.addEventListener(DensityEvent, Agree);
+		SetRemembered(CanRemember);
 
-		return () => window.removeEventListener(DensityEvent, Agree);
+		PaintDensity(Value);
+
+		SetMounted(true);
+
+		return FollowDensity(SetDensity);
 	}, []);
 
-	const ChooseDensity = React.useCallback((Next: MatrixDensity) => {
+	const ChooseDensity = React.useCallback((Next: DensityPreference) => {
 		SetDensity(Next);
 
-		document.documentElement.dataset["density"] = Next;
-
-		try {
-			window.localStorage.setItem(DensityKey, Next);
-
-			SetRemembered(true);
-		} catch {
-			SetRemembered(false);
-		}
-
-		window.dispatchEvent(new CustomEvent(DensityEvent, { detail: Next }));
+		SetRemembered(ApplyDensity(Next));
 	}, []);
 
 	// ── the facet's own values, from the rows ──────────────────────────────
@@ -353,7 +412,14 @@ const MatrixControl = ({
 			for (const Row of Rows) {
 				const Value = Row.Cells[Index]?.trim() ?? "";
 
-				Values.add(Value.length > 0 ? Value : MatrixCopy.Unavailable);
+				/*
+				 * An empty cell is a blank the page chose, not a value the
+				 * table could not state: absence already arrives as
+				 * `UNAVAILABLE` from the scan. A blank has no word, so it is
+				 * not offered as a facet value - a menu row with nothing in it
+				 * would be the control inventing a word for it.
+				 */
+				if (Value.length > 0) Values.add(Value);
 			}
 
 			Groups.set(FacetColumn.Key, Values);
@@ -361,6 +427,23 @@ const MatrixControl = ({
 
 		return Groups;
 	}, [Facets, Rows]);
+
+	/**
+	 * The name of a facet's column, as the schema prints it.
+	 *
+	 * A facet is a (column, value) pair and the column is the SCHEMA's: `Key` is
+	 * its index, because a printed table has no column ids. So the name is read
+	 * from the head row the control just scanned, and the facet's own `Label` is
+	 * the fallback for a table with no head (or a head cell that prints
+	 * nothing). A menu and a closed field that named the column differently
+	 * from the table would be the second definition this split removes - and
+	 * the field used to print the KEY (`0␁SPRING`), which is the index leaking
+	 * through a control whose schema is not its facet list.
+	 */
+	const LabelOf = React.useCallback(
+		(Entry: MatrixFacet): string => Head[Number(Entry.Key)] || Entry.Label,
+		[Head],
+	);
 
 	/**
 	 * The chosen facet, split at its FIRST colon.
@@ -375,6 +458,31 @@ const MatrixControl = ({
 
 	const FacetValue = At === -1 ? All : Facet.slice(At + 1);
 
+	/**
+	 * The chosen column's name, for the closed field.
+	 *
+	 * The value is `column:value`, so the column half is the key; the menu
+	 * still holds that column, and its name is the schema's. A key the menu no
+	 * longer offers (a stale value) falls back to the key itself rather than
+	 * inventing a name.
+	 */
+	const ChosenFacet = Facets.find((Column) => Column.Key === FacetColumn);
+
+	const FacetName = ChosenFacet ? LabelOf(ChosenFacet) : FacetColumn;
+
+	/**
+	 * The menu's count, in the facet list's own unit.
+	 *
+	 * It is the number of columns a reader may narrow by, never the table's
+	 * width - `/Motion` offers one facet over a two-column matrix, and a
+	 * `1 COL` there would state a schema the table does not have. The server
+	 * can count this list; it cannot count a head it has not read, so this is
+	 * also the only count that is honest before the island hydrates.
+	 */
+	const FacetCount = `${Facets.length} FACET${
+		Facets.length === 1 ? "" : "S"
+	}`;
+
 	/** Whether the reader has narrowed the table at all. */
 	const Narrowed = Facet !== All || Query.trim().length > 0;
 
@@ -386,9 +494,13 @@ const MatrixControl = ({
 
 		return Rows.filter((Row) => {
 			if (Column !== null) {
-				const Cell = Row.Cells[Column]?.trim() ?? "";
-
-				const Value = Cell.length > 0 ? Cell : MatrixCopy.Unavailable;
+				/*
+				 * The scan already stated absence in the vocabulary's word, so
+				 * the filter compares the value the cell prints. A blank stays
+				 * blank: narrowing to `UNAVAILABLE` must not match a page's
+				 * deliberate empty string.
+				 */
+				const Value = Row.Cells[Column]?.trim() ?? "";
 
 				if (Value !== FacetValue) return false;
 			}
@@ -523,9 +635,12 @@ const MatrixControl = ({
 					 * The void row spans the SCHEMA, not the filter list. A
 					 * control whose facets are a subset of the columns used to
 					 * print a short row that stopped mid-table; the head is
-					 * what says how wide the table is.
+					 * what says how wide the table is, and a headless table
+					 * answers with the width of its own fact rows. The facet
+					 * count is never the answer: `/Motion` offers one of two
+					 * columns and its void row spans three cells.
 					 */
-					Cell.colSpan = (Head.length || Facets.length) + 1;
+					Cell.colSpan = (Head.length || Width) + 1;
 
 					Cell.className = "MatrixControl__VoidCell";
 
@@ -568,7 +683,17 @@ const MatrixControl = ({
 		).LandMotion;
 
 		if (!Bridge?.Sort(Shell, Apply)) Apply();
-	}, [Facets.length, Head.length, Matched, Narrowed, Rows, Sections, Shown, Target, Totals]);
+	}, [
+		Head.length,
+		Matched,
+		Narrowed,
+		Rows,
+		Sections,
+		Shown,
+		Target,
+		Totals,
+		Width,
+	]);
 
 	// A new question is a new page, and a new payload for the copy control.
 	const Narrow = React.useCallback(() => {
@@ -595,11 +720,22 @@ const MatrixControl = ({
 			 * rather than the facet list. A control whose facets are a subset
 			 * of the columns used to export only the filtered ones - a
 			 * different table from the one on screen.
+			 *
+			 * Each column travels with its own index in the row's cells, so the
+			 * value under a heading is that heading's value. The schema's index
+			 * is its position (the head excludes the corner and the row's cells
+			 * exclude the label); the facet fallback uses the facet's own key,
+			 * because a subset's positions are not the schema's - a header built
+			 * from `Facets` and values read by position would put the first
+			 * facet's name over the first column's value.
 			 */
 			const Columns =
 				Head.length > 0
-					? Head
-					: Facets.map((FacetColumn) => FacetColumn.Label);
+					? Head.map((Label, Index) => ({ Label, Index }))
+					: Facets.map((Entry) => ({
+							Label: Entry.Label,
+							Index: Number(Entry.Key),
+						}));
 
 			/*
 			 * The header's first cell is the row-label column's own head, so the
@@ -608,13 +744,24 @@ const MatrixControl = ({
 			 * the corner was unnamed and wrong the moment a page named it - and
 			 * it put the corner's word in the same list as the value columns,
 			 * shifting every field one to the right.
+			 *
+			 * Every field - the corner, the column names, the label, the values
+			 * - passes through `Field`, because a separator is a property of the
+			 * format and not of one kind of field: a head label carrying a tab
+			 * would break the header row exactly as a cell value would break a
+			 * row.
 			 */
-			const Header = [Field(Corner), ...Columns];
+			const Header = [
+				Field(Corner),
+				...Columns.map((Column) => Field(Column.Label)),
+			];
 
 			const Lines = Matched.slice(0, Shown).map((Row) =>
 				[
 					Field(Row.Label),
-					...Columns.map((_, Index) => Field(Row.Cells[Index] ?? "")),
+					...Columns.map((Column) =>
+						Field(Row.Cells[Column.Index] ?? ""),
+					),
 				].join("	"),
 			);
 
@@ -741,7 +888,7 @@ const MatrixControl = ({
 						<Select
 							value={Facet}
 							onValueChange={SetFacet}
-							disabled={Rows.length === 0}
+							disabled={!Scanned || Rows.length === 0}
 						>
 							<SelectTrigger
 								className="MatrixControl__Trigger"
@@ -756,7 +903,7 @@ const MatrixControl = ({
 								<SelectValue placeholder={MatrixCopy.FacetAll}>
 									{Facet === All
 										? MatrixCopy.FacetAll
-										: `${FacetColumn}\u2001${FacetValue}`}
+										: `${FacetName}\u2001${FacetValue}`}
 								</SelectValue>
 							</SelectTrigger>
 
@@ -764,7 +911,7 @@ const MatrixControl = ({
 								<SelectItem
 									value={All}
 									mark="✓"
-									meta={`${Facets.length} COL`}
+									meta={FacetCount}
 								>
 									{MatrixCopy.FacetAll}
 								</SelectItem>
@@ -772,7 +919,7 @@ const MatrixControl = ({
 								{Facets.map((Column) => (
 									<SelectGroup key={Column.Key}>
 										<SelectLabel>
-											{Column.Label}
+											{LabelOf(Column)}
 										</SelectLabel>
 
 										{[
@@ -783,7 +930,7 @@ const MatrixControl = ({
 												key={`${Column.Key}:${Value}`}
 												value={`${Column.Key}:${Value}`}
 												mark="/"
-												meta={Column.Label}
+												meta={LabelOf(Column)}
 											>
 												{Value}
 											</SelectItem>
@@ -803,6 +950,7 @@ const MatrixControl = ({
 							type="search"
 							value={Query}
 							placeholder={MatrixCopy.MatchPlaceholder}
+							disabled={!Scanned}
 							onChange={(Event) => SetQuery(Event.target.value)}
 						/>
 					</label>
@@ -819,6 +967,7 @@ const MatrixControl = ({
 						Value={Density}
 						OnChange={ChooseDensity}
 						Label="Row density"
+						Disabled={!Mounted}
 					/>
 
 					<CopyReceipt
@@ -826,6 +975,7 @@ const MatrixControl = ({
 						Meta={Meta}
 						Label={MatrixCopy.CopyLabel}
 						OnCopy={Copy}
+						Disabled={!Scanned}
 					/>
 				</div>
 			</div>
@@ -835,27 +985,47 @@ const MatrixControl = ({
 
 				On screen the register counts the slice and the note says how the
 				slice was made - the filter field is on the bar, so the reader can
-				see both. Paper drops the tools, so a `06 OF 08` from a paged
-				screen would be the only figure on the sheet and would read as the
-				register of the matrix. It is not: eight rows exist. So the
-				printout prints every real row (`Print/_Table.scss` releases
-				`hidden`) and this line counts them. It is hidden on screen,
-				where it would be a second register beside the first.
+				see both. Paper drops the tools, so a `06 OF 08` from a paged or
+				filtered screen would be the only figure on the sheet and would
+				read as the register of the matrix. It is not: eight rows exist.
+				So the printout prints every real row (`Print/_Table.scss` releases
+				`hidden`) and this line counts them.
+
+				The line is the `TableRegister` grammar - `# NAME / NN` - and not
+				the bar's. On paper the register is a static table's register, and
+				the bar's opening word (`FILTER`) names a control the sheet does
+				not have: `FILTER / 08` would read as the size of a slice.
+
+				The count is the figure the bar's own first slot prints: `Live`
+				counts the rows it read, and a body it could not count - no script,
+				or a matrix whose values have not arrived - prints the page's own
+				total. A loading sheet therefore says `13` over the three skeleton
+				rows it prints, not `00`, which would be the one figure the sheet
+				could print that is false.
+
+				When the reader had narrowed, the line states the scope at its end:
+				the sheet is the whole register, and the screen's filter is not
+				applied to it. That is the question a reader who filtered and then
+				printed is asking, and the sheet answers it rather than leaving it
+				to be inferred from a count. The line is hidden on screen, where it
+				would be a second register beside the first.
 			*/}
 			<p className="MatrixControl__Print">
 				<span className="MatrixControl__Mark" aria-hidden="true">
 					#
 				</span>
-				<span className="MatrixControl__Name">
-					{MatrixCopy.Register}
-				</span>
+				<span className="MatrixControl__Name">{Name}</span>
 				<span className="MatrixControl__Rule" aria-hidden="true">
 					/
 				</span>
 				<span className="MatrixControl__Count">
-					{Pad(Scanned ? Rows.length : Total)}
+					{Pad(Live ? Rows.length : Total)}
 				</span>
-				<span className="MatrixControl__RegisterEnd">{Name}</span>
+				{Narrowed ? (
+					<span className="MatrixControl__PrintScope">
+						{MatrixCopy.PrintScope}
+					</span>
+				) : null}
 			</p>
 
 			{Note.Kind !== "none" ? (

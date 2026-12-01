@@ -19,6 +19,8 @@ import { BadgeInk } from "./Badge.js";
 
 import type { BadgeTone } from "./Badge.js";
 
+import { BadgeShapeStyle } from "./Tone.js";
+
 interface Props {
 	/** The word to print: `Active`, `Coming Soon`, `16 Permutations`. */
 	label: string;
@@ -34,11 +36,20 @@ const { label, tone = "mute", dot = false } = Astro.props;
 
 const Ink = BadgeInk[tone];
 
+/**
+ * The badge's ink, from the CLASSIFICATION table, plus the badge tier's two
+ * shape properties from `Tone.ts` - the same tier the state badges print.
+ *
+ * The ink stays this block's: a protocol or element hue (`--SpinegRPCMute`,
+ * `--ExtensionTauriMute`) describes what a thing IS, which is a different
+ * question from what state it is in (`Tone.ts`, `State.ts`). Only the tier is
+ * shared, so a classification badge and a state badge cannot end up at two
+ * sizes or two corner treatments.
+ */
 const Style = [
 	`--jelly-fill:var(--${Ink.fill})`,
 	`--jelly-label:var(--${Ink.label})`,
-	"--jelly-badge-radius:0",
-	"--jelly-badge-font-size:13px",
+	BadgeShapeStyle,
 ].join(";");
 ---
 

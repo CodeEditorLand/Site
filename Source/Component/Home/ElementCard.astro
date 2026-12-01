@@ -30,6 +30,8 @@ import { RegisterOf } from "../Record/RegisterLine.js";
 import Arrow from "./Arrow.astro";
 import RecordAnatomy from "./RecordAnatomy.astro";
 
+import Card from "../UI/Card.astro";
+
 import type { ElementCard as ElementCardData } from "../../Content/Home/Type.js";
 
 interface Props {
@@ -79,7 +81,7 @@ const TraceSteps = card.Trace.map((Step) => ({
 }));
 ---
 
-<jelly-card
+<Card
 	class="home-card home-element"
 	data-depth={card.Depth}
 	style={`--masonry-col:${card.Span}`}
@@ -174,4 +176,4 @@ const TraceSteps = card.Trace.map((Step) => ({
 			</div>
 		</RecordAnatomy>
 	</article>
-</jelly-card>
+</Card>

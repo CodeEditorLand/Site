@@ -319,10 +319,17 @@ export const Bands = {
 	} satisfies Band,
 } as const;
 
-/** The forms matrix: type, form, rank, and the measured route count. */
-export const FormColumns: readonly MatrixColumn[] = [
-	{ label: "TYPE" },
+/**
+ * The forms matrix's columns.
+ *
+ * The information TYPE is the row's name, so it heads the label column
+ * (`FormCorner`) rather than printing as a value column. As a column it made the
+ * head one field wider than the body - `TYPE` sat over the `FORM` values - and
+ * the facet, keyed by column index, was labelled `TYPE` while it narrowed `FORM`.
+ */
+export const FormCorner = "TYPE";
 
+export const FormColumns: readonly MatrixColumn[] = [
 	{ label: "FORM", ink: "Accent" },
 
 	{ label: "RANK", ink: "MuteForeground" },

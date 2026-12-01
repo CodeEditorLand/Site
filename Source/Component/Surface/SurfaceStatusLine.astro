@@ -26,6 +26,8 @@
  */
 import SurfaceState from "./SurfaceState.astro";
 
+import { Key } from "../Mark/Punctuation.js";
+
 import type { Declaration, SurfaceState as State } from "./State.js";
 
 interface Props {
@@ -49,7 +51,7 @@ const { states = [], declarations = [], class: ClassName } = Astro.props;
 			<dl class="surface__declares">
 				{declarations.map((Entry) => (
 					<div class="surface__declare">
-						<dt class="surface__declare-key">{Entry.key}:</dt>
+						<dt class="surface__declare-key">{Key(Entry.key)}</dt>
 						<dd class="surface__declare-value">{Entry.value}</dd>
 					</div>
 				))}

@@ -42,6 +42,8 @@ import type { PlatformCard as PlatformCardData } from "../../Content/Home/Type.j
 import Band from "./Band.astro";
 import PlatformCard from "./PlatformCard.astro";
 
+import Card from "../UI/Card.astro";
+
 interface Props {
 	/**
 	 * The artefacts the manifest files. Defaults to the page's three, so the
@@ -58,7 +60,11 @@ const Head = BandOf(HomeBands(T), "download");
 ---
 
 <Band head={Head} series="ACTION" rhythm={Sequence.download}>
-	<jelly-card class="home-platform__manifest" data-count={cards.length}>
+	<Card
+		class="home-platform__manifest"
+		data-count={cards.length}
+		state={cards.length === 0 ? "empty" : undefined}
+	>
 		{cards.length === 0 ? (
 			<div class="home-platform__absent">
 				<p class="home-platform__absent-line">
@@ -79,7 +85,7 @@ const Head = BandOf(HomeBands(T), "download");
 				</p>
 			</div>
 		) : (
-			cards.map((Card) => <PlatformCard card={Card} />)
+			cards.map((CardData) => <PlatformCard card={CardData} />)
 		)}
-	</jelly-card>
+	</Card>
 </Band>

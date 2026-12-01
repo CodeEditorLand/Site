@@ -33,7 +33,10 @@
 }
 
 .home-element {
-	--jelly-fill: var(--Mute);
+	/* The element wall's fill: the neutral insert, because the element's own
+	   hue is carried by its seal, its name and its glyph - a card painted in
+	   the element's tint would say the card is the element. */
+	--card-fill: var(--Mute);
 	min-inline-size: 0;
 
 	@include bp(1024px) {
@@ -42,13 +45,16 @@
 }
 
 // THE TIGHT BAND. The wall is the dossier's appendix: fifteen records the reader
-// consults rather than reads, so it packs - 1rem of card padding instead of
-// 1.25, 0.5rem between a record's row groups instead of 0.75, and a 1.4 body
-// lead instead of 1.5. The band's own air is its `rest` interval
+// consults rather than reads, so it packs - 1rem of card inset instead of 1.25,
+// 0.5rem between a record's row groups instead of 0.75, and a 1.4 body lead
+// instead of 1.5. The band's own air is its `rest` interval
 // (`Content/Home/Band.ts` `Sequence.testimonials`); this is the same decision
-// applied inside the record.
-.home-element .home-record {
-	padding: 1rem;
+// applied inside the record. The inset is the card contract's knob
+// (`UI/_Display.scss`, THE MATERIAL), so the tight band tightens the card and
+// the record follows - one value, not a padding restated on the body.
+.home-element {
+	--card-padding-block: 1rem;
+	--card-padding-inline: 1rem;
 }
 
 .home-element .home-record > * + * {
