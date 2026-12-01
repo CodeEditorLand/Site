@@ -38,10 +38,10 @@
  *
  * Without a destination the row is a statement: the name and the glyph, no arrow
  * (the arrow is the link's own mark) and no anchor (an `<a>` with no `href` is a
- * tab stop that goes nowhere). The register's `MANUAL` row is a separate link to
- * a separate page and is untouched by either arm.
+ * tab stop that goes nowhere). The glyph then takes the row's end, because there
+ * is no mark left for it to sit before. The register's `MANUAL` row is a separate
+ * link to a separate page and is untouched by either arm.
  */
-import { FieldRecordSeal } from "../Brand/FieldRecordSeal";
 import type { FieldRecordElement } from "../Brand/FieldRecordSeal";
 
 import RecordLedger from "../Record/RecordLedger.astro";

@@ -2256,11 +2256,12 @@
 // ─── THE MATERIAL, PUBLISHED ONCE ─────────────────────────────────────────
 //
 // Three hosts print a card surface: the React `Card` (a `jelly-card`), the
-// homepage's records (a `jelly-card` mounted by `FeatureCard` / `ElementCard`
-// and by the two Home manifests), and the white corner-mark frame
-// (`FieldRecordDataCard`, a plain `div`). They share one material and differ in
-// exactly one thing: the white frame draws its edge as four corner marks on
-// `--Card`, and the Jelly insert draws Jelly's own canvas hairline.
+// homepage's records (a `jelly-card` mounted by `Home/RecordCard` for
+// `FeatureCard` / `ElementCard` and by the two Home manifests), and the white
+// corner-mark frame (`FieldRecordDataCard`, a plain `div`). They share one
+// material and differ in exactly one thing: the white frame draws its edge as
+// four corner marks on `--Card`, and the Jelly insert draws Jelly's own canvas
+// hairline.
 //
 // So the material is stated once, here, as five custom properties, and every
 // host reads the same names:
