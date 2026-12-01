@@ -6363,6 +6363,38 @@ export const Specimens: readonly Specimen[] = [
 
 		variant: "verification",
 	},
+
+	{
+		mark: "CMP_67",
+
+		state_name: "NO DESTINATION",
+
+		component: "FEATURECARD",
+
+		when: "A feature record whose element names no repository: the name prints as a statement in the link row's own type - no anchor, no colon and no arrow - because a tab stop that goes nowhere is worse than no tab stop, and the colon and the arrow are the marks of an address.",
+
+		kind: "featurecard",
+
+		width: "narrow",
+
+		variant: "nodestination",
+	},
+
+	{
+		mark: "CMP_68",
+
+		state_name: "NO DESTINATION",
+
+		component: "ELEMENTCARD",
+
+		when: "The element card's same absence: the name row prints the element's name and its glyph, with no arrow and no anchor, while the register's `MANUAL` row keeps its own link to its own page.",
+
+		kind: "elementcard",
+
+		width: "narrow",
+
+		variant: "nodestination",
+	},
 ];
 
 /* ─── THE GROUPS ─────────────────────────────────────────────────────────── */
@@ -6455,7 +6487,7 @@ export const Groups: readonly { key: Group; label: string; note: string }[] = [
 
 		label: "/THE ADVERSE",
 
-		note: "The state report's three arms, and the four parts that cannot be printed at all: a second footer, a second bar, a pricing surface and a copy panel, each with the reason and the decision the owner is being asked for.",
+		note: "The state report's three arms, the four parts that cannot be printed at all - a second footer, a second bar, a pricing surface and a copy panel, each with the reason and the decision the owner is being asked for - and the two card arms with no destination, which is the state a record is in before its element names a repository.",
 	},
 ];
 

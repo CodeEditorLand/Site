@@ -1,0 +1,65 @@
+---
+/**
+ * RecordCard - the surface both homepage card families are printed on.
+ *
+ * A record card is three things in one order: a Jelly surface, an `<article>`
+ * that holds the record, and the record's own rows inside it. The two families
+ * on the page - the six feature records and the fifteen element records - used
+ * to mount that themselves, each restating the card's class list and opening its
+ * own `<article>`; the surface is one painted skin, so it is one block.
+ *
+ * ─── WHAT THIS OWNS ───────────────────────────────────────────────────────
+ * Exactly the skin: `.home-card` (the record's inset and its measured floor,
+ * `Component/Home/_Record.scss`), the family class that carries the family's own
+ * treatment (`home-feature` is the tinted cell, `home-element` the muted record),
+ * and the `<article class="home-record">` the rows are printed in. It is
+ * `UI/Card`'s mount underneath - the same `<jelly-card>`, the same material, no
+ * second host element - so Jelly initialises once, exactly as it did.
+ *
+ * ─── WHAT IT DOES NOT OWN ─────────────────────────────────────────────────
+ * Not the record. The head and the body are the caller's: `head` is the marker
+ * and the seal (`ElementRecordHead`), and the default slot is the anatomy and
+ * whatever the family adds under it. The wrapper states the order - a head, then
+ * a body - because the record's own rhythm depends on it (`.home-record__head`
+ * is the row the first hairline is suppressed after), and because a card that
+ * printed its head second would be a record with no top.
+ *
+ * ─── THE KNOBS ARE THE CALLER'S ───────────────────────────────────────────
+ * `style`, `data-*`, `id` and `aria-*` pass through to the surface untouched, so
+ * a feature card still hands over its own `--card-fill` (the element's semantic
+ * tint, which must win over the family's default) and an element card still
+ * hands over its `--masonry-col` and its `data-depth` (the width and the depth
+ * are authored content, not a layout this block may choose). `kind` is the one
+ * thing this block will not take from a caller's free hand: it is the skin, and
+ * it is a union, so a card cannot wear a class no family owns.
+ *
+ * No `<script>` and no `client:*`: the card ships zero JavaScript.
+ */
+import Card from "../UI/Card.astro";
+
+import type { Props as CardProps } from "../UI/Card/Type.js";
+import type { RecordCardKind } from "./Type.js";
+
+type Props = CardProps & {
+	/** The family whose skin the card wears: `home-feature` or `home-element`. */
+	kind: RecordCardKind;
+};
+
+const { kind, class: Class, ...Rest } = Astro.props;
+
+/**
+ * The surface's class list: the shared skin, the family's class, then the
+ * caller's own. Joined here because a card is a component and not an element -
+ * `class:list` is an element directive, so the string is composed before it is
+ * handed over (`UI/Card.astro` takes it through `class`, the prop every `.astro`
+ * host in this tree writes).
+ */
+const Shell = ["home-card", `home-${kind}`, Class].filter(Boolean).join(" ");
+---
+
+<Card class={Shell} {...Rest}>
+	<article class="home-record">
+		<slot name="head" />
+		<slot />
+	</article>
+</Card>

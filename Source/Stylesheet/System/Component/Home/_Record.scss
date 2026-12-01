@@ -23,17 +23,22 @@
 //   .home-record__row          one ledger row
 //   .home-record__key          its label
 //   .home-record__value        its value
-//   .home-record__link-row     the feature card's link row
-//   .home-record__link         `MOUNTAIN:` with its arrow
+//   .home-record__link-row     the feature card's link row - one row, two arms
+//   .home-record__link         `MOUNTAIN:` with its arrow, or the title alone
 //   .home-record__arrow        the external-link mark
 //   .home-record__name-row     the element card's name row
+//   .home-record__name-link    that row as ONE anchor: name, glyph and arrow
 //   .home-record__name         the element's name
-//   .home-record__name-link    that name as the link out
 //   .home-record__glyph        the element's emoji
 //   .home-record__source       the arrow that opens the repository
 //   .home-record__chips        the role chip row
 //   .home-record__chip         one chip
 //   .home-record__body         the element's description
+//
+// The head's two rows (`.home-record__head`, `.home-record__index`,
+// `.home-record__seal`, `.home-record__figure`) are printed by
+// `Component/Home/ElementRecordHead.astro` and the surface the whole record sits
+// on by `Component/Home/RecordCard.astro`; this partial owns what they draw.
 //
 // One rule shapes every card: each row after the first is separated by a
 // hairline and the same block padding, so the card reads as a ruled record
@@ -290,7 +295,12 @@
 	text-decoration: none;
 }
 
-.home-record__link:hover {
+/* The feature card's link row: an anchor with a destination, a statement without
+   one. The statement wears the same class because it is the same row in the same
+   type - only the marks of an address (the colon, the arrow) are the anchor's, so
+   only the anchor answers a pointer: pointing at a statement must not promise a
+   destination. */
+a.home-record__link:hover {
 	text-decoration: underline;
 	text-underline-offset: var(--optical-underline-offset);
 }
@@ -315,11 +325,23 @@
 	color: var(--CardForeground);
 }
 
+/* The name row as ONE anchor. It spans the name, the glyph and the arrow, so the
+   row has one tab stop and one accessible name instead of two links to the same
+   place; the arrangement is the row's own (the three children on one line, the
+   glyph between the name and the mark), so the anchor takes the row's
+   distribution rather than introducing a second one. */
 .home-record__name-link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	inline-size: 100%;
 	color: inherit;
 	text-decoration: none;
 }
 
+/* The underline reaches the name and nothing else: the glyph and the arrow are
+   atomic inline boxes, and a decoration does not propagate into those. */
 .home-record__name-link:hover {
 	text-decoration: underline;
 	text-underline-offset: var(--optical-underline-offset);
@@ -339,6 +361,14 @@
 }
 
 .home-record__source:hover {
+	color: var(--CardForeground);
+}
+
+/* The arrow answers the whole row: the name, the glyph and the arrow are one
+   anchor, so pointing at the name is pointing at the link - and the mark comes up
+   with it. The `:hover` above still covers an arrow a future card prints on its
+   own. */
+.home-record__name-link:hover .home-record__source {
 	color: var(--CardForeground);
 }
 

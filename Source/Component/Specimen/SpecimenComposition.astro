@@ -190,6 +190,24 @@ const LongCard: CardRecord = {
 	Title: "EXTENSION HOST COMPATIBILITY SURFACE",
 };
 
+/**
+ * The one feature record with its destination withdrawn.
+ *
+ * The card's name row has two arms - the link out and a statement - and the
+ * statement is the arm a reader cannot see anywhere else on the site, because
+ * every record the homepage prints names a repository today. `Href` is optional
+ * in `CardRecord`, so the arm is the content layer's own; the row omits the key
+ * rather than setting it to `undefined`, which is what an absent destination is.
+ */
+const { Href: _CardHref, ...CardNoDestination } = Card;
+
+/** The one element record with both of its destinations withdrawn. */
+const {
+	Href: _ElementHref,
+	Source: _ElementSource,
+	...ElementNoDestination
+} = Element;
+
 /** The record's six metadata pairs, for the run's own row. */
 const MetadataSix = [
 	{ label: "TARGET", value: "LINUX" },
@@ -409,7 +427,13 @@ const SkinClass = (Entry: Specimen): string => {
 								<WorkingBand />
 							) : Entry.kind === "featurecard" ? (
 								<FeatureCard
-									card={Entry.variant === "long" ? LongCard : Card}
+									card={
+										Entry.variant === "long"
+											? LongCard
+											: Entry.variant === "nodestination"
+												? CardNoDestination
+												: Card
+									}
 								/>
 							) : Entry.kind === "elementcard" ? (
 								<ElementCard
@@ -418,7 +442,9 @@ const SkinClass = (Entry: Specimen): string => {
 											? { ...Element, Depth: "record" }
 											: Entry.variant === "nochips"
 												? { ...Element, Chips: [] }
-												: Element
+												: Entry.variant === "nodestination"
+													? ElementNoDestination
+													: Element
 									}
 								/>
 							) : Entry.kind === "releasecard" ? (

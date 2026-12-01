@@ -1,0 +1,66 @@
+---
+/**
+ * ElementRecordHead - the first row of every element record on the homepage.
+ *
+ * The grammar's head is one row with two parts: the record's marker on the left
+ * (`# MOUNTAIN_01`) and the element's 32px seal on the right. Both card families
+ * on the page print exactly that row - the six feature records and the fifteen
+ * element records - so it is one block rather than two copies that can drift
+ * apart. It is the same reason `RecordAnatomy` exists for the middle.
+ *
+ * ─── THE BOX OWNS THE SIZE ────────────────────────────────────────────────
+ * The seal's box is `--mark-size-7`, the mark set's 32px step (`s`), so the head
+ * passes `size="s"` and a caller passes no size at all: a caller's step would be
+ * a number the box cannot hold, and the wall would carry two sizes four pixels
+ * apart - which is exactly what the mark set's ladder exists to prevent.
+ *
+ * ─── THE SEAL IS DECORATIVE, AND IT IS ONE OR THE OTHER ───────────────────
+ * The element's mark is a picture of the element, so the box is `aria-hidden`
+ * and the record's identity is spoken by its marker, not by its seal. Which
+ * picture is the caller's (`ElementSeal`, `Home/Type.ts`): the element's own
+ * engraved figure, or the neutral roundel the one element drawn without a device
+ * prints. The head decides neither - it prints the one it is handed, in the one
+ * box, with the one class the stylesheet sizes.
+ *
+ * No `<script>` and no `client:*`: a head is printed.
+ */
+import { FieldRecordSeal } from "../Brand/FieldRecordSeal";
+import { SpecimenSeal } from "../UI/SpecimenSeal";
+
+import type { ElementSeal } from "./Type.js";
+
+interface Props {
+	/** The record's marker, printed verbatim: `# MOUNTAIN_01`. */
+	index: string;
+
+	/** How the record's 32px mark is drawn. */
+	seal: ElementSeal;
+}
+
+const { index, seal } = Astro.props;
+
+/**
+ * The figure's arm, narrowed once so the template prints one decision: absent,
+ * the seal is the neutral roundel. A discriminated union read twice in a
+ * template is a union that can be read two ways.
+ */
+const Figure = seal.kind === "figure" ? seal : undefined;
+---
+
+<div class="home-record__head">
+	<span class="home-record__index">{index}</span>
+
+	<span class="home-record__seal" aria-hidden="true">
+		{
+			Figure === undefined ? (
+				<SpecimenSeal className="home-record__figure" />
+			) : (
+				<FieldRecordSeal
+					element={Figure.element}
+					size="s"
+					className="home-record__figure"
+				/>
+			)
+		}
+	</span>
+</div>

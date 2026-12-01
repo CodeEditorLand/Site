@@ -13,19 +13,34 @@
  * and the element card prints its description after the ledger. Both are the
  * caller's content, so the block does not grow a prop per difference.
  *
+ * ─── WHAT IT ASKS FOR ─────────────────────────────────────────────────────
+ * Five fields, taken from the content layer's own card (`RecordAnatomyCard`,
+ * `Home/Type.ts` - a `Pick` of `CardRecord`, not a second interface): the stamps,
+ * the route, the service line, the status and the ledger. The block never reads
+ * the marker, the title, the seal or the destination, so it does not ask for
+ * them; both families still hand it the whole card, because a whole card is
+ * assignable to a Pick of itself. A narrower contract is what lets the block be
+ * reused by a record that carries no seal at all without the caller having to
+ * invent one.
+ *
+ * The status's ink comes from the site's one state vocabulary (`Surface/State`
+ * through `Home/Tone`), so this row cannot disagree with a register row, a
+ * matrix cell or a badge about the same word.
+ *
  * The brackets are `aria-hidden`: `〈NATIVE BACKEND〉` is read as "native
  * backend" - the containment is drawn, not spoken.
  */
-import type { CardRecord } from "../../Content/Home/Type.js";
-
 import Containment from "../Mark/Containment.astro";
 
 import Mark from "../Mark/Mark.astro";
 
 import { ToneOf } from "./Tone.js";
 
+import type { RecordAnatomyCard } from "./Type.js";
+
 interface Props {
-	card: CardRecord;
+	/** The card whose middle is printed. Five of its fields are read. */
+	card: RecordAnatomyCard;
 }
 
 const { card } = Astro.props;

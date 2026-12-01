@@ -5,34 +5,56 @@
  * The card is the features card plus the three things an element record carries
  * and a feature record does not: its name row (the element's own name, its glyph
  * and the mark that says the name leaves the page), its role chips, and the
- * paragraph that says what it does.
+ * paragraph that says what it does. Under those, the working register every
+ * element is checked against, and - on a `plate` card - the trace of the files
+ * its manual names.
+ *
+ * ─── THE PARTS ARE THE RECORD'S ───────────────────────────────────────────
+ * The surface is `RecordCard`'s (the Jelly card, this family's class, the
+ * `<article>`), the head is `ElementRecordHead`'s (the marker and the seal), and
+ * the middle is `RecordAnatomy`'s. The same three blocks print the features band
+ * (`Home/FeatureCard`), which is the point: a head or a middle that changed in
+ * one family and not the other would be two records that only look alike.
  *
  * `span` is the card's width in the twelve-column masonry. It is a custom
  * property rather than a class because the five widths the baseline uses are
  * values, not styles - the band sets the span per card and the stylesheet reads
- * it, so adding a width needs no new rule.
+ * it, so adding a width needs no new rule. `depth` is the same kind of authored
+ * fact: `record` is the wall's dense reading, `plate` adds the trace.
  *
  * The one element the record set draws without a device prints the seal's own
  * FORM instead - the neutral roundel (`Mark/SealNeutral.tsx`), with the grammar's
  * `◎` in its empty field - in the same box as every other element's seal, so the
  * band's markers line up and the wall carries one seal form rather than a
- * roundel beside a glyph in a box.
+ * roundel beside a glyph in a box. The head takes that as its `symbol` arm.
+ *
+ * ─── THE NAME ROW, IN BOTH ITS ARMS ───────────────────────────────────────
+ * With a destination, the name row is ONE anchor spanning the name, the glyph
+ * and the arrow. It used to be two: the name was a link and the arrow beside it
+ * was a second link to the same destination, which is two identical tab stops
+ * and two identical accessible names for one place. The glyph stays between them
+ * (it is the element's device, drawn `aria-hidden`), so the arrangement is the
+ * one the wall always had; only the number of stops changed.
+ *
+ * Without a destination the row is a statement: the name and the glyph, no arrow
+ * (the arrow is the link's own mark) and no anchor (an `<a>` with no `href` is a
+ * tab stop that goes nowhere). The register's `MANUAL` row is a separate link to
+ * a separate page and is untouched by either arm.
  */
 import { FieldRecordSeal } from "../Brand/FieldRecordSeal";
 import type { FieldRecordElement } from "../Brand/FieldRecordSeal";
-
-import { SpecimenSeal } from "../UI/SpecimenSeal";
 
 import RecordLedger from "../Record/RecordLedger.astro";
 import RecordTrace from "../Record/RecordTrace.astro";
 import { RegisterOf } from "../Record/RegisterLine.js";
 
 import Arrow from "./Arrow.astro";
+import ElementRecordHead from "./ElementRecordHead.astro";
 import RecordAnatomy from "./RecordAnatomy.astro";
-
-import Card from "../UI/Card.astro";
+import RecordCard from "./RecordCard.astro";
 
 import type { ElementCard as ElementCardData } from "../../Content/Home/Type.js";
+import type { ElementSeal } from "./Type.js";
 
 interface Props {
 	card: ElementCardData;
@@ -42,7 +64,14 @@ const { card } = Astro.props;
 
 const Seal = card.SealName as FieldRecordElement;
 
+/** The destination the name row opens, when the record has one. */
 const Href = card.Source ?? card.Href;
+
+/** How the head draws the record's mark: its figure, or the neutral roundel. */
+const Mark: ElementSeal =
+	card.Seal === "symbol"
+		? { kind: "symbol" }
+		: { kind: "figure", element: Seal };
 
 /**
  * The working register, in the ledger's own row shape.
@@ -81,62 +110,48 @@ const TraceSteps = card.Trace.map((Step) => ({
 }));
 ---
 
-<Card
-	class="home-card home-element"
+<RecordCard
+	kind="element"
 	data-depth={card.Depth}
 	style={`--masonry-col:${card.Span}`}
 >
-	<article class="home-record">
-		<div class="home-record__head">
-			<span class="home-record__index">{card.Index}</span>
+	<Fragment slot="head">
+		<ElementRecordHead index={card.Index} seal={Mark} />
+	</Fragment>
 
-			<span class="home-record__seal" aria-hidden="true">
-				{card.Seal === "symbol" ? (
-					<SpecimenSeal className="home-record__figure" />
-				) : (
-					<FieldRecordSeal
-						element={Seal}
-						size="s"
-						className="home-record__figure"
-					/>
-				)}
-			</span>
-		</div>
+	<div class="home-record__name-row">
+		{
+			Href === undefined ? (
+				<Fragment>
+					<span class="home-record__name">{card.Title}</span>
 
-		<div class="home-record__name-row">
-			<span class="home-record__name">
-				{Href === undefined ? (
-					card.Title
-				) : (
-					<a
-						class="home-record__name-link"
-						href={Href}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						{card.Title}
-					</a>
-				)}
-			</span>
-
-			<span class="home-record__glyph" aria-hidden="true">
-				{card.Glyph}
-			</span>
-
-			{Href !== undefined && (
+					<span class="home-record__glyph" aria-hidden="true">
+						{card.Glyph}
+					</span>
+				</Fragment>
+			) : (
 				<a
-					class="home-record__source"
+					class="home-record__name-link"
 					href={Href}
 					target="_blank"
 					rel="noopener noreferrer"
-					aria-label={`Open ${card.Title} source`}
 				>
-					<Arrow />
-				</a>
-			)}
-		</div>
+					<span class="home-record__name">{card.Title}</span>
 
-		{card.Chips.length > 0 && (
+					<span class="home-record__glyph" aria-hidden="true">
+						{card.Glyph}
+					</span>
+
+					<span class="home-record__source">
+						<Arrow />
+					</span>
+				</a>
+			)
+		}
+	</div>
+
+	{
+		card.Chips.length > 0 && (
 			<ul class="home-record__chips">
 				{card.Chips.map((Chip) => (
 					<li class="home-record__chip">
@@ -149,21 +164,23 @@ const TraceSteps = card.Trace.map((Step) => ({
 					</li>
 				))}
 			</ul>
-		)}
+		)
+	}
 
-		<RecordAnatomy card={card}>
-			<p class="home-record__body">{card.Body}</p>
+	<RecordAnatomy card={card}>
+		<p class="home-record__body">{card.Body}</p>
 
-			<div class="home-record__working">
-				<RecordLedger
-					rows={RegisterRows}
-					density="register"
-					register={RegisterOf("WORKING", RegisterRows)}
-					state={RegisterRows.length === 0 ? "empty" : "rest"}
-					empty="NO WORKING IS RECORDED FOR THIS ELEMENT YET: THE RECORD PRINTS ITS OWN FACTS AND NAMES NO SOURCE."
-				/>
+		<div class="home-record__working">
+			<RecordLedger
+				rows={RegisterRows}
+				density="register"
+				register={RegisterOf("WORKING", RegisterRows)}
+				state={RegisterRows.length === 0 ? "empty" : "rest"}
+				empty="NO WORKING IS RECORDED FOR THIS ELEMENT YET: THE RECORD PRINTS ITS OWN FACTS AND NAMES NO SOURCE."
+			/>
 
-				{card.Depth === "plate" && (
+			{
+				card.Depth === "plate" && (
 					<RecordTrace
 						trace={{
 							steps: TraceSteps,
@@ -172,8 +189,8 @@ const TraceSteps = card.Trace.map((Step) => ({
 							empty: "NO TRACE IS RECORDED FOR THIS ELEMENT: ITS MANUAL PAGE NAMES NO FILE.",
 						}}
 					/>
-				)}
-			</div>
-		</RecordAnatomy>
-	</article>
-</Card>
+				)
+			}
+		</div>
+	</RecordAnatomy>
+</RecordCard>

@@ -6,30 +6,46 @@
  * two containment stamps, its route over the service line, its own name as the
  * link out to the element's repository, its status, and its four-row ledger.
  *
+ * ─── THE PARTS ARE THE RECORD'S ───────────────────────────────────────────
+ * The surface is `RecordCard`'s: the Jelly card, the family's class and the
+ * `<article>` every record sits in. The head is `ElementRecordHead`'s: the
+ * marker and the seal at the head's one step. The middle is `RecordAnatomy`'s.
+ * All three are the element wall's too (`Home/ElementCard`), so a change to the
+ * head or the middle cannot land in one family and miss the other, and neither
+ * family restates a class list the other already owns.
+ *
  * The card's surface is the element's own tint. `JellyCardFill(SealName)` is the
  * semantic per-element fill - the same colour the element wears everywhere else
  * on the site, resolved from the record's own seal rather than from a position
  * in the list, so a reordered card keeps its element's colour and an unknown
- * element still gets a stable one. It is handed to `Card` as the contract's
+ * element still gets a stable one. It is handed to the surface as the contract's
  * `--card-fill` (`UI/_Display.scss`, THE MATERIAL), which the Jelly insert maps
  * onto its own `--jelly-fill`; the white insert is the contract's default, and
  * an inline property is what lets the identity win.
  *
- * The name row is `MOUNTAIN:` with a trailing colon because the baseline printed
- * it as a label rather than as a title - the element is being addressed, not
- * introduced - and the arrow is the link's own mark.
+ * ─── THE NAME ROW, IN BOTH ITS ARMS ───────────────────────────────────────
+ * With a destination the name is the link out, printed as `MOUNTAIN:` with the
+ * arrow that says the link leaves the page - the baseline printed the name as a
+ * label rather than as a title, because the element is being addressed, not
+ * introduced, and the arrow is the link's own mark.
+ *
+ * Without a destination there is nothing to address, so the name prints as a
+ * statement in the row's own type and no anchor is invented: an `<a>` with no
+ * `href` is a tab stop that goes nowhere, which is worse than no tab stop at
+ * all. The colon and the arrow go with it - both are the marks of an address,
+ * and a title that is not one does not wear them. `CardRecord.Href` is optional
+ * in the content layer, so this is a real arm and not a defensive branch.
  */
-import { FieldRecordSeal } from "../Brand/FieldRecordSeal";
-import type { FieldRecordElement } from "../Brand/FieldRecordSeal";
-
 import { JellyCardFill } from "../Dynamic/Interface/Card/Jelly.js";
 
 import Arrow from "./Arrow.astro";
+import ElementRecordHead from "./ElementRecordHead.astro";
 import RecordAnatomy from "./RecordAnatomy.astro";
+import RecordCard from "./RecordCard.astro";
 
-import Card from "../UI/Card.astro";
-
+import type { FieldRecordElement } from "../Brand/FieldRecordSeal";
 import type { CardRecord } from "../../Content/Home/Type.js";
+import type { ElementSeal } from "./Type.js";
 
 interface Props {
 	card: CardRecord;
@@ -41,33 +57,35 @@ const Seal = card.SealName as FieldRecordElement;
 
 /** The element's own surface tint: the card's identity, not a decoration. */
 const Fill = JellyCardFill(card.SealName);
+
+/** How the head draws the record's mark: a feature record always has a figure. */
+const Mark: ElementSeal = { kind: "figure", element: Seal };
+
+/** The destination, when the record has one. */
+const Destination = card.Href;
 ---
 
-<Card class="home-card home-feature" style={`--card-fill:${Fill}`}>
-	<article class="home-record">
-		<div class="home-record__head">
-			<span class="home-record__index">{card.Index}</span>
+<RecordCard kind="feature" style={`--card-fill:${Fill}`}>
+	<Fragment slot="head">
+		<ElementRecordHead index={card.Index} seal={Mark} />
+	</Fragment>
 
-			<span class="home-record__seal" aria-hidden="true">
-				<FieldRecordSeal
-					element={Seal}
-					size="s"
-					className="home-record__figure"
-				/>
-			</span>
+	<RecordAnatomy card={card}>
+		<div class="home-record__link-row" slot="after-route">
+			{
+				Destination === undefined ? (
+					<span class="home-record__link">{card.Title}</span>
+				) : (
+					<a
+						class="home-record__link"
+						href={Destination}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						{card.Title}: <Arrow />
+					</a>
+				)
+			}
 		</div>
-
-		<RecordAnatomy card={card}>
-			<div class="home-record__link-row" slot="after-route">
-				<a
-					class="home-record__link"
-					href={card.Href}
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					{card.Title}: <Arrow />
-				</a>
-			</div>
-		</RecordAnatomy>
-	</article>
-</Card>
+	</RecordAnatomy>
+</RecordCard>
