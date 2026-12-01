@@ -32,7 +32,7 @@
 // prints `◎ NO SECTION` inside it. A dead summary is the one treatment the
 // site's grammar forbids, because it would be a control that answers nothing.
 
-$Summary: ":is(.Fold__Summary, .record-aside__summary, .doc-sidebar__trigger, .doc-layer__summary, .trust-contents__summary, .ShellPanes__drawer-summary, .MotionExpand__Row, summary)";
+$Summary: ":is(.Fold__Summary, .record-aside__summary, .doc-sidebar__trigger, .doc-layer__summary, .ShellPanes__drawer-summary, .MotionExpand__Row, summary)";
 
 // The triggers that are not `<summary>`: a button that opens a panel states the
 // same thing with `aria-expanded`, and the site has two (the header's drawer and

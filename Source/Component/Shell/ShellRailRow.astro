@@ -1,0 +1,96 @@
+---
+/**
+ * ShellRailRow - one row of a rail: `[mark] [label + note] [meta]`, as a link or
+ * as a statement.
+ *
+ * ─── WHY IT IS A LEAF ─────────────────────────────────────────────────────
+ * `ShellRail` printed its row anatomy twice - once for a row with a
+ * destination, once for a row that only states a fact - and the two copies had
+ * to be kept in step by hand: the mark column, the body wrapper that stacks the
+ * label over its note, the meta cell, and the `aria-current` value the rail
+ * takes from its caller (`location` for positions inside a page, `page` for
+ * destinations between pages). One leaf now prints it once and decides only the
+ * element.
+ *
+ * ─── THE ELEMENT IS THE ROW'S NATURE ──────────────────────────────────────
+ * A row with `href` is an `<a>`; a row without one is a `<span>`. That is not a
+ * style choice: a rail is a register of destinations, and a register entry that
+ * goes nowhere must not be a link that goes nowhere. An `<a>` with no `href` is
+ * a tab stop that does nothing, and a `<span>` wearing a link's cursor is the
+ * same lie told with a pointer - which is why the statement row carries its own
+ * class and the two `State` lists exclude it (`State/_Row.scss`,
+ * `State/_Link.scss`).
+ *
+ * `aria-current` is printed whenever the row is the reader's position, link or
+ * statement alike: a position is a position whether or not it is offered as a
+ * destination, and the stylesheet marks both through
+ * `.ShellRail__row[aria-current]`.
+ *
+ * Every class the rail published before is unchanged - `.ShellRail__row`, its
+ * `--statement` variant and the three cells - so no selector, geometry rule or
+ * `State` entry moved.
+ *
+ * No script and no hydration: a row is structure.
+ */
+interface Props {
+	/** The mark column: `§07`, `03`, `/`, `✓`, `◎`. Optional, the column stays. */
+	mark?: string;
+
+	/** The row's label, printed as given (the rail never re-cases it). */
+	label: string;
+
+	/** The value cell: a count, a state word, a window, a source. */
+	meta?: string;
+
+	/** One line under the label, when the row needs a qualification. */
+	note?: string;
+
+	/** Where the row goes. Absent, the row is a statement rather than a link. */
+	href?: string;
+
+	/** Whether this row is the reader's position. */
+	current?: boolean;
+
+	/**
+	 * The `aria-current` value this row prints when it is current: `location`
+	 * for a position inside this page, `page` for a destination between pages.
+	 * Decided by the rail's caller, never by the row.
+	 */
+	kind?: "location" | "page";
+}
+
+const {
+	mark,
+	label,
+	meta,
+	note,
+	href,
+	current = false,
+	kind = "location",
+} = Astro.props;
+
+/** The element the row's nature asks for: a destination, or a statement. */
+const Row = href ? "a" : "span";
+
+/**
+ * The row's classes, composed as a string rather than with `class:list`: the
+ * element is chosen at runtime, and a dynamic tag is rendered through
+ * `renderComponent`, where `class:list` is a plain prop name instead of the
+ * compiler's class transform. A string is the one form both arms print.
+ */
+const ClassName = href
+	? "ShellRail__row"
+	: "ShellRail__row ShellRail__row--statement";
+
+/** The current row's value; a row that is not current prints nothing at all. */
+const Current = current ? kind : undefined;
+---
+
+<Row class={ClassName} href={href} aria-current={Current}>
+	<span class="ShellRail__row-mark" aria-hidden="true">{mark ?? ""}</span>
+	<span class="ShellRail__row-body">
+		<span class="ShellRail__row-label">{label}</span>
+		{note ? <span class="ShellRail__row-note">{note}</span> : null}
+	</span>
+	{meta ? <span class="ShellRail__row-meta">{meta}</span> : null}
+</Row>

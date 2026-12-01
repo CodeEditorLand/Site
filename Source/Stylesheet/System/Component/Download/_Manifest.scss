@@ -60,6 +60,8 @@
 // ─── The head: the cover sheet ────────────────────────────────────────────
 
 .download-record__head {
+	container: manifest / inline-size;
+
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-group);
@@ -91,8 +93,12 @@
 }
 
 // The composition: the claim on the left, the facts it is a claim about on the
-// right. 7fr / 5fr is the site's default asymmetry; below 1024px the two stack,
-// claim first, because the claim is what the facts are read against.
+// right. 7fr / 5fr is the site's default asymmetry; the two stack, claim first,
+// because the claim is what the facts are read against. The arm opens on the
+// head's own measure - `container: manifest`, 59rem, which is the width this
+// record's inner has at a 1024px window (64rem less two 2.5rem gutters) - so a
+// record embedded in a narrower column stacks at the capacity it actually has,
+// rather than at the window's width.
 .download-record__head-grid {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -100,7 +106,7 @@
 	align-items: start;
 }
 
-@include bp(1024px) {
+@container manifest (min-width: 59rem) {
 	.download-record__head-grid {
 		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
 	}

@@ -1,50 +1,58 @@
-// The Record layer's page-level compositions.
+// The Record layer's page-level composition: the stamped register.
 //
 // ─── GRAMMAR ─────────────────────────────────────────────────────────────
-// INFORMATION TYPE  none. This partial is not a block: it is the two *layouts*
+// INFORMATION TYPE  none. This partial is not a block: it is the one *layout*
 //                   two blocks can be composed into, declared once so a page
 //                   never hand-rolls a grid. The containment law holds - a
 //                   composition holds blocks, and a block never holds one.
 // RANK              composition (above a block, below a band).
-// SLOT CONTRACT     .record-spread              the evidence spread: a plate beside a set
-//                   .record-spread__gutter      the 1px divider the two halves meet on
-//                   .record-spread__plate       the narrow half - one plate, its channel under it
-//                   .record-spread__set         the wide half - a field of figures
+// SLOT CONTRACT     .record-stamped-frame       the query container (a plain block)
 //                   .record-stamped             the stamped register: a stamp beside a set
-//                   .record-stamped__stamp      the narrow half (the stamp)
+//                   .record-stamped__stamp      the narrow half (the stamp), which pins
 //                   .record-stamped__register   the wide half (the set)
 // MAY HOLD          blocks. Never prose alone - a composition of one block is a
 //                   block.
-// NARROW            both compositions are one column, in reading order: the
-//                   plate, then the set; the stamp, then the register. The
+// NARROW            one column, in reading order: the stamp, then the register. The
 //                   gutter does not disappear - it rotates to a top rule on the
-//                   second half, so the two halves still read as two.
-// WIDE (>=1024)     the spread is `5fr | 1px | 7fr` and the stamped register is
-//                   `4fr | 8fr`. Neither is a half: a spread whose halves are
-//                   equal is two columns pretending to be one object.
+//                   register, so the two halves still read as two.
+// WIDE (>=59rem)    `4fr | 8fr`. Not a half: a stamp beside a field of figures is a
+//                   mark beside a set, and equal halves would make the mark a column.
 // DENSE             none.
 //
-// WHY THESE ARE COMPOSITIONS AND NOT BANDS. A band separates subjects with
-// space; these two put two artifacts of the *same* subject beside each other, so
-// the space between them has to be a rule rather than a chapter. That is the
-// endorsed hero pair's model - two panels, one hairline gutter - applied one
-// scale down, to two blocks that are not the hero.
+// ─── THE SEAMED SPREAD IS NOT HERE ANY MORE ──────────────────────────────
+// The evidence spread - a plate beside a plate-set, `5fr | 1px | 7fr` - was the
+// second composition in this file, and it is gone: two cells and the 1px rule
+// between them is `Component/Shell/Split.astro`'s construction, and F01 gave it
+// one owner. `/Download` composes `Split(ratio="5/7", threshold="page")` now, so
+// a fourth proportion of that geometry is a word rather than a fourth grid.
 //
-// WHY THE SET GETS THE WIDE HALF. A field of figures is compared by being seen
-// at one size, so it needs three columns' worth of width; a plate reads at any
-// size above 320px, because its subject is one picture and its apparatus is a
-// channel under it. The spread therefore gives the plate the narrow half and the
-// set the wide one - the opposite of what the two blocks' names suggest, and the
-// right way round for the reader.
+// ─── WHY THIS ONE IS NOT A SPLIT ─────────────────────────────────────────
+// It looks like one and it is not. A split is two artifacts of one subject that
+// meet on a rule, and the rule is a TRACK: `gap | 1px | gap`. This composition
+// prints no rule at its wide arm, and it pays ONE `--space-group` between the
+// halves rather than a split's two. That is the right way round for what it
+// holds: a stamp is a mark that hangs in the margin beside the register it
+// authenticates, not a second artifact meeting it at a seam. When the two stack,
+// the rotated rule comes back, because at that width the halves are simply one
+// above the other and a rule is what keeps them two.
 //
-// THE GUTTER IS `--Divider`, NOT `--Border`. At 8% ink a gutter between a plate
-// and a set is present in the DOM and invisible to the eye, which is the
-// weakness KEEPERS.md names; the spread uses the divider ink the hero pair uses,
-// because it is the same decision at a different scale.
+// ─── THE MEASURE IS THE COMPOSITION'S OWN ────────────────────────────────
+// The wide arm used to open on the window (`bp(1024px)`). It opens on the
+// composition's own box now: `container: stamped / inline-size`, 59rem - the
+// page's measure at a 1024px window (64rem less two 2.5rem gutters), which is
+// the width this composition has always been drawn for. A stamped register in a
+// narrower column stacks at the width it actually has. The container is the
+// frame and not the grid, because an element cannot be queried from inside
+// itself (`Component/Home/_Element.scss` states the same rule for the wall).
 
 @use "../Mixin" as *;
 
-.record-spread,
+.record-stamped-frame {
+	container: stamped / inline-size;
+
+	min-inline-size: 0;
+}
+
 .record-stamped {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -53,28 +61,13 @@
 }
 
 // The second half carries the rotated gutter when the composition stacks.
-.record-spread__set,
 .record-stamped__register {
 	min-inline-size: 0;
 	padding-block-start: var(--space-group);
 	border-block-start: 1px solid var(--Divider);
 }
 
-// Below the breakpoint the spread's gutter element is not painted at all: the
-// rotated rule on the second half is the same decision, and an empty 1px grid
-// row would be a gap with no meaning.
-.record-spread__gutter {
-	display: none;
-}
-
-@include bp(1024px) {
-	.record-spread {
-		grid-template-columns: minmax(0, 5fr) 1px minmax(0, 7fr);
-		column-gap: var(--space-group);
-		row-gap: 0;
-		align-items: start;
-	}
-
+@container stamped (min-width: 59rem) {
 	.record-stamped {
 		grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
 		column-gap: var(--space-group);
@@ -82,30 +75,20 @@
 		align-items: start;
 	}
 
-	.record-spread__set,
 	.record-stamped__register {
 		padding-block-start: 0;
 		border-block-start: 0;
 	}
 
-	.record-spread__gutter {
-		display: block;
-		inline-size: 1px;
-		align-self: stretch;
-		background: var(--Divider);
-	}
-}
-
-// The stamp hangs at the top of its column and stays there while the register
-// scrolls past it - a mark is read once, and a mark that scrolled away was
-// printed at the wrong end of the composition.
-//
-// The inset clears the running head, not just the column: the stamp used to pin
-// at `--space-group`, which is 32px from the viewport's top edge and therefore
-// 52px *under* the 84px header - the mark stayed with the reader by staying
-// invisible. `--HeaderHeight` is the header's own token, so the mark hangs below
-// the chrome at every width instead of at the one width it was measured at.
-@include bp(1024px) {
+	// The stamp hangs at the top of its column and stays there while the register
+	// scrolls past it - a mark is read once, and a mark that scrolled away was
+	// printed at the wrong end of the composition.
+	//
+	// The inset clears the running head, not just the column: the stamp used to pin
+	// at `--space-group`, which is 32px from the viewport's top edge and therefore
+	// 52px *under* the 84px header - the mark stayed with the reader by staying
+	// invisible. `--HeaderHeight` is the header's own token, so the mark hangs below
+	// the chrome at every width instead of at the one width it was measured at.
 	.record-stamped__stamp {
 		position: sticky;
 		inset-block-start: calc(var(--HeaderHeight) + var(--space-group));

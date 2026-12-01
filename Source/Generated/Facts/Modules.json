@@ -1,8 +1,12 @@
 {
 	"_Generated": {
 		"By": "Source/Script/Register.ts",
-		"From": ["Source/**"],
-		"Transform": ["Facts"],
+		"From": [
+			"Source/**"
+		],
+		"Transform": [
+			"Facts"
+		],
 		"Note": "One row per module outside the bulk trees: what it carries, how many files read it, and whether the build reaches it.",
 		"Rule": "Generated. Change the tree or the page, then run `node Source/Script/Register.ts` - never this file."
 	},
@@ -13,7 +17,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 187,
 			"Readers": 1,
-			"ReadBy": ["Layout/Base.astro"],
+			"ReadBy": [
+				"Layout/Base.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -117,7 +123,9 @@
 			"Carries": "BlogCard - one article of the blog index, as a whole-card link.",
 			"Lines": 135,
 			"Readers": 1,
-			"ReadBy": ["Component/Blog/BlogIndex.astro"],
+			"ReadBy": [
+				"Component/Blog/BlogIndex.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -189,7 +197,7 @@
 			"Path": "Component/Brand/Evidence.ts",
 			"Kind": "component",
 			"Carries": "Evidence - the one contract every evidence carrier reads: which arm a piece of evidence is in, the word that arm prints, and the ink that word carries.",
-			"Lines": 187,
+			"Lines": 189,
 			"Readers": 5,
 			"ReadBy": [
 				"Component/Brand/FieldRecordEvidence.tsx",
@@ -206,7 +214,9 @@
 			"Carries": "FieldRecord - canonical record-card template.",
 			"Lines": 142,
 			"Readers": 1,
-			"ReadBy": ["Component/Specimen/SpecimenComposition.astro"],
+			"ReadBy": [
+				"Component/Specimen/SpecimenComposition.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -215,7 +225,9 @@
 			"Carries": "Type - the published shape of the record-card template.",
 			"Lines": 27,
 			"Readers": 1,
-			"ReadBy": ["Component/Brand/FieldRecord.astro"],
+			"ReadBy": [
+				"Component/Brand/FieldRecord.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -239,7 +251,9 @@
 			"Carries": "Data - the record action's two arms and the ink the button arm hands the jelly element.",
 			"Lines": 59,
 			"Readers": 1,
-			"ReadBy": ["Component/Brand/FieldRecordAction.astro"],
+			"ReadBy": [
+				"Component/Brand/FieldRecordAction.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -262,7 +276,9 @@
 			"Carries": "Type - the published shape of a record data card.",
 			"Lines": 27,
 			"Readers": 1,
-			"ReadBy": ["Component/Brand/FieldRecordDataCard.astro"],
+			"ReadBy": [
+				"Component/Brand/FieldRecordDataCard.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -302,7 +318,9 @@
 			"Carries": "Type - the published shape of a record index.",
 			"Lines": 19,
 			"Readers": 1,
-			"ReadBy": ["Component/Brand/FieldRecordIndex.astro"],
+			"ReadBy": [
+				"Component/Brand/FieldRecordIndex.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -323,7 +341,9 @@
 			"Carries": "Type - the published shape of a record metadata list.",
 			"Lines": 42,
 			"Readers": 1,
-			"ReadBy": ["Component/Brand/FieldRecordMetadata.astro"],
+			"ReadBy": [
+				"Component/Brand/FieldRecordMetadata.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -346,7 +366,7 @@
 			"Path": "Component/Brand/FieldRecordStatus.tsx",
 			"Kind": "component",
 			"Carries": "Exports FieldRecordStatusState, FieldRecordStatusTone, FieldRecordStatusProps.",
-			"Lines": 147,
+			"Lines": 149,
 			"Readers": 9,
 			"ReadBy": [
 				"Component/Blog/BlogIndex.astro",
@@ -362,7 +382,7 @@
 			"Path": "Component/Brand/SemanticLedger.tsx",
 			"Kind": "component",
 			"Carries": "Exports StampTextProps, StampText, RouteTextProps, RouteText.",
-			"Lines": 265,
+			"Lines": 267,
 			"Readers": 7,
 			"ReadBy": [
 				"Component/Brand/FieldRecord.astro",
@@ -378,9 +398,11 @@
 			"Path": "Component/Brand/SpecimenLabel.tsx",
 			"Kind": "component",
 			"Carries": "Exports SpecimenLabelProps.",
-			"Lines": 186,
+			"Lines": 189,
 			"Readers": 1,
-			"ReadBy": ["Component/Specimen/SpecimenComposition.astro"],
+			"ReadBy": [
+				"Component/Specimen/SpecimenComposition.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -389,7 +411,9 @@
 			"Carries": "ContactBreadcrumb - the Contact surface's trail adapter.",
 			"Lines": 52,
 			"Readers": 1,
-			"ReadBy": ["Component/Specimen/SpecimenSmall.astro"],
+			"ReadBy": [
+				"Component/Specimen/SpecimenSmall.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -463,7 +487,9 @@
 			"Carries": "RequestContext - a request route's record: its facts, its process, its margin note and its folded aside, in reading order.",
 			"Lines": 186,
 			"Readers": 1,
-			"ReadBy": ["Component/Contact/ContactWorkspace.astro"],
+			"ReadBy": [
+				"Component/Contact/ContactWorkspace.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -590,7 +616,9 @@
 			"Carries": "Contents - the page's own contents list, marked as the reader scrolls.",
 			"Lines": 253,
 			"Readers": 1,
-			"ReadBy": ["Component/Doc/DocContents.astro"],
+			"ReadBy": [
+				"Component/Doc/DocContents.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -700,7 +728,9 @@
 			"Carries": "Data - the Rust API surface's crate list.",
 			"Lines": 112,
 			"Readers": 1,
-			"ReadBy": ["pages/Doc/Rust.astro"],
+			"ReadBy": [
+				"pages/Doc/Rust.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -749,7 +779,9 @@
 			"Carries": "Well - turn the document's fenced blocks into the site's own wells.",
 			"Lines": 456,
 			"Readers": 1,
-			"ReadBy": ["Component/Doc/DocArticle.astro"],
+			"ReadBy": [
+				"Component/Doc/DocArticle.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -782,7 +814,9 @@
 			"Carries": "DynamicTransparency - build transparency section showing SBOM, dependency tree, and build reproducibility information.",
 			"Lines": 615,
 			"Readers": 1,
-			"ReadBy": ["pages/Download.astro"],
+			"ReadBy": [
+				"pages/Download.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -791,7 +825,9 @@
 			"Carries": "Install - the only install path that exists today: the source build.",
 			"Lines": 110,
 			"Readers": 1,
-			"ReadBy": ["pages/Download.astro"],
+			"ReadBy": [
+				"pages/Download.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -812,7 +848,9 @@
 			"Carries": "PreviousReleases - the releases that came before this one, as a disclosure.",
 			"Lines": 103,
 			"Readers": 1,
-			"ReadBy": ["pages/Download.astro"],
+			"ReadBy": [
+				"pages/Download.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -821,7 +859,9 @@
 			"Carries": "Record - the Download page's one artifact: `# RELEASE_01`.",
 			"Lines": 111,
 			"Readers": 1,
-			"ReadBy": ["pages/Download.astro"],
+			"ReadBy": [
+				"pages/Download.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -830,7 +870,9 @@
 			"Carries": "Region - one region of the Download page's `# RELEASE_01` artifact.",
 			"Lines": 55,
 			"Readers": 1,
-			"ReadBy": ["pages/Download.astro"],
+			"ReadBy": [
+				"pages/Download.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -867,7 +909,9 @@
 			"Carries": "Verify - the checksum and signature record.",
 			"Lines": 48,
 			"Readers": 1,
-			"ReadBy": ["pages/Download.astro"],
+			"ReadBy": [
+				"pages/Download.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -888,7 +932,9 @@
 			"Carries": "Data - every label, family and derivation the architecture record prints.",
 			"Lines": 366,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/Roadmap/Data.ts"],
+			"ReadBy": [
+				"Component/Dynamic/Roadmap/Data.ts"
+			],
 			"Reached": false
 		},
 		{
@@ -897,7 +943,9 @@
 			"Carries": "Type - the shapes the architecture record renders.",
 			"Lines": 57,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/Architecture/Data.ts"],
+			"ReadBy": [
+				"Component/Dynamic/Architecture/Data.ts"
+			],
 			"Reached": false
 		},
 		{
@@ -930,7 +978,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 127,
 			"Readers": 1,
-			"ReadBy": ["pages/OAuth/Success.astro"],
+			"ReadBy": [
+				"pages/OAuth/Success.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -939,7 +989,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 1099,
 			"Readers": 1,
-			"ReadBy": ["pages/Account/index.astro"],
+			"ReadBy": [
+				"pages/Account/index.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -948,7 +1000,10 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 44,
 			"Readers": 2,
-			"ReadBy": ["pages/Account/index.astro", "pages/Dashboard.astro"],
+			"ReadBy": [
+				"pages/Account/index.astro",
+				"pages/Dashboard.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -1023,7 +1078,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 103,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/DynamicSignUp.tsx"],
+			"ReadBy": [
+				"Component/Dynamic/DynamicSignUp.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -1032,7 +1089,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 814,
 			"Readers": 1,
-			"ReadBy": ["Component/Contact/ContactWorkspace.astro"],
+			"ReadBy": [
+				"Component/Contact/ContactWorkspace.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -1041,7 +1100,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 657,
 			"Readers": 1,
-			"ReadBy": ["pages/Dashboard.astro"],
+			"ReadBy": [
+				"pages/Dashboard.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -1062,7 +1123,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 308,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/VerifyPage.tsx"],
+			"ReadBy": [
+				"Component/Dynamic/VerifyPage.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -1080,7 +1143,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 162,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/AccountPage.tsx"],
+			"ReadBy": [
+				"Component/Dynamic/AccountPage.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -1139,7 +1204,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 380,
 			"Readers": 1,
-			"ReadBy": ["pages/Dashboard.astro"],
+			"ReadBy": [
+				"pages/Dashboard.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -1148,7 +1215,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 1557,
 			"Readers": 1,
-			"ReadBy": ["Test/Component/DynamicPortal.test.tsx"],
+			"ReadBy": [
+				"Test/Component/DynamicPortal.test.tsx"
+			],
 			"Reached": false
 		},
 		{
@@ -1157,7 +1226,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 356,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/AccountPage.tsx"],
+			"ReadBy": [
+				"Component/Dynamic/AccountPage.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -1178,7 +1249,9 @@
 			"Carries": "DynamicSignIn - the credential form for the Cloud tier.",
 			"Lines": 254,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/AccountPage.tsx"],
+			"ReadBy": [
+				"Component/Dynamic/AccountPage.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -1187,7 +1260,9 @@
 			"Carries": "DynamicSignUp - the account registration form for the Cloud tier.",
 			"Lines": 343,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/AccountPage.tsx"],
+			"ReadBy": [
+				"Component/Dynamic/AccountPage.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -1210,7 +1285,7 @@
 			"Path": "Component/Dynamic/DynamicTable.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 253,
+			"Lines": 259,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenComposition.astro",
@@ -1259,7 +1334,10 @@
 			"Carries": "Client-side Mermaid fallback renderer.",
 			"Lines": 128,
 			"Readers": 2,
-			"ReadBy": ["pages/Blog/[Slug].astro", "pages/Doc/[...Slug].astro"],
+			"ReadBy": [
+				"pages/Blog/[Slug].astro",
+				"pages/Doc/[...Slug].astro"
+			],
 			"Reached": true
 		},
 		{
@@ -1289,7 +1367,9 @@
 			"Carries": "Type - the shape the platform matrix renders as.",
 			"Lines": 26,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/Platform/Data.ts"],
+			"ReadBy": [
+				"Component/Dynamic/Platform/Data.ts"
+			],
 			"Reached": false
 		},
 		{
@@ -1347,7 +1427,9 @@
 			"Carries": "Type - the shapes a release phase renders as.",
 			"Lines": 56,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/Roadmap/Data.ts"],
+			"ReadBy": [
+				"Component/Dynamic/Roadmap/Data.ts"
+			],
 			"Reached": false
 		},
 		{
@@ -1387,7 +1469,9 @@
 			"Carries": "Exports Type.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/DynamicResetPassword.tsx"],
+			"ReadBy": [
+				"Component/Dynamic/DynamicResetPassword.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -1396,7 +1480,9 @@
 			"Carries": "Exports Type.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/DynamicEmailVerification.tsx"],
+			"ReadBy": [
+				"Component/Dynamic/DynamicEmailVerification.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -1405,7 +1491,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 203,
 			"Readers": 1,
-			"ReadBy": ["pages/Verify.astro"],
+			"ReadBy": [
+				"pages/Verify.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -1414,7 +1502,9 @@
 			"Carries": "Exports ErrorBoundary.",
 			"Lines": 143,
 			"Readers": 1,
-			"ReadBy": ["Test/Component/ErrorBoundary.test.tsx"],
+			"ReadBy": [
+				"Test/Component/ErrorBoundary.test.tsx"
+			],
 			"Reached": false
 		},
 		{
@@ -1513,7 +1603,9 @@
 			"Carries": "FeatureSet - a set of element records on the shell's capacity row: the collection, the figure that states its extent, and the arm that states its absence.",
 			"Lines": 263,
 			"Readers": 1,
-			"ReadBy": ["Component/Home/FeatureBand.astro"],
+			"ReadBy": [
+				"Component/Home/FeatureBand.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -1672,7 +1764,9 @@
 			"Carries": "Footer - the record's closing band, read as a colophon.",
 			"Lines": 200,
 			"Readers": 1,
-			"ReadBy": ["Layout/Base.astro"],
+			"ReadBy": [
+				"Layout/Base.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -1681,7 +1775,9 @@
 			"Carries": "Footer data - the record's closing facts, the destinations behind the linked ones, and the two link rows the footer has always carried.",
 			"Lines": 373,
 			"Readers": 1,
-			"ReadBy": ["Component/Layout/Footer.astro"],
+			"ReadBy": [
+				"Component/Layout/Footer.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -1690,7 +1786,9 @@
 			"Carries": "Footer - the shapes its data module publishes.",
 			"Lines": 72,
 			"Readers": 1,
-			"ReadBy": ["Component/Layout/Footer/Data.ts"],
+			"ReadBy": [
+				"Component/Layout/Footer/Data.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -1715,7 +1813,9 @@
 			"Carries": "FrameRail - the dossier's thumb index.",
 			"Lines": 122,
 			"Readers": 1,
-			"ReadBy": ["Component/Layout/Header.tsx"],
+			"ReadBy": [
+				"Component/Layout/Header.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -1724,7 +1824,9 @@
 			"Carries": "RunningHead - the strip under the bar, read as a printed running head.",
 			"Lines": 126,
 			"Readers": 1,
-			"ReadBy": ["Component/Layout/Header.tsx"],
+			"ReadBy": [
+				"Component/Layout/Header.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -1749,7 +1851,9 @@
 			"Carries": "Header data - the four destinations, the three actions and the status line, plus the two derivations the bar needs: translated labels and active state.",
 			"Lines": 227,
 			"Readers": 1,
-			"ReadBy": ["Component/Layout/Header.tsx"],
+			"ReadBy": [
+				"Component/Layout/Header.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -1931,7 +2035,7 @@
 			"Path": "Component/More/StatusBoard.astro",
 			"Kind": "component",
 			"Carries": "StatusBoard - a set of records partitioned by the state each one states.",
-			"Lines": 263,
+			"Lines": 266,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenSmall.astro",
@@ -1981,7 +2085,9 @@
 			"Carries": "Exports MotionOrigin.",
 			"Lines": 84,
 			"Readers": 1,
-			"ReadBy": ["Component/Motion/MotionOrigin.astro"],
+			"ReadBy": [
+				"Component/Motion/MotionOrigin.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2042,7 +2148,9 @@
 			"Carries": "TierField - one labelled field of a tier record.",
 			"Lines": 58,
 			"Readers": 1,
-			"ReadBy": ["Component/Portal/TierRecord.astro"],
+			"ReadBy": [
+				"Component/Portal/TierRecord.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2051,7 +2159,9 @@
 			"Carries": "TierRecord - one authentication tier, printed as the portal's outlined record.",
 			"Lines": 192,
 			"Readers": 1,
-			"ReadBy": ["Component/Portal/TierSet.astro"],
+			"ReadBy": [
+				"Component/Portal/TierSet.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2060,7 +2170,9 @@
 			"Carries": "TierSet - the portal's authentication tiers as one section: the frame, the two-column composition and the records in it.",
 			"Lines": 89,
 			"Readers": 1,
-			"ReadBy": ["pages/Portal.astro"],
+			"ReadBy": [
+				"pages/Portal.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2097,14 +2209,16 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 153,
 			"Readers": 1,
-			"ReadBy": ["Layout/Base.astro"],
+			"ReadBy": [
+				"Layout/Base.astro"
+			],
 			"Reached": true
 		},
 		{
 			"Path": "Component/Reading/ReadingDocument.astro",
 			"Kind": "component",
 			"Carries": "ReadingDocument - the reading surface: the facts that date and scope a document, an index into it, and one measure to read it on.",
-			"Lines": 240,
+			"Lines": 234,
 			"Readers": 5,
 			"ReadBy": [
 				"Component/Specimen/SpecimenReading.astro",
@@ -2162,7 +2276,9 @@
 			"Carries": "LedgerRow - one fact, printed the way the ledger prints it.",
 			"Lines": 134,
 			"Readers": 1,
-			"ReadBy": ["Component/Record/RecordLedger.astro"],
+			"ReadBy": [
+				"Component/Record/RecordLedger.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2183,7 +2299,9 @@
 			"Carries": "PlateFacts - a plate's manifest rows, printed once.",
 			"Lines": 48,
 			"Readers": 1,
-			"ReadBy": ["Component/Record/RecordPlate.astro"],
+			"ReadBy": [
+				"Component/Record/RecordPlate.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2273,7 +2391,7 @@
 			"Path": "Component/Record/RecordFigure.astro",
 			"Kind": "component",
 			"Carries": "RecordFigure - evidence, not illustration: a framed figure, a caption at caption weight, and the provenance line that says what the picture is evidence *of*.",
-			"Lines": 286,
+			"Lines": 279,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/Blog/BlogIndex.astro",
@@ -2391,7 +2509,7 @@
 			"Path": "Component/Record/RecordPlate.astro",
 			"Kind": "component",
 			"Carries": "RecordPlate - the evidence the record is about, at plate scale.",
-			"Lines": 225,
+			"Lines": 243,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Doc/DocArticle.astro",
@@ -2404,7 +2522,7 @@
 			"Path": "Component/Record/RecordPlateSet.astro",
 			"Kind": "component",
 			"Carries": "RecordPlateSet - many figures of one subject, read as a field.",
-			"Lines": 275,
+			"Lines": 288,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Specimen/SpecimenRecord.astro",
@@ -2433,7 +2551,7 @@
 			"Path": "Component/Record/RecordStamp.astro",
 			"Kind": "component",
 			"Carries": "RecordStamp - the mark that says this record is what it claims to be.",
-			"Lines": 155,
+			"Lines": 165,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Specimen/SpecimenNarrative.astro",
@@ -2461,7 +2579,7 @@
 			"Path": "Component/Record/RecordTranscript.astro",
 			"Kind": "component",
 			"Carries": "RecordTranscript - a session, printed as it happened.",
-			"Lines": 262,
+			"Lines": 272,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Specimen/SpecimenNarrative.astro",
@@ -2507,7 +2625,7 @@
 			"Kind": "component",
 			"Carries": "RegisterLine - the one shape a register takes, and the one place its line is composed.",
 			"Lines": 237,
-			"Readers": 46,
+			"Readers": 48,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Blog/BlogIndex.astro",
@@ -2550,7 +2668,7 @@
 			"Path": "Component/Route/Trail.astro",
 			"Kind": "component",
 			"Carries": "Trail - the site's one breadcrumb grammar.",
-			"Lines": 84,
+			"Lines": 96,
 			"Readers": 21,
 			"ReadBy": [
 				"Component/Auth/AuthShell.astro",
@@ -2613,7 +2731,9 @@
 			"Carries": "ShellPane - one pane of a workspace: its head, its note, its body.",
 			"Lines": 124,
 			"Readers": 1,
-			"ReadBy": ["Component/Shell/ShellPanes.astro"],
+			"ReadBy": [
+				"Component/Shell/ShellPanes.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2647,7 +2767,7 @@
 			"Path": "Component/Shell/ShellRail.astro",
 			"Kind": "component",
 			"Carries": "ShellRail - the rail primitive: a register line and rows, in a track beside the page's main column.",
-			"Lines": 326,
+			"Lines": 314,
 			"Readers": 7,
 			"ReadBy": [
 				"Component/Specimen/SpecimenFrame.astro",
@@ -2656,6 +2776,17 @@
 				"pages/Contact/Sale.astro",
 				"pages/Doc/Rust.astro",
 				"pages/Glossary.astro"
+			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Shell/ShellRailRow.astro",
+			"Kind": "component",
+			"Carries": "ShellRailRow - one row of a rail: `[mark] [label + note] [meta]`, as a link or as a statement.",
+			"Lines": 97,
+			"Readers": 1,
+			"ReadBy": [
+				"Component/Shell/ShellRail.astro"
 			],
 			"Reached": true
 		},
@@ -2707,7 +2838,9 @@
 			"Carries": "The document head - the one place a route's metadata is written.",
 			"Lines": 66,
 			"Readers": 1,
-			"ReadBy": ["Layout/Base.astro"],
+			"ReadBy": [
+				"Layout/Base.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2728,16 +2861,20 @@
 			"Carries": "The site's one document-title pattern.",
 			"Lines": 71,
 			"Readers": 1,
-			"ReadBy": ["Component/Social/Tags.ts"],
+			"ReadBy": [
+				"Component/Social/Tags.ts"
+			],
 			"Reached": true
 		},
 		{
 			"Path": "Component/Specimen/SpecimenApparatus.astro",
 			"Kind": "component",
 			"Carries": "SpecimenApparatus - the apparatus family, printed live.",
-			"Lines": 1019,
+			"Lines": 1037,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2746,7 +2883,9 @@
 			"Carries": "SpecimenApparatusMatrix - the apparatus family's state matrix, printed.",
 			"Lines": 340,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2755,7 +2894,9 @@
 			"Carries": "SpecimenComposition - the home, brand and dynamic composition family, printed live.",
 			"Lines": 669,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2764,7 +2905,9 @@
 			"Carries": "SpecimenCompositionMatrix - the composition family's state matrix, printed.",
 			"Lines": 457,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2773,7 +2916,9 @@
 			"Carries": "Exports SpecimenDisplay.",
 			"Lines": 1075,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2782,7 +2927,9 @@
 			"Carries": "SpecimenDisplayMatrix - the display family's state matrix, printed.",
 			"Lines": 289,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2803,7 +2950,9 @@
 			"Carries": "Exports SpecimenField.",
 			"Lines": 495,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2812,7 +2961,9 @@
 			"Carries": "SpecimenFieldMatrix - the input family's state matrix, printed.",
 			"Lines": 202,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2821,7 +2972,9 @@
 			"Carries": "SpecimenFrame - the surface, shell and layout family, printed live.",
 			"Lines": 635,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2830,16 +2983,20 @@
 			"Carries": "SpecimenFrameMatrix - the frame family's state matrix, printed.",
 			"Lines": 338,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
 			"Path": "Component/Specimen/SpecimenGallery.astro",
 			"Kind": "component",
 			"Carries": "SpecimenGallery - the term sheet, at two scales.",
-			"Lines": 377,
+			"Lines": 378,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen/States.astro"],
+			"ReadBy": [
+				"pages/Specimen/States.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2858,9 +3015,11 @@
 			"Path": "Component/Specimen/SpecimenNarrative.astro",
 			"Kind": "component",
 			"Carries": "SpecimenNarrative - the record narrative family, printed live.",
-			"Lines": 848,
+			"Lines": 855,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2869,7 +3028,9 @@
 			"Carries": "SpecimenNarrativeMatrix - the record narrative family's state matrix, printed.",
 			"Lines": 339,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2878,7 +3039,9 @@
 			"Carries": "Exports SpecimenOverlay.",
 			"Lines": 1266,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2887,7 +3050,9 @@
 			"Carries": "SpecimenOverlayMatrix - the overlay family's state matrix, and the one dismissal contract every slip in the family holds.",
 			"Lines": 249,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2908,7 +3073,9 @@
 			"Carries": "SpecimenReading - the doc, reading and detail family, printed live.",
 			"Lines": 912,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2917,7 +3084,9 @@
 			"Carries": "SpecimenReadingMatrix - the reading family's state matrix, printed.",
 			"Lines": 335,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2926,16 +3095,20 @@
 			"Carries": "SpecimenReasons - the sentences that explain a class, and the questions no matrix asks.",
 			"Lines": 155,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen/States.astro"],
+			"ReadBy": [
+				"pages/Specimen/States.astro"
+			],
 			"Reached": true
 		},
 		{
 			"Path": "Component/Specimen/SpecimenRecord.astro",
 			"Kind": "component",
 			"Carries": "SpecimenRecord - the record ledger family, printed live.",
-			"Lines": 1037,
+			"Lines": 1040,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2944,16 +3117,20 @@
 			"Carries": "SpecimenRecordMatrix - the record ledger family's state matrix, printed.",
 			"Lines": 332,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
 			"Path": "Component/Specimen/SpecimenReference.astro",
 			"Kind": "component",
 			"Carries": "SpecimenReference - the component reference, at two magnifications.",
-			"Lines": 635,
+			"Lines": 637,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen/Reference.astro"],
+			"ReadBy": [
+				"pages/Specimen/Reference.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2974,7 +3151,9 @@
 			"Carries": "SpecimenSmall - the small-surface family, printed live.",
 			"Lines": 637,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2983,7 +3162,9 @@
 			"Carries": "SpecimenSmallMatrix - the small-surface family's state matrix, printed.",
 			"Lines": 335,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen.astro"],
+			"ReadBy": [
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2992,7 +3173,9 @@
 			"Carries": "SpecimenSpine - the gallery's twenty-two conditions, as one table.",
 			"Lines": 135,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen/States.astro"],
+			"ReadBy": [
+				"pages/Specimen/States.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3001,7 +3184,9 @@
 			"Carries": "SpecimenWall - the twenty-two conditions, mounted live.",
 			"Lines": 182,
 			"Readers": 1,
-			"ReadBy": ["pages/Specimen/States.astro"],
+			"ReadBy": [
+				"pages/Specimen/States.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3175,7 +3360,7 @@
 			"Path": "Component/Surface/Tone.ts",
 			"Kind": "component",
 			"Carries": "Tone - the three state tones as SKIN: the ink a state word takes, the fill its badge sits on, and the two Jelly properties that make that badge the house's badge.",
-			"Lines": 141,
+			"Lines": 142,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Surface/StateBadge.tsx",
@@ -3217,7 +3402,7 @@
 			"Path": "Component/Trust/TrustContents.astro",
 			"Kind": "component",
 			"Carries": "TrustContents - the clause rail: the document's own index, beside the text rather than above it, and marked as the reader moves.",
-			"Lines": 122,
+			"Lines": 149,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Reading/ReadingDocument.astro",
@@ -3243,9 +3428,10 @@
 			"Path": "Component/Trust/TrustContentsList.astro",
 			"Kind": "component",
 			"Carries": "TrustContentsList - the clause list itself: one row per clause, `§NN  name`.",
-			"Lines": 58,
-			"Readers": 2,
+			"Lines": 64,
+			"Readers": 3,
 			"ReadBy": [
+				"Component/Reading/ReadingDocument.astro",
 				"Component/Specimen/SpecimenSmall.astro",
 				"Component/Trust/TrustContents.astro"
 			],
@@ -3266,7 +3452,10 @@
 			"Carries": "Inset - the margin's figures, derived from the page they annotate.",
 			"Lines": 171,
 			"Readers": 2,
-			"ReadBy": ["pages/Blog/[Slug].astro", "pages/Doc/[...Slug].astro"],
+			"ReadBy": [
+				"pages/Blog/[Slug].astro",
+				"pages/Doc/[...Slug].astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3288,7 +3477,10 @@
 			"Carries": "Session - the two transcripts the document can honestly print.",
 			"Lines": 362,
 			"Readers": 2,
-			"ReadBy": ["pages/Doc/[...Slug].astro", "pages/Download.astro"],
+			"ReadBy": [
+				"pages/Doc/[...Slug].astro",
+				"pages/Download.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3297,7 +3489,10 @@
 			"Carries": "Stamp - the two marks the document issues, as data.",
 			"Lines": 133,
 			"Readers": 2,
-			"ReadBy": ["pages/Contents.astro", "pages/Download.astro"],
+			"ReadBy": [
+				"pages/Contents.astro",
+				"pages/Download.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3306,7 +3501,9 @@
 			"Carries": "Config - the two content collections, defined once.",
 			"Lines": 66,
 			"Readers": 1,
-			"ReadBy": ["content.config.ts"],
+			"ReadBy": [
+				"content.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -3422,7 +3619,9 @@
 			"Carries": "The hero's tech-stack strip: the eight technologies the editor is made of.",
 			"Lines": 62,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/DynamicHeroSection.tsx"],
+			"ReadBy": [
+				"Component/Dynamic/DynamicHeroSection.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -3447,7 +3646,9 @@
 			"Carries": "The working band - the mechanism, its release, and what stops it.",
 			"Lines": 263,
 			"Readers": 1,
-			"ReadBy": ["Component/Home/WorkingBand.astro"],
+			"ReadBy": [
+				"Component/Home/WorkingBand.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3456,7 +3657,9 @@
 			"Carries": "Chapters - how the document is divided, for the index's route register.",
 			"Lines": 154,
 			"Readers": 1,
-			"ReadBy": ["Library/Index/Register.ts"],
+			"ReadBy": [
+				"Library/Index/Register.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -3465,7 +3668,9 @@
 			"Carries": "Declared - why a module nothing reads still exists.",
 			"Lines": 232,
 			"Readers": 1,
-			"ReadBy": ["Library/Index/Register.ts"],
+			"ReadBy": [
+				"Library/Index/Register.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -3474,7 +3679,10 @@
 			"Carries": "Forms - the artifact set: one information type, one physical form.",
 			"Lines": 370,
 			"Readers": 2,
-			"ReadBy": ["Content/Index/Page.ts", "pages/Contents.astro"],
+			"ReadBy": [
+				"Content/Index/Page.ts",
+				"pages/Contents.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3483,7 +3691,10 @@
 			"Carries": "Page - the index's copy, and nothing else.",
 			"Lines": 573,
 			"Readers": 2,
-			"ReadBy": ["Content/Index/Rhythm.ts", "pages/Contents.astro"],
+			"ReadBy": [
+				"Content/Index/Rhythm.ts",
+				"pages/Contents.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3492,7 +3703,9 @@
 			"Carries": "Rhythm - the document's own vertical system, printed.",
 			"Lines": 467,
 			"Readers": 1,
-			"ReadBy": ["pages/Contents.astro"],
+			"ReadBy": [
+				"pages/Contents.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3501,7 +3714,9 @@
 			"Carries": "Account - the account workspace, as data.",
 			"Lines": 231,
 			"Readers": 1,
-			"ReadBy": ["pages/Account/index.astro"],
+			"ReadBy": [
+				"pages/Account/index.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3510,7 +3725,9 @@
 			"Carries": "NotFound - the copy for the 404's plate and its adverse states.",
 			"Lines": 106,
 			"Readers": 1,
-			"ReadBy": ["pages/404.astro"],
+			"ReadBy": [
+				"pages/404.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3519,7 +3736,9 @@
 			"Carries": "OAuth - the callback's four outcomes, as copy.",
 			"Lines": 158,
 			"Readers": 1,
-			"ReadBy": ["pages/OAuth/Success.astro"],
+			"ReadBy": [
+				"pages/OAuth/Success.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3528,7 +3747,9 @@
 			"Carries": "Rust - the API surface's workspace copy.",
 			"Lines": 127,
 			"Readers": 1,
-			"ReadBy": ["pages/Doc/Rust.astro"],
+			"ReadBy": [
+				"pages/Doc/Rust.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3537,7 +3758,9 @@
 			"Carries": "Verify - the verification route, as an audit.",
 			"Lines": 276,
 			"Readers": 1,
-			"ReadBy": ["pages/Verify.astro"],
+			"ReadBy": [
+				"pages/Verify.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3546,7 +3769,9 @@
 			"Carries": "Visit - the tombstone the catch-all route prints when it cannot send the reader on.",
 			"Lines": 94,
 			"Readers": 1,
-			"ReadBy": ["pages/Visit.astro"],
+			"ReadBy": [
+				"pages/Visit.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3598,7 +3823,7 @@
 			"Path": "Content/More/Status.ts",
 			"Kind": "content",
 			"Carries": "Status - the status board's data: every record the site files with a state, grouped by the state it states, and the facts the board is read against.",
-			"Lines": 757,
+			"Lines": 768,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/More/StatusBoard.astro",
@@ -3614,7 +3839,10 @@
 			"Carries": "Page - the motion register's copy: bands, facts, sequences, arms, refusals.",
 			"Lines": 996,
 			"Readers": 2,
-			"ReadBy": ["Content/Index/Rhythm.ts", "pages/Motion.astro"],
+			"ReadBy": [
+				"Content/Index/Rhythm.ts",
+				"pages/Motion.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -3894,7 +4122,7 @@
 			"Path": "Content/Specimen/Apparatus.ts",
 			"Kind": "content",
 			"Carries": "Apparatus - the motion, specimen, social, provider, route and blog family's state matrix, its specimens, and what the exploration changed.",
-			"Lines": 2989,
+			"Lines": 3013,
 			"Readers": 6,
 			"ReadBy": [
 				"Component/Specimen/SpecimenApparatus.astro",
@@ -4050,7 +4278,7 @@
 			"Path": "Content/Specimen/Parts.ts",
 			"Kind": "content",
 			"Carries": "Parts - the document's own parts, filed as records.",
-			"Lines": 742,
+			"Lines": 740,
 			"Readers": 5,
 			"ReadBy": [
 				"Component/Specimen/SpecimenApparatus.astro",
@@ -4127,7 +4355,10 @@
 			"Carries": "States - the nine adverse states, as this sheet's own specimens.",
 			"Lines": 325,
 			"Readers": 2,
-			"ReadBy": ["Content/Specimen/Families.ts", "pages/Specimen.astro"],
+			"ReadBy": [
+				"Content/Specimen/Families.ts",
+				"pages/Specimen.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -4136,7 +4367,9 @@
 			"Carries": "Dashboard - the dashboard page's content table.",
 			"Lines": 690,
 			"Readers": 1,
-			"ReadBy": ["pages/Dashboard.astro"],
+			"ReadBy": [
+				"pages/Dashboard.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -4231,7 +4464,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 2,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4240,7 +4475,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 2,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4249,7 +4486,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4258,7 +4497,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4267,7 +4508,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 2,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4276,7 +4519,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4285,7 +4530,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 2,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4294,7 +4541,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4303,7 +4552,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 22,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4312,7 +4563,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4321,7 +4574,9 @@
 			"Carries": "Exports Interface.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["Function/Configuration/Load.ts"],
+			"ReadBy": [
+				"Function/Configuration/Load.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4330,7 +4585,9 @@
 			"Carries": "Exports Interface.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["Function/Configuration/Override.ts"],
+			"ReadBy": [
+				"Function/Configuration/Override.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4339,7 +4596,9 @@
 			"Carries": "Exports Interface.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["Function/Configuration/Parse/Boolean.ts"],
+			"ReadBy": [
+				"Function/Configuration/Parse/Boolean.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4348,7 +4607,9 @@
 			"Carries": "Exports Interface.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["Function/Configuration/Parse/Number.ts"],
+			"ReadBy": [
+				"Function/Configuration/Parse/Number.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4373,7 +4634,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 44,
 			"Readers": 1,
-			"ReadBy": ["Function/Configuration/Resolve.ts"],
+			"ReadBy": [
+				"Function/Configuration/Resolve.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4382,7 +4645,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 2,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4391,7 +4656,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4400,7 +4667,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 33,
 			"Readers": 1,
-			"ReadBy": ["Function/Noise/Staccato.ts"],
+			"ReadBy": [
+				"Function/Noise/Staccato.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4425,7 +4694,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 120,
 			"Readers": 1,
-			"ReadBy": ["Function/Configuration/Resolve.ts"],
+			"ReadBy": [
+				"Function/Configuration/Resolve.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4434,7 +4705,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 14,
 			"Readers": 1,
-			"ReadBy": ["Function/Configuration/Override.ts"],
+			"ReadBy": [
+				"Function/Configuration/Override.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4443,7 +4716,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 10,
 			"Readers": 1,
-			"ReadBy": ["Function/Configuration/Override.ts"],
+			"ReadBy": [
+				"Function/Configuration/Override.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4452,7 +4727,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 2,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4461,7 +4738,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 2,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4470,7 +4749,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 2,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4479,7 +4760,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 2,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4488,7 +4771,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 40,
 			"Readers": 1,
-			"ReadBy": ["Function/Configuration/Resolve.ts"],
+			"ReadBy": [
+				"Function/Configuration/Resolve.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4595,7 +4880,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4604,7 +4891,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 4,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4625,7 +4914,9 @@
 			"Carries": "Exports Type.",
 			"Lines": 8,
 			"Readers": 1,
-			"ReadBy": ["Function/Configuration/Environment.ts"],
+			"ReadBy": [
+				"Function/Configuration/Environment.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4634,7 +4925,9 @@
 			"Carries": "BuildDocIndex - the documentation index's complete data.",
 			"Lines": 601,
 			"Readers": 1,
-			"ReadBy": ["pages/Doc.astro"],
+			"ReadBy": [
+				"pages/Doc.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -4670,7 +4963,36 @@
 			"Carries": "BuildDocToc - the in-page table of contents, from the page's own `##` headings.",
 			"Lines": 98,
 			"Readers": 1,
-			"ReadBy": ["pages/Doc/[...Slug].astro"],
+			"ReadBy": [
+				"pages/Doc/[...Slug].astro"
+			],
+			"Reached": true
+		},
+		{
+			"Path": "Function/Identity/Instance.ts",
+			"Kind": "function",
+			"Carries": "InstanceID - the address of one instance of a repeated block.",
+			"Lines": 32,
+			"Readers": 7,
+			"ReadBy": [
+				"Component/More/StatusBoard.astro",
+				"Component/Record/RecordPlate.astro",
+				"Component/Record/RecordPlateSet.astro",
+				"Component/Record/RecordStamp.astro",
+				"Component/Record/RecordTranscript.astro",
+				"Component/Specimen/SpecimenGallery.astro"
+			],
+			"Reached": true
+		},
+		{
+			"Path": "Function/Identity/Slug.ts",
+			"Kind": "function",
+			"Carries": "Slug - an authored key as the token a DOM id can carry.",
+			"Lines": 19,
+			"Readers": 1,
+			"ReadBy": [
+				"Function/Identity/Instance.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4679,7 +5001,9 @@
 			"Carries": "Exports remarkCallout.",
 			"Lines": 88,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4688,7 +5012,10 @@
 			"Carries": "The AST-level code-mention pass for markdown content - the Aphrodite/Site pattern wired as a remark plugin (alongside Callout.ts / Mermaid.ts in this directory).",
 			"Lines": 220,
 			"Readers": 2,
-			"ReadBy": ["Test/Markdown/CodeMentions.test.ts", "astro.config.ts"],
+			"ReadBy": [
+				"Test/Markdown/CodeMentions.test.ts",
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4697,7 +5024,9 @@
 			"Carries": "remarkHeading - the page owns the level-one heading, and the markdown never renders a second one.",
 			"Lines": 59,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4706,7 +5035,9 @@
 			"Carries": "Exports remarkMermaid.",
 			"Lines": 180,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4715,7 +5046,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 526,
 			"Readers": 1,
-			"ReadBy": ["Component/Dynamic/DynamicPortal.tsx"],
+			"ReadBy": [
+				"Component/Dynamic/DynamicPortal.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -4736,7 +5069,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 57,
 			"Readers": 1,
-			"ReadBy": ["Function/Noise/Staccato.ts"],
+			"ReadBy": [
+				"Function/Noise/Staccato.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4745,7 +5080,9 @@
 			"Carries": "OpenGraph SVG template generator - the Daylight Field Record artifact card.",
 			"Lines": 256,
 			"Readers": 1,
-			"ReadBy": ["pages/OpenGraph/[...Slug].png.ts"],
+			"ReadBy": [
+				"pages/OpenGraph/[...Slug].png.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4754,7 +5091,9 @@
 			"Carries": "The share card's faces, as its rasteriser sees them.",
 			"Lines": 180,
 			"Readers": 1,
-			"ReadBy": ["Function/OpenGraph/Raster.ts"],
+			"ReadBy": [
+				"Function/OpenGraph/Raster.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4776,7 +5115,10 @@
 			"Carries": "Static page metadata for OpenGraph image generation.",
 			"Lines": 480,
 			"Readers": 2,
-			"ReadBy": ["Layout/Base.astro", "pages/OpenGraph/[...Slug].png.ts"],
+			"ReadBy": [
+				"Layout/Base.astro",
+				"pages/OpenGraph/[...Slug].png.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4797,16 +5139,21 @@
 			"Carries": "OpenGraph runs - the record grammar as SVG text runs.",
 			"Lines": 113,
 			"Readers": 2,
-			"ReadBy": ["Function/OpenGraph.ts", "pages/OpenGraph.png.ts"],
+			"ReadBy": [
+				"Function/OpenGraph.ts",
+				"pages/OpenGraph.png.ts"
+			],
 			"Reached": true
 		},
 		{
 			"Path": "Function/Route/Integration.ts",
 			"Kind": "function",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 584,
+			"Lines": 586,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4815,7 +5162,9 @@
 			"Carries": "Exports RouteMap.",
 			"Lines": 12,
 			"Readers": 1,
-			"ReadBy": ["Function/Route/Map.ts"],
+			"ReadBy": [
+				"Function/Route/Map.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4824,7 +5173,9 @@
 			"Carries": "Lab - the build step that keeps the exploratory surfaces out of production.",
 			"Lines": 75,
 			"Readers": 1,
-			"ReadBy": ["astro.config.ts"],
+			"ReadBy": [
+				"astro.config.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4833,7 +5184,9 @@
 			"Carries": "LabOutput - remove the lab surfaces from a built site.",
 			"Lines": 110,
 			"Readers": 1,
-			"ReadBy": ["Function/Route/Lab.ts"],
+			"ReadBy": [
+				"Function/Route/Lab.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4858,7 +5211,9 @@
 			"Carries": "Path normalization shared between service worker, 404 page, and build-time route map generation.",
 			"Lines": 57,
 			"Readers": 1,
-			"ReadBy": ["Test/Route/Register.test.ts"],
+			"ReadBy": [
+				"Test/Route/Register.test.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -4867,7 +5222,10 @@
 			"Carries": "Exports RouteWorkerPolicy, PublicRoutes.",
 			"Lines": 139,
 			"Readers": 2,
-			"ReadBy": ["Function/Route/Register.ts", "Layout/Base.astro"],
+			"ReadBy": [
+				"Function/Route/Register.ts",
+				"Layout/Base.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -4885,7 +5243,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 225,
 			"Readers": 1,
-			"ReadBy": ["Layout/Base.astro"],
+			"ReadBy": [
+				"Layout/Base.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -4894,7 +5254,10 @@
 			"Carries": "The route registry - the site's route set, in one file.",
 			"Lines": 1069,
 			"Readers": 2,
-			"ReadBy": ["Function/Route/Map.ts", "Layout/Base.astro"],
+			"ReadBy": [
+				"Function/Route/Map.ts",
+				"Layout/Base.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -4912,7 +5275,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 253,
 			"Readers": 1,
-			"ReadBy": ["Function/Scroll/Layout.astro"],
+			"ReadBy": [
+				"Function/Scroll/Layout.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -4921,7 +5286,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 177,
 			"Readers": 1,
-			"ReadBy": ["Function/Scroll/Code.tsx"],
+			"ReadBy": [
+				"Function/Scroll/Code.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -4957,7 +5324,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 132,
 			"Readers": 1,
-			"ReadBy": ["Function/Scroll/Code/Pixel.tsx"],
+			"ReadBy": [
+				"Function/Scroll/Code/Pixel.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -4966,7 +5335,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 501,
 			"Readers": 1,
-			"ReadBy": ["Function/Scroll/Code/Pixel.tsx"],
+			"ReadBy": [
+				"Function/Scroll/Code/Pixel.tsx"
+			],
 			"Reached": true
 		},
 		{
@@ -5046,16 +5417,20 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 307,
 			"Readers": 1,
-			"ReadBy": ["Library/Index/Register.ts"],
+			"ReadBy": [
+				"Library/Index/Register.ts"
+			],
 			"Reached": true
 		},
 		{
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6550,
+			"Lines": 6601,
 			"Readers": 1,
-			"ReadBy": ["Library/Index/Register.ts"],
+			"ReadBy": [
+				"Library/Index/Register.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5064,7 +5439,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 1164,
 			"Readers": 1,
-			"ReadBy": ["Library/Index/Register.ts"],
+			"ReadBy": [
+				"Library/Index/Register.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5073,7 +5450,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 640,
 			"Readers": 1,
-			"ReadBy": ["Library/Index/Register.ts"],
+			"ReadBy": [
+				"Library/Index/Register.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5137,7 +5516,10 @@
 			"Carries": "The code-mention pass for the CodeEditorLand site - the Aphrodite/Site pattern applied to the link registry (Source/Library/Links.ts).",
 			"Lines": 126,
 			"Readers": 2,
-			"ReadBy": ["pages/Contributing.astro", "pages/Doc/Rust.astro"],
+			"ReadBy": [
+				"pages/Contributing.astro",
+				"pages/Doc/Rust.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -5194,7 +5576,9 @@
 			"Carries": "Contributing - the Contributing page's own rows.",
 			"Lines": 165,
 			"Readers": 1,
-			"ReadBy": ["pages/Contributing.astro"],
+			"ReadBy": [
+				"pages/Contributing.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -5203,7 +5587,9 @@
 			"Carries": "License - the License page's own rows.",
 			"Lines": 72,
 			"Readers": 1,
-			"ReadBy": ["pages/License.astro"],
+			"ReadBy": [
+				"pages/License.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -5212,7 +5598,9 @@
 			"Carries": "Privacy - the Privacy Policy page's own rows.",
 			"Lines": 106,
 			"Readers": 1,
-			"ReadBy": ["pages/Legal/Privacy.astro"],
+			"ReadBy": [
+				"pages/Legal/Privacy.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -5221,7 +5609,9 @@
 			"Carries": "Term - the Terms of Service page's own rows.",
 			"Lines": 152,
 			"Readers": 1,
-			"ReadBy": ["pages/Legal/Term.astro"],
+			"ReadBy": [
+				"pages/Legal/Term.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -5287,7 +5677,10 @@
 			"Carries": "Exports AnalyticsEvent.",
 			"Lines": 14,
 			"Readers": 2,
-			"ReadBy": ["Library/API/Analytics.ts", "Library/WorkerClient.ts"],
+			"ReadBy": [
+				"Library/API/Analytics.ts",
+				"Library/WorkerClient.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5308,7 +5701,10 @@
 			"Carries": "Exports Download.",
 			"Lines": 24,
 			"Readers": 2,
-			"ReadBy": ["Library/API/Download.ts", "Library/WorkerClient.ts"],
+			"ReadBy": [
+				"Library/API/Download.ts",
+				"Library/WorkerClient.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5317,7 +5713,10 @@
 			"Carries": "Exports DownloadEvent.",
 			"Lines": 20,
 			"Readers": 2,
-			"ReadBy": ["Library/API/Download.ts", "Library/WorkerClient.ts"],
+			"ReadBy": [
+				"Library/API/Download.ts",
+				"Library/WorkerClient.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5326,7 +5725,10 @@
 			"Carries": "Exports GitHubActionRun.",
 			"Lines": 38,
 			"Readers": 2,
-			"ReadBy": ["Library/API/Status.ts", "Library/WorkerClient.ts"],
+			"ReadBy": [
+				"Library/API/Status.ts",
+				"Library/WorkerClient.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5335,7 +5737,10 @@
 			"Carries": "Exports GitHubCommit.",
 			"Lines": 30,
 			"Readers": 2,
-			"ReadBy": ["Library/API/Status.ts", "Library/WorkerClient.ts"],
+			"ReadBy": [
+				"Library/API/Status.ts",
+				"Library/WorkerClient.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5344,7 +5749,10 @@
 			"Carries": "Exports GitHubIssue.",
 			"Lines": 38,
 			"Readers": 2,
-			"ReadBy": ["Library/API/Status.ts", "Library/WorkerClient.ts"],
+			"ReadBy": [
+				"Library/API/Status.ts",
+				"Library/WorkerClient.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5443,7 +5851,9 @@
 			"Carries": "Exports ThemeIconProps, ThemeIcon.",
 			"Lines": 42,
 			"Readers": 1,
-			"ReadBy": ["Library/Theme/index.ts"],
+			"ReadBy": [
+				"Library/Theme/index.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5452,7 +5862,9 @@
 			"Carries": "Exports ThemeImageProps, ThemeImage.",
 			"Lines": 47,
 			"Readers": 1,
-			"ReadBy": ["Library/Theme/index.ts"],
+			"ReadBy": [
+				"Library/Theme/index.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5477,7 +5889,9 @@
 			"Carries": "The 404: the canonical small record (`DesignSystem-Pages.md` §3), and the site's second plate page.",
 			"Lines": 225,
 			"Readers": 1,
-			"ReadBy": ["Test/Page/NotFound.test.ts"],
+			"ReadBy": [
+				"Test/Page/NotFound.test.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5900,7 +6314,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 13,
 			"Readers": 1,
-			"ReadBy": ["Layout/Base.astro"],
+			"ReadBy": [
+				"Layout/Base.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -5909,7 +6325,9 @@
 			"Carries": "Handover - the direction of a page change, printed on `<html>`.",
 			"Lines": 72,
 			"Readers": 1,
-			"ReadBy": ["Script/Motion/Index.ts"],
+			"ReadBy": [
+				"Script/Motion/Index.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5918,7 +6336,9 @@
 			"Carries": "Motion - the client half of the motion layer.",
 			"Lines": 63,
 			"Readers": 1,
-			"ReadBy": ["Layout/Base.astro"],
+			"ReadBy": [
+				"Layout/Base.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -5927,7 +6347,9 @@
 			"Carries": "Origin - the command palette's lean, from the direction it was invoked.",
 			"Lines": 119,
 			"Readers": 1,
-			"ReadBy": ["Script/Motion/Index.ts"],
+			"ReadBy": [
+				"Script/Motion/Index.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5936,7 +6358,9 @@
 			"Carries": "Sort - a matrix re-ordering, as a view transition.",
 			"Lines": 228,
 			"Readers": 1,
-			"ReadBy": ["Script/Motion/Index.ts"],
+			"ReadBy": [
+				"Script/Motion/Index.ts"
+			],
 			"Reached": true
 		},
 		{
@@ -5963,7 +6387,9 @@
 			"Carries": "Auto-generated by BuildJellyUIVendor.sh - do not edit.",
 			"Lines": 3,
 			"Readers": 1,
-			"ReadBy": ["pages/Contents.astro"],
+			"ReadBy": [
+				"pages/Contents.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -5972,7 +6398,9 @@
 			"Carries": "No leading comment and no exports.",
 			"Lines": 520,
 			"Readers": 1,
-			"ReadBy": ["Function/Scroll/Code.tsx"],
+			"ReadBy": [
+				"Function/Scroll/Code.tsx"
+			],
 			"Reached": true
 		}
 	],
@@ -6159,14 +6587,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2486,
+		"Files": 2489,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
 		"Elements": 15,
 		"Blocks": 21,
-		"Modules": 520,
-		"Read": 452,
+		"Modules": 523,
+		"Read": 455,
 		"Declared": 20
 	}
 }

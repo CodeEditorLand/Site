@@ -15,6 +15,14 @@
  * `✓` for the row in force, `◎` for one that is gone. A row without a mark is a
  * row whose label is the whole fact, and it still gets the column.
  *
+ * The row itself is `ShellRailRow`'s: one leaf prints the three cells and
+ * chooses its element from the data - an `<a>` where the row has a destination,
+ * a `<span class="ShellRail__row--statement">` where it has none. The rail used
+ * to print that anatomy twice, and a statement row inherited a target's cursor
+ * and press field because it wore the link's class; the two `State` lists now
+ * exclude the statement variant (`State/_Row.scss`, `State/_Link.scss`), so the
+ * pointer means what it says.
+ *
  * ─── CURRENT, IN THE SITE'S FOUR MARKS ────────────────────────────────────
  * The row in force carries the four marks every rail on the site carries -
  * `aria-current` (`"location"` or `"page"`), full ink, weight 500, and a 2px
@@ -169,7 +177,25 @@ const {
 
 import Mark from "../Mark/Mark.astro";
 
-const Count = count === undefined ? null : String(count);
+import ShellRailRow from "./ShellRailRow.astro";
+
+import { Padded } from "../Record/RegisterLine.js";
+
+/**
+ * The register line's figure.
+ *
+ * A number is zero-padded by `RegisterLine` - the rail is a register, and every
+ * other register on the site prints `07`, `26`, `120`; the flat form printed the
+ * caller's integer raw while a grouped rail padded its own group counts, so one
+ * component printed `7` in one place and `07` two rows down. A string is printed
+ * exactly as given, so `UNAVAILABLE` stays a word rather than becoming a figure.
+ */
+const Count =
+	count === undefined || count === null
+		? null
+		: typeof count === "number"
+			? Padded(count)
+			: String(count);
 
 const Absent = state !== "rest";
 
@@ -233,7 +259,7 @@ const Grouped = groups !== undefined && groups.length > 0;
 		</div>
 	) : (
 		<>
-			{Sections.map((Section, SectionIndex) => (
+			{Sections.map((Section) => (
 				<>
 					{Grouped ? (
 						<p class="ShellRail__group-head">
@@ -247,7 +273,7 @@ const Grouped = groups !== undefined && groups.length > 0;
 								{"\u2001"}
 							</span>
 							<span class="ShellRail__group-count">
-								{String(Section.items.length).padStart(2, "0")}
+								{Padded(Section.items.length)}
 							</span>
 						</p>
 					) : null}
@@ -256,56 +282,18 @@ const Grouped = groups !== undefined && groups.length > 0;
 						class="ShellRail__list"
 						aria-label={Grouped ? Section.label : undefined}
 						start={Grouped ? undefined : 1}
-						key={`${Section.label}-${SectionIndex}`}
 					>
 						{Section.items.map((Item) => (
 							<li class="ShellRail__item">
-								{Item.href ? (
-									<a
-										class="ShellRail__row"
-										href={Item.href}
-										aria-current={Item.current ? current : undefined}
-									>
-										<span class="ShellRail__row-mark" aria-hidden="true">
-											{Item.mark ?? ""}
-										</span>
-										<span class="ShellRail__row-body">
-											<span class="ShellRail__row-label">
-												{Item.label}
-											</span>
-											{Item.note ? (
-												<span class="ShellRail__row-note">
-													{Item.note}
-												</span>
-											) : null}
-										</span>
-										{Item.meta ? (
-											<span class="ShellRail__row-meta">{Item.meta}</span>
-										) : null}
-									</a>
-								) : (
-									<span
-										class="ShellRail__row ShellRail__row--statement"
-										aria-current={Item.current ? current : undefined}
-									>
-										<span class="ShellRail__row-mark" aria-hidden="true">
-											{Item.mark ?? ""}
-										</span>
-										<span class="ShellRail__row-body">
-											<span class="ShellRail__row-label">
-												{Item.label}
-											</span>
-											{Item.note ? (
-												<span class="ShellRail__row-note">
-													{Item.note}
-												</span>
-											) : null}
-										</span>
-										{Item.meta ? (
-											<span class="ShellRail__row-meta">{Item.meta}</span>
-										) : null}
-									</span>
-								)}
+								<ShellRailRow
+									mark={Item.mark}
+									label={Item.label}
+									note={Item.note}
+									meta={Item.meta}
+									href={Item.href}
+									current={Item.current}
+									kind={current}
+								/>
 							</li>
 						))}
 					</ol>

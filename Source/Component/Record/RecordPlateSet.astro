@@ -18,6 +18,8 @@
  *                   set.source?    -> `SOURCE: ...` on the foot
  *                   set.state?     -> `rest` | `loading` | `empty`
  *                   set.window?    -> `SHOWING 12 OF 240` on the foot
+ *                   scope?         -> the address of a repeated instance: the
+ *                                     section path, instead of `plates-<index>`
  * MAY HOLD          cells only. A cell is a number, a figure, a subject and its
  *                   own reason.
  * MAY NOT HOLD      a block, prose, a second set. A cell is not a card: it has
@@ -63,6 +65,8 @@ import { FieldRecordEvidence } from "../Brand/FieldRecordEvidence";
 
 import Mark from "../Mark/Mark.astro";
 
+import { InstanceID } from "../../Function/Identity/Instance.js";
+
 import type { PlateSet } from "./Type.js";
 
 interface Props {
@@ -71,9 +75,18 @@ interface Props {
 
 	/** Extra classes from the page, appended after the block's own. */
 	class?: string;
+
+	/**
+	 * The section path this instance stands at, when a page prints more than one
+	 * set. A set standing alone names itself `plates-<index>` and keeps the
+	 * address it has always published; a repeated instance takes the section's
+	 * path instead (`record-03-plates-01`). The printed `# PLATES_01` is
+	 * unchanged either way.
+	 */
+	scope?: string;
 }
 
-const { set, class: Class } = Astro.props;
+const { set, class: Class, scope: Scope } = Astro.props;
 
 /**
  * The set's state; `rest` prints the cells. A set handed no plate at all is
@@ -110,7 +123,7 @@ const EmptyText =
 	set.empty ??
 	"No plate is filed for this set yet. The head still prints its index and its count, because the set exists and its captures do not - and a capture that is absent states its own reason in the cell rather than leaving a frame empty.";
 
-const Id = `plates-${set.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+const Id = InstanceID(Scope ?? "plates", set.index);
 ---
 
 <figure

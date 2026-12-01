@@ -103,6 +103,16 @@ export interface BoardRow {
 	/** The record's name, as its own module writes it. */
 	readonly label: string;
 
+	/**
+	 * The row's own key, when one marker is printed by more than one row.
+	 *
+	 * A marker names a record, and a record usually prints once. The three
+	 * platform rows are one edition's `RELEASE_01` printed three times, so the
+	 * marker alone cannot address them: the platform is the row's identity, and
+	 * it is authored here rather than read off the row's position or its name.
+	 */
+	readonly key?: string;
+
 	/** The one line under the name: what the record is, in its own words. */
 	readonly meta: string;
 
@@ -215,6 +225,7 @@ const ReleaseRows: readonly BoardRow[] = ReleaseCards.map((Card) => ({
 const PlatformRows: readonly BoardRow[] = PlatformCards.map((Card) => ({
 	mark: Bare(Card.Index),
 	label: Card.Name,
+	key: Card.Name,
 	meta: `WEBVIEW:${Quad}${Card.Webview}`,
 	href: "/Download",
 	state: Card.Status.Value,

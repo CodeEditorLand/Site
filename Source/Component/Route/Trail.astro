@@ -19,6 +19,16 @@
  *   data: a page that passes a target on its final crumb gets a statement rather
  *   than a link to itself, which would be a route statement that lies about where
  *   the reader is. The target is dropped rather than honoured.
+ * - **A crumb with no destination is named, not offered - and it is not the
+ *   reader's position unless it is the last one.** An earlier crumb can be
+ *   structural: a grouping between two places (`/HOME`, `/DOC`, a part that has
+ *   no page of its own, `/A LEDGER`). It prints its label in the strip's own
+ *   muted ink, with no anchor, no fake `href` and - the defect this branch
+ *   exists to fix - no `aria-current`. The span branch used to be shared with
+ *   the last crumb, so a grouping three crumbs back announced itself as the page
+ *   the reader is on, in the markup and to a screen reader, while the real
+ *   current crumb printed beside it. `aria-current` belongs to exactly one crumb
+ *   and position alone decides which.
  * - **A trail with no crumb renders nothing.** `<nav aria-label="Breadcrumb">
  *   <ol></ol></nav>` is a landmark a screen reader announces and a reader cannot
  *   use. A breadcrumb with nothing in it is not an empty state, it is a defect -
@@ -66,14 +76,16 @@ const Last = trail.length - 1;
 			<ol class="trail__list">
 				{trail.map((Item, Index) => (
 					<li class="trail__item">
-						{Item.href && Index !== Last ? (
+						{Index === Last ? (
+							<span class="trail__current" aria-current="page">
+								{Item.label}
+							</span>
+						) : Item.href ? (
 							<a class="trail__link" href={Item.href}>
 								{Item.label}
 							</a>
 						) : (
-							<span class="trail__current" aria-current="page">
-								{Item.label}
-							</span>
+							<span class="trail__statement">{Item.label}</span>
 						)}
 					</li>
 				))}

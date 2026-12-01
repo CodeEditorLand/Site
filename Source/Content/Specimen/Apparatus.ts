@@ -2779,6 +2779,30 @@ export const Specimens: readonly Specimen[] = [
 		width: "narrow",
 	},
 
+	/*
+	 * ── A STRUCTURAL CRUMB ───────────────────────────────────────────────
+	 *
+	 * The mark is the next free id rather than the next number in this group:
+	 * an apparatus mark is an anchor and a citation (`#apparatus-APPARATUS_42`),
+	 * so renumbering the eight entries above it would break every reference to
+	 * them for the sake of a printed sequence in a lab.
+	 */
+	{
+		mark: "APPARATUS_51",
+
+		state_name: "A CRUMB THAT NAMES A PLACE WITHOUT OFFERING IT",
+
+		component: "TRAIL",
+
+		when: "A structural crumb: a grouping between two destinations, printed as its own `/LABEL` with no anchor, no fake `href` and no `aria-current` - only the last crumb is the page the reader is on, and a trail that marked two of them would tell a screen reader it is standing in two places.",
+
+		kind: "trail",
+
+		variant: "gap",
+
+		width: "narrow",
+	},
+
 	/* ── BLOG ────────────────────────────────────────────────────────────── */
 	{
 		mark: "APPARATUS_43",

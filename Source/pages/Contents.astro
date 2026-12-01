@@ -515,14 +515,19 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 
 	{/* The stamped register: the mark the index is issued under, hanging in the
 	    left margin beside the set of plates the document does not have. A stamp
-	    and a set, one composition, no band inside a band. */}
+	    and a set, one composition, no band inside a band. The frame around it is
+	    the composition's query container: the wide arm opens on the measure the
+	    composition has, not on the window, and the frame is a plain block, so no
+	    geometry moves. */}
 	<RecordBand band={{ ...Bands.Plates, id: BandIds.Plates }}>
-		<div class="record-stamped">
-			<div class="record-stamped__stamp">
-				<RecordStamp stamp={DocumentStamp(Totals, AsOf)} />
-			</div>
-			<div class="record-stamped__register">
-				<RecordPlateSet set={ElementPlateSet} />
+		<div class="record-stamped-frame">
+			<div class="record-stamped">
+				<div class="record-stamped__stamp">
+					<RecordStamp stamp={DocumentStamp(Totals, AsOf)} />
+				</div>
+				<div class="record-stamped__register">
+					<RecordPlateSet set={ElementPlateSet} />
+				</div>
 			</div>
 		</div>
 	</RecordBand>

@@ -7,7 +7,7 @@
  * chooses:
  *
  * - **`rail`** - the sticky column in the page margin at >= 1024px. It carries
- *   the count (`CLAUSES 26`), the reader's position (`§07`), and every clause
+ *   the count (`CLAUSES␁26`), the reader's position (`§07`), and every clause
  *   as a `§NN  name` row. The rail is bounded to the viewport and scrolls
  *   itself, so a 26-clause document never pushes the page.
  * - **`disclosure`** - a CSS-only `<details>` above the document below 1024px,
@@ -23,6 +23,21 @@
  * working jump list; only the marking and the position figure are absent, which
  * is why the position cell reserves its width instead of printing a guess.
  *
+ * ─── BOTH REGISTERS ARE THE SITE'S ONE DISCLOSURE ────────────────────────
+ * The narrow register used to print its own `<details>`, its own `<summary>` and
+ * a hand-typed `↓` - a third spelling of a construction `UI/Fold` already owns,
+ * and a glyph the mark layer already draws. It takes the fold's HEAD form now
+ * (the label, the figure and the mark, without the `#`, the `/` or the two
+ * words), because a clause register's summary is the head of the register
+ * underneath it, not a page disclosure. `Wide` keeps it at every width: which
+ * register is painted is the reading surface's business
+ * (`Reading/_Document.scss`), never a breakpoint inside the fold.
+ *
+ * What is NOT shared is the list. `TrustContentsList` carries the `§NN` column,
+ * the clause's own words and the vocabulary's `UNAVAILABLE` for a cell the index
+ * files empty, so it travels through `Fold`'s `Body` slot with its own classes
+ * and its own `data-trust-contents` root above it.
+ *
  * Both registers carry `data-trust-contents`, so the wiring finds one behaviour
  * and which of the two is painted is the CSS's business, not the script's.
  *
@@ -32,13 +47,18 @@
  * rather than as a document with no clauses. `empty` prints the composed
  * sentence instead - what would be here, why it is not - in both registers, and
  * the count still prints, because the count is the one thing that must not
- * disappear: `0` is a counted zero and it is the honest figure.
+ * disappear: `00` is a counted zero and it is the honest figure.
  *
  * The rail also stops printing a position cell it cannot fill before the first
  * clause is reached - the cell is reserved in the stylesheet, so the row does
  * not reflow when the figure arrives.
  */
 import TrustContentsList from "./TrustContentsList.astro";
+
+import Fold from "../UI/Fold/Fold.astro";
+
+import { Padded } from "../Record/RegisterLine.js";
+
 import type { ReadingIndexItem } from "../Reading/Type.js";
 
 interface Props {
@@ -62,60 +82,67 @@ interface Props {
 	class?: string;
 }
 
-const {
-	items,
-	label,
-	variant = "rail",
-	empty,
-	class: Class,
-} = Astro.props;
+const { items, label, variant = "rail", empty, class: Class } = Astro.props;
 
-/** Whether the register has anything to list. */
-const Held = items.length > 0;
+/** The register's figure, in the grammar's two digits (`07`, `26`, `00`). */
+const Count = Padded(items.length);
+
+/**
+ * What the fold says when it opens onto nothing.
+ *
+ * The list prints the caller's own sentence in that case, so this one is the
+ * fold's required fallback rather than a second message: a `<details>` whose
+ * body is empty and whose `Empty` is missing is the one shape `UI/Fold` refuses
+ * to render.
+ */
+const Absent =
+	empty ??
+	"This document's clauses are not in this build: the contents list is read from the document's own index, and the index answered with nothing.";
+
+/** The block's classes for one register. */
+const ClassOf = (Base: string): string =>
+	["trust-contents", Base, Class].filter(Boolean).join(" ");
 ---
 
-{variant === "disclosure" ? (
-	<details
-		class:list={["trust-contents", "trust-contents--disclosure", Class]}
-		data-trust-contents
-	>
-		<summary class="trust-contents__summary">
-			<span class="trust-contents__label">{label}</span>
-			<span class="trust-contents__count">{items.length}</span>
-			<span class="trust-contents__toggle" aria-hidden="true">
-				&#8595;
-			</span>
-		</summary>
-		{Held ? (
-			<TrustContentsList items={items} />
-		) : empty ? (
-			<p class="trust-contents__empty">{empty}</p>
-		) : (
-			<TrustContentsList items={items} />
-		)}
-	</details>
-) : (
-	<nav
-		class:list={["trust-contents", "trust-contents--rail", Class]}
-		data-trust-contents
-		aria-label={label}
-	>
-		<p class="trust-contents__head">
-			<span class="trust-contents__label">{label}</span>
-			<span class="trust-contents__count">{items.length}</span>
-			{/*
-			 * The reader's position. Empty in the server HTML on purpose: before
-			 * the first clause is reached there is no clause to name, and a guess
-			 * printed here would be a number the reader is not standing on.
-			 */}
-			<span class="trust-contents__position" data-trust-position />
-		</p>
-		{Held ? (
-			<TrustContentsList items={items} />
-		) : empty ? (
-			<p class="trust-contents__empty">{empty}</p>
-		) : (
-			<TrustContentsList items={items} />
-		)}
-	</nav>
-)}
+{/*
+	 * THE NARROW REGISTER IS THE SITE'S ONE DISCLOSURE, IN ITS HEAD FORM.
+	 * The list is the body, so the fold never learns the clause grammar - and
+	 * the `data-trust-contents` hook sits on the element the browser opens,
+	 * where `Trust/TrustContents.ts` looks for its roots.
+	 */}
+{
+	variant === "disclosure" ? (
+		<Fold
+			Name={label}
+			Count={items.length}
+			Head
+			Wide
+			class={ClassOf("trust-contents--disclosure")}
+			Empty={Absent}
+			Attrs={{ "data-trust-contents": true }}
+		>
+			<Fragment slot="Body">
+				<TrustContentsList items={items} empty={empty} />
+			</Fragment>
+		</Fold>
+	) : (
+		<nav
+			class={ClassOf("trust-contents--rail")}
+			data-trust-contents
+			aria-label={label}
+		>
+			<p class="trust-contents__head">
+				<span class="trust-contents__label">{label}</span>
+				<span class="trust-contents__count">{Count}</span>
+				{/*
+				 * The reader's position. Empty in the server HTML on purpose:
+				 * before the first clause is reached there is no clause to name,
+				 * and a guess printed here would be a number the reader is not
+				 * standing on.
+				 */}
+				<span class="trust-contents__position" data-trust-position />
+			</p>
+			<TrustContentsList items={items} empty={empty} />
+		</nav>
+	)
+}

@@ -37,6 +37,7 @@
  */
 import RecordLedger from "../Record/RecordLedger.astro";
 import TrustContents from "../Trust/TrustContents.astro";
+import TrustContentsList from "../Trust/TrustContentsList.astro";
 import type { LedgerRow } from "../Record/Type.js";
 import type { ReadingIndexItem } from "./Type.js";
 
@@ -184,23 +185,16 @@ const LoadingKeys = keys ?? ["CLAUSE", "HEADING", "EFFECTIVE"];
 	{index && index.length > 0 && layout === "stack" && (
 		<nav class="reading-document__index" aria-label={indexLabel}>
 			<p class="reading-document__index-label">{indexLabel}</p>
-			<ol class="reading-document__index-list">
-				{index.map((Item) => (
-					<li class="reading-document__index-item">
-						<a
-							class="reading-document__index-link"
-							href={Item.href}
-						>
-							<span class="reading-document__index-number">
-								&#167;{Item.number}
-							</span>
-							<span class="reading-document__index-name">
-								{Item.label}
-							</span>
-						</a>
-					</li>
-				))}
-			</ol>
+			{/*
+			 * The rows are `Trust/TrustContentsList`'s, the same list the clause
+			 * rail and its narrow disclosure print. The stacked register used to
+			 * retype the row - `§NN`, the clause's words - and it disagreed with
+			 * the other two registers on the one cell the index can leave empty:
+			 * a clause filed without a number printed a bare `§` here and
+			 * `UNAVAILABLE` in the rail. One list, one vocabulary; this block
+			 * owns only the composition it sits in (`Reading/_Document.scss`).
+			 */}
+			<TrustContentsList items={index} />
 		</nav>
 	)}
 

@@ -50,6 +50,8 @@ import Mark from "../Mark/Mark.astro";
 
 import { Padded } from "../Record/RegisterLine.js";
 
+import { InstanceID } from "../../Function/Identity/Instance.js";
+
 import {
 	Contract,
 	EntryCount,
@@ -83,12 +85,12 @@ const LawAnchor = (
  * The gallery's row for a component, so the proof row can be seen live.
  *
  * `SpecimenGallery` builds its anchors from the component's `FAMILY/NAME` id;
- * this is the same transformation applied to the two fields the entry carries,
- * so the two pages agree on the address without this block importing the
- * gallery's markup.
+ * this is the same address, read from the one rule both pages import
+ * (`Function/Identity/Instance.ts`) rather than a second copy of the
+ * transformation that has to be kept in agreement by hand.
  */
 const LiveRow = (Family: string, Component: string): string =>
-	`/Specimen/States#row-${`${Family}/${Component}`.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+	`/Specimen/States#${InstanceID("row", `${Family}/${Component}`)}`;
 
 /** The conditions a family never asks, by band. */
 const UnaskedOf = (Band: string) =>

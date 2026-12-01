@@ -11,11 +11,7 @@
 //   .reading-document__ledger         the RecordLedger slot's spacing
 //   .reading-document__index          the clause index nav
 //   .reading-document__index-label    its visible label
-//   .reading-document__index-list     the two-column list
-//   .reading-document__index-item     one row, closed by a hairline
-//   .reading-document__index-link     the row's anchor
-//   .reading-document__index-number   the §NN marker
-//   .reading-document__index-name     the heading's own words
+//   (its rows are `Trust/TrustContentsList`'s, presented by this file)
 //   .reading-document__body           the document itself, on the measure
 //   .reading-document__absent         the document's empty arm: a mark and a sentence
 //   .reading-document__keys           the loading arm: keys with their values barred
@@ -104,7 +100,15 @@
 	margin: 0 0 var(--space-reading);
 }
 
-.reading-document__index-list {
+/* ─── THE STACKED INDEX ────────────────────────────────────────────────────
+   The rows are `Trust/TrustContentsList`'s - the same list the clause rail and
+   its narrow disclosure print - so this composition owns only what the stack
+   is: two columns on the measure, a hairline under every row, and the body's
+   own type. The shared row's grid and its caption ink are replaced here rather
+   than in the shared file, because the rail's 3.25rem column and the stack's
+   `3ch` number are two different presentations of the same row, not two rows. */
+
+.reading-document__index .trust-contents__list {
 	display: grid;
 	grid-template-columns: 1fr;
 
@@ -119,25 +123,31 @@
 	}
 }
 
-.reading-document__index-item {
+.reading-document__index .trust-contents__item {
 	@include hairline(bottom);
 }
 
-.reading-document__index-link {
+.reading-document__index .trust-contents__link {
 	display: flex;
 	gap: var(--space-tight);
 	align-items: baseline;
 
 	padding-block: var(--space-tight);
+	padding-inline-start: 0;
+
+	color: var(--Foreground);
+
+	font-size: var(--type-body);
+	line-height: var(--type-body-line);
 }
 
-.reading-document__index-number {
+.reading-document__index .trust-contents__number {
 	@include mono-meta;
 
 	flex: 0 0 3ch;
 }
 
-.reading-document__index-name {
+.reading-document__index .trust-contents__name {
 	font-size: var(--type-body);
 	line-height: var(--type-body-line);
 }

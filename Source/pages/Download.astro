@@ -90,6 +90,7 @@ import {
 } from "../Component/Download/Data";
 import { Header } from "../Component/Layout/Header";
 import { SurfaceLives } from "../Content/Surface/Life.js";
+import Split from "../Component/Shell/Split.astro";
 import Base from "../Layout/Base.astro";
 import { GetI18n, LoadServerNamespace } from "../Library/I18n/Server";
 
@@ -141,17 +142,16 @@ const MetaDescription = T("meta.downloads.description", {
 		{/* The evidence spread: one verified plate beside the set of screens the
 		    manual documents and the build does not photograph. Two artifacts of
 		    one subject, one hairline gutter - the endorsed hero pair's model at
-		    block scale, and the only place on the site the two plate forms meet. */}
+		    block scale, and the only place on the site the two plate forms meet.
+		    The composition is `Split`'s - the seam and the two tracks have one owner
+		    (F01) - and its wide arm opens on the record's own measure (59rem, the
+		    width this record has at a 1024px window) rather than on the window, so
+		    the spread stacks at the capacity it actually has. */}
 		<Region region={RegionCopy.Evidence}>
-			<div class="record-spread">
-				<div class="record-spread__plate">
-					<RecordPlate plate={ReleasePlate} />
-				</div>
-				<div class="record-spread__gutter" aria-hidden="true" />
-				<div class="record-spread__set">
-					<RecordPlateSet set={ReleasePlateSet} />
-				</div>
-			</div>
+			<Split ratio="5/7" threshold="page">
+				<RecordPlate slot="leading" plate={ReleasePlate} />
+				<RecordPlateSet slot="trailing" set={ReleasePlateSet} />
+			</Split>
 		</Region>
 
 		<Region region={RegionCopy.Requirements}>

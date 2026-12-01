@@ -489,6 +489,22 @@ const TRAIL_LONG: readonly TrailItem[] = [
 	},
 ];
 
+/**
+ * A structural crumb: the third place is a grouping between two destinations -
+ * it names the part the reader is inside without having a page of its own.
+ *
+ * It is the arm `Trail` gained when the last crumb's span was split from the
+ * no-destination span: this crumb is a statement, it prints its label as
+ * written, it carries no `href` and no `aria-current`, and the page the reader
+ * is on is the last crumb alone.
+ */
+const TRAIL_GAP: readonly TrailItem[] = [
+	{ label: "/HOME", href: "/" },
+	{ label: "/DOC", href: "/Doc" },
+	{ label: "/THE RECORD LAYER" },
+	{ label: "/A LEDGER" },
+];
+
 /* ─── THE BLOG'S ROWS ────────────────────────────────────────────────────── */
 
 const BLOG_ROWS: readonly BlogRow[] = [
@@ -914,7 +930,9 @@ const LedgerOf = (Label: string, Rows: readonly LedgerRow[]) =>
 												? []
 												: Entry.variant === "long"
 													? TRAIL_LONG
-													: TRAIL_FIVE
+													: Entry.variant === "gap"
+														? TRAIL_GAP
+														: TRAIL_FIVE
 									}
 								/>
 							) : Entry.kind === "blogindex" ? (

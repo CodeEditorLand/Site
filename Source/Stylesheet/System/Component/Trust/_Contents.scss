@@ -14,8 +14,6 @@
 //   .trust-contents__link--current      the clause the reader is in
 //   .trust-contents__number             `§NN`, read back by the wiring
 //   .trust-contents__name               the clause's own words
-//   .trust-contents__summary            the disclosure's summary row
-//   .trust-contents__toggle             the disclosure's arrow
 //   .trust-contents__empty              the register's one sentence, when the index is empty
 //
 // Three decisions:
@@ -174,47 +172,51 @@
 }
 
 // ─── The disclosure (below 1024px) ────────────────────────────────────────
+//
+// The register is `UI/Fold`'s disclosure in its HEAD form - the label, the
+// figure and the mark, with no `#`, no `/` and no OPEN/CLOSE words, because a
+// clause register's summary is the head of the register underneath it. This
+// block states only what the fold cannot know: the card it lies on, the inset
+// its row keeps, and the list's own rhythm inside the fold's body. The summary
+// and its turning mark are the construction's, so the site has one glyph for
+// "there is more behind this" rather than a `↓` typed here.
 
 .trust-contents--disclosure {
 	@include hairline;
 
 	background: var(--Card);
 	color: var(--CardForeground);
+
+	/* The reading surface owns the distance between its own blocks; the fold's
+	   default bottom margin would be a second one. */
+	margin-block-end: 0;
 }
 
-.trust-contents__summary {
-	display: flex;
-	align-items: baseline;
-	gap: var(--space-tight);
+/* The card's own inset, which the fold's summary does not know it is inside, and
+   the register's own tracking: this summary is a register line (0.18em), not a
+   row of one (0.08em), and it printed at the register's track before the fold
+   owned it. */
+.trust-contents--disclosure .Fold__Summary {
+	padding-inline: var(--space-reading);
 
-	padding: var(--space-tight) var(--space-reading);
-
-	cursor: pointer;
-
-	@include mono-meta;
-	@include track;
-
-	/* The native triangle is the one piece of chrome the site does not own; the
-	   arrow at the end of the row says the same thing in the site's own hand. */
-	list-style: none;
-
-	&::-webkit-details-marker {
-		display: none;
-	}
+	letter-spacing: var(--track-rule);
 }
 
-.trust-contents__summary .trust-contents__count {
-	color: var(--Foreground);
-}
-
-.trust-contents__toggle {
-	margin-inline-start: auto;
-
+/* The register's two inks, on the fold's head form: the name is the key and the
+   figure is the fact, exactly as the rail head prints them. */
+.trust-contents--disclosure .Fold__Name {
 	color: var(--MuteForeground);
 }
 
-.trust-contents--disclosure[open] .trust-contents__toggle {
-	transform: rotate(180deg);
+.trust-contents--disclosure .Fold__Count {
+	color: var(--Foreground);
+}
+
+/* The body is the list's frame, not a second inset: the list keeps the padding
+   it has always had, so the rows sit where they sat before the fold owned the
+   summary. */
+.trust-contents--disclosure .Fold__Body {
+	padding-block: 0;
 }
 
 .trust-contents--disclosure .trust-contents__list {

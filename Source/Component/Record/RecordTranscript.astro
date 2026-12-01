@@ -55,6 +55,8 @@
  *
  * No hydration directive: the one script is the sitewide copy wiring.
  */
+import { InstanceID } from "../../Function/Identity/Instance.js";
+
 import type { Transcript } from "./Type.js";
 
 interface Props {
@@ -63,9 +65,17 @@ interface Props {
 
 	/** Extra classes from the page, appended after the block's own. */
 	class?: string;
+
+	/**
+	 * The section path this instance stands at, when a page prints more than one
+	 * transcript. A session standing alone names itself `transcript-<index>`;
+	 * a repeated instance takes the section's path instead
+	 * (`narrative-07-transcript-01`). The printed code is unchanged.
+	 */
+	scope?: string;
 }
 
-const { transcript, class: Class } = Astro.props;
+const { transcript, class: Class, scope: Scope } = Astro.props;
 
 /** The session's state; `rest` prints the turns. */
 const State = transcript.state ?? "rest";
@@ -94,7 +104,7 @@ const CopyLabel = `Copy ${transcript.index} to the clipboard`;
 /** The bar's register line, and whether the copy control renders at all. */
 const Copy = transcript.copy ?? true;
 
-const Id = `transcript-${transcript.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+const Id = InstanceID(Scope ?? "transcript", transcript.index);
 ---
 
 <figure

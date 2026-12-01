@@ -64,3 +64,13 @@
 	   is in the markup as well as in the ink. */
 	font-weight: 500;
 }
+
+// A crumb that names a place without offering it: a structural grouping between
+// two destinations, or a part with no page of its own. It is a statement, so it
+// takes the strip's muted ink and none of the link's answers - no underline, no
+// hover, no pointer - and, because it is not where the reader is, no
+// `aria-current`. `.trail__link` is the only crumb in the `State` layers' route
+// and row lists, so a statement never inherits a target's cursor or press field.
+.trail__statement {
+	color: var(--MuteForeground);
+}

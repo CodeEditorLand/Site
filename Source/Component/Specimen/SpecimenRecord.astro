@@ -991,7 +991,10 @@ const SkinClass = (Row: Specimen): string => {
 							) : Entry.kind === "instrument" ? (
 								<RecordInstrument {...InstrumentProps(Entry)} />
 							) : Entry.kind === "plateset" ? (
-								<RecordPlateSet {...PlateSetProps(Entry)} />
+								<RecordPlateSet
+									{...PlateSetProps(Entry)}
+									scope={`record-${Entry.mark}`}
+								/>
 							) : Entry.kind === "register" ? (
 								<Register {...RegisterProps(Entry)} />
 							) : Entry.kind === "registerline" ? (

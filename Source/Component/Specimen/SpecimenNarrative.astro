@@ -812,12 +812,16 @@ const SkinClass = (Row: Specimen): string => {
 							) : Entry.kind === "figure" ? (
 								<RecordFigure {...FigureOf(Entry)} />
 							) : Entry.kind === "plate" ? (
-								<RecordPlate plate={PlateOf(Entry)} />
+								<RecordPlate
+									plate={PlateOf(Entry)}
+									scope={`narrative-${Entry.mark}`}
+								/>
 							) : Entry.kind === "well" ? (
 								<RecordWell {...WellOf(Entry)} />
 							) : Entry.kind === "transcript" ? (
 								<RecordTranscript
 									transcript={TranscriptOf(Entry)}
+									scope={`narrative-${Entry.mark}`}
 								/>
 							) : Entry.kind === "pair" ? (
 								<RecordPair pair={PairOf(Entry)} />
@@ -832,7 +836,10 @@ const SkinClass = (Row: Specimen): string => {
 							) : Entry.kind === "inset" ? (
 								<RecordInset inset={InsetOf(Entry)} />
 							) : Entry.kind === "stamp" ? (
-								<RecordStamp stamp={StampOf(Entry)} />
+								<RecordStamp
+									stamp={StampOf(Entry)}
+									scope={`narrative-${Entry.mark}`}
+								/>
 							) : Entry.kind === "failure" ? (
 								<RecordFailure
 									failure={FailureOf(Entry)}

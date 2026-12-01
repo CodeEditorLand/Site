@@ -68,6 +68,8 @@ import { StateOf } from "../Surface/State.js";
 
 import Mark from "../Mark/Mark.astro";
 
+import { InstanceID } from "../../Function/Identity/Instance.js";
+
 import type { BoardColumn, BoardRow } from "../../Content/More/Status.js";
 
 import type { MarkFill } from "../Mark/Type.js";
@@ -119,29 +121,30 @@ const FillOf = (State: string): MarkFill => StateOf(State)?.fill ?? "known";
  * an anchor to a record moved to whatever record happened to sit third the next
  * time the board printed - a record's address changing because another record
  * above it was retired. The board's rows carry the record's own marker
- * (`LAND_01`), which is stable and unique across the whole board, so the id is
- * derived from that.
+ * (`LAND_01`), which was taken to be unique across the whole board, so the id
+ * was derived from that alone.
+ *
+ * It is not unique: `ON THE WAY` prints the one `RELEASE_01` on three
+ * platforms, and the built page carried `id="board-on-the-way-release-01"`
+ * three times - two rows with no address and an anchor that always reached the
+ * first. A row's address is therefore its marker, plus the row's own `key` when
+ * the record declares one - `board-on-the-way-release-01-macos` - because the
+ * platform is the identity of that row and the data says so. Both parts are
+ * authored; neither is a position, and neither changes when a sibling row is
+ * added. The index arm remains only for a row that arrives without a marker.
  *
  * The COLUMN ids are untouched: `#board-${Column.key}` is the board's jump-link
  * contract (`pages/Status.astro`), and only a column can be a destination of a
  * shelf. No inbound link names a row, so no published anchor is broken by the
- * change; the index arm remains only for a row that arrives without a marker.
+ * change.
  */
-const Slug = (Mark: string): string =>
-	Mark.trim()
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, "-")
-		.replace(/^-+|-+$/g, "");
+const KeyOf = (Row: BoardRow, Index: number): string =>
+	[Row.mark.trim() === "" ? String(Index + 1) : Row.mark, Row.key ?? ""]
+		.filter((Part) => Part !== "")
+		.join(" ");
 
-const RowId = (
-	Column: BoardColumn,
-	Row: BoardRow,
-	Index: number,
-): string => {
-	const Identity = Slug(Row.mark);
-
-	return `board-${Column.key}-${Identity === "" ? Index + 1 : Identity}`;
-};
+const RowId = (Column: BoardColumn, Row: BoardRow, Index: number): string =>
+	InstanceID(`board-${Column.key}`, KeyOf(Row, Index));
 ---
 
 <section class:list={["status-board", Class]}>

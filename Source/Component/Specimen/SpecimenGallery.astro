@@ -40,6 +40,8 @@
  */
 import Mark from "../Mark/Mark.astro";
 
+import { InstanceID } from "../../Function/Identity/Instance.js";
+
 import {
 	CellCount,
 	ComponentCount,
@@ -93,8 +95,7 @@ const Marks = new Map(
 );
 
 /** A component's anchor, so a row can be linked to from anywhere. */
-const Anchor = (Id: string): string =>
-	`row-${Id.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+const Anchor = (Id: string): string => InstanceID("row", Id);
 ---
 
 {
@@ -273,7 +274,7 @@ const Anchor = (Id: string): string =>
 												? "▪"
 												: Component.cells[Condition.key].disposition === "na"
 													? "N/A"
-													: "—"}
+													: "-"}
 										</span>
 									))}
 								</span>

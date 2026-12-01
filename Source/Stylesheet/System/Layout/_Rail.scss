@@ -96,7 +96,10 @@
 	@include hairline(bottom);
 	@include motion-enter;
 
-	&:hover {
+	/* A statement row is not a target: it keeps the row's grid and its hairline,
+	   and none of the link's answers. The two `State` lists exclude the same
+	   class, so the cursor and the press field stay with destinations too. */
+	&:not(.ShellRail__row--statement):hover {
 		color: var(--Foreground);
 		background: var(--Mute);
 	}

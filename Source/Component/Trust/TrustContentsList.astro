@@ -13,9 +13,15 @@
  * A clause the document's index files without a number or without a name prints
  * the vocabulary's own word, `UNAVAILABLE`, in that cell - never a bare `§` and
  * never an empty anchor, the two cells a screen reader announces as nothing. The
- * number's glyph is printed only when there is a number for it to mark. A list
- * mounted with no rows states the caller's sentence when it is given one, rather
- * than printing an empty `<ol>`.
+ * number's glyph is printed only when there is a number for it to mark.
+ *
+ * ─── THE EMPTY ARM IS THIS LIST'S ─────────────────────────────────────────
+ * A list mounted with no rows states the caller's sentence when it is given one,
+ * rather than printing an empty `<ol>`. That decision lives here once and not in
+ * each register above it: `TrustContents` passes its `empty` sentence straight
+ * through, so the rail and the narrow disclosure cannot answer the same empty
+ * index two different ways. `ReadingDocument`'s stacked index reads the same
+ * component, and therefore the same vocabulary, as the two registers.
  */
 import type { ReadingIndexItem } from "../Reading/Type.js";
 

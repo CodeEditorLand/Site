@@ -22,6 +22,8 @@
  *                   plate.placement?-> `channel` (default) or `foot`
  *                   plate.span?     -> `wide` (default) or `measure`
  *                   plate.ratio?    -> the frame's own ratio, `21 / 9` when wide
+ *                   scope?          -> the address of a repeated instance: the
+ *                                      section path, instead of `plate-<index>`
  * MAY HOLD          a composed capture in the slot (a diagram, a rendered
  *                   element). Never another plate and never a figure.
  * MAY NOT HOLD      prose, a ledger, a second caption.
@@ -67,6 +69,8 @@ import PlateFacts from "./PlateFacts.astro";
 
 import SourceLink from "./SourceLink.astro";
 
+import { InstanceID } from "../../Function/Identity/Instance.js";
+
 import type { Plate } from "./Type.js";
 
 /** The image arm: `src` and `alt` are one indivisible pair. */
@@ -79,9 +83,19 @@ type Props = Omit<Plate, "src" | "alt"> &
 	Media & {
 		/** Extra classes from the page, appended after the block's own. */
 		readonly class?: string;
+
+		/**
+		 * The section path this instance stands at, when a page prints more than
+		 * one plate. A plate standing alone names itself `plate-<index>` and
+		 * keeps the address it has always published; a repeated instance takes
+		 * the section's path instead (`record-03-plate-01`), so two plates of
+		 * one subject are two addresses. The printed `# PLATE_01` is unchanged
+		 * either way - a code is authored, an address is placed.
+		 */
+		readonly scope?: string;
 	};
 
-const { plate, class: Class } = Astro.props;
+const { plate, class: Class, scope: Scope } = Astro.props;
 
 /** The image, when the caller set one. An empty `src` is not a source. */
 const Image: Picture | undefined = HasPicture(plate.src, plate.alt)
@@ -111,8 +125,12 @@ const Reading = EvidenceOf(plate.state, Image !== undefined || Composed);
 
 const Tombstone = Reading.arm === "rest" ? undefined : Reading;
 
-/** The register line's own id, so the figure's caption can name it. */
-const Id = `plate-${plate.index.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+/**
+ * The plate's address: its own index when it is the page's only plate, the
+ * section's path when the page prints the block more than once. One rule, in
+ * `Function/Identity/Instance.ts`, for every block that can repeat.
+ */
+const Id = InstanceID(Scope ?? "plate", plate.index);
 ---
 
 <figure
