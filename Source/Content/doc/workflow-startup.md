@@ -9,7 +9,7 @@ description:
 
 [Land](https://github.com/CodeEditorLand/Land) starts in three overlapping phases: the native [Mountain](https://github.com/CodeEditorLand/Mountain) binary starts its
 gRPC listener and spawns the [Cocoon](https://github.com/CodeEditorLand/Cocoon) Node.js sidecar, [Cocoon](https://github.com/CodeEditorLand/Cocoon) bootstraps and
-completes the `initExtensionHost` handshake, and the [Wind](https://github.com/CodeEditorLand/Wind) workbench renders in
+completes the extension-host initialization handshake, and the [Wind](https://github.com/CodeEditorLand/Wind) workbench renders in
 the Tauri webview. The [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) handshake is the hard ordering constraint
 that gates extension activation; everything else proceeds in parallel.
 
@@ -18,24 +18,32 @@ completes and the workbench paints its first frame, the system is ready for user
 interaction and all dependent workflows - opening files, executing commands,
 language features - can proceed.
 
+For the same sequence as a reader-facing checklist - what to observe after a
+build and where to look when a checkpoint does not happen - see
+[First Launch Checkpoints](/Doc/first-launch-checkpoints).
+
 <img src="/Mermaid/dc004668c806a100.svg" alt="Mermaid diagram" />
 
 ## Phase 1 - [Mountain](https://github.com/CodeEditorLand/Mountain) native startup
 
 1. The OS launches the [Mountain](https://github.com/CodeEditorLand/Mountain) binary. The `main` function in
-   `Binary/Main/Entry.rs` creates Tauri's `Builder` and configures the
-   `.setup()` hook. Inside the hook, the central `AppState` is created and
-   managed by Tauri, the `MountainEnvironment` (which implements every [`Common`](https://github.com/CodeEditorLand/Common)
-   trait) is created, the `AppRuntime` (the engine for running effects) is
-   created wrapping the environment, and a Tokio background task is spawned for
-   post-setup work.
+   `Element/Mountain/Source/Binary/Main/Entry.rs` builds a multi-thread Tokio
+   runtime and, inside it, builds the central `ApplicationState::default()`,
+   wraps it in an `Arc`, and manages it on Tauri's `Builder` with `.manage()`.
+   The `.setup()` hook registers the `land://` service registry, starts the DNS
+   server, and calls `AppLifecycleSetup`, which spawns the post-setup task. The
+   `MountainEnvironment` (which implements every [`Common`](https://github.com/CodeEditorLand/Common)
+   trait) is created later, in `AppLifecycle.rs`; `AppRuntime` is not part of
+   this path - no such type exists under `Element/Mountain/Source`.
 
-2. Inside the background task, four steps run in strict order:
-    1. **`InitializeConfiguration`** - reads all `settings.json` files from disk
-       into `AppState.Configuration`.
+2. Inside the post-setup task, four jobs run in three ordered stages:
+    1. **`ConfigurationInitialize`** - reads all `settings.json` files from disk
+       into `AppState.Configuration` (stage 1, parallel with the extension
+       scan).
 
-    2. **`ExtensionManagement`** - walks extension roots and loads manifests into
-       `AppState.Extensions`. If a pre-baked `extensions.manifest.json` exists on
+    2. **`ExtensionPopulate`** - walks extension roots and loads manifests into
+       `AppState.Extension` (stage 1, parallel with configuration). If a
+       pre-baked `extensions.manifest.json` exists on
        disk (written by
        [`Sky/Source/Function/Build/BakeExtensionManifest.ts`](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/Build/BakeExtensionManifest.ts),
        which runs from Sky's `prepublishOnly` in Mountain's `beforeBuildCommand`),
@@ -43,11 +51,15 @@ language features - can proceed.
        absent, a parallel `join_all` live scan runs (~1200 ms) and caches the
        result for subsequent launches.
 
-    3. **`vine::server::Initialize`** - starts the [Vine](https://github.com/CodeEditorLand/Vine) gRPC server (default
-       port 50051) and begins listening for connections from [Cocoon](https://github.com/CodeEditorLand/Cocoon).
+    3. **`VineStart`** - starts the [Vine](https://github.com/CodeEditorLand/Vine) gRPC server on
+       `127.0.0.1:50051`, with Cocoon's `127.0.0.1:50052` in the same pool, and
+       begins listening for connections from [Cocoon](https://github.com/CodeEditorLand/Cocoon)
+       (stage 2, parallel with the configuration re-merge).
 
-    4. **`InitializeCocoon`** (`ProcessManagement/CocoonManagement.rs`) - spawns
-       the Node.js sidecar process. It constructs a detailed environment that
+    4. **`CocoonStart`** (which calls `InitializeCocoon`,
+       `ProcessManagement/CocoonManagement.rs`) - spawns the Node.js sidecar
+       process (stage 3, parallel with the Air sidecar). It constructs a
+       detailed environment that
        includes `VSCODE_PARENT_PID`, so the child terminates automatically when
        [Mountain](https://github.com/CodeEditorLand/Mountain) exits. The exact command is:
 
@@ -55,8 +67,10 @@ language features - can proceed.
         node ./Element/Cocoon/Scripts/cocoon/bootstrap-fork.js
         ```
 
-        [Mountain](https://github.com/CodeEditorLand/Mountain) then waits up to 30 seconds for [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s `$initialHandshake`
-        gRPC notification.
+        [Mountain](https://github.com/CodeEditorLand/Mountain) then dials [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s gRPC server on port 50052 with
+        exponential backoff under a hard 30-second connect budget, sends the
+        `InitializeExtensionHost` request, and validates [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s
+        `"initialized"` response.
 
 ## Phase 2 - Cocoon bootstrap and handshake
 
@@ -68,15 +82,20 @@ language features - can proceed.
    `COCOON_GRPC_PORT` (50052); populates `globalThis.__cocoonBootstrapConfig`
    and `globalThis.__LandTiers`.
 
-3. **RPCServer** - binds [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s own gRPC server on port 50052. **This must
-   complete before [Mountain](https://github.com/CodeEditorLand/Mountain)'s 30-second connection budget expires.**
+3. **RPCServer** - starts [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s own gRPC server on port 50052; the
+   bootstrap logs `[Cocoon] gRPC server status:` followed by
+   `[Cocoon] gRPC services started successfully`. **This must complete before
+   [Mountain](https://github.com/CodeEditorLand/Mountain)'s 30-second connection budget expires.**
 
 4. **ModuleInterceptor** - installs the `require()` interceptor, remapping
    `electron` to Tauri stubs and patching VS Code bundle loading.
 
-5. **MountainConnection** - TCP-probes [Mountain](https://github.com/CodeEditorLand/Mountain) on port 50051, opens the gRPC
-   channel, and sends the **`$initialHandshake` notification** to signal
-   readiness.
+5. **MountainConnection** - TCP-probes [Mountain](https://github.com/CodeEditorLand/Mountain) on port 50051 and opens the
+   gRPC channel. Once the gRPC services are up, the bootstrap sends a
+   **`cocoon.ready` notification** to [Mountain](https://github.com/CodeEditorLand/Mountain) carrying `pid`, `port`
+   (`COCOON_GRPC_PORT`) and `version`, then logs
+   `[Cocoon] Readiness signaled to Mountain` and
+   `[Cocoon] Bootstrap complete - Cocoon ready for Mountain integration`.
 
 6. **Extensions** - activates enabled extensions concurrently (up to 8 in
    parallel). Extension activation uses topological ordering: if extension A
@@ -85,9 +104,9 @@ language features - can proceed.
 
 7. **HealthCheck** - optional final service health sweep.
 
-Between stages 5 and 6, [Mountain](https://github.com/CodeEditorLand/Mountain) responds to the handshake:
+Between stages 5 and 6, [Mountain](https://github.com/CodeEditorLand/Mountain) completes the handshake:
 
-- [Mountain](https://github.com/CodeEditorLand/Mountain) receives `$initialHandshake` and calls
+- [Mountain](https://github.com/CodeEditorLand/Mountain) connects to [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s gRPC server and calls
   `ProcessManagement/InitializationData.rs`, which assembles the full
   `ISandboxConfiguration` + `IExtensionHostInitData` payload. This payload
   includes: workspace roots, extension list and metadata, configuration state
@@ -96,10 +115,12 @@ Between stages 5 and 6, [Mountain](https://github.com/CodeEditorLand/Mountain) r
   `loggers`, `colorScheme`, `mainPid`, and OS metadata (platform, arch, release,
   hostname).
 
-- [Mountain](https://github.com/CodeEditorLand/Mountain) sends the **`initExtensionHost` gRPC request** back to [Cocoon](https://github.com/CodeEditorLand/Cocoon),
-  containing this initialization payload.
+- [Mountain](https://github.com/CodeEditorLand/Mountain) sends the **`InitializeExtensionHost` request** to [Cocoon](https://github.com/CodeEditorLand/Cocoon),
+  containing this initialization payload. The proto RPC is named
+  `InitExtensionHost`; [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s gRPC server dispatches the request as
+  `InitializeExtensionHost` and answers `"initialized"`.
 
-- [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s handler fires: it uses the payload to create and provide the
+- [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s `InitializeExtensionHost` handler fires: it uses the payload to create and provide the
   `InitDataLayer`, runs `FullAppInitialization`, resolves the
   `ExtensionHostProvider`, installs the `RequireInterceptor` so every
   `require('vscode')` returns the [Cocoon](https://github.com/CodeEditorLand/Cocoon) shim, and activates startup extensions
@@ -121,16 +142,16 @@ the main window.
    the VS Code workbench code to run in a non-Electron, Tauri-based webview
    context.
 
-2. The main [Wind](https://github.com/CodeEditorLand/Wind) entry script waits for DOM ready, then composes the
-   `AppLayer` - an [Effect-TS](https://effect.website) `Layer` providing every [Wind](https://github.com/CodeEditorLand/Wind) service:
-   `LiveClipboardService`, `LiveDialogService`, `LiveEditorService`, and all
-   the rest. Each service is backed by Tauri IPC calls or native Rust commands,
+2. The main [Wind](https://github.com/CodeEditorLand/Wind) entry script waits for DOM ready, then runs the workbench
+   entry (`web.main.js`). The workbench's concrete service handles are written
+   to `globalThis.__CEL_SERVICES__` by the `ExposeWorkbenchAccessor.ts` output
+   transform right after `workbench.startup()`, once the dependency-injection
+   container has populated every `createDecorator`-registered service (see
+   [`Sky/Source/Function/Sky/Bridge.ts`](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/Sky/Bridge.ts)).
+   Each service is backed by Tauri IPC calls or native Rust commands,
    replacing the Electron APIs that VS Code's workbench would normally consume.
 
-3. The layer is converted to a Runtime and the VS Code `Workbench` is
-   instantiated via `new Workbench(...)`. The `Workbench` constructor receives
-   the resolved service runtime as its dependency container. `Workbench.startup()`
-   is then called, which kicks off the entire UI rendering lifecycle - creating
+3. `workbench.startup()` kicks off the entire UI rendering lifecycle - creating
    every UI part: Activity Bar, Status Bar, Side Bar, Editor Part, and
    instantiating the editor pane itself. Each part begins requesting data from
    [Wind](https://github.com/CodeEditorLand/Wind) services, which in turn invoke [Mountain](https://github.com/CodeEditorLand/Mountain) IPC for filesystem reads,
@@ -145,7 +166,7 @@ the main window.
    activation in Phase 2.
 
 5. **Extension activation timing after handshake:** Once [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s
-   `initExtensionHost` handler completes (Phase 2), activated extensions begin
+   `InitializeExtensionHost` handler completes (Phase 2), activated extensions begin
    contributing to the workbench in real-time. The `IExtensionService` on the
    [Wind](https://github.com/CodeEditorLand/Wind) side subscribes to a gRPC stream from [Cocoon](https://github.com/CodeEditorLand/Cocoon) that relays
    `activatedExtension` events as each extension finishes its `activate()` call.
@@ -163,25 +184,28 @@ the main window.
 > that keep first paint under 800 ms.
 
 **What you should see:** in the boot log, Mountain's `[LandFix:Tier]` lines before
-the Tokio runtime spins up, then Cocoon's `RPCServer bound on port 50052` line,
-then the handshake, and finally the workbench's first frame. A blank workbench
-means the handshake never completed - see [Troubleshooting](/Doc/troubleshooting).
+the Tokio runtime spins up, then Cocoon's
+`[Cocoon] gRPC services started successfully` line, then
+`[Cocoon] Readiness signaled to Mountain`, and finally the workbench's first
+frame. A blank workbench means the handshake never completed - see
+[Troubleshooting](/Doc/troubleshooting).
 
 ## Failure modes
 
 The sequence above fails in a small number of places, and each one leaves a
 different trace. Read the boot log in order - Mountain's `[LandFix:Tier]` lines,
-then Cocoon's `RPCServer bound on port 50052`, then the handshake, then the first
-frame - and stop at the first line that never appears.
+then Cocoon's `[Cocoon] gRPC services started successfully`, then
+`[Cocoon] Readiness signaled to Mountain`, then the first frame - and stop at
+the first line that never appears.
 
-| Symptom                                        | Where the sequence broke                                                                     | What to check                                                                                                                                |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Blank workbench, no first frame                | Phase 2, stage 5 - `$initialHandshake` never arrived, so Mountain's 30-second budget ran out | Whether `RPCServer bound on port 50052` printed at all. If it did not, Cocoon never bootstrapped.                                            |
-| `RPCServer bound` never prints, port conflict  | Phase 2, stage 3 - another process holds 50052                                               | An orphaned Cocoon from a previous run: `lsof -i :50052`, then kill the PID.                                                                 |
-| Crash during `initExtensionHost`               | Phase 2, handshake response - the payload was incomplete                                     | `dataFolderName` in the initialization data. It is the payload's primary crash source when missing.                                          |
-| Chrome paints, extension contributions missing | Phase 2, stage 6 - activation stream stalled                                                 | The `activatedExtension` events from Cocoon. The workbench does not block paint on activation, so a quiet stream looks like a working shell. |
-| First launch is slow, later launches are not   | Phase 1, step 2 - the pre-baked manifest was absent                                          | Whether `extensions.manifest.json` exists. The live scan costs ~1200 ms; the cache path is under 50 ms.                                      |
-| Cocoon survives Mountain's exit                | Phase 1, step 4 - the child was not tied to the parent                                       | `VSCODE_PARENT_PID` in the spawned environment. Without it the sidecar is not terminated automatically.                                      |
+| Symptom                                                                   | Where the sequence broke                                                                                                 | What to check                                                                                                                                |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Blank workbench, no first frame                                           | Phase 2, stages 3-5 - Cocoon's gRPC server never accepted Mountain's connection, so the 30-second connect budget ran out | Whether `[Cocoon] gRPC services started successfully` printed at all. If it did not, Cocoon never bootstrapped.                              |
+| `[Cocoon] gRPC services started successfully` never prints, port conflict | Phase 2, stage 3 - another process holds 50052                                                                           | An orphaned Cocoon from a previous run: `lsof -i :50052`, then kill the PID.                                                                 |
+| Crash during `InitializeExtensionHost`                                    | Phase 2, handshake response - the payload was incomplete                                                                 | `dataFolderName` in the initialization data. It is the payload's primary crash source when missing.                                          |
+| Chrome paints, extension contributions missing                            | Phase 2, stage 6 - activation stream stalled                                                                             | The `activatedExtension` events from Cocoon. The workbench does not block paint on activation, so a quiet stream looks like a working shell. |
+| First launch is slow, later launches are not                              | Phase 1, step 2 - the pre-baked manifest was absent                                                                      | Whether `extensions.manifest.json` exists. The live scan costs ~1200 ms; the cache path is under 50 ms.                                      |
+| Cocoon survives Mountain's exit                                           | Phase 1, step 4 - the child was not tied to the parent                                                                   | `VSCODE_PARENT_PID` in the spawned environment. Without it the sidecar is not terminated automatically.                                      |
 
 A blank workbench is therefore almost always a handshake problem rather than a
 rendering problem. [Troubleshooting](/Doc/troubleshooting) covers the port and
