@@ -17,7 +17,7 @@ service contract in a `.proto` file.
 The tree has sixteen element directories. Fifteen have a dedicated element page, and
 fourteen have a deep dive; Cache has neither, so its row links to Project Structure.
 
-## How to Read an Edge　🔗
+## How to Read an Edge 🔗
 
 | Edge kind | Evidence | Meaning |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ never run as a separate process (`Common`, `Vine`, `Cache`); a process can talk 
 with no package dependency at all (`Mountain` and `Cocoon` are separate runtimes joined by
 gRPC).
 
-## The Build Graph　🏗️
+## The Build Graph 🏗️
 
 ### Rust (Cargo)
 
@@ -74,7 +74,7 @@ the element `package.json` files are:
 Output's Rest edge and Rest's platform packages are optional dependencies: the compiler is
 an optional replacement, and a build that does not install it still builds.
 
-## The Runtime Graph　⚙️
+## The Runtime Graph ⚙️
 
 | From | To | Protocol | Evidence |
 | --- | --- | --- | --- |
@@ -92,7 +92,7 @@ edge. SideCar vendors the Node.js runtime Cocoon runs on. Worker is a service wo
 the webview. Grove is the work-in-progress WASM extension host; it depends on Common and,
 optionally, Mist.
 
-## The Sixteen, and Where Each Is Documented　📚
+## The Sixteen, and Where Each Is Documented 📚
 
 | Element | Build system | Role | Page | Deep dive |
 | --- | --- | --- | --- | --- |
@@ -116,7 +116,7 @@ optionally, Mist.
 The element repositories are named in `Element/.gitmodules`: each is an independent Git
 repository on its own `Current` branch.
 
-## Source　📐
+## Source 📐
 
 Read for this page:
 
@@ -129,7 +129,7 @@ Read for this page:
 - `Land/Element/Air/Proto/Air.proto` - the Air service
 - `Land/Element/Mist/Source/Library.rs` - the private DNS zone
 
-## Related Documentation　📖
+## Related Documentation 📖
 
 - [Project Structure](/Doc/project-structure) - the element layout, roles and naming rules
 - [Architecture](/Doc/architecture) - the process model, component map and IPC matrix

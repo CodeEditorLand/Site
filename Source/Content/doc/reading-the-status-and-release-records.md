@@ -17,7 +17,7 @@ under the four columns of the state vocabulary.
 A target named in a manifest is not evidence that an installable artifact exists. This page
 states how to read both records without turning one into the other.
 
-## Read the Scope Before the Count　🔢
+## Read the Scope Before the Count 🔢
 
 | Figure | Value today | What it counts | Source |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ states how to read both records without turning one into the other.
 zero: a zero is a measurement". The two are different answers to different questions, and a
 page that printed one where the other belongs would be lying about what it measured.
 
-## The Two Records　🗂️
+## The Two Records 🗂️
 
 | Record | Question it answers | What it reads | Route |
 | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ publishes them; those fields print `UNAVAILABLE`. Status derives every row from 
 modules rather than retyping a status, so the board is the records rather than a second copy
 of them.
 
-## The Eight-Word Vocabulary　🔤
+## The Eight-Word Vocabulary 🔤
 
 | Word | Meaning | Column |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ The four columns are the four questions a reader arrives with: IN FORCE (`ACTIVE
 board files states either today; a column for a word nothing states would be a shelf kept
 empty on purpose.
 
-## Publication Is Not a Target　📦
+## Publication Is Not a Target 📦
 
 Download's ladder has five positions: SOURCE, BUILD, INSTALLER, CHECKSUM and SIGNATURE.
 Today the first two are reached - the repository is public and the two build steps produce a
@@ -77,7 +77,7 @@ signature and size say `PREPARING` or `UNAVAILABLE`. Those are two facts at two 
 platform's source build is documented, and the artifact for that platform has not published.
 Read the row's artifact columns before reading its status word.
 
-## Known Zero, Unavailable, Preparing　⚖️
+## Known Zero, Unavailable, Preparing ⚖️
 
 | State | What it means | Example today |
 | --- | --- | --- |
@@ -91,7 +91,7 @@ published" is a statement about the table; "the checksum is unavailable" is a st
 about a field; "the installer is preparing" is a statement about a target. None of them
 means "the download failed", and none of them is evidence that a build exists.
 
-## Where to Verify　✅
+## Where to Verify ✅
 
 - [/Download](/Download) - the release manifest, the per-platform matrix and the source-build commands.
 - [/Status](/Status) - the board of every record with a state, its four columns and the publication axis.
@@ -104,7 +104,7 @@ for a file name no release has published yet. Do not paste it into a shell and e
 result, and do not read a target name, a badge or a planned signature as a published
 artifact.
 
-## Related Documentation　📖
+## Related Documentation 📖
 
 - [Installation](/Doc/installation) - the source-build guide the Download record points to
 - [Choosing a Build Path](/Doc/choosing-a-build-path) - the three build paths and the supported distribution

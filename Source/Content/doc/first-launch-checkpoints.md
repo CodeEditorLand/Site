@@ -19,7 +19,7 @@ The source is the startup workflow and the build guide:
 [Installation](/Doc/installation) owns the artifact paths, and
 [Troubleshooting](/Doc/troubleshooting) owns the recovery procedures this page links to.
 
-## Before You Launch　🚦
+## Before You Launch 🚦
 
 | Check | Where | Source |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Launch the binary directly, or use the development launcher:
 `Build.sh` builds; it has no run flag. `Run.sh` starts a hot-reloading session against an
 existing build.
 
-## The Checkpoints　🧭
+## The Checkpoints 🧭
 
 Read these in order. Each one is a phase boundary in the startup workflow, not a step a
 reader performs.
@@ -107,7 +107,7 @@ terminal; their pages state the sequence and the failure modes.
 - [Opening a File from the UI](/Doc/workflow-open-file)
 - [Creating and Interacting with an Integrated Terminal](/Doc/workflow-terminal)
 
-## When a Checkpoint Does Not Happen　🔎
+## When a Checkpoint Does Not Happen 🔎
 
 Stop at the first checkpoint that never arrives. The startup workflow's failure table names
 where the sequence broke; this table names the first check and the page that owns the
@@ -123,7 +123,7 @@ recovery.
 | First launch is slow, later launches are not | Phase 1, step 2 - the pre-baked manifest was absent | Whether `extensions.manifest.json` exists | [Troubleshooting](/Doc/troubleshooting) |
 | Cocoon survives Mountain's exit | Phase 1, step 4 - the child was not tied to the parent | `VSCODE_PARENT_PID` in the spawned environment | [Troubleshooting](/Doc/troubleshooting) |
 
-## What Is Not Evidence　⚠️
+## What Is Not Evidence ⚠️
 
 A window that opens is not proof the extension host connected. The workbench paints its
 chrome before extension activation finishes, so a shell with no extension contributions can
@@ -132,7 +132,7 @@ look like a working editor. The boot log's order is the evidence: Mountain's
 then the first frame. A blank workbench is almost always a handshake problem rather than a
 rendering problem.
 
-## Related Documentation　📖
+## Related Documentation 📖
 
 - [Installation](/Doc/installation) - artifact paths, the two build steps and code signing
 - [Getting Started](/Doc/getting-started) - the build walked step by step, with recovery

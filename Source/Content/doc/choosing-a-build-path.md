@@ -18,7 +18,7 @@ If you already know you want the commands alone, go straight to
 the checkout and the artifact tree, go to [Installation](/Doc/installation). This page is
 for the reader who is not yet sure which of those is theirs.
 
-## The Supported Distribution　📋
+## The Supported Distribution 📋
 
 | Fact | State | Source |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ macOS, `RELEASE PREPARATION` for Windows and Linux, and `UNAVAILABLE` for a fiel
 exists and is empty. [Reading the Status and Release Records](/Doc/reading-the-status-and-release-records)
 states the vocabulary itself.
 
-## Which Path Is Yours　🧭
+## Which Path Is Yours 🧭
 
 | If this is your situation | Open | What it gives you |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ what they produce. A profile name is accepted only by the script that declares i
 declares `production`, `web-browser` and the `release-*` profiles. A name passed to the
 wrong script exits with `Unknown profile`.
 
-## What Every Path Assumes　🧰
+## What Every Path Assumes 🧰
 
 | Requirement | Value | Source |
 | --- | --- | --- |
@@ -73,7 +73,7 @@ above is what the scripts expect, and the build guide is where each command is s
 not pull the submodules recursively - each element is managed independently on its own
 `Current` branch.
 
-## Where the Path Ends　🏁
+## Where the Path Ends 🏁
 
 Every path ends at the same artifact: the native binary under
 `Element/Mountain/Target/debug/`, the `.app` bundle beside it for a macOS profile, and the
@@ -81,7 +81,7 @@ compiled extension host and workbench assets inside their own element directorie
 first launch is a sequence of its own; [First Launch Checkpoints](/Doc/first-launch-checkpoints)
 states what to observe, in order, and where to look when one checkpoint does not happen.
 
-## Related Documentation　📖
+## Related Documentation 📖
 
 - [Installation](/Doc/installation) - the authoritative prerequisites, checkout, build steps and artifact tree
 - [Getting Started](/Doc/getting-started) - the build walked step by step, with checkpoints and recovery
