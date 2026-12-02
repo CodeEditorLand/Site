@@ -19,6 +19,8 @@
 	"strip.pages": "PAGES:",
 	"strip.sections": "SECTIONS:",
 	"strip.crates": "CRATES:",
+	"reference.label": "The element record",
+	"reference.note": "The record this page documents, as the site files it: the six facts the claim is checked against, and the three files the manual names to check it.",
 	"archive.heading": "Documentation archive",
 	"archive.pages": "PAGES",
 	"archive.sections": "SECTIONS",
