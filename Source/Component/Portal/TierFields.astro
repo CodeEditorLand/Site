@@ -1,0 +1,103 @@
+---
+/**
+ * TierFields - one tier's two field sections: `FEATURES:` and `CAPABILITIES:`,
+ * in that order, with the rule between them.
+ *
+ * ─── WHY THIS IS A FILE ──────────────────────────────────────────────────
+ * A tier record prints its fields twice now, in two compositions: the card
+ * (`layout="card"`, one column of three fields) and the dossier
+ * (`layout="dossier"`, the fields beside the identity). The feature row is a
+ * marker, a name and the clause that qualifies the name; the capability row is
+ * one mono line. Written at both call sites, those two runs are two chances for
+ * a clause to be dropped from one arm and kept in the other - and the clause is
+ * the whole point of the row (`DESIGN-COMPLETE.md` §1.5: a qualifier, never a
+ * yes/no). This file is the one owner of the record's body, and both arms of
+ * `TierRecord` print it.
+ *
+ * ─── THE RULE BETWEEN THE SECTIONS ───────────────────────────────────────
+ * The card prints a `.PortalTierDivider` between FEATURES and CAPABILITIES, and
+ * the dossier prints the same element: it is the record grammar's divider ink,
+ * not a border on either section. In the dossier's two-subcolumn arm the two
+ * sections sit side by side and the rule would be a line between two columns of
+ * the same field, so the arm hides it - the stylesheet states that, keyed on the
+ * fields' own container, because a rule that separates nothing is a rule that
+ * says the wrong thing.
+ *
+ * ─── THE IDS ARE THE RECORD'S ────────────────────────────────────────────
+ * `anchor` is the record's published address (`tier-cloud`), and the two field
+ * ids are derived from it exactly as `TierRecord` derives the badge's. A caller
+ * never types an id: the anchor is a contract (inbound links use it), and a
+ * field id that drifted from it would point a reader's `aria-labelledby` at
+ * nothing.
+ *
+ * No `<script>` and no `client:*`: a field is printed.
+ */
+import type { PortalFeature } from "../../Content/Surface/Portal.js";
+
+import TierField from "./TierField.astro";
+
+interface Props {
+	/** The record's anchor, from which the two field ids are derived. */
+	anchor: string;
+
+	/** The tier's feature set: every name with the clause that qualifies it. */
+	features: readonly PortalFeature[];
+
+	/** The tier's capability run, one mono line each. */
+	capabilities: readonly string[];
+
+	/** Extra classes from the caller, appended after the block's own. */
+	class?: string;
+}
+
+const { anchor, features, capabilities, class: Class } = Astro.props;
+
+/** The two field labels' ids, derived from the record's own anchor. */
+const FeaturesID = `${anchor}-features`;
+
+const CapabilitiesID = `${anchor}-capabilities`;
+---
+
+<div class:list={["portal-tier__fields", Class]}>
+	<div class="portal-tier__fields-grid">
+		<TierField label="FEATURES:" id={FeaturesID}>
+			<ul class="portal-tier__features" aria-labelledby={FeaturesID}>
+				{features.map((Feature) => (
+					<li class="portal-tier__feature">
+						<span
+							class="portal-tier__feature-index"
+							aria-hidden="true"
+						>
+							{Feature.marker}
+						</span>
+						<span class="portal-tier__feature-name">
+							{Feature.name}
+						</span>
+						<span class="portal-tier__feature-description">
+							{Feature.description}
+						</span>
+					</li>
+				))}
+			</ul>
+		</TierField>
+
+		<div
+			class="PortalTierDivider portal-tier__fields-rule"
+			aria-hidden="true"
+		>
+		</div>
+
+		<TierField label="CAPABILITIES:" id={CapabilitiesID}>
+			<ul
+				class="portal-tier__capabilities"
+				aria-labelledby={CapabilitiesID}
+			>
+				{capabilities.map((Capability) => (
+					<li class="portal-tier__capability">
+						{Capability}
+					</li>
+				))}
+			</ul>
+		</TierField>
+	</div>
+</div>

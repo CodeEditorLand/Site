@@ -621,3 +621,177 @@
 .portal-audit {
 	padding-block-start: var(--space-chapter);
 }
+
+/* ─── The tier set: one measure, two compositions ─────────────────────────
+ *
+ * The set publishes the two facts its geometry is computed from - `data-layout`
+ * (which composition) and `data-count` (how many records) - and declares its
+ * measure and interval once, because both arms are the same set: 64rem is the
+ * keeper's `max-w-5xl` (`DESIGN-COMPLETE.md` §3.9) and 1.5rem is the `gap-6` the
+ * pair was drawn with. Before this block both numbers were Tailwind utilities in
+ * the template, where no stylesheet could read them and the single-record arm
+ * had to invent a second number to cap itself with.
+ *
+ * ─── THE PAIRED ARM IS A CAPACITY ROW ────────────────────────────────────
+ * `ShellRow` publishes `data-tracks="2"` and `data-floor="record"`, and
+ * `Layout/_Shell.scss` owns the arithmetic: two records while two shares clear
+ * one record's 18rem, one when they do not. The row breaks its lines on the
+ * BOX's inline size, so a set placed in a narrow track stacks instead of
+ * squeezing two cards under their own measure - which is what the
+ * `md:grid-cols-2` it replaces did, from a 768px WINDOW, whatever box the set
+ * was actually in.
+ *
+ * The row's cross axis is `flex-start`, because a row of cards keeps each card's
+ * natural height. A tier pair is the one row that does not: the four outlines
+ * are read two abreast, and two plans whose actions sit at two heights read as
+ * two different weights. So the set takes the row's cross axis back - one
+ * declaration, stated here because the equal pair is the composition's, not the
+ * row's.
+ */
+
+$TierSetMeasure: 64rem;
+
+$TierSetGap: 1.5rem;
+
+.portal-tiers__row {
+	--row-gap: #{$TierSetGap};
+	max-inline-size: $TierSetMeasure;
+	margin-inline: auto;
+	align-items: stretch;
+}
+
+/* A set of one keeps the measure it has in the pair. `flex: 1 1 0` would grow a
+   lone record to the row's whole 64rem, and a 64rem card holding a five-line
+   identity and a five-row feature list reads as a band with a hole in it. The
+   cap is the pair's own arithmetic - the measure less the gap, halved - so the
+   two numbers cannot disagree, and it is a cap rather than a width: a record
+   that needs less still prints less. */
+.portal-tiers[data-count="1"] .portal-tiers__row > * {
+	max-inline-size: calc((#{$TierSetMeasure} - #{$TierSetGap}) / 2);
+}
+
+/* ─── THE DOSSIER ARM ───────────────────────────────────────────────────── */
+
+/* One record per row, and the set is a list because four tiers are
+   alternatives - an ordered list would rank them, which is the pricing reading
+   the page does not make. The group interval between rows is the set's, not a
+   rule: each record is an outline, and an outline does not need a line beside
+   it. */
+.portal-tiers__dossier {
+	display: grid;
+	row-gap: var(--space-group);
+	max-inline-size: $TierSetMeasure;
+	margin: 0 auto;
+	padding: 0;
+	list-style: none;
+}
+
+.portal-tiers__dossier-row {
+	min-inline-size: 0;
+}
+
+/* The record's identity is a column of five parts in both compositions, so it
+   is a block, not a grid: the parts stack, and the rules between them are the
+   record grammar's. `min-inline-size: 0` is the split cell's floor - a long
+   capability would otherwise widen the leading cell instead of wrapping inside
+   it, and the split's `minmax(0, ...)` track cannot save a cell whose own
+   content refuses to shrink. */
+.portal-tier__identity {
+	min-inline-size: 0;
+}
+
+/* The foot closes a dossier row: the action's rule and the action, at the end of
+   the record - the same block the card pins with `mt-auto`. The interval above
+   it is the group step, because the split's two cells end on their own content
+   and the action needs to be told it is the next movement. */
+.portal-tier__foot {
+	margin-block-start: var(--space-group);
+}
+
+/* ─── A DOSSIER'S FIELD SECTIONS: TWO SUBCOLUMNS WHERE THE ROW IS WIDE ENOUGH ──
+ *
+ * One subcolumn is a feature row: a 2.25rem marker column, the 0.5rem gap
+ * between the marker and the name, and a clause at the caption tier - 24ch of
+ * it, which is the narrowest a clause reads as a clause rather than a ladder of
+ * two-word lines. That is 14.5rem. Two of them and one group interval is 31rem,
+ * and that is the threshold: below it the two sections print one under the
+ * other, above it they sit side by side and the rule between them would be a
+ * line between two columns of one field, so the arm hides it.
+ *
+ * The container is the fields' own box, not the record's: the record's measure
+ * decides the split, and the FIELDS' measure decides their subdivision. A
+ * container cannot query itself, so the grid is a wrapper inside it - the shape
+ * `Home/_Set.scss` already uses for its seam.
+ *
+ * Only the dossier's fields are a container. The card prints the same component
+ * and must never take this arm: a card whose features and capabilities sat side
+ * by side would be a different card. It happens to be under the threshold at
+ * every width it prints at, which is luck rather than a rule - so the rule is
+ * the modifier.
+ */
+.portal-tier--dossier .portal-tier__fields {
+	container: tier-fields / inline-size;
+	min-inline-size: 0;
+}
+
+.portal-tier__fields-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-inline-size: 0;
+}
+
+@container tier-fields (min-width: 31rem) {
+	.portal-tier--dossier .portal-tier__fields-grid {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		column-gap: var(--space-group);
+		align-items: start;
+	}
+
+	.portal-tier--dossier .portal-tier__fields-rule {
+		display: none;
+	}
+}
+
+/* ─── A SET OF NONE ─────────────────────────────────────────────────────── */
+
+/* The statement the caller handed in, in the record's own register: the key at
+   the muted ink, the state's word at the card's ink, and the sentence that says
+   what would be here one step below it. A set of none prints this INSTEAD of the
+   row - never an empty row, and never a card the table does not hold. */
+.portal-tiers__empty {
+	max-inline-size: $TierSetMeasure;
+	margin: 0 auto;
+	font-family: var(--FontMono);
+	font-size: var(--type-body);
+	line-height: var(--type-body-line);
+}
+
+.portal-tiers__empty-key {
+	color: var(--MuteForeground);
+	letter-spacing: var(--track-rule);
+	text-transform: uppercase;
+}
+
+.portal-tiers__empty-value {
+	color: var(--CardForeground);
+	letter-spacing: var(--track-row);
+	text-transform: uppercase;
+}
+
+.portal-tiers__empty-note {
+	display: block;
+	margin-block-start: var(--space-tight);
+	font-size: var(--type-caption);
+	line-height: var(--type-caption-line);
+	color: var(--MuteForeground);
+}
+
+/* ─── A FRAME THAT IS ALREADY THERE ─────────────────────────────────────── */
+
+/* A plate's stage, a shell track, a pane: the section's block padding is the
+   page's chapter interval, and inside a frame that already pays one it is two
+   frames nested. `flush` cancels exactly that padding - the measure, the
+   composition and the records are untouched. */
+.portal-tiers--flush {
+	padding-block: 0;
+}

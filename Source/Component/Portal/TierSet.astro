@@ -1,56 +1,73 @@
 ---
 /**
  * TierSet - the portal's authentication tiers as one section: the frame, the
- * two-column composition and the records in it. No page around it.
+ * composition and the records in it. No page around it.
  *
- * ─── WHAT IT OWNS, AND WHAT IT DOES NOT ───────────────────────────────────
- * `pages/Portal.astro` prints three movements, and this is the middle one: a
- * `py-16 sm:py-20` section on the creme field, a `max-w-5xl` measure, and four
- * outlines two abreast from 768px and stacked below it. The section's anchor
+ * ─── WHAT IT OWNS, AND WHAT IT DOES NOT ──────────────────────────────────
+ * `pages/Portal.astro` prints four movements, and this is the middle one: a
+ * `py-16 sm:py-20` section on the creme field, a 64rem measure, and the four
+ * records in the composition the caller authored. The section's anchor
  * (`#portal-tiers`) and its accessible name are the page's words, handed in;
- * the grid and the order the records print in are this block's. The card itself
- * is `TierRecord`, which composes the site's own marks rather than restating
- * them.
+ * the composition and the order the records print in are this block's. The card
+ * itself is `TierRecord`, which composes the site's own marks rather than
+ * restating them.
  *
- * ─── THE COMPOSITION IS THE KEEPER'S ──────────────────────────────────────
- * `data-layout="paired"` names it: four equal-rank tiers, two per line, the
- * heads aligned at the top of the pair and the actions aligned at the bottom,
- * with each card keeping its natural height where the content differs. It is
- * the composition the baseline drew and `DESIGN-COMPLETE.md` §3.9 keeps, and it
- * is chosen here at development time because the subject decides it - the four
- * plans are alternatives to one another, so they are read side by side, never
- * as a sequence.
+ * ─── THE COMPOSITION IS THE CALLER'S, AND THE CAPACITY IS THE BOX'S ──────
+ * `layout` names it, and it is chosen at development time because the subject
+ * decides it - never a mode a reader toggles:
  *
- * ─── THE OTHER COMPOSITIONS ARE AUTHORED, NOT SWITCHED ────────────────────
- * The programme names three more readings of the same data, and none of them is
- * a mode a reader toggles:
+ *   paired    four equal-rank tiers, two per line, the heads aligned at the top
+ *             of the pair and the actions aligned at the bottom, with each card
+ *             keeping its natural height where the content differs. It is the
+ *             composition the baseline drew and `DESIGN-COMPLETE.md` §3.9 keeps,
+ *             and it is the default.
+ *   dossier   one tier per readable row, each record's identity beside its two
+ *             field sections in `Split`'s measured pair - for a page whose
+ *             subject is one plan among four rather than the choice itself.
  *
- *   dossier     one tier per readable row, its features and capabilities in two
- *               subcolumns where the row is wide enough - for a page whose
- *               subject is one plan among four rather than the choice itself
- *   comparison  a `RecordMatrix` of the facts the four actually share, beside
- *               the full records - and only where equivalent axes exist, never
- *               by inferring support from a missing row
- *   single      one record in a record/reading shell - when the owner asks for
- *               a tier's own page, with the same `TierRecord` and the same
- *               action
+ * The paired arm is a `ShellRow`, so the number of records on a line is decided
+ * by the width the set actually has: two while two shares clear one record's
+ * floor (18rem), one when they do not. It used to be `md:grid-cols-2`, a
+ * viewport query, which forced two abreast from a 768px WINDOW - so a set placed
+ * in a 30rem shell track printed two 13rem cards with a 2.25rem marker column
+ * and a 10rem description. The row's arithmetic reads the box that has to hold
+ * the content; a viewport cannot know that box.
  *
- * Each would be its own arm of this block (or its own block) with a real caller.
- * Adding one without a page that prints it would be an arm nobody exercises, so
- * this file states the composition it has and leaves the others to the page that
- * needs them. All of them use the same `PortalTier` data and the same
- * qualifiers: no composition may shorten a clause to a yes/no or drop a
- * capability to fit a column.
+ * A set of ONE keeps the measure it has in the pair rather than taking the whole
+ * row: a lone tier is one record, not a 64rem band. That is the pair's own
+ * arithmetic in `System/Component/_Portal.scss`, not a second number.
+ *
+ * ─── A SET OF NONE IS STATED, NOT DRAWN ──────────────────────────────────
+ * `empty` is required, and its words are the page's, because "no tier" is a
+ * sentence about a page's subject rather than about a collection. An empty row
+ * or an empty list would be a layout that has failed quietly, and a phantom card
+ * would be the set inventing a record the table does not hold.
+ *
+ * ─── WHAT NO COMPOSITION MAY DO ──────────────────────────────────────────
+ * Both arms print the same `PortalTier` data and the same qualifiers: no
+ * composition may shorten a clause to a yes/no, drop a capability to fit a
+ * column, or change a word the record states. The four tiers are not prices -
+ * nothing here ranks them, totals them, or prints a number that reads as one.
+ * The page's audit is the comparison, and it is `PageShell`'s, not this set's:
+ * a set that also compared would be the second audit.
+ *
+ * ─── `flush` IS FOR A FRAME THAT IS ALREADY THERE ────────────────────────
+ * A plate's stage, a shell track, a pane: the section's block padding is the
+ * page's chapter interval, and inside a frame that already pays one it would be
+ * two frames nested. `flush` cancels exactly that padding and nothing else - the
+ * measure, the composition and the records are untouched.
  *
  * No `<script>` and no `client:*`: a set is structure.
  */
 import type { PortalTier } from "../../Content/Surface/Portal.js";
 import type { Declaration } from "../Surface/State.js";
 
+import ShellRow from "../Shell/ShellRow.astro";
+
 import TierRecord from "./TierRecord.astro";
 
 interface Props {
-	/** The tiers, in the order the grid prints them. */
+	/** The tiers, in the order the composition prints them. */
 	tiers: readonly PortalTier[];
 
 	/** The `PLAN:` declaration every record prints beside its state. */
@@ -62,27 +79,88 @@ interface Props {
 	/** The section's id - the anchor a reader's link points at. */
 	id?: string;
 
+	/** The composition: the keeper's pair, or one record per row. */
+	layout?: "paired" | "dossier";
+
+	/**
+	 * The arm a set of none prints. The words are the page's, not this block's.
+	 * The shape is the site's statement: an optional key (`ABSENT:`), the state's
+	 * word, and the sentence saying what would be here.
+	 */
+	empty: {
+		readonly key?: string;
+		readonly value: string;
+		readonly note?: string;
+	};
+
+	/** Cancel the section's own block interval where a frame already pays it. */
+	flush?: boolean;
+
 	/** Extra classes from the page, appended after the section's own. */
 	class?: string;
 }
 
-const { tiers, declarations = [], label, id, class: Class } = Astro.props;
+const {
+	tiers,
+	declarations = [],
+	label,
+	id,
+	layout = "paired",
+	empty,
+	flush = false,
+	class: Class,
+} = Astro.props;
+
+/** A set of none is stated rather than drawn. */
+const Absent = tiers.length === 0;
 ---
 
 <section
 	id={id}
 	aria-label={label}
-	class:list={["w-full py-16 sm:py-20", Class]}
+	class:list={[
+		"portal-tiers w-full py-16 sm:py-20",
+		flush && "portal-tiers--flush",
+		Class,
+	]}
+	data-layout={layout}
+	data-count={tiers.length}
 >
 	<div class="container mx-auto px-4">
-		<div
-			class="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2"
-			data-layout="paired"
-			data-count={tiers.length}
-		>
-			{tiers.map((Tier) => (
-				<TierRecord tier={Tier} declarations={declarations} />
-			))}
-		</div>
+		{
+			Absent ? (
+				<p class="portal-tiers__empty">
+					{empty.key && (
+						<span class="portal-tiers__empty-key">{empty.key}</span>
+					)}
+					{empty.key && " "}
+					<span class="portal-tiers__empty-value">{empty.value}</span>
+					{empty.note && (
+						<span class="portal-tiers__empty-note">{empty.note}</span>
+					)}
+				</p>
+			) : layout === "dossier" ? (
+				/* One record per row, and the list is the set: four tiers are
+				   alternatives, so it is a `<ul>` - a numbered list would rank
+				   them, which is the pricing reading the page does not make. */
+				<ul class="portal-tiers__dossier">
+					{tiers.map((Tier) => (
+						<li class="portal-tiers__dossier-row">
+							<TierRecord
+								tier={Tier}
+								declarations={declarations}
+								layout="dossier"
+							/>
+						</li>
+					))}
+				</ul>
+			) : (
+				<ShellRow tracks={2} floor="record" class="portal-tiers__row">
+					{tiers.map((Tier) => (
+						<TierRecord tier={Tier} declarations={declarations} />
+					))}
+				</ShellRow>
+			)
+		}
 	</div>
 </section>

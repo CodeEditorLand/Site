@@ -110,10 +110,12 @@ const Facts = Page.metadata.map((Row) => ({
 	value: Row.value,
 }));
 
-/* The plan beside each tier's state. `PLANNED` is not one of §1.5's eight
-   states, so it is a declaration in the same row as `STATUS: PREPARING` -
-   the plan, stated as a fact, next to the condition, stated as a state. */
-const Plan = [{ key: "PLAN", value: "PLANNED" }];
+/* The plan beside each tier's state is the table's own (`Page.plan`), not a
+   literal here. `PLANNED` is not one of §1.5's eight states, so it is a
+   declaration in the same row as `STATUS: PREPARING` - the plan, stated as a
+   fact, next to the condition, stated as a state - and it belongs to the tiers
+   rather than to this page, because a second surface that prints the same four
+   records has to print the same declaration. */
 ---
 
 <Base Title={MetaTitle} Description={MetaDescription}>
@@ -250,7 +252,12 @@ const Plan = [{ key: "PLAN", value: "PLANNED" }];
 		id="portal-tiers"
 		label="Authentication Tiers"
 		tiers={Page.tiers}
-		declarations={Plan}
+		declarations={Page.plan}
+		empty={{
+			key: "ABSENT:",
+			value: "NO TIER IS FILED",
+			note: "A set of none is stated, not drawn: the four connection tiers are this table's whole set, and an empty pair would be a layout that has failed quietly.",
+		}}
 	/>
 
 	<!-- Movement three: the same four tiers read as an AUDIT. The page has

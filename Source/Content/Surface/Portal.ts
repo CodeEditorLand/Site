@@ -42,7 +42,10 @@ import type {
 
 import { Row } from "../../Component/Surface/State.js";
 
-import type { SurfaceState as StateRow } from "../../Component/Surface/State.js";
+import type {
+	Declaration,
+	SurfaceState as StateRow,
+} from "../../Component/Surface/State.js";
 
 /** The field-record separator: U+2001, never U+00B7. */
 const Quad = "\u2001";
@@ -179,6 +182,19 @@ export interface PortalSurface {
 
 	/** The four tiers, in the order the grid prints them. */
 	readonly tiers: readonly PortalTier[];
+
+	/**
+	 * The declaration every tier prints beside its state: `PLAN: PLANNED`.
+	 *
+	 * It is the tiers' fact, not the page's, which is why it lives here rather
+	 * than as a literal in `pages/Portal.astro`: a second surface that prints
+	 * the same records (the specimen sheet's dossier plate) has to print the
+	 * same declaration, and two literals would be two answers to "is this
+	 * shipped". `PLANNED` is not one of §1.5's eight states, so it prints as a
+	 * declaration next to `STATUS: PREPARING` rather than as a state the
+	 * vocabulary does not own.
+	 */
+	readonly plan: readonly Declaration[];
 
 	/**
 	 * The same four tiers read as an audit: what it is of, the facts all four
@@ -860,6 +876,8 @@ export const PortalPage = (T: TFunction): PortalSurface => {
 		),
 
 		tiers: Tiers,
+
+		plan: [{ key: "PLAN", value: "PLANNED" }],
 
 		audit: Audit(Tiers),
 
