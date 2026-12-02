@@ -302,6 +302,20 @@ export const FooterData = (
 			Label: T("footer:record.blog", { defaultValue: "/BLOG" }),
 			Href: "/Blog",
 		},
+
+		/**
+		 * The mission page's one site-wide door.
+		 *
+		 * `/About` was reachable from `/Experience` and the command palette and
+		 * from nowhere else - a page about who makes the project, with no
+		 * address for it in the frame every page carries. It is filed last
+		 * because it is the one destination in this row that is not a surface
+		 * a reader works in: it is the statement of what the surfaces are for.
+		 */
+		{
+			Label: T("footer:record.about", { defaultValue: "/ABOUT" }),
+			Href: "/About",
+		},
 	],
 
 	/**

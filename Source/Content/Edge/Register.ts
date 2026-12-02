@@ -139,6 +139,41 @@ export const EdgeSheets: readonly EdgeSheet[] = [
 		Source: "pages/Compare.astro",
 	},
 
+	{
+		Path: "/Compatibility",
+
+		Part: "home",
+
+		Proposition:
+			"WHAT THE TWO EXTENSION TRACKS CARRY, AND WHAT THE FIGURE DOES NOT MEASURE",
+
+		AsOf: "2026-06",
+
+		Source: "pages/Compatibility.astro",
+	},
+
+	{
+		Path: "/About",
+
+		Part: "home",
+
+		Proposition:
+			"WHO MAKES THE EDITOR, ON WHAT PRINCIPLES, AND WHERE IT STOPS CLAIMING",
+
+		Source: "pages/About.astro",
+	},
+
+	{
+		Path: "/Experience",
+
+		Part: "home",
+
+		Proposition:
+			"WHAT A READER RECOGNISES, AND WHAT THE RUNTIME UNDERNEATH CHANGES",
+
+		Source: "pages/Experience.astro",
+	},
+
 	// ─── 02 DOWNLOAD ──────────────────────────────────────────────────────
 	{
 		Path: "/Download",
@@ -158,6 +193,16 @@ export const EdgeSheets: readonly EdgeSheet[] = [
 		Proposition: "EVERY RECORD THE DOCUMENT CARRIES, SORTED BY ITS STATE",
 
 		Source: "pages/Status.astro",
+	},
+
+	{
+		Path: "/Progress",
+
+		Part: "download",
+
+		Proposition: "WHAT THE RECORD HOLDS, AND WHAT IT REFUSES TO PRINT",
+
+		Source: "pages/Progress.astro",
 	},
 
 	// ─── 03 DOCUMENTATION ─────────────────────────────────────────────────
@@ -212,6 +257,44 @@ export const EdgeSheets: readonly EdgeSheet[] = [
 		Proposition: "HOW A CHANGE OF STATE IS DRAWN, AND WHEN IT IS NOT",
 
 		Source: "pages/Motion.astro",
+	},
+
+	// ─── The three technical reference sheets ────────────────────────────
+	// Filed with the reference division rather than with the manual, because
+	// none of them is a document read top to bottom: each is a lookup table
+	// with a rail of its own chapters, and the manual is where the prose about
+	// the same subject lives. `/Doc/architecture` narrates the process model;
+	// these three print the contract, the owner and the call.
+	{
+		Path: "/Protocol",
+
+		Part: "doc",
+
+		Proposition: "ONE CONTRACT, TWO SERVICES, AND EVERY FIELD ON THE WIRE",
+
+		Source: "pages/Protocol.astro",
+	},
+
+	{
+		Path: "/System",
+
+		Part: "doc",
+
+		Proposition:
+			"FIVE CROSSINGS, ONE DECLARING CRATE, AND THREE LOOPBACK PORTS",
+
+		Source: "pages/System.astro",
+	},
+
+	{
+		Path: "/Workflow",
+
+		Part: "doc",
+
+		Proposition:
+			"TWO PATHS ACROSS THE BOUNDARY, AND WHAT EACH DOES WHEN IT FAILS",
+
+		Source: "pages/Workflow.astro",
 	},
 
 	// ─── 04 BLOG ──────────────────────────────────────────────────────────

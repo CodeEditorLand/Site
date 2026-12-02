@@ -1,0 +1,209 @@
+---
+/**
+ * Experience - what a reader actually sees and does in Land, and what the
+ * runtime underneath that surface changes.
+ *
+ * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
+ * The site can tell a reader which element owns a capability (`/System`), which
+ * path a call takes (`/Workflow`), what the wire contract is (`/Protocol`) and
+ * what each of the sixteen records holds (`/Elements`). None of those answers
+ * the question a reader arrives with first: *what is it like to use?* This page
+ * is that answer, and it adds no claim of its own - every sentence is read out
+ * of `Land/README.md`, and the one piece of evidence the page cannot show says
+ * so in its own plate.
+ *
+ * ─── THE LANGUAGE: READING, AT THE FULL ARM ───────────────────────────────
+ * `Language.ts` files this route as `reading`: a rail of the page's four
+ * chapters, a measure, and `measure="full"` because the stack table reads
+ * across its own columns and the plate is a wide one. No band is marked
+ * `PageShell__wide`: the table is seven rows of short names, and the plate's
+ * own `span="wide"` is the block's reading of the band's inner width.
+ *
+ * ─── THE RHYTHM: THE PAIR, THE FLOOR, THE DAY, THE DESK ───────────────────
+ * Four movements, each borrowed from a different arm of the volume's
+ * experience study rather than all of one:
+ *
+ *   familiar  the equal-rank pair - what is recognised beside what changed
+ *   floor     the layer-by-layer substitution, as a matrix (the study's node
+ *             diagram condensed: a picture of the call is `/Workflow`'s job)
+ *   everyday  the three habits as register rows, then the four-step operation
+ *             rail that says what those habits have in common
+ *   desk      the plate, placed last as the study's own order asks - and
+ *             printed as a tombstone, because this build has no capture
+ *
+ * The intervals run `turn`, `rest`, `beat`, `break` and the first band is
+ * `flush`, so no two adjacent bands open at the same rung.
+ *
+ * ─── WHAT THE PAGE REFUSES TO DO ──────────────────────────────────────────
+ * It prints no screenshot, no drawn editor frame, no mock `Service.ts`
+ * signature, no captured trace and no timing. The study's illustrative
+ * workbench is not in the tree; a page that drew it would be indistinguishable
+ * from a page that had captured one. The plate's `UNAVAILABLE` arm is the
+ * honest statement, and it is the only place on the page where an absence is
+ * printed as a carrier rather than described in prose.
+ */
+import { Header } from "../Component/Layout/Header";
+import Onward from "../Component/More/Onward.astro";
+import RecordBand from "../Component/Record/RecordBand.astro";
+import RecordHero from "../Component/Record/RecordHero.astro";
+import RecordLedger from "../Component/Record/RecordLedger.astro";
+import RecordMatrix from "../Component/Record/RecordMatrix.astro";
+import RecordPair from "../Component/Record/RecordPair.astro";
+import RecordPlate from "../Component/Record/RecordPlate.astro";
+import RecordStage from "../Component/Record/RecordStage.astro";
+import Trail from "../Component/Route/Trail.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRail from "../Component/Shell/ShellRail.astro";
+import Base from "../Layout/Base.astro";
+
+import {
+	Bands,
+	DeskPlate,
+	Everyday,
+	EverydayRegister,
+	ExperienceOnward,
+	FamiliarPair,
+	Operation,
+	RecordOf,
+	StackColumns,
+	StackRows,
+} from "../Content/Experience/Page.js";
+
+/** The date of this reading: the day the page was rendered. */
+const AsOf = new Date().toISOString().slice(0, 10);
+
+const Record = RecordOf(AsOf);
+
+/** The floor's data rows, without the three section rows that group them. */
+const LayerCount = StackRows.filter((Row) => Row.section !== true).length;
+
+const MetaTitle = "Experience | Code Editor Land";
+
+const MetaDescription =
+	"What a reader recognises in Land, what the runtime underneath changes, the three things they do every day, and why this build carries no screenshot of the workbench.";
+
+/** The page's position in the dossier, printed above the record. */
+const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/EXPERIENCE" }];
+
+/**
+ * The rail: the page's four chapters as positions.
+ *
+ * Each figure counts what its chapter files - the pair's two pods, the table's
+ * data rows, the three habits and the four steps, and the page's one plate -
+ * and each is derived from the set it counts rather than typed beside it.
+ */
+const Rail = [
+	{
+		mark: "/",
+
+		label: "THE FAMILIAR",
+
+		meta: "02",
+
+		href: "#familiarHeading",
+
+		note: "What a reader recognises beside what the project changed",
+	},
+
+	{
+		mark: "/",
+
+		label: "THE FLOOR",
+
+		meta: String(LayerCount).padStart(2, "0"),
+
+		href: "#floorHeading",
+
+		note: "Seven layers, each with the name it has and the name it replaced",
+	},
+
+	{
+		mark: "/",
+
+		label: "THE EVERYDAY",
+
+		meta: String(Everyday.length + Operation.length).padStart(2, "0"),
+
+		href: "#everydayHeading",
+
+		note: "The three habits, and the four steps they share",
+	},
+
+	{
+		mark: "/",
+
+		label: "THE DESK",
+
+		meta: "01",
+
+		href: "#deskHeading",
+
+		note: "The one plate this page carries, and the capture it does not",
+	},
+];
+---
+
+<Base Title={MetaTitle} Description={MetaDescription}>
+	<Header client:load slot="Header" />
+
+	<PageShell
+		index="# READING_19"
+		label="A READING OF THE WORKBENCH"
+		measure="full"
+		railLabel="The page's four chapters"
+	>
+		<Trail slot="head" trail={TrailItems} />
+
+		<RecordHero slot="head" {...Record} />
+
+		<ShellRail
+			slot="rail"
+			label="THE PAGE'S CHAPTERS"
+			count={Rail.length}
+			items={Rail}
+			current="location"
+			sticky={false}
+		/>
+
+		{/* The page's claim as an equal-rank pair: neither half is the
+		    headline, and the relation line between the pods is the sentence
+		    the two of them exist to support. */}
+		<RecordBand band={Bands.Familiar}>
+			<RecordPair pair={FamiliarPair} />
+		</RecordBand>
+
+		{/* The floor, layer by layer. A matrix because every cell is a name;
+		    a picture of the same adjacency would read as a claim about
+		    runtime traffic. */}
+		<RecordBand band={Bands.Floor}>
+			<RecordMatrix
+				columns={StackColumns}
+				rows={StackRows}
+				corner="LAYER"
+				caption="Read from LAND/README.MD § CORE ARCHITECTURE and § THE UI BRIDGE. The right column names the part each element replaced; it is not a claim that the two behave identically, and /Compatibility is where the difference is stated."
+			/>
+		</RecordBand>
+
+		{/* The habits as register rows, then the four-step sequence they share.
+		    Both in one band because the sequence is what the three rows have
+		    in common, and a second band would make it a fourth habit. */}
+		<RecordBand band={Bands.Everyday}>
+			<RecordLedger rows={Everyday} register={EverydayRegister} columns={1} />
+
+			<RecordStage stages={Operation} orientation="row" />
+		</RecordBand>
+
+		{/* The desk. The plate is the study's closing arm and this build's one
+		    honest absence: no capture exists, so the plate prints its own
+		    tombstone rather than an illustration of a workbench. */}
+		<RecordBand band={Bands.Desk}>
+			<RecordPlate plate={DeskPlate} />
+		</RecordBand>
+
+		<Onward
+			slot="foot"
+			rows={ExperienceOnward.rows}
+			copy={ExperienceOnward.copy}
+		/>
+	</PageShell>
+</Base>

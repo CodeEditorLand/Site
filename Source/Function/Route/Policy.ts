@@ -132,6 +132,18 @@ export const PublicRoutes: string[] = [
 
 	"/Compatibility",
 
+	"/Progress",
+
+	"/About",
+
+	"/Experience",
+
+	"/Protocol",
+
+	"/System",
+
+	"/Workflow",
+
 	"/Contact/Sale",
 
 	"/Portal",

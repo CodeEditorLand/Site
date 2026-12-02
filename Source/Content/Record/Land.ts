@@ -13,7 +13,7 @@ export const Land: FieldRecord = {
 
 	Index: "# LAND_01",
 
-	Stamp: ["RUST + TAURI", "NO ELECTRON"],
+	Stamp: ["RUST + TAURI", "NO ELECTRON MAIN PROCESS"],
 
 	Route: ["/COMPAT:VS CODE", "EXTENSIONS / UNMODIFIED"],
 

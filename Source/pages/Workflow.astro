@@ -1,0 +1,172 @@
+---
+/**
+ * Workflow - the two paths a call takes across the boundary, the branches
+ * between them, and what each one does when it fails.
+ *
+ * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
+ * `/Doc/architecture` walks one operation through the system in prose, and it
+ * does it well. What prose cannot hold is the branch: a call from the renderer is
+ * a Tauri command, the same capability reached from an extension is a gRPC
+ * request, and a third of the time the host answers `Unknown method` and the
+ * extension host serves it in Node instead. That is two sequences and a fallback,
+ * and a reader debugging one of them needs the stage, the wire string and the
+ * failure side by side rather than narrated.
+ *
+ * ─── THE LANGUAGE: READING, AT THE FULL ARM ───────────────────────────────
+ * `Language.ts` files this route as `reading`: a rail of the page's five
+ * chapters, a measure, and `measure="full"` because the branch matrix and the
+ * failure register both read across their own columns. Two stage rails run at
+ * `orientation="stack"` - a sequence is read down, not across.
+ *
+ * ─── THE TWO RAILS SHARE THEIR FIVE POSITIONS ON PURPOSE ──────────────────
+ * Both paths answer the same five questions at the same five steps, so a reader
+ * comparing them compares one position at a time. The divergence is stage three:
+ * a command string against a method name, and a JSON array against a protobuf
+ * field. That is why the two rails are the same length rather than whatever
+ * length each path happened to need.
+ *
+ * ─── WHAT THE PAGE REFUSES TO DO ──────────────────────────────────────────
+ * It prints no captured output, no log line it did not read, no timing and no
+ * progress. There is no recorded session of a real call in this tree, and a
+ * transcript invented to illustrate a sequence is the one thing a trace page must
+ * never do. Every stage is a declaration read out of source, and every band's
+ * footnote says so.
+ */
+import { Header } from "../Component/Layout/Header";
+import Onward from "../Component/More/Onward.astro";
+import RecordBand from "../Component/Record/RecordBand.astro";
+import RecordFailure from "../Component/Record/RecordFailure.astro";
+import RecordHero from "../Component/Record/RecordHero.astro";
+import RecordInstrument from "../Component/Record/RecordInstrument.astro";
+import RecordLedger from "../Component/Record/RecordLedger.astro";
+import RecordMatrix from "../Component/Record/RecordMatrix.astro";
+import RecordPair from "../Component/Record/RecordPair.astro";
+import RecordStage from "../Component/Record/RecordStage.astro";
+import RecordTrace from "../Component/Record/RecordTrace.astro";
+import RecordWell from "../Component/Record/RecordWell.astro";
+import Trail from "../Component/Route/Trail.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRail from "../Component/Shell/ShellRail.astro";
+import Base from "../Layout/Base.astro";
+
+import {
+	Bands,
+	BranchColumns,
+	BranchRows,
+	DispatchWell,
+	ExchangeWell,
+	ExtensionStages,
+	Failures,
+	Measures,
+	PathRows,
+	Paths,
+	Rail,
+	Record,
+	RendererStages,
+	SourceTrace,
+	WorkflowOnward,
+} from "../Content/Workflow/Page.js";
+
+const MetaTitle = "Workflow | Code Editor Land";
+
+const MetaDescription =
+	"How a call crosses Land's process boundary: a Tauri command from the renderer matched against 154 command names, a gRPC request from the extension host, the Node fallback when the host reports a method unknown, and the five failures a caller can act on.";
+
+/** The page's position in the dossier, printed above the record. */
+const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/WORKFLOW" }];
+
+/**
+ * The panel's caption: what the six figures are the extent of.
+ *
+ * It names the two figures a reader cannot get from one file - the dispatch arms
+ * and the subsystem modules, both of which are properties of one directory - and
+ * it does not repeat a stage count, which the two rails carry themselves.
+ */
+const WorkflowCaption = `The ${Measures.length} extents of the call this page can count. The stage figure is per path rather than a total: the two paths are read separately, and a sum of their stages would imply they run one after the other.`;
+---
+
+<Base Title={MetaTitle} Description={MetaDescription}>
+	<Header client:load slot="Header" />
+
+	<PageShell
+		index="# READING_18"
+		label="THE CALL"
+		measure="full"
+		railLabel="The page's five chapters"
+	>
+		<Trail slot="head" trail={TrailItems} />
+
+		<RecordHero slot="head" {...Record} />
+
+		<ShellRail
+			slot="rail"
+			label="THE PAGE'S CHAPTERS"
+			count={Rail.length}
+			items={Rail}
+			current="location"
+			sticky={false}
+		/>
+
+		{/* The two doors, named at equal rank, then the three things both answer.
+		    Neither pod is `subject`: a renderer call and an extension call are two
+		    ways to reach one capability, not a fast path and a slow one. */}
+		<RecordBand band={Bands.Paths}>
+			<RecordInstrument
+				measures={Measures}
+				label="/THE CALL"
+				caption={WorkflowCaption}
+				empty="No extent is filed: every figure here is read from the manual, the dispatch table or the error type, and none of them answered. That is a state this page cannot reach while the tree exists, and it is stated rather than drawn as an empty panel."
+			/>
+
+			<RecordPair pair={Paths} />
+
+			<RecordLedger rows={PathRows} columns={1} />
+		</RecordBand>
+
+		{/* The renderer path, down its own edge. Five one-line stages, the two
+		    signatures verbatim, and the trace a reader follows to check them. */}
+		<RecordBand band={Bands.Renderer}>
+			<RecordStage stages={RendererStages} orientation="stack" />
+
+			<RecordWell {...DispatchWell} />
+
+			<RecordTrace trace={SourceTrace} />
+		</RecordBand>
+
+		{/* The extension path, the same five positions. The well is the exchange
+		    rather than a signature: what a caller writes is the request and the
+		    response, and a table would separate them by four rows of prose. */}
+		<RecordBand band={Bands.Extension}>
+			<RecordStage stages={ExtensionStages} orientation="stack" />
+
+			<RecordWell {...ExchangeWell} />
+		</RecordBand>
+
+		{/* Eight conditions, in the order a call meets them: a switch read before
+		    it leaves, a branch taken on the answer, four conditions on a call
+		    already in flight. */}
+		<RecordBand band={Bands.Branches}>
+			<RecordMatrix
+				columns={BranchColumns}
+				corner="BRANCH"
+				rows={BranchRows}
+				caption="SOURCE: SOURCE/CONTENT/DOC/ARCHITECTURE.MD\u2001LAND/ELEMENT/COCOON/SOURCE/SERVICES/DUAL/TRACK.TS\u2001A TIER VARIABLE IS READ AT RUNTIME AND NEVER AT BUILD"
+			/>
+		</RecordBand>
+
+		{/* The five a caller has to decide about, of the fourteen declared. Each
+		    keeps its own cause and next step - a failure written as prose loses
+		    the next step, which is why the block has three fixed fields. */}
+		<RecordBand band={Bands.Failures}>
+			{Failures.map((Failure) => (
+				<RecordFailure failure={Failure} />
+			))}
+		</RecordBand>
+
+		<Onward
+			slot="foot"
+			rows={WorkflowOnward.rows}
+			copy={WorkflowOnward.copy}
+		/>
+	</PageShell>
+</Base>

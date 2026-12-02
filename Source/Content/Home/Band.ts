@@ -104,13 +104,25 @@ export const HomeBands = (T: HomeTranslate): readonly BandHead[] => [
 
 		Kicker: "Features",
 
+		/**
+		 * The runtime distinction, stated where the page used to make an
+		 * absolute claim.
+		 *
+		 * `VS CODE. WITHOUT ELECTRON.` was true of the Mountain-native path and
+		 * false of the tree: `Building.md`'s profile table names Browser,
+		 * Mountain and Electron workbenches, `Sky` builds a layout for each, and
+		 * the Windows system WebView (WebView2) is Chromium-based. The heading
+		 * now states both halves of the distinction - a native host and the
+		 * operating system's WebView - and the standfirst names the three
+		 * layouts and the file that lists them.
+		 */
 		Heading: T("home:features.title", {
-			defaultValue: "VS CODE. WITHOUT ELECTRON.",
+			defaultValue: "VS CODE. NATIVE HOST. SYSTEM WEBVIEW.",
 		}),
 
 		Standfirst: T("home:features.subtitle", {
 			defaultValue:
-				"Native speed. VS Code compatibility. No Chromium, no compromises.",
+				"The workbench is the one you already know; the floor is not. Tauri renders it in the operating system's WebView - WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux - and the Mountain-native path runs a Rust host instead of an Electron main process and bundles no Chromium; Sky also builds Browser and Electron layouts, and Documentation/GitHub/Building.md's profile table lists all three.",
 		}),
 	},
 

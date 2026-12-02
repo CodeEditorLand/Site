@@ -24,10 +24,10 @@
 			},
 			"collaboration": {
 				"title": "CC0. No restrictions.",
-				"description": "Fork it, ship it, build commercial products on top of it. The entire codebase is CC0 public domain - no attribution required, no compliance headaches."
+				"description": "Fork it, ship it, build commercial products on top of it. Land's own code is CC0 1.0 public domain - no attribution required; the upstream source it builds on keeps its own licence and notices."
 			}
 		},
-		"subtitle": "Native speed. VS Code compatibility. No Chromium, no compromises.",
+		"subtitle": "The workbench is the one you already know; the floor is not. Tauri renders it in the operating system's WebView - WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux - and the Mountain-native path runs a Rust host instead of an Electron main process and bundles no Chromium; Sky also builds Browser and Electron layouts, and Documentation/GitHub/Building.md's profile table lists all three.",
 		"title": "VS Code. Without Electron."
 	},
 	"pricing": {
@@ -36,8 +36,8 @@
 		}
 	},
 	"hero": {
-		"badge": "No Electron No Chromium CC0",
-		"subtitle": "A native code editor with the soul of VS Code - and none of the browser. Built on Rust and Tauri, compatible with the extensions you already use.",
+		"badge": "Native Host System WebView CC0",
+		"subtitle": "A native code editor with the soul of VS Code, built on Rust and Tauri: the workbench in the system WebView, no Electron main process in the Mountain-native path.",
 		"title": "",
 		"titleHighlight": "Land",
 		"scene": {
@@ -97,7 +97,7 @@
 				"8": {
 					"title": "Open Source CC0",
 					"tooltip": [
-						"All 16 element repos are under CC0 1.0 Universal public domain.",
+						"The sixteen Element repositories and the umbrella are CC0 1.0; the vendored upstream keeps its own licence.",
 						"No attribution required, no compliance restrictions.",
 						"Funded by NLnet NGI0 Commons Fund."
 					]

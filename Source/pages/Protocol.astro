@@ -1,0 +1,170 @@
+---
+/**
+ * Protocol - the Vine contract as a lookup register: two services, 124 methods,
+ * six envelope messages, and the constants every bind site reads.
+ *
+ * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
+ * The site states that the elements share a strongly-typed schema and that an
+ * extension's call takes one of two tracks, and neither page answers the
+ * question a developer opens the site with: which method do I call, what does it
+ * carry, what does it answer with. That answer is a `.proto` file, and a
+ * `.proto` read on the site is a reference page - one subject per table, every
+ * row a declaration in the file.
+ *
+ * ─── THE LANGUAGE: READING, AT THE FULL ARM ───────────────────────────────
+ * `Language.ts` files this route as `reading`: a rail of the page's four
+ * chapters, a measure, and `measure="full"` because three of the four bands
+ * carry a matrix. The prose is the standfirst; the tables are the page. No band
+ * is marked `PageShell__wide` - the measure is already the track, and a second
+ * widening would be the shell saying the same thing twice.
+ *
+ * ─── THE ORDER IS THE READER'S, NOT THE FILE'S ────────────────────────────
+ * The contract comes first (what the file is and where it lives), then the two
+ * services (who answers and on which port), then the envelope (what a call is
+ * made of), then the families (which method, in which run). A reader who only
+ * wants one method still passes through the first three bands, which is why each
+ * one is short and none of them is prose.
+ *
+ * ─── WHAT THE PAGE REFUSES TO DO ──────────────────────────────────────────
+ * It prints no endpoint, no JSON body and no status code: Vine is gRPC over
+ * loopback and none of those exists in it. It prints no method the contract does
+ * not declare, and every count is the file's own - a reference page that
+ * invented one row would be the failure it exists to prevent.
+ */
+import { Header } from "../Component/Layout/Header";
+import Onward from "../Component/More/Onward.astro";
+import RecordBand from "../Component/Record/RecordBand.astro";
+import RecordHero from "../Component/Record/RecordHero.astro";
+import RecordInstrument from "../Component/Record/RecordInstrument.astro";
+import RecordLedger from "../Component/Record/RecordLedger.astro";
+import RecordMatrix from "../Component/Record/RecordMatrix.astro";
+import RecordTrace from "../Component/Record/RecordTrace.astro";
+import RecordWell from "../Component/Record/RecordWell.astro";
+import Trail from "../Component/Route/Trail.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRail from "../Component/Shell/ShellRail.astro";
+import Base from "../Layout/Base.astro";
+
+import {
+	Bands,
+	ContractRows,
+	EnvelopeColumns,
+	EnvelopeRows,
+	EnvelopeWell,
+	FamilyColumns,
+	FamilyRows,
+	Measures,
+	MountainRows,
+	ProtocolOnward,
+	Rail,
+	Record,
+	ServiceColumns,
+	ServiceRows,
+	SourceTrace,
+} from "../Content/Protocol/Page.js";
+
+const MetaTitle = "Protocol | Code Editor Land";
+
+const MetaDescription =
+	"The Vine contract: one protobuf file, two services on two loopback ports, 124 methods, 182 messages and six envelope messages that carry every call between the native host and the extension host.";
+
+/** The page's position in the dossier, printed above the record. */
+const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/PROTOCOL" }];
+
+/**
+ * The panel's caption: what the seven figures are the extent of.
+ *
+ * It names the rule rather than repeating a number - the measures carry their
+ * own provenance, and the two bands under the panel are where the services and
+ * the methods are actually listed.
+ */
+const ContractCaption = `The ${Measures.length} figures this page can count from the contract file and the two constants modules beside it. A figure the file does not state is not printed, which is why there is no request-rate, no latency and no payload average here.`;
+---
+
+<Base Title={MetaTitle} Description={MetaDescription}>
+	<Header client:load slot="Header" />
+
+	<PageShell
+		index="# READING_16"
+		label="THE CONTRACT"
+		measure="full"
+		railLabel="The page's four chapters"
+	>
+		<Trail slot="head" trail={TrailItems} />
+
+		<RecordHero slot="head" {...Record} />
+
+		<ShellRail
+			slot="rail"
+			label="THE PAGE'S CHAPTERS"
+			count={Rail.length}
+			items={Rail}
+			current="location"
+			sticky={false}
+		/>
+
+		{/* The file, then its facts. The panel counts what the file declares;
+		    the register under it names the paths and the two limits, because a
+		    reader who is about to open the contract needs the address before
+		    the method. */}
+		<RecordBand band={Bands.Contract}>
+			<RecordInstrument
+				measures={Measures}
+				label="/THE CONTRACT"
+				caption={ContractCaption}
+				empty="No figure is filed: every measure on this page is read from the contract file and the two constants modules, and none of them answered. That is a state this page cannot reach while the proto exists, and it is stated rather than drawn as an empty panel."
+			/>
+
+			<RecordLedger rows={ContractRows} columns={1} />
+		</RecordBand>
+
+		{/* Two services, five columns. The matrix answers the five questions a
+		    reader has about a service; the ledger under it prints the host's
+		    four methods in full, because four is short enough to read method by
+		    method and the channel semantics are the part worth reading. */}
+		<RecordBand band={Bands.Services}>
+			<RecordMatrix
+				columns={ServiceColumns}
+				corner="SERVICE"
+				rows={ServiceRows}
+				caption="SOURCE: LAND/ELEMENT/VINE/PROTO/VINE.PROTO\u2001PORTS: LAND/ELEMENT/VINE/SOURCE/SERVER/CONSTANTS.RS\u2001EACH HOST BINDS THE PORT ITS OWN SERVICE IS NAMED FOR"
+			/>
+
+			<RecordLedger rows={MountainRows} columns={1} />
+		</RecordBand>
+
+		{/* The envelope: the message verbatim, then its fields. The well first
+		    because the comment above the message is the design and a table
+		    cannot hold it; the matrix second because a reader implementing a
+		    client needs the numbers, not the prose. */}
+		<RecordBand band={Bands.Envelope}>
+			<RecordWell {...EnvelopeWell} />
+
+			<RecordMatrix
+				columns={EnvelopeColumns}
+				corner="FIELD"
+				rows={EnvelopeRows}
+				caption="SOURCE: LAND/ELEMENT/VINE/PROTO/VINE.PROTO\u2001A FIELD NUMBER IS THE WIRE IDENTITY\u2001AN ABSENT OPTIONAL FIELD IS NOT AN EMPTY ONE"
+			/>
+		</RecordBand>
+
+		{/* 124 methods in the file's own runs. The third column names three per
+		    run so a reader can find the section; the count is the file's. */}
+		<RecordBand band={Bands.Families}>
+			<RecordMatrix
+				columns={FamilyColumns}
+				corner="RUN"
+				rows={FamilyRows}
+				caption="SOURCE: LAND/ELEMENT/VINE/PROTO/VINE.PROTO\u2001RUN NAMES ARE THE FILE'S OWN SECTION HEADERS\u2001THE TWO CHANNEL RUNS HOLD THE FOUR METHODS EACH SERVICE DECLARES FIRST"
+			/>
+
+			<RecordTrace trace={SourceTrace} />
+		</RecordBand>
+
+		<Onward
+			slot="foot"
+			rows={ProtocolOnward.rows}
+			copy={ProtocolOnward.copy}
+		/>
+	</PageShell>
+</Base>

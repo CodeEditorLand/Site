@@ -1,0 +1,170 @@
+---
+/**
+ * Progress - the engineering record: what the project has built, what it has
+ * observed, what it has published, and what evidence exists for each.
+ *
+ * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
+ * The site states a state on every record (`/Status`), a figure on the release
+ * (`/Download`), a coverage number (`/Compatibility`) and a comparison
+ * (`/Compare`) - and a reader asking the plainest question about the work,
+ * "what is actually there, and what can you show me for it", had four pages to
+ * hold in their head and no page that answered it. This is that page, and it
+ * adds no claim of its own: every figure names the module it was read from, and
+ * every element row opens the record that carries its working.
+ *
+ * ─── THE LANGUAGE: READING, AT THE FULL ARM ───────────────────────────────
+ * `Language.ts` files this route as `reading`: a rail of the page's four
+ * chapters, a measure, and `measure="full"` because the evidence register is a
+ * list of sixteen rows and the territory ledger holds five sets of links - both
+ * read across their own columns. No band is marked `PageShell__wide`: the
+ * register is a list rather than a table, and it reads at the band's measure.
+ *
+ * ─── THE OPERATIONAL RHYTHM: SCOPE, EVIDENCE, SOURCE, METHOD ──────────────
+ * The volume's operational study is five movements - full identity, a context
+ * pair, a process pair, a receipt, an onward - and its subject is *context to
+ * receipt*. This page keeps the rhythm and renames the arms for a record:
+ *
+ *   scope     the four kinds of progress, as figures (the context)
+ *   evidence  what each Element can show for itself (the receipt)
+ *   source    the five territories and their repositories (the task: where the
+ *             work is, and what a reader would change)
+ *   method    what a figure needs, and what this page refuses (the process)
+ *
+ * The pairs the study draws at 1:2 are not split here because there is nothing
+ * to put in a side column: a figure's provenance belongs under the figure, and
+ * a territory's members belong in its row. A split with one side holding a
+ * sentence would be the study's shape without its content.
+ *
+ * ─── WHAT THE PAGE REFUSES TO DO ──────────────────────────────────────────
+ * It prints no changelog, no commit count, no uptime and no performance number.
+ * There is no module in this tree that reads a commit, the site runs no status
+ * service, and the only response times in the tree are element README quotes
+ * with no build, profile or platform behind them. The METHOD band states all
+ * four refusals as rows, each naming the file that would have carried the fact -
+ * because a record that printed only what it has would be a poster, and the
+ * reader has no way to tell "nothing happened" from "nothing is recorded".
+ */
+import { Header } from "../Component/Layout/Header";
+import Onward from "../Component/More/Onward.astro";
+import RecordArchive from "../Component/Record/RecordArchive.astro";
+import RecordBand from "../Component/Record/RecordBand.astro";
+import RecordHero from "../Component/Record/RecordHero.astro";
+import RecordInstrument from "../Component/Record/RecordInstrument.astro";
+import RecordLedger from "../Component/Record/RecordLedger.astro";
+import RecordStage from "../Component/Record/RecordStage.astro";
+import Trail from "../Component/Route/Trail.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRail from "../Component/Shell/ShellRail.astro";
+import Base from "../Layout/Base.astro";
+import { GetI18n } from "../Library/I18n/Server";
+
+import {
+	Bands,
+	Evidence,
+	Method,
+	Measures,
+	ProgressOnward,
+	RailOf,
+	RecordOf,
+	Refusals,
+	Sources,
+	SourcesRegister,
+} from "../Content/Progress/Page.js";
+
+const T = GetI18n();
+
+/** The date of this reading: the day the page was rendered. */
+const AsOf = new Date().toISOString().slice(0, 10);
+
+const Record = RecordOf(T, AsOf);
+
+const MeasureRows = Measures(T);
+
+const EvidenceArchive = Evidence(T);
+
+const SourceRows = Sources(T);
+
+const SourceRegister = SourcesRegister(T);
+
+const Rail = RailOf(T);
+
+const MetaTitle = "Progress | Code Editor Land";
+
+const MetaDescription =
+	"What the project has built, what it has observed, what it has published, and what evidence exists for each: sixteen repositories, eleven crates, no published artifact, and seven placeholder manifests with no plate beside them.";
+
+/** The page's position in the dossier, printed above the record. */
+const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/PROGRESS" }];
+
+/**
+ * The panel's caption: what the four figures are the extent of.
+ *
+ * It names the rule the figures obey rather than repeating any of them - the
+ * measures carry their own provenance, and the two bands under the panel are
+ * where the evidence and the repositories are actually listed.
+ */
+const ScopeCaption = `The ${MeasureRows.length} kinds of progress this site files, each read from the module named under it. A kind the record cannot count prints UNAVAILABLE rather than a zero, so the one zero in this panel is a measurement: nothing has been published.`;
+---
+
+<Base Title={MetaTitle} Description={MetaDescription}>
+	<Header client:load slot="Header" />
+
+	<PageShell
+		index="# READING_15"
+		label="THE ENGINEERING RECORD"
+		measure="full"
+		railLabel="The page's four chapters"
+	>
+		<Trail slot="head" trail={TrailItems} />
+
+		<RecordHero slot="head" {...Record} />
+
+		<ShellRail
+			slot="rail"
+			label="THE PAGE'S CHAPTERS"
+			count={Rail.length}
+			items={Rail}
+			current="location"
+			sticky={false}
+		/>
+
+		{/* The four kinds, as figures. No second ledger of the same four: the
+		    panel is the extent and the two bands under it are the detail. */}
+		<RecordBand band={Bands.Scope}>
+			<RecordInstrument
+				measures={MeasureRows}
+				label="/THE RECORD"
+				caption={ScopeCaption}
+				empty="No measure is filed: the four kinds are read from four modules, and none of them answered. That is a state this page cannot reach while the element records exist, and it is stated rather than drawn as an empty panel."
+			/>
+		</RecordBand>
+
+		{/* Sixteen rows, one per Element, each a destination. The archive's own
+		    marker is the block's; the chapter's heading is the band's, so the
+		    archive prints no second one. */}
+		<RecordBand band={Bands.Evidence}>
+			<RecordArchive {...EvidenceArchive} />
+		</RecordBand>
+
+		{/* The way in: five territories, each handing over its Elements'
+		    repositories. The register counts the rows the ledger prints. */}
+		<RecordBand band={Bands.Source}>
+			<RecordLedger rows={SourceRows} register={SourceRegister} columns={1} />
+		</RecordBand>
+
+		{/* The process, then its negative half: what a figure needs, and the four
+		    claims this page will not make. Both in one band, because the method
+		    and its refusals are one argument. */}
+		<RecordBand band={Bands.Method}>
+			<RecordStage stages={Method} orientation="row" />
+
+			<RecordLedger rows={Refusals} columns={1} />
+		</RecordBand>
+
+		<Onward
+			slot="foot"
+			rows={ProgressOnward.rows}
+			copy={ProgressOnward.copy}
+		/>
+	</PageShell>
+</Base>

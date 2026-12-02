@@ -280,10 +280,11 @@ const Lines = CC0LicenseText.split("\n");
 			<section class="reading-document__part" data-interval="rest">
 				<TrustClause number="04" id="third-party-licenses">Third-Party Licenses</TrustClause>
 				<p class="mb-4">
-					The Code Editor Land project incorporates numerous
-					third-party open-source components. Each component retains
-					its original license. The project as a whole is dedicated to
-					the public domain, but individual components may be under:
+					Land's own code - the umbrella repository and the sixteen
+					Element repositories - is dedicated to the public domain
+					under CC0 1.0. The upstream and third-party components it
+					builds on keep their own licenses and notices, and a
+					dependency may be under:
 				</p>
 				<ul class="mb-4 list-disc space-y-2 pl-8">
 					<li>MIT License</li>
@@ -291,6 +292,19 @@ const Lines = CC0LicenseText.split("\n");
 					<li>BSD Licenses (2-clause, 3-clause)</li>
 					<li>Other permissive open-source licenses</li>
 				</ul>
+				<p class="mb-4">
+					Two upstreams are large enough to name. The VS Code source
+					is vendored at
+					<code>Dependency/Microsoft/Dependency/Editor</code>, and its
+					<code>package.json</code> declares <code>MIT</code>: it is
+					the source the workbench and the extension API are
+					compatible with, and the CC0 dedication does not reach it.
+					Tauri is vendored at <code>Dependency/Tauri</code> and is
+					dual-licensed <code>MIT</code> or
+					<code>Apache-2.0</code>, with both texts in that directory.
+					Neither upstream is relicensed by this project, and both
+					keep their notices in the tree.
+				</p>
 				<p>
 					For a complete list of dependencies and their licenses,
 					please refer to the <code>Cargo.toml</code> file for Rust components

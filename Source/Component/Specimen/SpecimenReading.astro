@@ -68,7 +68,7 @@ import { RegisterOf } from "../Record/RegisterLine.js";
 
 /** One sentence the site states about itself, used wherever a body is needed. */
 const Prose =
-	"The editor runs natively on macOS, Windows and Linux: Rust and Tauri underneath, the VS Code extension API on top, and no Chromium in the process tree.";
+	"The editor runs natively on macOS, Windows and Linux: Rust and Tauri underneath, the VS Code extension API on top, and no bundled Chromium - the UI renders in the operating system's WebView.";
 
 /** A second sentence, for the blocks that hold two. */
 const ProseSecond =
@@ -533,7 +533,7 @@ const SkinClass = (Row: Specimen): string => {
 									standfirst={
 										Entry.variant === "nosummary"
 											? undefined
-											: "One native application, with the editor's API on top and no Chromium in the process tree."
+											: "One native application, with the editor's API on top and no bundled Chromium - the UI renders in the system WebView."
 									}
 									strip={STRIP}
 									contents={TocFor(Entry.mark)}

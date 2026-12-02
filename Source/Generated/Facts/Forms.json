@@ -11,44 +11,59 @@
 			"Block": "RecordHero",
 			"Routes": [
 				"/404",
+				"/About",
 				"/Compare",
 				"/Compatibility",
 				"/Contents",
 				"/Elements",
+				"/Experience",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
-				"/Trust"
+				"/System",
+				"/Trust",
+				"/Workflow"
 			],
-			"Count": 7
+			"Count": 13
 		},
 		{
 			"Block": "RecordBand",
 			"Routes": [
+				"/About",
 				"/Compare",
 				"/Compatibility",
 				"/Contents",
 				"/Doc",
 				"/Element/:Slug",
+				"/Experience",
 				"/Glossary",
 				"/Motion",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			],
-			"Count": 13
+			"Count": 19
 		},
 		{
 			"Block": "RecordPair",
 			"Routes": [
+				"/About",
 				"/Compare",
 				"/Compatibility",
 				"/Download",
+				"/Experience",
 				"/Specimen",
-				"/Trust"
+				"/Trust",
+				"/Workflow"
 			],
-			"Count": 5
+			"Count": 8
 		},
 		{
 			"Block": "RecordAside",
@@ -75,8 +90,8 @@
 		},
 		{
 			"Block": "RecordArchive",
-			"Routes": ["/Contents", "/Doc", "/Specimen"],
-			"Count": 3
+			"Routes": ["/Contents", "/Doc", "/Progress", "/Specimen"],
+			"Count": 4
 		},
 		{
 			"Block": "RecordMatrix",
@@ -86,14 +101,18 @@
 				"/Contents",
 				"/Dashboard",
 				"/Download",
+				"/Experience",
 				"/Motion",
 				"/Portal",
+				"/Protocol",
 				"/Specimen",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			],
-			"Count": 11
+			"Count": 15
 		},
 		{
 			"Block": "RecordCompare",
@@ -102,8 +121,17 @@
 		},
 		{
 			"Block": "RecordStage",
-			"Routes": ["/", "/Contact", "/Contents", "/Specimen", "/Status"],
-			"Count": 5
+			"Routes": [
+				"/",
+				"/Contact",
+				"/Contents",
+				"/Experience",
+				"/Progress",
+				"/Specimen",
+				"/Status",
+				"/Workflow"
+			],
+			"Count": 8
 		},
 		{
 			"Block": "RecordInstrument",
@@ -111,10 +139,14 @@
 				"/Compatibility",
 				"/Contents",
 				"/Download",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
-				"/Status"
+				"/Status",
+				"/System",
+				"/Workflow"
 			],
-			"Count": 5
+			"Count": 9
 		},
 		{
 			"Block": "RecordPlateSet",
@@ -131,6 +163,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -164,6 +197,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -171,14 +205,18 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			],
-			"Count": 48
+			"Count": 54
 		},
 		{
 			"Block": "RecordTrace",
@@ -188,15 +226,18 @@
 				"/Doc/:Slug",
 				"/Element/:Slug",
 				"/Elements",
+				"/Protocol",
 				"/Specimen",
-				"/Status"
+				"/Status",
+				"/System",
+				"/Workflow"
 			],
-			"Count": 7
+			"Count": 10
 		},
 		{
 			"Block": "RecordFailure",
-			"Routes": ["/", "/Specimen"],
-			"Count": 2
+			"Routes": ["/", "/Specimen", "/Workflow"],
+			"Count": 3
 		},
 		{
 			"Block": "RecordWell",
@@ -207,12 +248,14 @@
 				"/Download",
 				"/License",
 				"/Portal",
+				"/Protocol",
 				"/Specimen",
 				"/Status",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			],
-			"Count": 10
+			"Count": 12
 		},
 		{
 			"Block": "RecordFigure",
@@ -250,9 +293,10 @@
 				"/Doc/:Slug",
 				"/Doc/Rust",
 				"/Download",
+				"/Experience",
 				"/Specimen"
 			],
-			"Count": 5
+			"Count": 6
 		},
 		{
 			"Block": "RecordStamp",

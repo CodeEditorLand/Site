@@ -1,0 +1,220 @@
+---
+/**
+ * About - the project as an editorial composition: what it says it is, the six
+ * principles it is built on, the people and the programme behind it, and the
+ * five claims it refuses to make.
+ *
+ * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
+ * The dossier opens on the artifact (`/`), files the engineering record
+ * (`/Progress`), prints the legal text (`/License`) and the boundary a
+ * reader's data meets (`/Trust`) - and never says who is making the thing or
+ * on what terms. A reader deciding whether to invest an afternoon in building
+ * the editor has four pages to read and no page that answers "who are you".
+ * This is that page, and it is written as an editorial composition rather than
+ * a poster: an identity ledger, a wall of six sourced principles, a pair for
+ * the two debts, and a boundary that says where the claims stop.
+ *
+ * ─── THE LANGUAGE: READING, AT THE FULL ARM ───────────────────────────────
+ * `Language.ts` files this route as `reading`: a rail of the page's four
+ * chapters, a measure, and `measure="full"` because the principles ledger and
+ * the boundary ledger each read as a register with a count, and the pair's
+ * relation line needs the gutter. No band is marked `PageShell__wide`: every
+ * block on the page reads at the band's own measure.
+ *
+ * ─── THE RHYTHM: IDENTITY, PRINCIPLES, PEOPLE, BOUNDARY ───────────────────
+ * The volume's three About studies agree on the parts and disagree on the
+ * order; the product study adds the two the others leave implicit, the funding
+ * acknowledgement and the boundary of the claim. This page takes the parts and
+ * orders them as an argument:
+ *
+ *   identity    what it is - six facts, each naming the file that states it
+ *   principles  what it is built on - six claims, each with its source
+ *   people      who writes it and who pays for it - one equal-rank pair
+ *   boundary    where it stops claiming - five refusals, each naming the page
+ *               that states the same absence in full
+ *
+ * The intervals run `turn`, `rest`, `beat`, `break` under a `flush` first band,
+ * so no two adjacent bands open at the same rung. The hero and the onward
+ * register are the sixth and seventh positions of the editorial rhythm's six
+ * movements - an opening spread and a quiet close.
+ *
+ * ─── WHAT THE PAGE REFUSES TO DO ──────────────────────────────────────────
+ * It prints no team roster, no photograph, no quoted maintainer and no date on
+ * the mission, because the repository carries none of those and a page that
+ * invented them would be the first marketing claim in a document built on
+ * sources. The `Land` / `FIDDEE` naming is printed as the tree prints it - the
+ * footprint calls the product FIDDEE and splits its root between `Mountain` and
+ * `Air` - rather than resolved by this page.
+ */
+import { Header } from "../Component/Layout/Header";
+import Onward from "../Component/More/Onward.astro";
+import RecordBand from "../Component/Record/RecordBand.astro";
+import RecordHero from "../Component/Record/RecordHero.astro";
+import RecordLedger from "../Component/Record/RecordLedger.astro";
+import RecordPair from "../Component/Record/RecordPair.astro";
+import Trail from "../Component/Route/Trail.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRail from "../Component/Shell/ShellRail.astro";
+import Base from "../Layout/Base.astro";
+
+import {
+	AboutOnward,
+	Bands,
+	Boundary,
+	BoundaryRegister,
+	Identity,
+	PeoplePair,
+	Pillars,
+	PillarsRegister,
+	Principles,
+	PrinciplesRegister,
+	RecordOf,
+} from "../Content/About/Page.js";
+
+/** The date of this reading: the day the page was rendered. */
+const AsOf = new Date().toISOString().slice(0, 10);
+
+const Record = RecordOf(AsOf);
+
+const MetaTitle = "About | Code Editor Land";
+
+const MetaDescription =
+	"Who makes Land, what it commits to, on what principles, with whose money, and where the project stops claiming: an identity ledger, five sourced pillars, six principles, the people and the programme, and five claims the project refuses.";
+
+/** The page's position in the dossier, printed above the record. */
+const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/ABOUT" }];
+
+/**
+ * The rail: the page's five chapters as positions.
+ *
+ * Each figure counts what its chapter files - the identity rows, the five
+ * pillars, the six principles, the pair's two pods, and the boundary rows - and
+ * each is derived from the set it counts rather than typed beside it.
+ */
+const Rail = [
+	{
+		mark: "/",
+
+		label: "THE IDENTITY",
+
+		meta: String(Identity.length).padStart(2, "0"),
+
+		href: "#identityHeading",
+
+		note: "What the project says it is, in its own words",
+	},
+
+	{
+		mark: "/",
+
+		label: "THE PILLARS",
+
+		meta: String(Pillars.length).padStart(2, "0"),
+
+		href: "#pillarsHeading",
+
+		note: "Five commitments, each with the page that proves it",
+	},
+
+	{
+		mark: "/",
+
+		label: "THE PRINCIPLES",
+
+		meta: String(Principles.length).padStart(2, "0"),
+
+		href: "#principlesHeading",
+
+		note: "Six claims, each with the file that carries it",
+	},
+
+	{
+		mark: "/",
+
+		label: "THE PEOPLE",
+
+		meta: "02",
+
+		href: "#peopleHeading",
+
+		note: "Who writes it and who pays for it, as one pair",
+	},
+
+	{
+		mark: "/",
+
+		label: "THE BOUNDARY",
+
+		meta: String(Boundary.length).padStart(2, "0"),
+
+		href: "#boundaryHeading",
+
+		note: "Five claims the project does not make, and the page that says so",
+	},
+];
+---
+
+<Base Title={MetaTitle} Description={MetaDescription}>
+	<Header client:load slot="Header" />
+
+	<PageShell
+		index="# READING_20"
+		label="THE PROJECT"
+		measure="full"
+		railLabel="The page's five chapters"
+	>
+		<Trail slot="head" trail={TrailItems} />
+
+		<RecordHero slot="head" {...Record} />
+
+		<ShellRail
+			slot="rail"
+			label="THE PAGE'S CHAPTERS"
+			count={Rail.length}
+			items={Rail}
+			current="location"
+			sticky={false}
+		/>
+
+		{/* What it is. Six facts in the project's own words - including the
+		    product name the filesystem footprint uses, printed rather than
+		    resolved. */}
+		<RecordBand band={Bands.Identity}>
+			<RecordLedger rows={Identity} columns={1} />
+		</RecordBand>
+
+		{/* What it promises. Five commitments, each naming the page that states
+		    it in full - the movement between what the project is and how the
+		    architecture keeps the promise. */}
+		<RecordBand band={Bands.Pillars}>
+			<RecordLedger rows={Pillars} register={PillarsRegister} columns={1} />
+		</RecordBand>
+
+		{/* What it is built on. A ledger wall: six rows, each a claim and the
+		    file that carries it, with the register line counting the set. */}
+		<RecordBand band={Bands.Principles}>
+			<RecordLedger
+				rows={Principles}
+				register={PrinciplesRegister}
+				columns={1}
+			/>
+		</RecordBand>
+
+		{/* The two debts, as one pair: the labour and the programme. */}
+		<RecordBand band={Bands.People}>
+			<RecordPair pair={PeoplePair} />
+		</RecordBand>
+
+		{/* Where the claims stop. The negative half of the page, and the half
+		    that keeps the mission statement from being a poster. */}
+		<RecordBand band={Bands.Boundary}>
+			<RecordLedger
+				rows={Boundary}
+				register={BoundaryRegister}
+				columns={1}
+			/>
+		</RecordBand>
+
+		<Onward slot="foot" rows={AboutOnward.rows} copy={AboutOnward.copy} />
+	</PageShell>
+</Base>

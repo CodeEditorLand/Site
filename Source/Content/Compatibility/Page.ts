@@ -594,8 +594,7 @@ export const Bands = {
 
 		heading: "Where an extension still meets a wall",
 
-		standfirst:
-			"Seven surfaces the tree documents as partial or absent. None of them is a percentage and none is inferred: each row is the state the developer guide or the compatibility post gives it, so a reader can check the claim instead of taking it from this page.",
+		standfirst: `${GapRows.length} surfaces the tree documents as partial or absent. None of them is a percentage and none is inferred: each row is the state the developer guide or the compatibility post gives it, so a reader can check the claim instead of taking it from this page.`,
 
 		footnote: `SOURCE: SOURCE/CONTENT/DOC/EXTENSION-DEVELOPMENT.MD${Quad}SOURCE/CONTENT/BLOG/VSCODE-COMPATIBILITY.MD${Quad}A GAP IS STATED WHERE THE TREE STATES IT`,
 
@@ -670,15 +669,27 @@ export const CompatibilityOnward = {
 
 			note: "The substrate comparison, and the five figures nobody has measured.",
 		},
+
+		{
+			mark: "/",
+
+			want: "THE INTERFACE UNDER THE API",
+
+			where: "PROTOCOL",
+
+			href: "/Protocol",
+
+			note: "The contract both tracks cross, and the 124 methods on it.",
+		},
 	],
 
 	copy: {
-		index: "ONWARD / 04",
+		index: "ONWARD / 05",
 
 		label: "/THE MANUAL AND THE MATRIX",
 
 		statement:
-			"A compatibility reading is only useful if the reader can leave it for the thing it points at: the guide that says how to test and report, the matrix that names the method, the post that states the figure, and the comparison that says what changed underneath.",
+			"A compatibility reading is only useful if the reader can leave it for the thing it points at: the guide that says how to test and report, the matrix that names the method, the post that states the figure, the comparison that says what changed underneath, and the contract both tracks cross.",
 
 		note: `SOURCE: SOURCE/CONTENT/COMPATIBILITY/PAGE.TS${Quad}EVERY DESTINATION IS A ROUTE THIS BUILD SERVES`,
 

@@ -61,10 +61,13 @@ export interface Claim {
 	readonly relation: string;
 
 	/**
-	 * The standfirst: one sentence, at most two lines. The hero does not print
-	 * it - the explanation belongs to the band that opens the document
-	 * structure (`FeatureBand`), and the hero card is one claim, not a claim
-	 * and its gloss. The string is carried so that band has one source.
+	 * The standfirst: one sentence, at most two lines.
+	 *
+	 * The hero does not print it - the hero card is one claim, not a claim and
+	 * its gloss - and the band that opens the document structure prints its own
+	 * fuller note from `home:features.subtitle` (`Content/Home/Band.ts`). This
+	 * field is the claim's one-sentence form: what the record asserts, in the
+	 * same breath as the claim block, and scoped to the Mountain-native path.
 	 */
 	readonly standfirst: string;
 }

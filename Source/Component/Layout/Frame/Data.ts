@@ -67,7 +67,7 @@ export const FrameSections: readonly FrameSection[] = [
 
 		Href: "/",
 
-		Prefixes: ["/", "/Compare"],
+		Prefixes: ["/", "/Compare", "/Compatibility", "/About", "/Experience"],
 	},
 
 	{
@@ -79,7 +79,7 @@ export const FrameSections: readonly FrameSection[] = [
 
 		Href: "/Download",
 
-		Prefixes: ["/Download", "/Status"],
+		Prefixes: ["/Download", "/Status", "/Progress"],
 	},
 
 	{
@@ -91,7 +91,14 @@ export const FrameSections: readonly FrameSection[] = [
 
 		Href: "/Doc",
 
-		Prefixes: ["/Doc", "/Glossary", "/Motion"],
+		Prefixes: [
+			"/Doc",
+			"/Glossary",
+			"/Motion",
+			"/Protocol",
+			"/System",
+			"/Workflow",
+		],
 	},
 
 	{

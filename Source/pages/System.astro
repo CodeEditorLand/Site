@@ -1,0 +1,160 @@
+---
+/**
+ * System - the boundaries between the sixteen elements, and who owns which
+ * capability on the far side of each one.
+ *
+ * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
+ * `/Elements` classifies the sixteen as records, `/Element/<id>` gives one of
+ * them its own working register, and `/Doc/architecture` narrates the process
+ * model. None of the three answers the question a reader who wants to CHANGE
+ * something asks: which element owns this capability, and where is the seam I
+ * have to cross to reach it. This page is the responsibility table - a
+ * capability, the trait `Common` declares for it, the host that implements it -
+ * beside the five kinds of crossing the tree actually has.
+ *
+ * ─── THE LANGUAGE: READING, AT THE FULL ARM ───────────────────────────────
+ * `Language.ts` files this route as `reading`: a rail of the page's four
+ * chapters, a measure, and `measure="full"` because two of the four bands carry
+ * a matrix that reads across its own columns. The prose is the standfirst; the
+ * tables are the page.
+ *
+ * ─── THE RESPONSIBILITY TABLE IS THE MANUAL'S ─────────────────────────────
+ * Every row is read out of `Source/Content/doc/architecture.md`, which prints
+ * `Common`'s trait tree and states the rule the page is built on: `Mountain`
+ * implements them, and `Cocoon` and `Wind` never implement them directly - they
+ * call `Mountain`'s implementations through IPC. The page's contribution is the
+ * table, not the claim.
+ *
+ * ─── WHAT THE PAGE REFUSES TO DO ──────────────────────────────────────────
+ * It prints no arrow diagram: a picture of an adjacency list reads as a claim
+ * about runtime traffic, and the dependency edges here are declarations. It also
+ * prints no latency, no throughput and no memory figure - there is no benchmark
+ * in the tree behind any of them, and a boundary's cost stated as a number
+ * nobody measured is the defect `/Compare` exists to name.
+ */
+import { Header } from "../Component/Layout/Header";
+import Onward from "../Component/More/Onward.astro";
+import RecordBand from "../Component/Record/RecordBand.astro";
+import RecordHero from "../Component/Record/RecordHero.astro";
+import RecordInstrument from "../Component/Record/RecordInstrument.astro";
+import RecordLedger from "../Component/Record/RecordLedger.astro";
+import RecordMatrix from "../Component/Record/RecordMatrix.astro";
+import RecordTrace from "../Component/Record/RecordTrace.astro";
+import Trail from "../Component/Route/Trail.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRail from "../Component/Shell/ShellRail.astro";
+import Base from "../Layout/Base.astro";
+
+import {
+	Bands,
+	BenefitRows,
+	CrossingColumns,
+	CrossingRows,
+	Measures,
+	PortRows,
+	Rail,
+	Record,
+	ResponsibilityColumns,
+	ResponsibilityRows,
+	RootRows,
+	SourceTrace,
+	SystemOnward,
+} from "../Content/System/Page.js";
+
+const MetaTitle = "System | Code Editor Land";
+
+const MetaDescription =
+	"Land's boundaries: three processes and an optional daemon, five ways a call crosses between them, one capability declared once in Common and implemented once in Mountain, and three gRPC servers that all bind loopback.";
+
+/** The page's position in the dossier, printed above the record. */
+const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/SYSTEM" }];
+
+/**
+ * The panel's caption: what the six figures are the extent of.
+ *
+ * It names the one figure a reader will not find by reading a single file - the
+ * crossings, which are five rather than the two a "frontend and backend" mental
+ * model predicts - and it does not repeat any other.
+ */
+const SystemCaption = `The ${Measures.length} extents of the system this page can count. The crossings are five, not two: a call into the host and an event out of it are different mechanisms with different guarantees, and the table under this panel keeps them apart.`;
+---
+
+<Base Title={MetaTitle} Description={MetaDescription}>
+	<Header client:load slot="Header" />
+
+	<PageShell
+		index="# READING_17"
+		label="THE BOUNDARIES"
+		measure="full"
+		railLabel="The page's four chapters"
+	>
+		<Trail slot="head" trail={TrailItems} />
+
+		<RecordHero slot="head" {...Record} />
+
+		<ShellRail
+			slot="rail"
+			label="THE PAGE'S CHAPTERS"
+			count={Rail.length}
+			items={Rail}
+			current="location"
+			sticky={false}
+		/>
+
+		{/* The crossings first, then their price. A boundary described as a
+		    benefit is a brochure; the register under the table states what the
+		    hop costs, each item a constant in the tree rather than an estimate. */}
+		<RecordBand band={Bands.Crossings}>
+			<RecordInstrument
+				measures={Measures}
+				label="/THE SYSTEM"
+				caption={SystemCaption}
+				empty="No extent is filed: every figure here is read from the manual, the workspace manifest or the working register, and none of them answered. That is a state this page cannot reach while the tree exists, and it is stated rather than drawn as an empty panel."
+			/>
+
+			<RecordMatrix
+				columns={CrossingColumns}
+				corner="DIRECTION"
+				rows={CrossingRows}
+				caption="SOURCE: SOURCE/CONTENT/DOC/ARCHITECTURE.MD\u2001TWO MECHANISMS ARE IN-PROCESS IPC AND CARRY NO PORT\u2001ALL THREE PORTS ARE LOOPBACK"
+			/>
+
+			<RecordLedger rows={BenefitRows} columns={1} />
+		</RecordBand>
+
+		{/* The page's reason to exist: one row per capability, the trait that
+		    declares it and the host that implements it. Nothing on the site
+		    printed this table before, and it is the table a reader needs before
+		    they choose an element to open. */}
+		<RecordBand band={Bands.Responsibility}>
+			<RecordMatrix
+				columns={ResponsibilityColumns}
+				corner="CAPABILITY"
+				rows={ResponsibilityRows}
+				caption="SOURCE: SOURCE/CONTENT/DOC/ARCHITECTURE.MD\u2001COMMON DECLARES\u2001MOUNTAIN IMPLEMENTS\u2001COCOON AND WIND CALL THROUGH IPC AND NEVER IMPLEMENT"
+			/>
+		</RecordBand>
+
+		{/* Declarations, not a call graph. The three roots and the longest chain
+		    are derived from the same table the element records print, so the two
+		    cannot disagree about what an element needs. */}
+		<RecordBand band={Bands.Dependency}>
+			<RecordLedger rows={RootRows} columns={1} />
+
+			<RecordTrace trace={SourceTrace} />
+		</RecordBand>
+
+		{/* Three servers, one address family. A port that is not reachable is a
+		    different fact from a port that is, and the loopback row is what makes
+		    the difference checkable. */}
+		<RecordBand band={Bands.Ports}>
+			<RecordLedger rows={PortRows} columns={1} />
+		</RecordBand>
+
+		<Onward
+			slot="foot"
+			rows={SystemOnward.rows}
+			copy={SystemOnward.copy}
+		/>
+	</PageShell>
+</Base>

@@ -33,6 +33,14 @@
 			"NoIndex": true
 		},
 		{
+			"Path": "/About",
+			"File": "pages/About.astro",
+			"Title": "About | Code Editor Land",
+			"Forms": ["RecordHero", "RecordBand", "RecordPair", "RecordLedger"],
+			"Lines": 221,
+			"NoIndex": false
+		},
+		{
 			"Path": "/Account",
 			"File": "pages/Account/index.astro",
 			"Title": "Account | Code Editor Land",
@@ -122,7 +130,7 @@
 				"RecordInstrument",
 				"RecordLedger"
 			],
-			"Lines": 178,
+			"Lines": 177,
 			"NoIndex": false
 		},
 		{
@@ -269,7 +277,7 @@
 			"File": "pages/Contributing.astro",
 			"Title": "Contributing | Code Editor Land",
 			"Forms": ["RecordLedger", "RecordWell"],
-			"Lines": 583,
+			"Lines": 656,
 			"NoIndex": false
 		},
 		{
@@ -350,7 +358,23 @@
 			"File": "pages/Elements.astro",
 			"Title": "Elements | Code Editor Land",
 			"Forms": ["RecordHero", "RecordLedger", "RecordTrace"],
-			"Lines": 221,
+			"Lines": 228,
+			"NoIndex": false
+		},
+		{
+			"Path": "/Experience",
+			"File": "pages/Experience.astro",
+			"Title": "Experience | Code Editor Land",
+			"Forms": [
+				"RecordHero",
+				"RecordBand",
+				"RecordPair",
+				"RecordMatrix",
+				"RecordStage",
+				"RecordLedger",
+				"RecordPlate"
+			],
+			"Lines": 210,
 			"NoIndex": false
 		},
 		{
@@ -382,7 +406,7 @@
 			"File": "pages/License.astro",
 			"Title": "License | Code Editor Land",
 			"Forms": ["RecordLedger", "RecordWell"],
-			"Lines": 474,
+			"Lines": 488,
 			"NoIndex": false
 		},
 		{
@@ -412,6 +436,37 @@
 			"Title": "Editor Portal | Code Editor Land",
 			"Forms": ["RecordMatrix", "RecordLedger", "RecordWell"],
 			"Lines": 369,
+			"NoIndex": false
+		},
+		{
+			"Path": "/Progress",
+			"File": "pages/Progress.astro",
+			"Title": "Progress | Code Editor Land",
+			"Forms": [
+				"RecordHero",
+				"RecordBand",
+				"RecordArchive",
+				"RecordStage",
+				"RecordInstrument",
+				"RecordLedger"
+			],
+			"Lines": 171,
+			"NoIndex": false
+		},
+		{
+			"Path": "/Protocol",
+			"File": "pages/Protocol.astro",
+			"Title": "Protocol | Code Editor Land",
+			"Forms": [
+				"RecordHero",
+				"RecordBand",
+				"RecordMatrix",
+				"RecordInstrument",
+				"RecordLedger",
+				"RecordTrace",
+				"RecordWell"
+			],
+			"Lines": 171,
 			"NoIndex": false
 		},
 		{
@@ -478,6 +533,21 @@
 			"NoIndex": false
 		},
 		{
+			"Path": "/System",
+			"File": "pages/System.astro",
+			"Title": "System | Code Editor Land",
+			"Forms": [
+				"RecordHero",
+				"RecordBand",
+				"RecordMatrix",
+				"RecordInstrument",
+				"RecordLedger",
+				"RecordTrace"
+			],
+			"Lines": 161,
+			"NoIndex": false
+		},
+		{
 			"Path": "/Trust",
 			"File": "pages/Trust.astro",
 			"Title": "Trust | Code Editor Land",
@@ -512,6 +582,25 @@
 			"Forms": [],
 			"Lines": 305,
 			"NoIndex": false
+		},
+		{
+			"Path": "/Workflow",
+			"File": "pages/Workflow.astro",
+			"Title": "Workflow | Code Editor Land",
+			"Forms": [
+				"RecordHero",
+				"RecordBand",
+				"RecordPair",
+				"RecordMatrix",
+				"RecordStage",
+				"RecordInstrument",
+				"RecordLedger",
+				"RecordTrace",
+				"RecordFailure",
+				"RecordWell"
+			],
+			"Lines": 173,
+			"NoIndex": false
 		}
 	],
 	"Registry": {
@@ -533,6 +622,12 @@
 			"/Legal/Privacy",
 			"/Trust",
 			"/Compatibility",
+			"/Progress",
+			"/About",
+			"/Experience",
+			"/Protocol",
+			"/System",
+			"/Workflow",
 			"/Contact",
 			"/Contact/Sale",
 			"/Contact/Amend",
@@ -566,8 +661,8 @@
 			"/Glossary",
 			"/Status"
 		],
-		"Count": 49,
-		"Canonical": 29,
+		"Count": 55,
+		"Canonical": 35,
 		"Collections": 3,
 		"Missing": [],
 		"Extra": []

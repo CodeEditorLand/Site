@@ -12,6 +12,7 @@ import TrustClause from "../Component/Trust/TrustClause.astro";
 import { ComposeFacts } from "../Component/Trust/Facts.js";
 import { LinkFor } from "../Library/Contact/Purpose.js";
 import Trail from "../Component/Route/Trail.astro";
+import { ElementGroups } from "../Content/Home/Architecture.js";
 import {
 	Elements,
 	Index,
@@ -26,6 +27,49 @@ const T = GetI18n();
 const Steps = ResolveSteps(Process, (Key, Default) =>
 	T(Key, { defaultValue: Default }),
 );
+
+/**
+ * The sixteen, filed under the wall's five territories.
+ *
+ * `Content/Home/Architecture.ts` owns the classification - five groups, each
+ * with its own name, count and one-line note - and this page reads it rather
+ * than inventing a second filing. The guide's own array supplies the one-phrase
+ * role each cell has always printed (`Native backend`, `Workbench shell`); the
+ * membership, the order inside a group and the count are the wall's, so a
+ * sixteenth Element and the group it belongs to arrive here together.
+ *
+ * The join is by the element's id, which is its identity in both modules. A
+ * name that does not match falls back to the card's own glyph, chips and
+ * repository, so a renamed Element prints a cell rather than vanishing from
+ * the list - the failure mode a `filter` would have had.
+ */
+const Territories = ElementGroups(T).map((Group) => ({
+	Key: Group.Key,
+
+	Name: Group.Name,
+
+	Note: Group.Note,
+
+	Count: String(Group.Cards.length).padStart(2, "0"),
+
+	Members: Group.Cards.map((Card) => {
+		const Element = Elements.find(
+			(Candidate) => Candidate.name.toLowerCase() === Card.Id,
+		);
+
+		return (
+			Element ?? {
+				name: Card.Title,
+
+				glyph: Card.Glyph,
+
+				role: Card.Chips[0] ?? "ELEMENT",
+
+				repo: Card.Source ?? Card.Href ?? `/Element/${Card.Id}`,
+			}
+		);
+	}),
+}));
 
 /**
  * A step's command is a `RecordWell`, not a `<pre>` beside a hand-typed copy
@@ -277,42 +321,66 @@ const Support = LinkFor("support");
 					)}
 				/>
 				{/*
-				 * The element index, from the page's own table.
+				 * The element index, filed under the wall's five territories.
 				 *
-				 * Sixteen cells were typed by hand here, each one a `StaccatoCard`
-				 * on `bg-card` - the vendor scatter skin the page's own `Card`
-				 * constant forbids for static content (`DESIGN.md` §2.9), and the
-				 * same `<a>` plus utilities the page had already replaced
-				 * everywhere else. The set is `Elements` in the page's data module
-				 * now: one array, in the architecture band's order, so a cell
-				 * cannot drift from the band and a sixteenth Element is one row
-				 * rather than one more copy of this block.
+				 * Sixteen cells were typed by hand here, each one a
+				 * `StaccatoCard` on `bg-card` - the vendor scatter skin the page's
+				 * own `Card` constant forbids for static content (`DESIGN.md`
+				 * §2.9), and the same `<a>` plus utilities the page had already
+				 * replaced everywhere else. The set is `Elements` in the page's
+				 * data module now, and the FILING is `Content/Home/Architecture.ts`'s:
+				 * the workbench, the two extension hosts, the contracts, the
+				 * background and the delivery chain. So a reader choosing what to
+				 * work on picks a discipline rather than a name they have to
+				 * already know, and the classification has one owner instead of a
+				 * second one invented here.
 				 *
-				 * The grid is unchanged. It is a five-up chip wall inside a
-				 * reading part, and the count it wraps at is the part's width -
-				 * the capacity row is the page's own composition, not this set's,
-				 * and re-cutting it here would be a second layout decision for one
-				 * row of names.
+				 * Every cell keeps its name, its glyph, its one-phrase role and its
+				 * repository, and each territory hands the reader the directory
+				 * page that reads the same group in depth. The chip grid is
+				 * unchanged - it is a five-up wall inside a reading part, and the
+				 * count it wraps at is the part's width, not this set's.
 				 */}
-				<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-					{Elements.map((Element) => (
-						<a
-							href={Element.repo}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="block focus:outline-2 focus:outline-offset-2 focus:outline-[var(--Primary)]"
-						>
-							<jelly-card style={Chip}>
-								<span class="block text-center">
-									<span class="font-medium">
-										{Element.name}&#x2001;{Element.glyph}
-									</span>
-									<span class="block text-card-foreground">
-										{Element.role}
-									</span>
+				<div class="flex flex-col gap-8">
+					{Territories.map((Territory) => (
+						<div data-territory={Territory.Key}>
+							<div class="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+								<h3 class="type-sub font-medium text-card-foreground">
+									{Territory.Name}
+								</h3>
+								<span class="font-mono type-meta text-muted-foreground">
+									{Territory.Count}
 								</span>
-							</jelly-card>
-						</a>
+								<p class="text-muted-foreground">{Territory.Note}</p>
+								<a
+									href={`/Elements#territory-${Territory.Key}`}
+									class="font-mono type-meta uppercase tracking-rule text-[var(--Mark)] hover:underline"
+								>
+									/ELEMENTS
+								</a>
+							</div>
+							<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+								{Territory.Members.map((Element) => (
+									<a
+										href={Element.repo}
+										target="_blank"
+										rel="noopener noreferrer"
+										class="block focus:outline-2 focus:outline-offset-2 focus:outline-[var(--Primary)]"
+									>
+										<jelly-card style={Chip}>
+											<span class="block text-center">
+												<span class="font-medium">
+													{Element.name}&#x2001;{Element.glyph}
+												</span>
+												<span class="block text-card-foreground">
+													{Element.role}
+												</span>
+											</span>
+										</jelly-card>
+									</a>
+								))}
+							</div>
+						</div>
 					))}
 				</div>
 				<p
@@ -540,6 +608,11 @@ const Support = LinkFor("support");
 						route: "/DOC",
 						href: "/Doc",
 						reason: "the manual a documentation contribution is written against",
+					},
+					{
+						route: "/PROGRESS",
+						href: "/Progress",
+						reason: "the record a contribution joins: what is built, what is published, and what evidence exists for it",
 					},
 					{
 						route: Talk.Route,

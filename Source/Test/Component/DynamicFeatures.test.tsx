@@ -151,13 +151,17 @@ describe("FeatureBand", () => {
 		// and the section points at it, so the band is a labelled region.
 		expect(Heading.tagName).toBe("H2");
 
-		/* `DESIGN-COMPLETE.md` files the band's header as `h2 VS CODE. WITHOUT
-		   ELECTRON.`, and the baseline printed it that way; this assertion used
-		   to read `VS Code. Without Electron.` because it rendered the band in
-		   isolation, where `GetI18n()`'s own init loads `Home.json` - a bundle
-		   the page never read. The page's copy is the caps form, so the bundle
-		   was mirrored to it and the assertion follows the render. */
-		expect(Text(Heading)).toBe("VS CODE. WITHOUT ELECTRON.");
+		/* `DESIGN-COMPLETE.md` filed the band's header as `h2 VS CODE. WITHOUT
+		   ELECTRON.`; the copy was corrected because the tree contradicts the
+		   absolute - `Building.md` names Browser, Mountain and Electron
+		   workbenches - so the heading now states the runtime distinction and
+		   the standfirst names the three layouts and their source. This
+		   assertion used to read `VS Code. Without Electron.` because it
+		   rendered the band in isolation, where `GetI18n()`'s own init loads
+		   `Home.json` - a bundle the page never read. The page's copy is the
+		   caps form, so the bundle was mirrored to it and the assertion follows
+		   the render. */
+		expect(Text(Heading)).toBe("VS CODE. NATIVE HOST. SYSTEM WEBVIEW.");
 
 		expect(One("#features").getAttribute("aria-labelledby")).toBe(
 			"featuresHeading",
@@ -166,7 +170,7 @@ describe("FeatureBand", () => {
 
 	it("prints the band's standfirst under its heading", () => {
 		expect(Text(One(".home-band__standfirst"))).toBe(
-			"Native speed. VS Code compatibility. No Chromium, no compromises.",
+			"The workbench is the one you already know; the floor is not. Tauri renders it in the operating system's WebView - WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux - and the Mountain-native path runs a Rust host instead of an Electron main process and bundles no Chromium; Sky also builds Browser and Electron layouts, and Documentation/GitHub/Building.md's profile table lists all three.",
 		);
 	});
 

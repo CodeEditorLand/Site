@@ -876,7 +876,7 @@ export const PortalPage = (T: TFunction): PortalSurface => {
 
 		title: "LAND",
 
-		relation: "EDITOR WITHOUT CHROMIUM",
+		relation: "NO BUNDLED CHROMIUM",
 
 		metadata: [
 			{ label: "TARGET", value: "MACOS / WINDOWS / LINUX" },

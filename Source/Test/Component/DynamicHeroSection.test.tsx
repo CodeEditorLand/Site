@@ -44,7 +44,11 @@ describe("DynamicHeroSection", () => {
 		expect(screen.getByText("EXTENSIONS / UNMODIFIED")).toBeInTheDocument();
 
 		// The title block and its relation are two tiers, not one line:
-		// `LAND:` is the subject, `↳EDITOR WITHOUT CHROMIUM` the proposition.
+		// `LAND:` is the subject, `↳NO BUNDLED CHROMIUM` the proposition. The
+		// proposition was corrected from `EDITOR WITHOUT CHROMIUM`: the tree
+		// names Browser and Electron workbenches beside the Mountain-native
+		// one, so the claim is scoped to what is bundled rather than what
+		// exists.
 		expect(screen.getByText("LAND:")).toBeInTheDocument();
 
 		// The `↳` is the mark layer's now (`Mark/_Punctuation.scss`): a span
@@ -54,7 +58,7 @@ describe("DynamicHeroSection", () => {
 			container.querySelector(".hero-band__relation .MarkRelation"),
 		).not.toBeNull();
 
-		expect(container).toHaveTextContent("EDITOR WITHOUT CHROMIUM");
+		expect(container).toHaveTextContent("NO BUNDLED CHROMIUM");
 	});
 
 	it("is the two-panel artifact: a framed record card beside the evidence", () => {

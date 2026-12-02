@@ -244,7 +244,7 @@ export const Families: readonly Family[] = [
  * subject on one page.
  */
 export const LeadLine =
-	"The product the elements compose: Rust and Tauri with no Electron, " +
+	"The product the elements compose: Rust and Tauri with no Electron main process, " +
 	"VS Code compatibility with unmodified extensions, native across macOS, " +
 	"Windows and Linux, under CC0.";
 

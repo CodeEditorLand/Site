@@ -63,7 +63,9 @@ const HeroBandFor = (T: Translate): HeroBand => ({
 
 		runtime: T("home:hero.claim.runtime", { defaultValue: "RUST + TAURI" }),
 
-		engine: T("home:hero.claim.engine", { defaultValue: "NO ELECTRON" }),
+		engine: T("home:hero.claim.engine", {
+			defaultValue: "NO ELECTRON MAIN PROCESS",
+		}),
 
 		route: T("home:hero.claim.route", { defaultValue: "/COMPAT: VS CODE" }),
 
@@ -73,13 +75,24 @@ const HeroBandFor = (T: Translate): HeroBand => ({
 
 		project: T("home:hero.claim.project", { defaultValue: "LAND:" }),
 
+		/**
+		 * The proposition, scoped to the path it is true of.
+		 *
+		 * The study's correction: `no Chromium` is a claim about the
+		 * Mountain-native path, not about every build. Tauri renders in the
+		 * system WebView (`Content/doc/why-tauri.md`), Windows' WebView2 is
+		 * Chromium-based, and `Building.md`'s profile table names Browser,
+		 * Mountain and Electron workbenches. `NO BUNDLED CHROMIUM` is the true
+		 * form of the old absolute: nothing is bundled, the WebView is the
+		 * operating system's.
+		 */
 		relation: T("home:hero.claim.relation", {
-			defaultValue: "EDITOR WITHOUT CHROMIUM",
+			defaultValue: "NO BUNDLED CHROMIUM",
 		}),
 
 		standfirst: T("home:hero.claim.standfirst", {
 			defaultValue:
-				"A native code editor with the soul of VS Code - and none of the browser. Built on Rust and Tauri, compatible with the extensions you already use.",
+				"A native code editor with the soul of VS Code: Rust and Tauri, the workbench in the operating system's WebView, no Electron main process and no bundled Chromium in the Mountain-native path.",
 		}),
 	},
 
@@ -111,7 +124,7 @@ const HeroBandFor = (T: Translate): HeroBand => ({
 
 			line: T("home:hero.step.mountain.line", {
 				defaultValue:
-					"Native Rust backend: files, terminals, processes and gRPC IPC - no Electron main process.",
+					"Native Rust backend: files, terminals, processes and gRPC IPC - no Electron main process in the Mountain-native path.",
 			}),
 		},
 

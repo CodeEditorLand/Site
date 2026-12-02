@@ -29,6 +29,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -62,6 +63,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -69,19 +71,23 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
 			"Id": "ARCHIVE_01",
 			"File": "Component/Record/RecordArchive.astro",
 			"Files": ["Component/Record/RecordArchive.astro"],
-			"Routes": ["/Contents", "/Doc", "/Specimen"]
+			"Routes": ["/Contents", "/Doc", "/Progress", "/Specimen"]
 		},
 		{
 			"Id": "AUDIT_02",
@@ -120,6 +126,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -153,6 +160,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -160,12 +168,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -175,6 +187,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -208,6 +221,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -215,12 +229,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -230,6 +248,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -263,6 +282,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -270,12 +290,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -291,6 +315,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -324,6 +349,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -331,12 +357,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -352,6 +382,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -385,6 +416,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -392,12 +424,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -414,6 +450,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -447,6 +484,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -454,12 +492,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -469,6 +511,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -502,6 +545,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -509,12 +553,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -524,6 +572,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -557,6 +606,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -564,12 +614,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -583,6 +637,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -616,6 +671,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -623,12 +679,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -638,6 +698,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -671,6 +732,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -678,12 +740,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -795,6 +861,42 @@
 			"Routes": ["/Compatibility"]
 		},
 		{
+			"Id": "READING_15",
+			"File": "pages/Progress.astro",
+			"Files": ["pages/Progress.astro"],
+			"Routes": ["/Progress"]
+		},
+		{
+			"Id": "READING_16",
+			"File": "pages/Protocol.astro",
+			"Files": ["pages/Protocol.astro"],
+			"Routes": ["/Protocol"]
+		},
+		{
+			"Id": "READING_17",
+			"File": "pages/System.astro",
+			"Files": ["pages/System.astro"],
+			"Routes": ["/System"]
+		},
+		{
+			"Id": "READING_18",
+			"File": "pages/Workflow.astro",
+			"Files": ["pages/Workflow.astro"],
+			"Routes": ["/Workflow"]
+		},
+		{
+			"Id": "READING_19",
+			"File": "pages/Experience.astro",
+			"Files": ["pages/Experience.astro"],
+			"Routes": ["/Experience"]
+		},
+		{
+			"Id": "READING_20",
+			"File": "pages/About.astro",
+			"Files": ["pages/About.astro"],
+			"Routes": ["/About"]
+		},
+		{
 			"Id": "REFERENCE_01",
 			"File": "Content/Layout/Rust.ts",
 			"Files": ["Content/Layout/Rust.ts"],
@@ -824,6 +926,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -857,6 +960,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -864,12 +968,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -879,6 +987,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -912,6 +1021,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -919,12 +1029,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -934,6 +1048,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -967,6 +1082,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -974,12 +1090,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -1019,6 +1139,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -1052,6 +1173,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -1059,12 +1181,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -1074,6 +1200,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -1107,6 +1234,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -1114,12 +1242,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -1129,6 +1261,7 @@
 			"Routes": [
 				"/",
 				"/404",
+				"/About",
 				"/Account",
 				"/Account/ForgotPassword",
 				"/Account/ResetPassword",
@@ -1162,6 +1295,7 @@
 				"/Download",
 				"/Element/:Slug",
 				"/Elements",
+				"/Experience",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -1169,12 +1303,16 @@
 				"/Motion",
 				"/OAuth/Success",
 				"/Portal",
+				"/Progress",
+				"/Protocol",
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/System",
 				"/Trust",
-				"/Verify"
+				"/Verify",
+				"/Workflow"
 			]
 		},
 		{
@@ -1203,6 +1341,6 @@
 		}
 	],
 	"Totals": {
-		"Records": 56
+		"Records": 62
 	}
 }

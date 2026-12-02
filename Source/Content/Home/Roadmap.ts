@@ -131,11 +131,11 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 
 				{ Mark: "colon" },
 
-				{ Text: "NO CHROMIUM" },
+				{ Text: "SYSTEM WEBVIEW" },
 
 				{ Mark: "separator" },
 
-				{ Text: "NO ELECTRON" },
+				{ Text: "NO ELECTRON MAIN PROCESS" },
 
 				{ Mark: "separator" },
 
@@ -256,7 +256,7 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 
 			Row("TELEMETRY", "COMPILE-GATED", "RUST"),
 
-			Row("LICENSE", "CC0", "NO RESTRICTIONS"),
+			Row("LICENSE", "CC0", "LAND'S OWN CODE"),
 
 			Row("TARGETS", "MACOS", "WINDOWS", "LINUX"),
 		],

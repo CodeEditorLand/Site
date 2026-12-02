@@ -32,10 +32,11 @@ import type {
  *
  * The part half is `FrameSections` - the same ten the running head prints and the
  * frame rail indexes. The palette's `ROUTES` register and the margin rail are the
- * same list, so `/03` means one thing everywhere. Five pages are appended beside
- * the ten for the same reason: the Rust API, the status board, the lexicon, the
- * comparison and the index are served, no part holds them, and a page that is
- * in neither the parts nor the manual is a page with no door.
+ * same list, so `/03` means one thing everywhere. The pages beside the ten are
+ * appended for the same reason: the Rust API, the status board, the lexicon, the
+ * comparison, the compatibility reading, the trust reading and the index are
+ * served, no part holds them, and a page that is in neither the parts nor the
+ * manual is a page with no door.
  *
  * ─── WHY AN ACTION IS A ROW ─────────────────────────────────────────────────
  *
@@ -97,10 +98,76 @@ export const BuildPaletteRegister = (
 		},
 
 		{
+			Id: "part-compatibility",
+			Label: "COMPATIBILITY",
+			Href: "/Compatibility",
+			Part: "01",
+			Kind: "route",
+		},
+
+		{
+			Id: "part-progress",
+			Label: "PROGRESS",
+			Href: "/Progress",
+			Part: "02",
+			Kind: "route",
+		},
+
+		{
 			Id: "part-trust",
 			Label: "TRUST",
 			Href: "/Trust",
 			Part: "08",
+			Kind: "route",
+		},
+
+		// The two pages that open the dossier from the other end: the project
+		// itself and the workbench it makes. Filed under the first part
+		// beside the comparison and the compatibility reading, because a
+		// reader who is deciding whether the thing is worth their afternoon
+		// starts there rather than in the manual.
+		{
+			Id: "part-about",
+			Label: "ABOUT",
+			Href: "/About",
+			Part: "01",
+			Kind: "route",
+		},
+
+		{
+			Id: "part-experience",
+			Label: "EXPERIENCE",
+			Href: "/Experience",
+			Part: "01",
+			Kind: "route",
+		},
+
+		// The three technical reference surfaces, filed under the reference
+		// division (03) beside the glossary, because they are lookup matter and
+		// not one of the ten parts' own subjects. They are the door to the
+		// contract, the owner and the call - three rows, because a page in
+		// neither the parts nor the manual is a page with no door.
+		{
+			Id: "part-protocol",
+			Label: "PROTOCOL",
+			Href: "/Protocol",
+			Part: "03",
+			Kind: "route",
+		},
+
+		{
+			Id: "part-system",
+			Label: "SYSTEM",
+			Href: "/System",
+			Part: "03",
+			Kind: "route",
+		},
+
+		{
+			Id: "part-workflow",
+			Label: "WORKFLOW",
+			Href: "/Workflow",
+			Part: "03",
 			Kind: "route",
 		},
 	);

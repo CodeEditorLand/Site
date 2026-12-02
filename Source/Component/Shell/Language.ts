@@ -279,6 +279,29 @@ const Filed: readonly (readonly [string, LayoutAnswer])[] = [
 	// the bands above and below it are prose.
 	["/Compatibility", "reading"],
 
+	// ─── THE PROJECT AND THE WORKBENCH ────────────────────────────────────
+	// Two readings that answer the questions the technical pages do not:
+	// who is making this (`/About`) and what it is like to use
+	// (`/Experience`). Both declare `measure="full"` because each carries a
+	// register that reads as a counted set - the identity and boundary
+	// ledgers on About, the stack table and the wide plate on Experience.
+	// Neither is an audit: nothing on either is checked against a matrix it
+	// does not own.
+	["/About", "reading"],
+
+	["/Experience", "reading"],
+
+	// ─── THE ENGINEERING RECORD ───────────────────────────────────────────
+	// `/Progress` is the record of the work: four kinds of progress as figures,
+	// the sixteen elements' own evidence rows, the five territories as the way
+	// into their repositories, and the four claims the page refuses. It is a
+	// reading - a rail of four chapters and a measure - and it declares
+	// `measure="full"` because the evidence register is sixteen rows and the
+	// territory ledger holds five sets of links. It is not an audit: nothing on
+	// it is checked against a matrix it does not own, and `/Status` is the page
+	// that files every record under a state word.
+	["/Progress", "reading"],
+
 	["/Contact/Sale", "reading"],
 
 	["/Doc/Rust", "workspace"],
@@ -302,6 +325,30 @@ const Filed: readonly (readonly [string, LayoutAnswer])[] = [
 	// and the curves. It is not an audit - nothing on it is being checked - and
 	// not a plate: there is no single artifact, there are thirteen.
 	["/Motion", "reading"],
+
+	// ─── THE THREE TECHNICAL REFERENCE SURFACES ──────────────────────────
+	// All three are reading pages and all three declare `measure="full"`, for
+	// the same reason: each carries a table that reads across its own columns -
+	// the method families, the responsibility register, the branch matrix.
+	//
+	//   /Protocol   the Vine contract: two services, 124 methods, six envelope
+	//               messages and the constants every bind site reads. Lookup
+	//               first - a reader arrives with a method name.
+	//   /System     the boundaries: five crossings, one declaring crate and the
+	//               host that implements it. A reader arrives with a capability
+	//               and leaves with an element.
+	//   /Workflow   the call: two five-stage paths, eight branches and five
+	//               failures. A reader arrives with a symptom.
+	//
+	// None of the three is an audit: nothing on them is checked against a matrix
+	// it does not own, and the matrix IS the reading. None is filed under
+	// `/Doc/*` either - the manual is prose read top to bottom, and these are
+	// registers read by row, which is why they are filed exactly.
+	["/Protocol", "reading"],
+
+	["/System", "reading"],
+
+	["/Workflow", "reading"],
 
 	// ─── THE ELEMENT DIRECTORY AND THE ELEMENT RECORD ────────────────────
 	// Both are reading pages, and both declare `measure="full"` for the same

@@ -5,10 +5,10 @@
 		"signIn": "Sign In - Code Editor Land",
 		"signUp": "Sign Up - Code Editor Land"
 	},
-	"description": "No Electron. No Chromium. VS Code extension compatible.",
+	"description": "A VS Code-compatible editor on Rust and Tauri: native host, system WebView, no Electron main process in the Mountain-native path.",
 	"downloads": {
 		"description": "Download Code Editor Land for macOS, Windows, and Linux.\nAll releases are signed and verified for your security.",
-		"title": "Download Code Editor Land | No Electron. No Chromium. Every Extension Runs Unchanged."
+		"title": "Download Code Editor Land | Native host, system WebView, VS Code extension compatibility."
 	},
 	"home": {
 		"description": "Code Editor Land is an open-source editor stack built with Rust, Tauri, and a VS Code-compatible extension host. Source builds are active while public installers and full extension coverage are still in progress.",
@@ -25,7 +25,7 @@
 		}
 	},
 	"license": {
-		"description": "Code Editor Land is open source under the Creative Commons CC0 1.0 Universal license.",
+		"description": "Land's own code is open source under the Creative Commons CC0 1.0 Universal license; the upstream it builds on keeps its own licence and notices.",
 		"title": "License | Code Editor Land"
 	},
 	"title": "Code Editor Land",

@@ -61,7 +61,6 @@ import Base from "../Layout/Base.astro";
 import {
 	Bands,
 	CompatibilityOnward,
-	CoverageDate,
 	CoverageFigure,
 	GapRows,
 	InterpretationColumns,
@@ -90,7 +89,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/COMPATIBILITY" }];
  * either date - the measures carry their own `AS OF:` lines and the matrix
  * under the panel is where the two documents' dates are compared.
  */
-const CoverageCaption = `The six groups of the matrix's coverage summary, in its own order. ${CoverageFigure} is weighted across them, not summed from them.`;
+const CoverageCaption = `The ${Measures.length} groups of the matrix's coverage summary, in its own order. ${CoverageFigure} is weighted across them, not summed from them.`;
 ---
 
 <Base Title={MetaTitle} Description={MetaDescription}>

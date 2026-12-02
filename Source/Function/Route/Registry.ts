@@ -408,6 +408,115 @@ const Declared: readonly RouteEntry[] = [
 		Card: "post-baseline",
 	},
 
+	{
+		Path: "/Progress",
+
+		File: "Progress.astro",
+
+		Kind: "page",
+
+		Canonical: true,
+
+		Baseline: false,
+
+		Heading: "Component/Record/RecordHero.astro",
+
+		Card: "post-baseline",
+	},
+
+	// ─── The project and the workbench ───────────────────────────────────
+	// Two readings that open the dossier from the other end: what the
+	// project is and who makes it (`/About`), and what using the editor is
+	// actually like (`/Experience`). Both are reading pages - a rail of
+	// their own chapters and a measure - and neither is an audit: nothing
+	// on either is checked against a matrix it does not own.
+	{
+		Path: "/About",
+
+		File: "About.astro",
+
+		Kind: "page",
+
+		Canonical: true,
+
+		Baseline: false,
+
+		Heading: "Component/Record/RecordHero.astro",
+
+		Card: "post-baseline",
+	},
+
+	{
+		Path: "/Experience",
+
+		File: "Experience.astro",
+
+		Kind: "page",
+
+		Canonical: true,
+
+		Baseline: false,
+
+		Heading: "Component/Record/RecordHero.astro",
+
+		Card: "post-baseline",
+	},
+
+	// ─── The three technical reference surfaces ──────────────────────────
+	// One subject each, and they are read in that order: the contract on the
+	// seam, the owner on the far side of it, and the call that crosses it.
+	// Every one of them is a reading page with a rail of its own chapters and
+	// `measure="full"`, because each carries a table that reads across its own
+	// columns. They are not an audit - nothing on any of them is checked
+	// against a matrix it does not own.
+	{
+		Path: "/Protocol",
+
+		File: "Protocol.astro",
+
+		Kind: "page",
+
+		Canonical: true,
+
+		Baseline: false,
+
+		Heading: "Component/Record/RecordHero.astro",
+
+		Card: "post-baseline",
+	},
+
+	{
+		Path: "/System",
+
+		File: "System.astro",
+
+		Kind: "page",
+
+		Canonical: true,
+
+		Baseline: false,
+
+		Heading: "Component/Record/RecordHero.astro",
+
+		Card: "post-baseline",
+	},
+
+	{
+		Path: "/Workflow",
+
+		File: "Workflow.astro",
+
+		Kind: "page",
+
+		Canonical: true,
+
+		Baseline: false,
+
+		Heading: "Component/Record/RecordHero.astro",
+
+		Card: "post-baseline",
+	},
+
 	// ─── The front desk ───────────────────────────────────────────────────
 	{
 		Path: "/Contact",

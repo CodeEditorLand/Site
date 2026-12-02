@@ -332,6 +332,125 @@ const PageMetadata: Record<string, PageMeta> = {
 		Target: "2 TRACKS / 1 FIGURE",
 	},
 
+	/**
+	 * The engineering record. The card names the two things the page has that
+	 * no other page prints together: the four kinds of progress as figures, and
+	 * the sixteen elements' own evidence rows.
+	 */
+	Progress: {
+		Title: "Progress | Code Editor Land",
+
+		Description:
+			"What the project has built, what it has observed, what it has published, and what evidence exists for each: sixteen repositories, eleven crates, no published artifact, and seven placeholder manifests with no plate beside them.",
+
+		Section: "Progress",
+
+		Status: "ACTIVE",
+
+		License: "CC0",
+
+		Target: "16 REPOS / 0 ARTIFACTS",
+	},
+
+	/**
+	 * The project. The card names the two things About has that no other page
+	 * prints together: the six sourced principles, and the five claims the
+	 * project refuses to make.
+	 */
+	About: {
+		Title: "About | Code Editor Land",
+
+		Description:
+			"Who makes Land, on what principles, with whose money, and where the project stops claiming: an identity ledger, six sourced principles, the people and the programme, and five claims the project refuses.",
+
+		Section: "About",
+
+		Status: "ACTIVE",
+
+		License: "CC0",
+
+		Target: "6 PRINCIPLES / 5 REFUSALS",
+	},
+
+	/**
+	 * The workbench. The card names the pair the page turns on - the surface a
+	 * reader keeps and the runtime that changes - and the one piece of
+	 * evidence the build does not carry.
+	 */
+	Experience: {
+		Title: "Experience | Code Editor Land",
+
+		Description:
+			"What a reader recognises in Land, what the runtime underneath changes, the three things they do every day, and why this build carries no screenshot of the workbench.",
+
+		Section: "Experience",
+
+		Status: "ACTIVE",
+
+		License: "CC0",
+
+		Target: "8 LAYERS / 0 CAPTURES",
+	},
+
+	/**
+	 * The contract. The card names the two figures a reader checking an
+	 * interface arrives with - how many services and how many methods - and
+	 * the one property that makes the file checkable: one package, two hosts.
+	 */
+	Protocol: {
+		Title: "Protocol | Code Editor Land",
+
+		Description:
+			"The Vine contract: one protobuf file, two services on two loopback ports, 124 methods, 182 messages and six envelope messages that carry every call between the native host and the extension host.",
+
+		Section: "Protocol",
+
+		Status: "ACTIVE",
+
+		License: "CC0",
+
+		Target: "2 SERVICES / 124 METHODS",
+	},
+
+	/**
+	 * The boundaries. The card names the count a reader does not predict - five
+	 * crossings rather than two - because that is the page's finding.
+	 */
+	System: {
+		Title: "System | Code Editor Land",
+
+		Description:
+			"Land's boundaries: three processes and an optional daemon, five ways a call crosses between them, one capability declared once in Common and implemented once in Mountain, and three gRPC servers that all bind loopback.",
+
+		Section: "System",
+
+		Status: "ACTIVE",
+
+		License: "CC0",
+
+		Target: "5 CROSSINGS / 3 PORTS",
+	},
+
+	/**
+	 * The call. The card names the two paths and the one number a reader can
+	 * hold: the dispatch table's arm count, which is what makes the renderer
+	 * path a lookup rather than a guess.
+	 */
+	Workflow: {
+		Title: "Workflow | Code Editor Land",
+
+		Description:
+			"How a call crosses Land's process boundary: a Tauri command from the renderer matched against 154 command names, a gRPC request from the extension host, the Node fallback when the host reports a method unknown, and the five failures a caller can act on.",
+
+		Section: "Workflow",
+
+		Status: "ACTIVE",
+
+		License: "CC0",
+
+		Target: "2 PATHS / 154 COMMANDS",
+	},
+
 	Verify: {
 		Title: "Verify Email | Code Editor Land",
 

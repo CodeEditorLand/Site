@@ -1158,13 +1158,13 @@ export function Transparency(): TransparencyContent {
 				Title: "No Microsoft endpoint dependency.",
 
 				Description:
-					"Land is built from a CC0 Code-OSS base with Microsoft service dependencies removed or replaced. The crash reporter, update service, and marketplace endpoints are all replaced with Land-owned wiring or left unconnected.",
+					"Land is built on the Code-OSS source, which is MIT-licensed, with Microsoft service dependencies removed or replaced. The crash reporter, update service, and marketplace endpoints are all replaced with Land-owned wiring or left unconnected.",
 
 				Icon: "Shield",
 
 				Status: "Disabled",
 
-				Detail: "CC0-licensed Code-OSS base with Land-owned service wiring.",
+				Detail: "MIT-licensed Code-OSS source with Land-owned service wiring.",
 			},
 
 			{
@@ -1509,7 +1509,7 @@ export function Regions(T: Translate): Regions {
 
 			standfirst: T("download:build.standfirst", {
 				defaultValue:
-					"Which workbench, which packaging, which tier: the register answers the first, the four commands answer the rest, and the install region below walks through the one build the building document names step by step.",
+					"Which workbench, which packaging, which tier: the register answers the first, the four commands answer the rest, and the install region below walks through the one build the building document names step by step. The workbench column is the runtime distinction: Mountain is the native path - a Rust host and the system WebView, no Electron main process and no bundled Chromium - while Browser runs the workbench in a plain web context and Electron is the compatibility layout Sky still builds.",
 			}),
 
 			footnote: T("download:build.footnote", {
