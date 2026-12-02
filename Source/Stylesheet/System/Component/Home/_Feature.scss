@@ -46,6 +46,18 @@
 	padding-block-start: var(--space-tight);
 }
 
+// THE PLATE'S FOOT IS TWO FACTS, ONE RULE. When the set is a selection it rules
+// its own foot for `# RECORDS / 06` and `SELECTION: 06 OF 15`
+// (`_Set.scss`, `.feature-set__subset`), and this strip follows it in the same
+// band body. Two 8 % hairlines forty pixels apart would draw the boundary twice
+// - the same defect the seam and the cell border make inside the matrix - so the
+// second fact continues the first foot: the set's rule stays, this one stands
+// down, and the step between the two lines is the reading step.
+.feature-set:has(.feature-set__subset) + .home-feature__specimen {
+	border-block-start: 0;
+	margin-block-start: var(--space-reading);
+}
+
 // The label is a ledger key, so it takes the same mono treatment the ledger's
 // own `.record-ledger__key` takes - one strip, one voice.
 .home-feature__specimen-label {
