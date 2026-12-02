@@ -1,37 +1,42 @@
 ---
-// ContactWorkspace - one request route, composed as a record beside its form.
+// ContactWorkspace - one request route, composed as a record against its form.
 //
 // ─── THE COMPOSITION (the record-and-instrument split) ───────────────────
 // The route is a workspace, not a page with a form on it: the request's
-// *record* in the left column and the *form* in the right, divided by the
-// site's 1px `--Divider`, in the mirror image of the blog article's margin
-// channel (there the piece is left and the apparatus right; here the apparatus
-// is left and the instrument - the form - right, because a form is what the
-// reader came to operate).
+// *record* on one side and the *form* on the other, divided by the site's 1px
+// `--Divider`, in the mirror image of the blog article's margin channel (there
+// the piece is left and the apparatus right; here the apparatus is left and
+// the instrument - the form - right, because a form is what the reader came to
+// operate).
 //
 // The split itself is `Shell/Split`'s - the site's one seam-and-two-tracks
 // construction, which the workspace panes also compose. This file authors the
-// route's proportion (`4/8`: the record is a quarter, the form two thirds) and
-// the two halves; it does not own a grid, a seam or a threshold.
+// route's proportion (`4/8`: the record is a quarter, the form two thirds), the
+// arm that stacks the pair in one column, and the two halves; it does not own a
+// grid, a seam or a threshold.
 //
-// ─── THE FORM IS FIRST IN THE DOCUMENT ──────────────────────────────────
+// ─── ONE DOM ORDER PER COMPOSITION, AND THE REQUEST DECIDES IT ───────────
 // The route's wide composition prints the record on the left and the form on
-// the right, and its phone composition prints the form first, because a phone
-// reader opened the page to fill it in. Those two orders used to be a CSS
-// `order` on one DOM: the record first in the source and the form first on a
-// phone, which meant a keyboard reader tabbed through the record's links
-// before ever reaching the field they came for - a visual order and a focus
-// order that disagreed.
+// the right. Which half comes FIRST IN THE DOCUMENT is the request's own
+// decision (`RequestLayout` on the config): a form-first route opens with the
+// form and lets the record follow it on a phone, a context-leading route opens
+// with the record because its scope is material before the inputs, and a stack
+// route prints one column at every width because its form is long.
 //
-// So the DOM is the phone's order: the form first, the record second, and the
-// wide arm places the record in the first track and the form in the third
-// (`Split`'s reading-order contract). The route's identifying facts - code,
-// basis, route and window - are not lost by that: the page's record head
-// prints them once, above this workspace (`ContactHead`), and the form prints
-// its own title and sentence. What follows the form is the record's process,
-// the route's scope note where it has one, and the aside: supplementary
-// apparatus, an `<aside>` by role, read after the task. One DOM order, no
-// `order`, and no second copy of a fact.
+// The two orders used to be a CSS `order` on one DOM: the record first in the
+// source and the form first on a phone, which meant a keyboard reader tabbed
+// through the record's links before ever reaching the field they came for - a
+// visual order and a focus order that disagreed. Now the DOM is the reader's
+// order at every width, and `Split`'s wide arm places the leading cell in the
+// first track whatever the document says (its reading-order contract).
+//
+// The route's identifying facts - code, basis, route and window - are not lost
+// by either order: the page's record head prints them once, above this
+// workspace (`ContactHead`), and the form prints its own title and sentence.
+// What the record adds is what the head cannot carry - the mailbox, the desk's
+// process by reference, the route's scope note where it has one, and the
+// folded aside - and the form keeps the task, its instructions and its
+// receipts. No `order`, and no second copy of a fact.
 //
 // ─── THE FORM SLOT ───────────────────────────────────────────────────────
 // `DynamicContactForm` is the default instrument, not the only one: the `form`
@@ -41,7 +46,7 @@
 import DynamicContactForm from "../Dynamic/DynamicContactForm";
 import RequestContext from "./RequestContext.astro";
 import Split from "../Shell/Split.astro";
-import { Requests, type IncomeCode } from "../../Library/Contact/Request.js";
+import { Requests, type IncomeCode, type RequestLayout } from "../../Library/Contact/Request.js";
 
 interface Props {
 	/** The income code whose configuration this workspace renders. */
@@ -54,13 +59,34 @@ interface Props {
 	 */
 	state?: "rest" | "interrupted";
 
+	/**
+	 * The composition, when a caller composes a route outside its own page - the
+	 * specimen sheet prints one arm per variant. Absent, the request's own
+	 * `Layout` decides, which is what every route does.
+	 */
+	layout?: RequestLayout;
+
 	/** Extra classes from the caller, appended after the block's own. */
 	class?: string;
 }
 
-const { code, state = "rest", class: Class } = Astro.props;
+const { code, state = "rest", layout, class: Class } = Astro.props;
 
 const Config = Requests[code];
+
+/**
+ * The composition, and the two properties `Split` derives from it.
+ *
+ * `context-leading` is the only arm whose document order changes: the record
+ * goes first, because its scope is material before the inputs. `form-first`
+ * and `stack` both open with the form - the difference between them is whether
+ * the record then stands beside it or under it.
+ */
+const Layout: RequestLayout = layout ?? Config.Layout;
+
+const Order = Layout === "context-leading" ? "leading" : "trailing";
+
+const SplitLayout = Layout === "stack" ? "stack" : "split";
 
 const { Auth0Domain, Auth0ClientIdentifier } =
 	await import("../../Function/Configuration/Auth.js");
@@ -70,7 +96,7 @@ const OwnForm = Astro.slots.has("form");
 ---
 
 <div class:list={["contact-shell", Class]}>
-	<Split ratio="4/8" threshold="page" order="trailing">
+	<Split ratio="4/8" threshold="page" order={Order} layout={SplitLayout}>
 		<RequestContext slot="leading" code={code} state={state} />
 
 		<div slot="trailing" class="contact-shell__form">

@@ -2119,6 +2119,13 @@ export interface Specimen extends Spec {
 
 	/** The arm or ratio the block should print, where the block has one. */
 	readonly variant?: string;
+
+	/**
+	 * A contact workspace's composition, where the row prints one: the request
+	 * routes author their own (`RequestLayout`), and the sheet prints one row
+	 * per arm so the three are read side by side rather than described.
+	 */
+	readonly layout?: "form-first" | "context-leading" | "stack";
 }
 
 /**
@@ -2444,11 +2451,13 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "CONTACTWORKSPACE",
 
-		when: "A request route at rest: the record column - facts, process, margin note, folded aside - beside the form, divided by the site's 1px divider.",
+		when: "A request route at rest, context-leading: the record column - the mailbox, the process by reference, the folded aside - first in the document, then the form, divided by the site's 1px divider.",
 
 		kind: "contactworkspace",
 
 		variant: "rest",
+
+		layout: "context-leading",
 
 		width: "wide",
 	},
@@ -2460,11 +2469,13 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "CONTACTWORKSPACE",
 
-		when: "A send that did not land: `STATUS: INTERRUPTED` and the route's declarations at the top of the record column, beside the form that reports it.",
+		when: "A send that did not land, form-first: `STATUS: INTERRUPTED` and the route's declarations at the top of the record column, after the form that reports it on a phone and beside it on a wide screen.",
 
 		kind: "contactworkspace",
 
 		variant: "interrupted",
+
+		layout: "form-first",
 
 		width: "wide",
 	},
@@ -2476,11 +2487,13 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "CONTACTWORKSPACE",
 
-		when: "A channel with no article behind it: `BASIS: UNAVAILABLE` in the record, and no `〈 〉` bracket anywhere on the page.",
+		when: "A channel with no article behind it, stacked: no `〈 〉` bracket anywhere on the page, and a long form that prints the record under it rather than beside it.",
 
 		kind: "contactworkspace",
 
 		variant: "partial",
+
+		layout: "stack",
 
 		width: "wide",
 	},
@@ -2764,11 +2777,13 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "CONTACTWORKSPACE",
 
-		when: "A request route in a narrow column: the form first, the record under it below the divider, in the order a phone needs.",
+		when: "A request route in a narrow column: the context-leading composition at its phone order - the record first, the form under it below the divider.",
 
 		kind: "contactworkspace",
 
 		variant: "rest",
+
+		layout: "context-leading",
 
 		width: "narrow",
 	},

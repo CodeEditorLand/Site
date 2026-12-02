@@ -1,10 +1,14 @@
-// The Contact hub - one grid of fourteen records, one address, one close.
+// The Contact hub - one directory of fourteen records, one address, one close.
 //
 // Publishes:
 //   .contact-hub               the index body, on the page's measure and gutters
-//   .contact-hub__grid         the fourteen cards: one column, two, then three
+//   .contact-hub__band         one chapter: a counted line, a name, a note, a body
+//   .contact-hub__band-kicker  the chapter's register line, in the label role
+//   .contact-hub__band-heading the chapter's name - the page's `h2`
+//   .contact-hub__band-note    one sentence of orientation under the name
+//   .contact-hub__grid         a section's cards: one column, two, then three
 //   .contact-hub__card         one record: its name, its sentence, its metadata
-//   .contact-hub__name         the record's `h2` - the card's first line
+//   .contact-hub__name         the record's `h3` - the card's first line
 //   .contact-hub__note         the one sentence under the name
 //   .contact-hub__foot         the route, the basis and the window, under one hairline
 //   .contact-hub__slug         the `/AMEND` address, in the foot's meta face
@@ -15,26 +19,31 @@
 //   .contact-hub__address      an address, in ink, underlined on hover only
 //   .contact-hub__top          the closing rule and the way back to the top
 //
-// The grid is the page. Fourteen cards in three columns is the baseline's whole
-// density argument: a reader sees every route the site answers on at once, and
-// the last row is two-thirds empty because fourteen does not divide by three.
+// The grid is a section. Fourteen cards in three columns was the baseline's
+// whole density argument - a reader sees every route at once - and the
+// directory keeps that density inside each of its four chapters: a reader who
+// knows their reason reads one grid, and a section's last row is as ragged as
+// fourteen-by-three ever was.
 //
 // The card is a link - `bg-card` on the creme canvas, no radius, no shadow. Its
-// name is an `h2`, so the ladder sets it at L: the card's one large thing, and
-// the first thing a reader meets, because a reader choosing a request is
-// choosing an intent. Its sentence is the registry's subtitle at 70% opacity.
-// Its foot is the one hairline on the card, closing the sentence over the three
-// facts the route states about itself: the address it answers on (`/AMEND`),
-// the basis it is filed under and the window it answers in - the record head's
-// own order. The route code used to open the card, which made the site's
-// internal spelling the loudest thing in a grid a reader is meant to choose
-// from; it is metadata now, and it keeps its own ink in the foot.
+// name is an `h3`, so the ladder sets it at the S heading: the card's first
+// line, and the first thing a reader meets inside the card, because a reader
+// choosing a request is choosing an intent. The section's own name above it is
+// the `h2` at L, and that is what gives the directory its chapters - fourteen
+// names at L was fourteen section heads on a page that has four. Its sentence
+// is the registry's subtitle at 70% opacity. Its foot is the one hairline on
+// the card, closing the sentence over the three facts the route states about
+// itself: the address it answers on (`/AMEND`), the basis it is filed under and
+// the window it answers in - the record head's own order. The route code used
+// to open the card, which made the site's internal spelling the loudest thing
+// in a grid a reader is meant to choose from; it is metadata now, and it keeps
+// its own ink in the foot.
 //
 // The address is a link, not an action. An ink-inverted postal address is a
 // non-action wearing the action style (`DESIGN.md` §5 A6, §7 DR-12), so it takes
-// ink, an underline on hover, and nothing else. It sits between the grid and the
-// closing rule as one line - never a heading, because the page's heading count
-// is 1 `h1` and 14 `h2`, and this block is neither.
+// ink, an underline on hover, and nothing else. It sits between the directory
+// and the closing rule as one line - never a heading, because the page's heading
+// count is its own.
 
 @use "../../Mixin" as *;
 
@@ -103,9 +112,10 @@
 	white-space: nowrap;
 }
 
-// `font-medium`: the name is the card's first line - it is an `h2`, so it is L,
-// and its weight is the card's. It carried a top margin while the slug opened
-// the card; with the intent first, that margin would be an indent from nothing.
+// `font-medium`: the name is the card's first line - it is an `h3`, so the
+// ladder sets it at the S heading, and its weight is the card's. It carried a
+// top margin while the slug opened the card; with the intent first, that margin
+// would be an indent from nothing.
 .contact-hub__name {
 	margin: 0;
 	font-weight: 500;
@@ -200,18 +210,20 @@
 	text-underline-offset: var(--optical-underline-offset);
 }
 
-// ─── The process band ─────────────────────────────────────────────────────
+// ─── A band: one chapter of the page ──────────────────────────────────────
 //
-// The hub's second gear. The wall of fourteen cards is a register - every route
-// at one density; under it, the desk's process is a *field* of four numbered
-// plates, which is a different rhythm on the same page (wide register, then four
-// framed squares, then the quiet direct line). A band that repeated the wall's
-// density would be a second wall.
+// The four sections and the desk's process are five chapters of one page, so
+// they share one head grammar: a counted register line in the label role, the
+// name at L, one sentence of orientation, and the body one group below. A
+// section's body is the card grid; the process's is the four plates. A band that
+// repeated the wall's density would be a second wall - the process is a *field*
+// of four numbered plates on purpose, which is a different rhythm under a
+// register.
 //
-// The band opens on the chapter distance and the divider ink, because it is a
-// new subject: the wall answers "which request is mine", the process answers
-// "what happens then".
-.contact-hub__process {
+// Each band opens on the chapter distance and the divider ink, because it is a
+// new subject - "which request is mine" in a section, "what happens then" in
+// the process - and the first band pays neither: the page's opening is above it.
+.contact-hub__band {
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-reading);
@@ -221,20 +233,35 @@
 	border-block-start: 1px solid var(--Divider);
 }
 
-.contact-hub__process-kicker {
+/* The opening is the page's, so the first chapter does not draw a boundary it
+   is already standing under. */
+.contact-hub__band:first-child {
+	margin-block-start: 0;
+	padding-block-start: 0;
+	border-block-start: 0;
+}
+
+/* The body sits one group below the head: three tight lines are the head, and
+   the set under them is a different kind of thing - a grid of cards, a field of
+   plates. */
+.contact-hub__band > :last-child {
+	margin-block-start: var(--space-group);
+}
+
+.contact-hub__band-kicker {
 	margin: 0;
 	@include mono-meta;
 	@include track(var(--track-row));
 	color: var(--Foreground);
 }
 
-.contact-hub__process-heading {
+.contact-hub__band-heading {
 	margin: 0;
 	font-weight: 500;
 	color: var(--Foreground);
 }
 
-.contact-hub__process-note {
+.contact-hub__band-note {
 	margin: 0;
 	max-inline-size: var(--MeasureOpening);
 	font-size: var(--type-caption);

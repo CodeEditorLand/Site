@@ -2,7 +2,7 @@
 //
 // Publishes:
 //   .contact-shell              the route's workspace measure
-//   .contact-shell__record      the record column: facts, process, note, aside
+//   .contact-shell__record      the record column: facts, note, aside
 //   .contact-shell__form        the form's column
 //   .contact-shell__status      the interrupted arm's status line, above the record
 //
@@ -59,18 +59,12 @@
 	min-inline-size: 0;
 }
 
-/* A ledger in the record column stacks its keys above its values at every
-   width: the column is 4fr, and the ledger's own wide rule would give the key
-   half of a row that is only wide enough for one fact at a time. */
-.contact-shell__record .record-ledger__row {
-	flex-direction: column;
-	align-items: start;
-	gap: var(--space-tight);
-}
-
-.contact-shell__record .record-ledger__key {
-	inline-size: auto;
-}
+/* A ledger in the record column's 4fr track stacks its keys above its values:
+   the track is narrower than the 420px the ledger's own row rule wants, and a
+   key that took half of it would leave one fact at a time. The rule lives in
+   the split arm below, because the stacked composition hands the record the
+   page's whole measure - there the ledger's own rule is the right one and this
+   block must not override it. */
 
 .contact-shell__form .contact-form {
 	max-width: none;
@@ -100,22 +94,34 @@
 // THE SEAM THE PLATE'S FOOT PREDICTS. `_Ledger.scss` ends a pinned plate in its
 // own field because the block under it draws the first rule to emerge from
 // behind the plate - in the blog's margin that block is the section register,
-// which opens on `--Divider`. The record column's next block is the process,
-// and a stage draws only the rules BETWEEN its steps, so the plate's foot would
-// cut the first step in mid-line with nothing to explain the cut. The leading
-// rule is therefore this composition's, not the stage's: a stage in a band
-// still opens bare, and the rule exists only where a plate is pinned above it.
+// which opens on `--Divider`. Here the plate's foot is followed by the route's
+// scope note where it has one, and by the folded aside otherwise: an aside
+// draws its own frame, and a margin note its own label, so neither needs the
+// composition to hand it a rule. The stage that used to stand here - and the
+// leading rule this composition drew for it - went with the process, which the
+// hub now owns (`RequestContext`).
+//
+// THE PIN BELONGS TO THE SPLIT ARM. `data-layout="stack"` never opens the wide
+// arm, so a stretched, pinned record there would be a sticky column inside a
+// one-track stack - the very thing the composition says it is not. The query is
+// gated on the layout, not only on the width.
 @container split (min-width: 59rem) {
-	.contact-shell .ShellSplit__lead {
+	.contact-shell .ShellSplit[data-layout="split"] .ShellSplit__lead {
 		align-self: stretch;
 	}
 
-	.contact-shell__record {
+	.contact-shell .ShellSplit[data-layout="split"] .contact-shell__record {
 		block-size: 100%;
-	}
 
-	.contact-shell__record .record-stage {
-		border-block-start: 1px solid var(--Divider);
+		.record-ledger__row {
+			flex-direction: column;
+			align-items: start;
+			gap: var(--space-tight);
+		}
+
+		.record-ledger__key {
+			inline-size: auto;
+		}
 	}
 }
 

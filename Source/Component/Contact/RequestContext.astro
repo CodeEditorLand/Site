@@ -17,20 +17,23 @@
  * This column adds what the head cannot carry, and repeats nothing it states:
  *
  *   1. the supplementary facts (`RecordLedger`, pinned): the mailbox the
- *      request actually reaches;
- *   2. the process (`RecordStage`, stacked): what happens after the reader
- *      sends, with the answer step pointing at the window the head states;
- *   3. the scope note (`RecordMargin`), on the two routes whose result needs
+ *      request actually reaches, and where the desk's process is printed;
+ *   2. the scope note (`RecordMargin`), on the two routes whose result needs
  *      qualifying - the export route's structured copy and the erasure
  *      route's removal - and on no other;
- *   4. the folded aside (`RecordAside`): the routes that answer what this one
+ *   3. the folded aside (`RecordAside`): the routes that answer what this one
  *      does not, each with its destination.
  *
- * The column used to state all four identifying facts a second time, explain
- * the window in the margin, and print the window again in the process's answer
- * step: four statements of one number on one screen. The window note was the
- * same sentence on every route, and it is stated once on the hub
- * (`pages/Contact/index.astro`) - the window is the commitment.
+ * ─── THE PROCESS IS THE HUB'S, NOT EVERY ROUTE'S ──────────────────────────
+ * The four steps used to be printed here as well, on all thirteen routes: the
+ * same four sentences in a stage beside every form, saying what the desk does
+ * after a send. That is one process with one owner - the hub prints it once,
+ * under the directory (`ContactProcess`, `pages/Contact/index.astro`) - so this
+ * column names it by reference instead of reprinting it. A route that repeated
+ * the sequence beside its form also repeated the answer step's window, which
+ * the record head already states: three copies of one number on one screen.
+ *
+ * The window is stated once, in the record head, and it is the commitment.
  *
  * ─── THE STATE THE RECORD CAN PRINT ───────────────────────────────────────
  * A send that failed is a state of the record, not a sentence inside the form:
@@ -48,14 +51,12 @@
 import RecordAside from "../Record/RecordAside.astro";
 import RecordLedger from "../Record/RecordLedger.astro";
 import RecordMargin from "../Record/RecordMargin.astro";
-import RecordStage from "../Record/RecordStage.astro";
 import SurfaceStatusLine from "../Surface/SurfaceStatusLine.astro";
 import { RegisterOf } from "../Record/RegisterLine.js";
 import { Row, type Declaration } from "../Surface/State.js";
-import { ContactProcess } from "./Register.js";
 import { Requests, type IncomeCode } from "../../Library/Contact/Request.js";
 
-import type { Aside, LedgerRow, MarginNote, Stage } from "../Record/Type.js";
+import type { Aside, LedgerRow, MarginNote } from "../Record/Type.js";
 
 interface Props {
 	/** The income code whose configuration this record renders. */
@@ -77,26 +78,30 @@ const { code, state = "rest", class: Class } = Astro.props;
 const Config = Requests[code];
 
 /**
- * The route's supplementary facts: the mailbox the request actually reaches.
+ * The route's supplementary facts: the mailbox the request actually reaches,
+ * and where the desk's four steps are printed.
  *
  * The record head prints the code, the statutory basis, the route and the
- * window, so this ledger carries the one fact it cannot: the address a
- * reader's request arrives at. The conversation thread a route may declare is
- * printed by the form (`DynamicContactForm`), which is where a reader meets it.
+ * window, so this ledger carries what it cannot. The mailbox is the address a
+ * reader's request arrives at; the process is a reference rather than a copy,
+ * because the hub owns the sequence and every route that reprinted it printed
+ * the same four sentences beside a different form. The conversation thread a
+ * route may declare is printed by the form (`DynamicContactForm`), which is
+ * where a reader meets it.
  */
 const Record: readonly LedgerRow[] = [
 	{ key: "MAILBOX:", value: Config.To, code: true },
-];
 
-/**
- * What happens after the reader sends, in four steps.
- *
- * The steps are the desk's one process (`Register.ts`), read here unchanged:
- * the answer step names "the window the route's own record prints" rather than
- * a number, because the number is printed once - in the record head above this
- * column - and a copy of it here would be a second thing to keep in step.
- */
-const Process: readonly Stage[] = ContactProcess;
+	{
+		key: "PROCESS:",
+
+		value: "/CONTACT",
+
+		links: [{ text: "/CONTACT", href: "/Contact#ContactProcessHeading" }],
+
+		note: "The desk's four steps, stated once.",
+	},
+];
 
 /**
  * The route's scope note, only where the route's result needs qualifying.
@@ -218,8 +223,6 @@ const Declarations: readonly Declaration[] =
 		register={RegisterOf("REQUEST", Record)}
 		pinned={true}
 	/>
-
-	<RecordStage stages={Process} orientation="stack" />
 
 	{Note ? <RecordMargin note={Note} /> : null}
 

@@ -53,6 +53,45 @@ export interface FormField {
 	hint?: string;
 }
 
+/**
+ * How a request route composes its record against its form.
+ *
+ * ─── THE THREE COMPOSITIONS ───────────────────────────────────────────────
+ * Every request route is the same two halves - the route's record and its form
+ * - and the site's `Shell/Split` owns the seam, the proportion and the
+ * threshold. What a route decides is which half a reader meets first, and that
+ * is a property of the request, not a page's taste:
+ *
+ *   form-first       the form is the task and the record is apparatus: the form
+ *                    opens the document and the record follows it on a phone,
+ *                    while the wide arm still prints the record in the leading
+ *                    track. The default, and the shape a short,
+ *                    self-explanatory request takes.
+ *   context-leading  the scope, the consequence or the consent is material
+ *                    before the inputs are read, so the record comes first in
+ *                    the document as well as in the leading track. The DOM
+ *                    order is the reader's order at every width - this is not a
+ *                    visual reversal of two interactive panes.
+ *   stack            the form is long enough that a record beside it would be a
+ *                    narrow column of prose against a wall of fields, so the
+ *                    pair prints one column at every width, with the seam
+ *                    rotated to the rule between them.
+ *
+ * ─── WHO TAKES WHICH, AND WHY ─────────────────────────────────────────────
+ * `context-leading` is the seven statutory routes plus CLAIM, whose fields
+ * carry the notice's own declarations - REACH (the copy's scope), AMEND
+ * (current against corrected), PAUSE (the restriction's conditions), QUERY
+ * (the grounds), LEAVE (the consent's scope), LODGE (the complaint's context),
+ * ERASE (a destructive request's consequence) and CLAIM (the statutory
+ * notice) - because a reader of those meets the scope before the inputs.
+ * `stack` is SCOUT and GUARD: seven and eight fields, three and two
+ * textareas, and a record column beside them would be a footnote at the edge
+ * of a wall. The rest - LEGAL, HAILS, DEALS - are `form-first`: the
+ * correspondence is the task and the record is what the reader consults after
+ * it.
+ */
+export type RequestLayout = "form-first" | "context-leading" | "stack";
+
 export interface RequestConfig {
 	Code: IncomeCode;
 
@@ -65,6 +104,12 @@ export interface RequestConfig {
 	To: string;
 
 	Slug: string;
+
+	/**
+	 * How this route composes its record against its form. Required, so a route
+	 * cannot be added without deciding which half a reader meets first.
+	 */
+	Layout: RequestLayout;
 
 	Fields: FormField[];
 
@@ -93,6 +138,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 		To: "privacy@editor.land",
 
 		Slug: "reach",
+
+		Layout: "context-leading",
 
 		Fields: [
 			{
@@ -185,6 +232,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 		To: "privacy@editor.land",
 
 		Slug: "amend",
+
+		Layout: "context-leading",
 
 		Fields: [
 			{
@@ -292,6 +341,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 		To: "privacy@editor.land",
 
 		Slug: "pause",
+
+		Layout: "context-leading",
 
 		Fields: [
 			{
@@ -403,6 +454,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 
 		Slug: "query",
 
+		Layout: "context-leading",
+
 		Fields: [
 			{
 				id: "name",
@@ -493,6 +546,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 
 		Slug: "leave",
 
+		Layout: "context-leading",
+
 		Fields: [
 			{
 				id: "name",
@@ -581,6 +636,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 		To: "privacy@editor.land",
 
 		Slug: "lodge",
+
+		Layout: "context-leading",
 
 		Fields: [
 			{
@@ -684,6 +741,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 
 		Slug: "erase",
 
+		Layout: "context-leading",
+
 		Fields: [
 			{
 				id: "name",
@@ -778,6 +837,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 		To: "support@editor.land",
 
 		Slug: "scout",
+
+		Layout: "stack",
 
 		Fields: [
 			{
@@ -907,6 +968,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 		To: "security@editor.land",
 
 		Slug: "guard",
+
+		Layout: "stack",
 
 		Fields: [
 			{
@@ -1048,6 +1111,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 
 		Slug: "claim",
 
+		Layout: "context-leading",
+
 		Fields: [
 			{
 				id: "name",
@@ -1135,6 +1200,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 		To: "legal@editor.land",
 
 		Slug: "legal",
+
+		Layout: "form-first",
 
 		Fields: [
 			{
@@ -1239,6 +1306,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 
 		Slug: "hails",
 
+		Layout: "form-first",
+
 		Fields: [
 			{
 				id: "name",
@@ -1329,6 +1398,8 @@ export const Requests: Record<IncomeCode, RequestConfig> = {
 		To: "enterprise@editor.land",
 
 		Slug: "deals",
+
+		Layout: "form-first",
 
 		Fields: [
 			{

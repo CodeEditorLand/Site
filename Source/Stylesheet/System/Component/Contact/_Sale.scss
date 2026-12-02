@@ -17,6 +17,7 @@
 //   .contact-sale__subheading  a card's `h3`
 //   .contact-sale__features    the six things an enterprise plan adds
 //   .contact-sale__route       the link to the DEALS form
+//   .contact-sale__support     the support route, under the feature that names it
 //   .contact-sale__address     the direct address, a link and not the action
 //   .contact-sale__top         the back-to-top row
 //
@@ -226,6 +227,17 @@
 .contact-sale__route:focus-visible {
 	text-decoration: underline;
 	text-underline-offset: var(--optical-underline-offset);
+}
+
+// The support route under the list it answers: the features name "priority
+// support and SLA", so the form that reaches that desk is one line below them,
+// at the list's own body size. It is a link, not the page's action - the GitHub
+// issue above keeps `.emphasis-expressive`.
+.contact-sale__support {
+	display: inline-block;
+	margin-block-start: var(--space-tight);
+	font-size: var(--type-body);
+	line-height: var(--type-body-line);
 }
 
 // The address: ink, no fill, underlined on hover only. No `user-select` and no

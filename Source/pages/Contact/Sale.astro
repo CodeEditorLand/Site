@@ -18,6 +18,16 @@
 // and the licence reminder keep their cards and their words; only the grid they
 // sat in is the shell's now.
 //
+// ─── THE SUPPORT ROUTE, WHERE THE SUPPORT FEATURE IS ──────────────────────
+// The letter's second panel lists what an enterprise plan adds, and the first
+// thing it lists is "priority support and SLA". A reader who already has that
+// and has a technical issue used to have to leave the page and find the request
+// directory; the form that reaches the support desk is now one line under the
+// feature that names it. The label and the destination come from
+// `Purpose.ts` (`LinkFor("support")` resolves to SCOUT), so the link cannot
+// promise a channel the registry does not answer on, and no new copy states
+// what the support includes.
+//
 // ─── THE ONE ADVERSE STATE ────────────────────────────────────────────────
 // An enterprise page that prints no price has a hole in it, and the hole is the
 // honest fact. The `partial` state says so in the site's grammar - WHAT IT COSTS
@@ -48,6 +58,15 @@ const T = GetI18n();
  * link somewhere the offer is not.
  */
 const Sales = LinkFor("sales");
+
+/**
+ * The form that reaches the support desk, printed under the support feature.
+ *
+ * `support` is the intent `Purpose.ts` gives SCOUT, so the label ("Technical
+ * Support form (SCOUT)") and the destination are one record's - the letter
+ * cannot link to a channel the registry does not answer on.
+ */
+const Support = LinkFor("support");
 
 const MetaTitle = T("meta.contact.sales.title", {
 	defaultValue: "Enterprise Inquiries | Code Editor Land",
@@ -312,6 +331,15 @@ const SaleRail = [
 							<li>{Feature}</li>
 						))}
 					</ul>
+
+					{/* The support route, under the feature that names support. */}
+					<a
+						class="contact-sale__route contact-sale__support"
+						href={Support.Href}
+					>
+						{Support.Label}
+						<span class="InlineSeparator">→</span>
+					</a>
 				</div>
 
 				<div

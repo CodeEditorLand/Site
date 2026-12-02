@@ -517,6 +517,7 @@ const SkinClass = (Entry: Specimen): string => {
 								<ContactWorkspace
 									code={Entry.variant === "partial" ? "SCOUT" : "REACH"}
 									state={Entry.variant === "interrupted" ? "interrupted" : "rest"}
+									layout={Entry.layout}
 								>
 									<div slot="form" class="specimen-small__form">
 										<p class="specimen-small__form-title">

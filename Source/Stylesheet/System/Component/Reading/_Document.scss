@@ -270,11 +270,17 @@
 	margin-block-start: var(--space-group);
 }
 
-/* The document's own title, opening the body: the page's heading above is
-   deliberately quiet and the card is the page, so the document's own title is
-   the first thing the body says. It is a `p` here, not an `h1`, because the page
-   already has one and a document that opens with a second level-one heading is
-   the defect this surface exists to remove. */
+/* The document's own title, opening the body: the OPT-IN arm for a document
+   whose page heading above is deliberately quiet and whose body should open on
+   its own name. It is a `p` here, not an `h1`, because the page already has one
+   and a document that opens with a second level-one heading is the defect this
+   surface exists to remove.
+
+   The two legal documents no longer print it: their `h1` IS the document's
+   title, at this same `--type-section` size, so a second print at the identical
+   rank was the page saying its name twice on one screen. They keep their old
+   `#privacy-policy` / `#terms-of-service` anchors by handing `headingID` to the
+   `h1`. The rule stays as the treatment a quieter page can still choose. */
 .reading-document__title {
 	font-size: var(--type-section);
 	line-height: 1.15;

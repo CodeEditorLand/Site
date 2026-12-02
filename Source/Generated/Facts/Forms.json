@@ -82,27 +82,8 @@
 		},
 		{
 			"Block": "RecordStage",
-			"Routes": [
-				"/",
-				"/Contact",
-				"/Contact/Amend",
-				"/Contact/Claim",
-				"/Contact/Deals",
-				"/Contact/Erase",
-				"/Contact/Guard",
-				"/Contact/Hails",
-				"/Contact/Leave",
-				"/Contact/Legal",
-				"/Contact/Lodge",
-				"/Contact/Pause",
-				"/Contact/Query",
-				"/Contact/Reach",
-				"/Contact/Scout",
-				"/Contents",
-				"/Specimen",
-				"/Status"
-			],
-			"Count": 18
+			"Routes": ["/", "/Contact", "/Contents", "/Specimen", "/Status"],
+			"Count": 5
 		},
 		{
 			"Block": "RecordInstrument",

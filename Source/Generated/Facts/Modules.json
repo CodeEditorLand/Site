@@ -588,7 +588,7 @@
 			"Path": "Component/Contact/ContactShell.astro",
 			"Kind": "component",
 			"Carries": "ContactShell - one request route: its document chrome, its opening, and its workspace.",
-			"Lines": 71,
+			"Lines": 75,
 			"Readers": 13,
 			"ReadBy": [
 				"pages/Contact/Amend.astro",
@@ -603,8 +603,8 @@
 		{
 			"Path": "Component/Contact/ContactWorkspace.astro",
 			"Kind": "component",
-			"Carries": "ContactWorkspace - one request route, composed as a record beside its form.",
-			"Lines": 89,
+			"Carries": "ContactWorkspace - one request route, composed as a record against its form.",
+			"Lines": 115,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Contact/ContactShell.astro",
@@ -656,18 +656,15 @@
 			"Kind": "component",
 			"Carries": "Register - the hub's index as records, with the two facts a reader chooses by.",
 			"Lines": 118,
-			"Readers": 2,
-			"ReadBy": [
-				"Component/Contact/RequestContext.astro",
-				"pages/Contact/index.astro"
-			],
+			"Readers": 1,
+			"ReadBy": ["pages/Contact/index.astro"],
 			"Reached": true
 		},
 		{
 			"Path": "Component/Contact/RequestContext.astro",
 			"Kind": "component",
 			"Carries": "RequestContext - a request route's record: its supplementary facts, its process, its scope note and its folded aside, in reading order.",
-			"Lines": 228,
+			"Lines": 231,
 			"Readers": 1,
 			"ReadBy": ["Component/Contact/ContactWorkspace.astro"],
 			"Reached": true
@@ -2559,14 +2556,14 @@
 			"Kind": "component",
 			"Carries": "RecordStage - an ordered process: a rail of numbered steps, or a field of numbered plates.",
 			"Lines": 252,
-			"Readers": 7,
+			"Readers": 6,
 			"ReadBy": [
-				"Component/Contact/RequestContext.astro",
 				"Component/Specimen/SpecimenComposition.astro",
 				"Component/Specimen/SpecimenNarrative.astro",
 				"pages/Contact/index.astro",
 				"pages/Contents.astro",
-				"pages/Status.astro"
+				"pages/Status.astro",
+				"pages/index.astro"
 			],
 			"Reached": true
 		},
@@ -2909,7 +2906,7 @@
 			"Path": "Component/Specimen/SpecimenApparatus.astro",
 			"Kind": "component",
 			"Carries": "SpecimenApparatus - the apparatus family, printed live.",
-			"Lines": 1036,
+			"Lines": 1037,
 			"Readers": 1,
 			"ReadBy": ["pages/Specimen.astro"],
 			"Reached": true
@@ -3146,7 +3143,7 @@
 			"Path": "Component/Specimen/SpecimenSmall.astro",
 			"Kind": "component",
 			"Carries": "SpecimenSmall - the small-surface family, printed live.",
-			"Lines": 638,
+			"Lines": 639,
 			"Readers": 1,
 			"ReadBy": ["pages/Specimen.astro"],
 			"Reached": true
@@ -4336,7 +4333,7 @@
 			"Path": "Content/Specimen/Small.ts",
 			"Kind": "content",
 			"Carries": "Small - the auth, account, trust, contact and small-route family's state matrix, its specimens, and what the exploration changed.",
-			"Lines": 2885,
+			"Lines": 2900,
 			"Readers": 6,
 			"ReadBy": [
 				"Component/Specimen/SpecimenSmall.astro",
@@ -5324,7 +5321,7 @@
 			"Path": "Generated/Facts/Forms.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 254,
+			"Lines": 235,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5333,7 +5330,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6560,
+			"Lines": 6557,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5351,7 +5348,7 @@
 			"Path": "Generated/Facts/Routes.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 589,
+			"Lines": 524,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5435,8 +5432,8 @@
 		{
 			"Path": "Library/Contact/Data.ts",
 			"Kind": "library",
-			"Carries": "Data - the Contact hub's index, derived from the purpose table.",
-			"Lines": 158,
+			"Carries": "Data - the Contact hub's index: the request directory, derived from the purpose table.",
+			"Lines": 316,
 			"Readers": 7,
 			"ReadBy": [
 				"Component/Contact/ContactHead.astro",
@@ -5479,8 +5476,8 @@
 		{
 			"Path": "Library/Contact/Request.ts",
 			"Kind": "library",
-			"Carries": "Exports IncomeCode, FormField, RequestConfig, Requests.",
-			"Lines": 1547,
+			"Carries": "Exports IncomeCode, FormField, RequestLayout, RequestConfig.",
+			"Lines": 1618,
 			"Readers": 10,
 			"ReadBy": [
 				"Component/Contact/ContactShell.astro",
@@ -5996,8 +5993,8 @@
 		{
 			"Path": "pages/Contact/index.astro",
 			"Kind": "route",
-			"Carries": "The Contact hub - the desk's register: one index of request routes.",
-			"Lines": 216,
+			"Carries": "The Contact hub - the desk's directory: one index of request routes, filed.",
+			"Lines": 270,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6060,7 +6057,7 @@
 			"Path": "pages/Contact/Sale.astro",
 			"Kind": "route",
 			"Carries": "Enterprise inquiries - the sale route, read as a READING page.",
-			"Lines": 367,
+			"Lines": 395,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true

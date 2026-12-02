@@ -969,7 +969,7 @@ const LedgerOf = (Label: string, Rows: readonly LedgerRow[]) =>
 											? []
 											: BLOG_MEASURES
 									}
-									plateCaption="What this archive is, measured: the tags its entries carry, the authors who filed them, and the newest date among them. The register above the rows owns the entry count."
+									plateCaption="What this archive is, measured: the tags its entries carry, the authors who filed them, and the newest date among them. The register in this colophon owns the entry count."
 									plateSource="SOURCE/CONTENT/BLOG/INDEX.TS"
 								/>
 							) : Entry.kind === "blogarticle" ? (
@@ -980,6 +980,7 @@ const LedgerOf = (Label: string, Rows: readonly LedgerRow[]) =>
 									author="Nikola R. Hristov"
 									date="2026-11-19"
 									readTime="9 min read"
+									marginLabel="Article apparatus"
 									toc={
 										Entry.variant === "noregister" ? null : ARTICLE_TOC
 									}

@@ -1,15 +1,29 @@
 ---
-// The Contact hub - the desk's register: one index of request routes.
+// The Contact hub - the desk's directory: one index of request routes, filed.
 //
-// The page is a single grid of fourteen link cards. Each card leads with the
+// ─── THE DIRECTORY ────────────────────────────────────────────────────────
+// The page is four sections of link cards, and each section is one reason a
+// reader arrives: the rights they can exercise over their data, the two
+// channels for something broken or exposed, the legal and commercial matters,
+// and the one general route. The grouping is `Library/Contact/Data.ts`'s, read
+// from the purpose table's own intents, so a card cannot be filed under a
+// reason its route does not answer.
+//
+// Every section opens on its own register line (`# DATA RIGHTS / 07`, counted
+// from its rows) and one sentence of orientation. Each card leads with the
 // intent - the request's title and its one sentence - and closes on a foot of
 // metadata: the route it answers on, the statutory basis the request is filed
 // under (`〈GDPR Art. 15 + 20〉`) and the window it answers in (`SLA: 30d`). That
 // foot is the record head's own order (`# CODE 〈BASIS〉 SLA:`), so the code is a
-// fact beside the other two rather than the first thing a reader meets. It
-// answers "which one is mine" by printing every route the site answers on, in
-// alphabetical order, and nothing else - there is no family grouping, no second
-// level of navigation and no display type anywhere on it.
+// fact beside the other two rather than the first thing a reader meets.
+//
+// ─── WHY A CARD'S TITLE IS AN `h3` ────────────────────────────────────────
+// The section's name is the `h2` and the card's title is the `h3` under it. A
+// page prints one `h1` and its section heads at L (`_Type.scss`, THE ELEMENT
+// LADDER); fourteen card names at L was fourteen section heads on a page that
+// has four, and the ladder was already saying so. The card keeps everything
+// else - its ink, its sentence, its foot, its hairline - and takes the S
+// heading the tree gives a card title.
 //
 // Every slug, title, sentence, basis and window comes from the registry through
 // `Library/Contact/Data.ts` and `Component/Contact/Register.ts` - nothing is
@@ -22,12 +36,18 @@
 // describing it. A number that is derived from the list under it cannot drift
 // from the list under it.
 //
+// ─── ONE PROCESS, AFTER THE DIRECTORY ─────────────────────────────────────
+// The four steps the desk follows are printed once, below the directory, and no
+// card repeats them: the process has one owner (`Component/Contact/Register.ts`)
+// and one place on the page. A request route points at it by reference rather
+// than reprinting it beside its own form (`RequestContext`).
+//
 // The two contacts that close the page are the ones that do not go through a
 // form: the mailbox and the public thread. Both are links, not actions - an
 // address is not something the page performs, so it takes ink, no fill, and an
 // underline on hover only (`DESIGN.md` §5 A6, §7 DR-12). They are one quiet
-// line between the grid and the closing rule - never a heading, because the
-// page's heading count is its own.
+// line between the directory and the closing rule - never a heading, because
+// the page's heading count is its own.
 //
 // No record header of the `# CONTACT` / `/INDEX` kind was in the baseline; the
 // shell prints one now for the same reason every request route does - the
@@ -45,7 +65,11 @@ import {
 	RegisterOf,
 	RegisterText,
 } from "../../Component/Record/RegisterLine.js";
-import { ContactDirect, ContactHubTrail } from "../../Library/Contact/Data.js";
+import {
+	ContactDirect,
+	ContactHubTrail,
+	ContactSections,
+} from "../../Library/Contact/Data.js";
 import { ContactDesk } from "../../Library/Contact/Purpose.js";
 import { GetI18n } from "../../Library/I18n/Server";
 
@@ -120,38 +144,9 @@ const ProcessRegister = RegisterOf("PROCESS", ContactProcess, {
 		    thing an empty page owes a reader - what would be here, why it is not,
 		    and where to go instead. It is a state and not a paragraph because the
 		    page is a register: a register with no rows is a condition, and the
-		    site prints conditions as records. */}
-		{RegisterEntries.length > 0 ? (
-			<div class="contact-hub__grid">
-				{RegisterEntries.map((Entry) => (
-					<a class="contact-hub__card" href={Entry.href}>
-						{/* The card leads with the intent, not the code. A reader
-						    choosing a request reads what it is for; the route it
-						    answers on is metadata in the foot, beside the two
-						    facts the record head prints - so the foot reads
-						    `# CODE 〈BASIS〉 SLA: 30d`, the route's own order.
-						    It prints on every card, because every card has a
-						    route: SALE has no basis and no window, and an
-						    absent foot would have hidden its address. */}
-						<h2 class="contact-hub__name">{Entry.title}</h2>
-						<p class="contact-hub__note">{Entry.subtitle}</p>
-						<p class="contact-hub__foot">
-							<span class="contact-hub__slug">{Entry.slug}</span>
-							{Entry.basis ? (
-								<span class="contact-hub__basis">
-									〈{Entry.basis}〉
-								</span>
-							) : null}
-							{Entry.window ? (
-								<span class="contact-hub__window">
-									SLA: {Entry.window}
-								</span>
-							) : null}
-						</p>
-					</a>
-				))}
-			</div>
-		) : (
+		    site prints conditions as records. It prints only when no section
+		    holds a row, so a page with one filed route is never called empty. */}
+		{ContactSections.every((Section) => Section.entries.length === 0) ? (
 			<ShellState
 				kind="empty"
 				index="REGISTER / 00"
@@ -163,19 +158,78 @@ const ProcessRegister = RegisterOf("PROCESS", ContactProcess, {
 				}}
 				note="SOURCE: Library/Contact/Data.ts"
 			/>
+		) : null}
+
+		{/* The directory: one section per reason a reader arrives with. Each is
+		    the page's chapter grammar - a counted register line, the section's
+		    name at L, one sentence of orientation - and the same card grid under
+		    it, so the four sections read as four chapters of one index rather
+		    than four different lists. */}
+		{ContactSections.map((Section) =>
+			Section.entries.length > 0 ? (
+				<section
+					class="contact-hub__band"
+					aria-labelledby={Section.id}
+				>
+					<p class="contact-hub__band-kicker">
+						{RegisterText(
+							RegisterOf(Section.label.toUpperCase(), Section.entries),
+						)}
+					</p>
+
+					<h2 class="contact-hub__band-heading" id={Section.id}>
+						{Section.label}
+					</h2>
+
+					<p class="contact-hub__band-note">{Section.note}</p>
+
+					<div class="contact-hub__grid">
+						{Section.entries.map((Entry) => (
+							<a class="contact-hub__card" href={Entry.href}>
+								{/* The card leads with the intent, not the code. A reader
+							    choosing a request reads what it is for; the route it
+							    answers on is metadata in the foot, beside the two
+							    facts the record head prints - so the foot reads
+							    `# CODE 〈BASIS〉 SLA: 30d`, the route's own order.
+							    It prints on every card, because every card has a
+							    route: SALE has no basis and no window, and an
+							    absent foot would have hidden its address. */}
+								<h3 class="contact-hub__name">{Entry.title}</h3>
+								<p class="contact-hub__note">{Entry.subtitle}</p>
+								<p class="contact-hub__foot">
+									<span class="contact-hub__slug">{Entry.slug}</span>
+									{Entry.basis ? (
+										<span class="contact-hub__basis">
+											〈{Entry.basis}〉
+										</span>
+									) : null}
+									{Entry.window ? (
+										<span class="contact-hub__window">
+											SLA: {Entry.window}
+										</span>
+									) : null}
+								</p>
+							</a>
+						))}
+					</div>
+				</section>
+			) : null,
 		)}
 
+		{/* The desk's one process, after the directory and never per card: the
+		    four steps are the same four on every route, and a card that repeated
+		    them would print the sequence fourteen times. */}
 		<section
-			class="contact-hub__process"
+			class="contact-hub__band"
 			aria-labelledby="ContactProcessHeading"
 		>
-			<p class="contact-hub__process-kicker">
+			<p class="contact-hub__band-kicker">
 				{RegisterText(ProcessRegister)}
 			</p>
-			<h2 class="contact-hub__process-heading" id="ContactProcessHeading">
+			<h2 class="contact-hub__band-heading" id="ContactProcessHeading">
 				What happens after you send
 			</h2>
-			<p class="contact-hub__process-note">
+			<p class="contact-hub__band-note">
 				Every route above is filed under its income code and answered
 				inside the window its own card prints. The four steps are the
 				desk's process, not a promise about any one request: the window

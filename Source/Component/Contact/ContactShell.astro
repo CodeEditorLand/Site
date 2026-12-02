@@ -13,8 +13,12 @@
 // Each part is a block so it can be printed and re-composed outside a document;
 // this file holds no markup of its own. The route is unchanged by the split: the
 // same trail, the same record head, the same record-beside-form composition
-// (the shared `Shell/Split` at `4/8`), the same form, and the same order on a
-// phone - the form first, in the document and in the column.
+// (the shared `Shell/Split` at `4/8`), the same form, and the same request.
+//
+// What the shell does not decide is which half a reader meets first: that is
+// the request's own `Layout` (`form-first`, `context-leading`, `stack`), read
+// by the workspace from the registry, so thirteen routes share one composition
+// and each states its own reading order in the same place it states its fields.
 //
 // ─── WHAT THE SHELL KEEPS ────────────────────────────────────────────────
 // The trail keeps the three destinations the routes already had: `/`, then
