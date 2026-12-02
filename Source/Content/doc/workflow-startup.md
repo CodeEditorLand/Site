@@ -74,7 +74,7 @@ build and where to look when a checkpoint does not happen - see
 
 ## Phase 2 - Cocoon bootstrap and handshake
 
-[Cocoon](https://github.com/CodeEditorLand/Cocoon)'s `Bootstrap.ts` runs seven stages in strict order:
+[Cocoon](https://github.com/CodeEditorLand/Cocoon)'s `Source/Service/Effect/Bootstrap.ts` runs seven stages in strict order:
 
 1. **Environment** - records Node.js version, platform, and architecture.
 
@@ -117,7 +117,9 @@ Between stages 5 and 6, [Mountain](https://github.com/CodeEditorLand/Mountain) c
 
 - [Mountain](https://github.com/CodeEditorLand/Mountain) sends the **`InitializeExtensionHost` request** to [Cocoon](https://github.com/CodeEditorLand/Cocoon),
   containing this initialization payload. The proto RPC is named
-  `InitExtensionHost`; [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s gRPC server dispatches the request as
+  `InitExtensionHost`; the proto also still defines `InitialHandshake`, whose
+  Mountain handler logs `[CocoonService] Initial handshake received from Cocoon`.
+  [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s gRPC server dispatches the initialization request as
   `InitializeExtensionHost` and answers `"initialized"`.
 
 - [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s `InitializeExtensionHost` handler fires: it uses the payload to create and provide the
@@ -147,7 +149,8 @@ the main window.
    to `globalThis.__CEL_SERVICES__` by the `ExposeWorkbenchAccessor.ts` output
    transform right after `workbench.startup()`, once the dependency-injection
    container has populated every `createDecorator`-registered service (see
-   [`Sky/Source/Function/Sky/Bridge.ts`](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/Sky/Bridge.ts)).
+   [`Sky/Source/Function/Sky/Bridge.ts`](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/Sky/Bridge.ts),
+   line 110).
    Each service is backed by Tauri IPC calls or native Rust commands,
    replacing the Electron APIs that VS Code's workbench would normally consume.
 
