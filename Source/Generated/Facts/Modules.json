@@ -990,7 +990,7 @@
 			"Path": "Component/Doc/Well.ts",
 			"Kind": "component",
 			"Carries": "Well - turn the document's fenced blocks into the site's own wells.",
-			"Lines": 554,
+			"Lines": 557,
 			"Readers": 1,
 			"ReadBy": ["Component/Doc/DocArticle.astro"],
 			"Reached": true
@@ -4873,9 +4873,18 @@
 			"Path": "Function/Doc/BuildDocToc.ts",
 			"Kind": "function",
 			"Carries": "BuildDocToc - the in-page table of contents, from the page's own `##` headings.",
-			"Lines": 74,
+			"Lines": 59,
 			"Readers": 1,
 			"ReadBy": ["pages/Doc/[...Slug].astro"],
+			"Reached": true
+		},
+		{
+			"Path": "Function/Doc/Nav.ts",
+			"Kind": "function",
+			"Carries": "NavLabel - a heading's words, as a navigation row prints them.",
+			"Lines": 37,
+			"Readers": 2,
+			"ReadBy": ["Component/Doc/Well.ts", "Function/Doc/BuildDocToc.ts"],
 			"Reached": true
 		},
 		{
@@ -5299,7 +5308,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6526,
+			"Lines": 6535,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -6512,14 +6521,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2518,
+		"Files": 2519,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
 		"Elements": 15,
 		"Blocks": 21,
-		"Modules": 548,
-		"Read": 480,
+		"Modules": 549,
+		"Read": 481,
 		"Declared": 20
 	}
 }

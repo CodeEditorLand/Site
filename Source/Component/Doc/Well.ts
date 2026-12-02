@@ -58,6 +58,7 @@
  *   the same recess every other well on the site uses) can show through. The token
  *   inks are untouched.
  */
+import { NavLabel } from "../../Function/Doc/Nav.js";
 
 /** The kinds a fenced block can be, by the language its fence declares. */
 const Kind = new Map<string, string>([
@@ -286,12 +287,6 @@ const SourceOf = (Block: HTMLPreElement): string =>
 		"docSource"
 	]?.trim() ?? "";
 
-/** The heading's words as the rail's index prints them: trailing pictographs dropped. */
-const Nav = (Text: string): string =>
-	Text.trim()
-		.replace(/\s*[\p{Extended_Pictographic}\uFE0F\u200D]+\s*$/gu, "")
-		.trim();
-
 /** The section a block sits under, as the index prints it: its marker and its words. */
 interface Section {
 	readonly Marker: string;
@@ -304,9 +299,10 @@ interface Section {
  *
  * The marker is the heading's position among the body's `##`s - the same
  * two-digit number `DocContentsList` prints in the rail - and the name is the
- * heading's own words with a trailing pictograph dropped, which is the same
- * label `BuildDocToc` builds. So the well's `SECTION:` field and the index row
- * above it are one fact in two places, and a reader can match them by sight.
+ * heading's own words with a trailing pictograph dropped, through the same
+ * `NavLabel` the rail's index uses (`Function/Doc/Nav.ts`). So the well's
+ * `SECTION:` field and the index row above it are one fact in two places, and a
+ * reader can match them by sight.
  *
  * A block above the first `##` returns `null` and the row prints `SOURCE:`
  * alone: a page whose prose opens with a command has no section to name, and a
@@ -315,6 +311,13 @@ interface Section {
  * the `##`s inside a mounted block (`ElementReference`'s ledger, which prints
  * after the prose) can never be before a prose block, so they cannot shift the
  * marker.
+ *
+ * One case would shift it: a document that opens with its own `# ` line has
+ * that line demoted to the first `h2` by `Function/Markdown/Heading.ts`, and the
+ * route slices that heading out of the index before `BuildDocToc` counts. No
+ * document under `Source/Content/doc` opens that way today (the route says so
+ * and keeps the slice as the net), so the marker and the index row agree on
+ * every page; the day one does, this count is one high.
  */
 const SectionOf = (Block: HTMLPreElement): Section | null => {
 	const Body = Block.closest<HTMLElement>(".doc-article__body");
@@ -334,7 +337,7 @@ const SectionOf = (Block: HTMLPreElement): Section | null => {
 
 	if (!Last) return null;
 
-	const Name = Nav(Last.textContent ?? "");
+	const Name = NavLabel(Last.textContent ?? "");
 
 	if (!Name) return null;
 

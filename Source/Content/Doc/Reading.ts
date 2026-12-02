@@ -196,7 +196,7 @@ export const ReadingOf = (Slug: string, Section: string): Reading => {
 };
 
 /** A manual page, as the related arms need it: its id and the words it prints. */
-export interface DocPageRef {
+export interface PageRef {
 	/** The collection id, e.g. `getting-started`. */
 	readonly Id: string;
 
@@ -205,7 +205,7 @@ export interface DocPageRef {
 }
 
 /** The related close a page can print: the site's `Onward` register and its rows. */
-export interface DocRelated {
+export interface RelatedClose {
 	/** The destinations, in print order. Never empty - a page with none gets `null`. */
 	readonly rows: readonly OnwardRow[];
 
@@ -213,7 +213,7 @@ export interface DocRelated {
 	readonly copy: OnwardCopy;
 }
 
-/** A regex-safe copy of a slug, so `/Doc/air` cannot match `/Doc/air-gap`. */
+/** A slug with its regex metacharacters neutralised, for `Carried`'s pattern. */
 const Escape = (Value: string): string =>
 	Value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -248,9 +248,9 @@ const Spellings = (Record: FieldRecord): readonly string[] => [
 const ElementRelated = (
 	Slug: string,
 	Record: FieldRecord,
-	Pages: readonly DocPageRef[],
+	Pages: readonly PageRef[],
 	Body: string,
-): DocRelated | null => {
+): RelatedClose | null => {
 	const Sibling = Spellings(Record)
 		.filter((Candidate) => Candidate !== Slug)
 		.find((Candidate) => Pages.some((Page) => Page.Id === Candidate));
@@ -345,9 +345,9 @@ const BuildTask: readonly {
  */
 const BuildRelated = (
 	Slug: string,
-	Pages: readonly DocPageRef[],
+	Pages: readonly PageRef[],
 	Body: string,
-): DocRelated | null => {
+): RelatedClose | null => {
 	if (!BuildTask.some((Depth) => Depth.Slug === Slug)) return null;
 
 	const Rows: OnwardRow[] = BuildTask.filter((Depth) => Depth.Slug !== Slug)
@@ -402,9 +402,9 @@ const BuildRelated = (
 export const RelatedOf = (
 	Slug: string,
 	Record: FieldRecord | undefined,
-	Pages: readonly DocPageRef[],
+	Pages: readonly PageRef[],
 	Body: string,
-): DocRelated | null =>
+): RelatedClose | null =>
 	Record !== undefined
 		? ElementRelated(Slug, Record, Pages, Body)
 		: BuildRelated(Slug, Pages, Body);
