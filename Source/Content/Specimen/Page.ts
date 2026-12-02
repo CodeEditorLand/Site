@@ -178,6 +178,20 @@ export const Bands = {
 			"A plate's stage is 1:1. Nothing on this sheet is scaled to fit: a part that could not be shown at its own size is stated in THE ABSENCES instead.",
 	},
 
+	TierRecord: {
+		kicker: "/THE TIER RECORD",
+
+		interval: "turn",
+
+		heading: "One record, two compositions",
+
+		standfirst:
+			"The portal's four connection tiers as records, one per row: the identity - marker, seal, plan name, protocol, state and badge - beside the two field sections, and those sections in two subcolumns once the row is wide enough to hold them. The portal prints the same set paired, two abreast, because its subject is the choice; this band is the dossier, the reading for a subject that is one plan among four.",
+
+		footnote:
+			"A composition may rearrange a record. It may not shorten a clause to a yes/no, drop a capability to fit a column, or change a word the record states - and the two arms of this set are the proof: the same four records, the same ids, the same heading rank, read two ways.",
+	},
+
 	Absences: {
 		kicker: "/THE ABSENCES",
 

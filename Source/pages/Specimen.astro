@@ -188,6 +188,7 @@ import SpecimenCompositionMatrix from "../Component/Specimen/SpecimenComposition
 import SpecimenApparatus from "../Component/Specimen/SpecimenApparatus.astro";
 import SpecimenApparatusMatrix from "../Component/Specimen/SpecimenApparatusMatrix.astro";
 import SpecimenFamilies from "../Component/Specimen/SpecimenFamilies.astro";
+import TierSet from "../Component/Portal/TierSet.astro";
 import {
 	Families,
 	FamilyCount,
@@ -202,6 +203,7 @@ import {
 	Verdicts,
 } from "../Content/Specimen/Composition.js";
 import { Measurements } from "../Content/More/Compare.js";
+import { PortalPage } from "../Content/Surface/Portal.js";
 import { GetI18n, LoadServerNamespace } from "../Library/I18n/Server";
 import { Totals } from "../Library/Index/Register.js";
 import Base from "../Layout/Base.astro";
@@ -332,7 +334,19 @@ const TierColumns = [
    of its sentences (proved by mutating the file and finding no sentinel). */
 LoadServerNamespace("home");
 
+/* The tier record band mounts the portal's own set, so the `account:` table
+   those rows read is declared too: without it every `account:portal.*` key in
+   the four records prints its `Fallback`. */
+LoadServerNamespace("account");
+
 const Properties = ItemsOf(GetI18n());
+
+/* The portal's table, for the tier record band: the four tiers and the `PLAN:`
+   declaration every record carries beside its state. The sheet reads the live
+   module rather than a copy of its data, so the band cannot drift from
+   `/Portal` - and the table is the same one `pages/Portal.astro` hands to the
+   paired set. */
+const Portal = PortalPage(GetI18n());
 
 /* ─── THE SHEET'S OWN FACTS ────────────────────────────────────────────── */
 
@@ -576,6 +590,29 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/SPECIMEN" }];
 					</SpecimenPlate>
 				</div>
 			)}
+		</RecordBand>
+
+		{/* ─── THE TIER RECORD ───────────────────────────────────────── */}
+		{/* One live page composition, at the sheet's own measure: the portal's
+		    four tiers as a dossier. The set is MOUNTED, not copied - the same
+		    `Content/Surface/Portal.ts` table `/Portal` reads - so the band
+		    cannot drift from the page it documents. It is a band and not a
+		    plate because a plate holds one part at 1:1 and this is a whole
+		    section whose records are the page's `h2`s: inside a plate's `h3`
+		    name those headings would invert the sheet's outline. */}
+		<RecordBand band={{ ...Bands.TierRecord, id: "tier-record" }}>
+			<TierSet
+				layout="dossier"
+				flush
+				label="Authentication Tiers"
+				tiers={Portal.tiers}
+				declarations={Portal.plan}
+				empty={{
+					key: "ABSENT:",
+					value: "NO TIER IS FILED",
+					note: "The band prints the four tiers the portal's table resolves; a set of none would be stated here rather than drawn as an empty pair.",
+				}}
+			/>
 		</RecordBand>
 
 		{/* ─── THE ABSENCES ──────────────────────────────────────────── */}

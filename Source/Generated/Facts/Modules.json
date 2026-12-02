@@ -1879,7 +1879,7 @@
 			"ReadBy": [
 				"Component/Home/PlatformCard.astro",
 				"Component/Home/RecordAnatomy.astro",
-				"Component/Portal/TierRecord.astro",
+				"Component/Portal/TierIdentity.astro",
 				"pages/Portal.astro"
 			],
 			"Reached": true
@@ -1920,7 +1920,7 @@
 			"Lines": 67,
 			"Readers": 3,
 			"ReadBy": [
-				"Component/Portal/TierRecord.astro",
+				"Component/Portal/TierIdentity.astro",
 				"Component/Record/RecordStamp.astro",
 				"pages/Portal.astro"
 			],
@@ -2117,6 +2117,27 @@
 			"Kind": "component",
 			"Carries": "TierField - one labelled field of a tier record.",
 			"Lines": 58,
+			"Readers": 2,
+			"ReadBy": [
+				"Component/Portal/TierFields.astro",
+				"Component/Portal/TierIdentity.astro"
+			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Portal/TierFields.astro",
+			"Kind": "component",
+			"Carries": "TierFields - one tier's two field sections: `FEATURES:` and `CAPABILITIES:`, in that order, with the rule between them.",
+			"Lines": 104,
+			"Readers": 1,
+			"ReadBy": ["Component/Portal/TierRecord.astro"],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Portal/TierIdentity.astro",
+			"Kind": "component",
+			"Carries": "TierIdentity - one tier's identity: the head row, the plan name and its protocol, the state register and the badge field.",
+			"Lines": 128,
 			"Readers": 1,
 			"ReadBy": ["Component/Portal/TierRecord.astro"],
 			"Reached": true
@@ -2124,8 +2145,8 @@
 		{
 			"Path": "Component/Portal/TierRecord.astro",
 			"Kind": "component",
-			"Carries": "TierRecord - one authentication tier, printed as the portal's outlined record.",
-			"Lines": 192,
+			"Carries": "TierRecord - one authentication tier, printed as a record: its identity, its two field sections, and the one action it offers.",
+			"Lines": 191,
 			"Readers": 1,
 			"ReadBy": ["Component/Portal/TierSet.astro"],
 			"Reached": true
@@ -2133,10 +2154,10 @@
 		{
 			"Path": "Component/Portal/TierSet.astro",
 			"Kind": "component",
-			"Carries": "TierSet - the portal's authentication tiers as one section: the frame, the two-column composition and the records in it.",
-			"Lines": 89,
-			"Readers": 1,
-			"ReadBy": ["pages/Portal.astro"],
+			"Carries": "TierSet - the portal's authentication tiers as one section: the frame, the composition and the records in it.",
+			"Lines": 167,
+			"Readers": 2,
+			"ReadBy": ["pages/Portal.astro", "pages/Specimen.astro"],
 			"Reached": true
 		},
 		{
@@ -2778,9 +2799,10 @@
 			"Kind": "component",
 			"Carries": "ShellRow - the capacity row's typed face: the count a set is composed for and the floor one of its artifacts needs, in two words instead of two custom properties.",
 			"Lines": 119,
-			"Readers": 4,
+			"Readers": 5,
 			"ReadBy": [
 				"Component/Blog/BlogIndex.astro",
+				"Component/Portal/TierSet.astro",
 				"pages/Contact/Sale.astro",
 				"pages/Doc/Rust.astro",
 				"pages/Status.astro"
@@ -2808,10 +2830,11 @@
 			"Kind": "component",
 			"Carries": "Split - the site's one seam-and-two-tracks composition.",
 			"Lines": 104,
-			"Readers": 4,
+			"Readers": 5,
 			"ReadBy": [
 				"Component/Contact/ContactWorkspace.astro",
 				"Component/Home/WorkingBand.astro",
+				"Component/Portal/TierRecord.astro",
 				"Component/Shell/ShellPanes.astro",
 				"pages/Download.astro"
 			],
@@ -3137,7 +3160,7 @@
 			"Kind": "component",
 			"Carries": "State - the state register of every surface that states one.",
 			"Lines": 432,
-			"Readers": 44,
+			"Readers": 45,
 			"ReadBy": [
 				"Component/Auth/AuthShell.astro",
 				"Component/Brand/Evidence.ts",
@@ -3185,7 +3208,7 @@
 			"Lines": 69,
 			"Readers": 3,
 			"ReadBy": [
-				"Component/Portal/TierRecord.astro",
+				"Component/Portal/TierIdentity.astro",
 				"Component/Specimen/SpecimenFrame.astro",
 				"pages/Dashboard.astro"
 			],
@@ -3281,7 +3304,7 @@
 			"ReadBy": [
 				"Component/Auth/AuthShell.astro",
 				"Component/Contact/RequestContext.astro",
-				"Component/Portal/TierRecord.astro",
+				"Component/Portal/TierIdentity.astro",
 				"Component/Specimen/SpecimenFrame.astro",
 				"Component/Surface/SurfaceHead.astro"
 			],
@@ -4169,7 +4192,7 @@
 			"Path": "Content/Specimen/Page.ts",
 			"Kind": "content",
 			"Carries": "Page - the sheet's copy, and nothing else.",
-			"Lines": 662,
+			"Lines": 676,
 			"Readers": 5,
 			"ReadBy": [
 				"Component/Specimen/SpecimenApparatus.astro",
@@ -4293,12 +4316,15 @@
 			"Path": "Content/Surface/Portal.ts",
 			"Kind": "content",
 			"Carries": "Portal - the portal page's content table.",
-			"Lines": 882,
-			"Readers": 3,
+			"Lines": 901,
+			"Readers": 6,
 			"ReadBy": [
+				"Component/Portal/TierFields.astro",
+				"Component/Portal/TierIdentity.astro",
 				"Component/Portal/TierRecord.astro",
 				"Component/Portal/TierSet.astro",
-				"pages/Portal.astro"
+				"pages/Portal.astro",
+				"pages/Specimen.astro"
 			],
 			"Reached": true
 		},
@@ -5228,7 +5254,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6455,
+			"Lines": 6481,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -6117,7 +6143,7 @@
 			"Path": "pages/Portal.astro",
 			"Kind": "route",
 			"Carries": "Portal - the authentication gateway, in the baseline's three movements.",
-			"Lines": 325,
+			"Lines": 332,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6126,7 +6152,7 @@
 			"Path": "pages/Specimen.astro",
 			"Kind": "route",
 			"Carries": "The specimen sheet: the document's own parts, printed.",
-			"Lines": 1018,
+			"Lines": 1055,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6441,14 +6467,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2512,
+		"Files": 2514,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
 		"Elements": 15,
 		"Blocks": 21,
-		"Modules": 542,
-		"Read": 474,
+		"Modules": 544,
+		"Read": 476,
 		"Declared": 20
 	}
 }

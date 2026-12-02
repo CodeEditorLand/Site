@@ -644,9 +644,16 @@
  * The row's cross axis is `flex-start`, because a row of cards keeps each card's
  * natural height. A tier pair is the one row that does not: the four outlines
  * are read two abreast, and two plans whose actions sit at two heights read as
- * two different weights. So the set takes the row's cross axis back - one
- * declaration, stated here because the equal pair is the composition's, not the
- * row's.
+ * two different weights.
+ *
+ * That override is the one rule here whose WEIGHT matters, and it is written the
+ * way it has to be. `System/Component/Index` loads before `System/Layout/Index`
+ * in `System.scss`, so `.PageShell__row`'s `align-items: flex-start` is emitted
+ * after this partial and would win a tie at equal specificity - a plain
+ * `.portal-tiers__row { align-items: stretch }` compiles, reads correctly and
+ * is dead. Naming the composition is the fix, and it is also the honest scope:
+ * the equal pair is the paired arm's decision, and the dossier does not lay out
+ * a row at all.
  */
 
 $TierSetMeasure: 64rem;
@@ -657,6 +664,9 @@ $TierSetGap: 1.5rem;
 	--row-gap: #{$TierSetGap};
 	max-inline-size: $TierSetMeasure;
 	margin-inline: auto;
+}
+
+.portal-tiers[data-layout="paired"] .portal-tiers__row {
 	align-items: stretch;
 }
 
