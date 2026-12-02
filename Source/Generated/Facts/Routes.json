@@ -253,7 +253,7 @@
 			"File": "pages/Contributing.astro",
 			"Title": "Contributing | Code Editor Land",
 			"Forms": ["RecordLedger", "RecordWell"],
-			"Lines": 572,
+			"Lines": 583,
 			"NoIndex": false
 		},
 		{
@@ -319,6 +319,22 @@
 				"RecordTranscript"
 			],
 			"Lines": 275,
+			"NoIndex": false
+		},
+		{
+			"Path": "/Element/:Slug",
+			"File": "pages/Element/[Slug].astro",
+			"Title": "/Element/:Slug",
+			"Forms": ["RecordBand", "RecordLedger", "RecordTrace"],
+			"Lines": 281,
+			"NoIndex": false
+		},
+		{
+			"Path": "/Elements",
+			"File": "pages/Elements.astro",
+			"Title": "Elements | Code Editor Land",
+			"Forms": ["RecordHero", "RecordLedger", "RecordTrace"],
+			"Lines": 221,
 			"NoIndex": false
 		},
 		{
@@ -510,13 +526,15 @@
 			"/Specimen/Reference",
 			"/Motion",
 			"/Compare",
+			"/Elements",
+			"/Element/[Slug]",
 			"/Contents",
 			"/Glossary",
 			"/Status"
 		],
-		"Count": 45,
-		"Canonical": 26,
-		"Collections": 2,
+		"Count": 47,
+		"Canonical": 27,
+		"Collections": 3,
 		"Missing": [],
 		"Extra": []
 	}

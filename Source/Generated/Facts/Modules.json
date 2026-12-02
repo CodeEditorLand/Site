@@ -497,7 +497,7 @@
 			"Path": "Component/Brand/FieldRecordSeal.tsx",
 			"Kind": "component",
 			"Carries": "Exports FieldRecordElement, FieldRecordSealProps, SealSize.",
-			"Lines": 428,
+			"Lines": 429,
 			"Readers": 14,
 			"ReadBy": [
 				"Component/Brand/FieldRecord.astro",
@@ -1521,10 +1521,12 @@
 			"Path": "Component/Home/ArchitectureBand.astro",
 			"Kind": "component",
 			"Carries": "ArchitectureBand - `#testimonials`: the element records, as a wall.",
-			"Lines": 206,
-			"Readers": 2,
+			"Lines": 255,
+			"Readers": 4,
 			"ReadBy": [
 				"Component/Specimen/SpecimenComposition.astro",
+				"pages/Element/[Slug].astro",
+				"pages/Elements.astro",
 				"pages/index.astro"
 			],
 			"Reached": true
@@ -1561,13 +1563,14 @@
 		{
 			"Path": "Component/Home/ElementCard.astro",
 			"Kind": "component",
-			"Carries": "ElementCard - one of the fifteen element records in the architecture band.",
-			"Lines": 226,
-			"Readers": 3,
+			"Carries": "ElementCard - one element record, at one of three depths, at card or page rank.",
+			"Lines": 327,
+			"Readers": 4,
 			"ReadBy": [
 				"Component/Doc/ProcessRecords.astro",
 				"Component/Home/ArchitectureBand.astro",
-				"Component/Specimen/SpecimenComposition.astro"
+				"Component/Specimen/SpecimenComposition.astro",
+				"pages/Element/[Slug].astro"
 			],
 			"Reached": true
 		},
@@ -1857,7 +1860,7 @@
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
 			"Lines": 443,
-			"Readers": 33,
+			"Readers": 35,
 			"ReadBy": [
 				"Component/Auth/Banner.tsx",
 				"Component/Contact/ContactPage.astro",
@@ -2027,7 +2030,7 @@
 			"Kind": "component",
 			"Carries": "Onward - the routing register: what the reader wanted, and where it is.",
 			"Lines": 125,
-			"Readers": 12,
+			"Readers": 14,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Specimen/SpecimenSmall.astro",
@@ -2379,7 +2382,7 @@
 			"Kind": "component",
 			"Carries": "RecordBand - the section grammar itself.",
 			"Lines": 180,
-			"Readers": 14,
+			"Readers": 15,
 			"ReadBy": [
 				"Component/Doc/DocAppendix.astro",
 				"Component/Doc/DocIndex.astro",
@@ -2448,13 +2451,14 @@
 			"Kind": "component",
 			"Carries": "RecordHero - the site's signature artifact as one block: the field record beside its evidence, one hairline between them, and the record's mandatory blank interval inside the card.",
 			"Lines": 245,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Specimen/SpecimenNarrative.astro",
 				"Test/Component/RecordGrammar.test.ts",
 				"pages/404.astro",
 				"pages/Compare.astro",
-				"pages/Contents.astro"
+				"pages/Contents.astro",
+				"pages/Elements.astro"
 			],
 			"Reached": true
 		},
@@ -2491,7 +2495,7 @@
 			"Kind": "component",
 			"Carries": "RecordLedger - the site's factual spine as rows: a mono key, an ink value, an optional qualifier under the value, and at most one row at display weight.",
 			"Lines": 216,
-			"Readers": 43,
+			"Readers": 44,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Contact/RequestContext.astro",
@@ -2697,7 +2701,7 @@
 			"Kind": "component",
 			"Carries": "Type - the data shapes the Record layer's blocks render.",
 			"Lines": 1956,
-			"Readers": 81,
+			"Readers": 82,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Blog/Data.ts",
@@ -2713,7 +2717,7 @@
 			"Kind": "component",
 			"Carries": "Trail - the site's one breadcrumb grammar.",
 			"Lines": 103,
-			"Readers": 22,
+			"Readers": 24,
 			"ReadBy": [
 				"Component/Auth/AuthShell.astro",
 				"Component/Blog/BlogArticle.astro",
@@ -2758,7 +2762,7 @@
 			"Path": "Component/Shell/Language.ts",
 			"Kind": "component",
 			"Carries": "Language - the four composition languages, and the register that files a route under one of them.",
-			"Lines": 438,
+			"Lines": 459,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Shell/PageShell.astro",
@@ -2772,7 +2776,7 @@
 			"Kind": "component",
 			"Carries": "PageShell - the shell every composed page wears, in one of four languages.",
 			"Lines": 324,
-			"Readers": 19,
+			"Readers": 21,
 			"ReadBy": [
 				"Component/Specimen/SpecimenFrame.astro",
 				"pages/404.astro",
@@ -2824,7 +2828,7 @@
 			"Kind": "component",
 			"Carries": "ShellRail - the rail primitive: a register line and rows, in a track beside the page's main column.",
 			"Lines": 314,
-			"Readers": 8,
+			"Readers": 10,
 			"ReadBy": [
 				"Component/Specimen/SpecimenFrame.astro",
 				"pages/Account/index.astro",
@@ -3484,7 +3488,7 @@
 			"Path": "Content/Artifact/Plate.ts",
 			"Kind": "content",
 			"Carries": "Plate - the copy behind the two plate artifacts, as data.",
-			"Lines": 394,
+			"Lines": 400,
 			"Readers": 3,
 			"ReadBy": [
 				"pages/Contents.astro",
@@ -3573,7 +3577,7 @@
 			"Path": "Content/Element/Working.ts",
 			"Kind": "content",
 			"Carries": "The working behind each element record - the facts a claim is checked against.",
-			"Lines": 659,
+			"Lines": 723,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/Doc/ElementReference.astro",
@@ -3586,16 +3590,16 @@
 		{
 			"Path": "Content/Home/Architecture.ts",
 			"Kind": "content",
-			"Carries": "The architecture band: all fifteen elements, one record card each, filed under the five territories they belong to.",
-			"Lines": 450,
-			"Readers": 6,
+			"Carries": "The architecture band: all sixteen elements, one record card each, filed under the five territories they belong to.",
+			"Lines": 524,
+			"Readers": 8,
 			"ReadBy": [
 				"Component/Doc/ProcessRecords.astro",
 				"Component/Home/ArchitectureBand.astro",
 				"Component/Home/FeatureBand.astro",
 				"Component/Specimen/SpecimenComposition.astro",
 				"Content/Record/Process.ts",
-				"pages/index.astro"
+				"pages/Element/[Slug].astro"
 			],
 			"Reached": true
 		},
@@ -3684,8 +3688,8 @@
 			"Path": "Content/Home/Type.ts",
 			"Kind": "content",
 			"Carries": "The homepage bands, as data.",
-			"Lines": 325,
-			"Readers": 22,
+			"Lines": 355,
+			"Readers": 24,
 			"ReadBy": [
 				"Component/Home/ArchitectureBand.astro",
 				"Component/Home/Band.astro",
@@ -3891,7 +3895,7 @@
 			"Kind": "content",
 			"Carries": "Exports Air.",
 			"Lines": 48,
-			"Readers": 6,
+			"Readers": 7,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
@@ -3903,11 +3907,24 @@
 			"Reached": true
 		},
 		{
+			"Path": "Content/Record/Cache.ts",
+			"Kind": "content",
+			"Carries": "Exports Cache.",
+			"Lines": 77,
+			"Readers": 3,
+			"ReadBy": [
+				"Content/Artifact/Plate.ts",
+				"Content/Home/Architecture.ts",
+				"Function/OpenGraph/PageMetadata.ts"
+			],
+			"Reached": true
+		},
+		{
 			"Path": "Content/Record/Cocoon.ts",
 			"Kind": "content",
 			"Carries": "Exports Cocoon.",
 			"Lines": 48,
-			"Readers": 6,
+			"Readers": 7,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
@@ -3923,13 +3940,14 @@
 			"Kind": "content",
 			"Carries": "Exports Common.",
 			"Lines": 48,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
 				"Content/Home/Architecture.ts",
 				"Content/More/Glossary.ts",
-				"Content/More/Status.ts"
+				"Content/More/Status.ts",
+				"Function/OpenGraph/PageMetadata.ts"
 			],
 			"Reached": true
 		},
@@ -3938,7 +3956,7 @@
 			"Kind": "content",
 			"Carries": "Exports Echo.",
 			"Lines": 48,
-			"Readers": 6,
+			"Readers": 7,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
@@ -3953,8 +3971,8 @@
 			"Path": "Content/Record/FieldRecord.ts",
 			"Kind": "content",
 			"Carries": "Exports RecordCategory, RecordStatus, StatusTone, FieldRecord.",
-			"Lines": 81,
-			"Readers": 34,
+			"Lines": 82,
+			"Readers": 35,
 			"ReadBy": [
 				"Component/Brand/Evidence.ts",
 				"Component/Brand/FieldRecord/Type.ts",
@@ -3970,7 +3988,7 @@
 			"Kind": "content",
 			"Carries": "Exports Grove.",
 			"Lines": 59,
-			"Readers": 6,
+			"Readers": 7,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Component/Specimen/SpecimenComposition.astro",
@@ -3999,13 +4017,14 @@
 			"Kind": "content",
 			"Carries": "Exports Maintain.",
 			"Lines": 48,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
 				"Content/Home/Architecture.ts",
 				"Content/More/Glossary.ts",
-				"Content/More/Status.ts"
+				"Content/More/Status.ts",
+				"Function/OpenGraph/PageMetadata.ts"
 			],
 			"Reached": true
 		},
@@ -4014,13 +4033,14 @@
 			"Kind": "content",
 			"Carries": "Exports Mist.",
 			"Lines": 48,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
 				"Content/Home/Architecture.ts",
 				"Content/More/Glossary.ts",
-				"Content/More/Status.ts"
+				"Content/More/Status.ts",
+				"Function/OpenGraph/PageMetadata.ts"
 			],
 			"Reached": true
 		},
@@ -4029,7 +4049,7 @@
 			"Kind": "content",
 			"Carries": "Exports Mountain.",
 			"Lines": 48,
-			"Readers": 7,
+			"Readers": 8,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Component/Specimen/SpecimenComposition.astro",
@@ -4045,13 +4065,14 @@
 			"Kind": "content",
 			"Carries": "Exports Output.",
 			"Lines": 48,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
 				"Content/Home/Architecture.ts",
 				"Content/More/Glossary.ts",
-				"Content/More/Status.ts"
+				"Content/More/Status.ts",
+				"Function/OpenGraph/PageMetadata.ts"
 			],
 			"Reached": true
 		},
@@ -4069,13 +4090,14 @@
 			"Kind": "content",
 			"Carries": "Exports Rest.",
 			"Lines": 48,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
 				"Content/Home/Architecture.ts",
 				"Content/More/Glossary.ts",
-				"Content/More/Status.ts"
+				"Content/More/Status.ts",
+				"Function/OpenGraph/PageMetadata.ts"
 			],
 			"Reached": true
 		},
@@ -4084,13 +4106,14 @@
 			"Kind": "content",
 			"Carries": "Exports SideCar.",
 			"Lines": 48,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
 				"Content/Home/Architecture.ts",
 				"Content/More/Glossary.ts",
-				"Content/More/Status.ts"
+				"Content/More/Status.ts",
+				"Function/OpenGraph/PageMetadata.ts"
 			],
 			"Reached": true
 		},
@@ -4099,7 +4122,7 @@
 			"Kind": "content",
 			"Carries": "Exports Sky.",
 			"Lines": 48,
-			"Readers": 6,
+			"Readers": 7,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
@@ -4115,13 +4138,14 @@
 			"Kind": "content",
 			"Carries": "Exports Vine.",
 			"Lines": 48,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
 				"Content/Home/Architecture.ts",
 				"Content/More/Glossary.ts",
-				"Content/More/Status.ts"
+				"Content/More/Status.ts",
+				"Function/OpenGraph/PageMetadata.ts"
 			],
 			"Reached": true
 		},
@@ -4130,7 +4154,7 @@
 			"Kind": "content",
 			"Carries": "Exports Wind.",
 			"Lines": 48,
-			"Readers": 6,
+			"Readers": 7,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
@@ -4146,13 +4170,14 @@
 			"Kind": "content",
 			"Carries": "Exports Worker.",
 			"Lines": 48,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Dynamic/Architecture/Data.ts",
 				"Content/Artifact/Plate.ts",
 				"Content/Home/Architecture.ts",
 				"Content/More/Glossary.ts",
-				"Content/More/Status.ts"
+				"Content/More/Status.ts",
+				"Function/OpenGraph/PageMetadata.ts"
 			],
 			"Reached": true
 		},
@@ -4901,7 +4926,7 @@
 			"Path": "Function/Doc/BuildDocIndex.ts",
 			"Kind": "function",
 			"Carries": "BuildDocIndex - the documentation index's complete data.",
-			"Lines": 756,
+			"Lines": 758,
 			"Readers": 1,
 			"ReadBy": ["pages/Doc.astro"],
 			"Reached": true
@@ -5077,7 +5102,7 @@
 			"Path": "Function/OpenGraph/PageMetadata.ts",
 			"Kind": "function",
 			"Carries": "Static page metadata for OpenGraph image generation.",
-			"Lines": 481,
+			"Lines": 594,
 			"Readers": 2,
 			"ReadBy": ["Layout/Base.astro", "pages/OpenGraph/[...Slug].png.ts"],
 			"Reached": true
@@ -5211,7 +5236,7 @@
 			"Path": "Function/Route/Registry.ts",
 			"Kind": "function",
 			"Carries": "The route registry - the site's route set, in one file.",
-			"Lines": 1069,
+			"Lines": 1117,
 			"Readers": 2,
 			"ReadBy": ["Function/Route/Map.ts", "Layout/Base.astro"],
 			"Reached": true
@@ -5363,7 +5388,7 @@
 			"Path": "Generated/Facts/Forms.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 235,
+			"Lines": 252,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5372,7 +5397,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6599,
+			"Lines": 6642,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5381,7 +5406,7 @@
 			"Path": "Generated/Facts/Records.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 1066,
+			"Lines": 1163,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5390,7 +5415,7 @@
 			"Path": "Generated/Facts/Routes.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 524,
+			"Lines": 542,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5400,7 +5425,7 @@
 			"Kind": "layout",
 			"Carries": "No leading comment and no exports.",
 			"Lines": 465,
-			"Readers": 30,
+			"Readers": 32,
 			"ReadBy": [
 				"Component/Contact/ContactPage.astro",
 				"pages/404.astro",
@@ -5535,7 +5560,7 @@
 			"Path": "Library/Document/Contributing/Data.ts",
 			"Kind": "library",
 			"Carries": "Contributing - the Contributing page's own rows.",
-			"Lines": 231,
+			"Lines": 246,
 			"Readers": 1,
 			"ReadBy": ["pages/Contributing.astro"],
 			"Reached": true
@@ -5599,7 +5624,7 @@
 			"Kind": "library",
 			"Carries": "Exports LoadServerNamespace, GetI18n.",
 			"Lines": 257,
-			"Readers": 41,
+			"Readers": 43,
 			"ReadBy": [
 				"Component/Doc/DocIndex.astro",
 				"Component/Doc/DocLayout.astro",
@@ -5767,15 +5792,15 @@
 			"Path": "Library/Links.ts",
 			"Kind": "library",
 			"Carries": "The canonical link registry for the CodeEditorLand site - the single source for every internal route and external URL the pages emit.",
-			"Lines": 254,
-			"Readers": 1336,
+			"Lines": 262,
+			"Readers": 1338,
 			"ReadBy": [
+				"Content/Element/Working.ts",
 				"Content/Record/Air.ts",
+				"Content/Record/Cache.ts",
 				"Content/Record/Cocoon.ts",
 				"Content/Record/Common.ts",
-				"Content/Record/Echo.ts",
-				"Content/Record/Grove.ts",
-				"Content/Record/Land.ts"
+				"Content/Record/Echo.ts"
 			],
 			"Reached": true
 		},
@@ -6126,7 +6151,7 @@
 			"Path": "pages/Contributing.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 572,
+			"Lines": 583,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6172,6 +6197,24 @@
 			"Kind": "route",
 			"Carries": "Download - the installation contract: can I install this today, and if not, what can I do instead? The page is one artifact, opened by the keeper masthead: 1.",
 			"Lines": 275,
+			"Readers": 0,
+			"ReadBy": [],
+			"Reached": true
+		},
+		{
+			"Path": "pages/Element/[Slug].astro",
+			"Kind": "route",
+			"Carries": "One element, at full record: the dossier.",
+			"Lines": 281,
+			"Readers": 0,
+			"ReadBy": [],
+			"Reached": true
+		},
+		{
+			"Path": "pages/Elements.astro",
+			"Kind": "route",
+			"Carries": "Elements - the directory: sixteen records, filed under the five territories.",
+			"Lines": 221,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6585,14 +6628,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2531,
-		"Routes": 45,
+		"Files": 2534,
+		"Routes": 47,
 		"Documents": 85,
 		"Entries": 8,
-		"Elements": 15,
+		"Elements": 16,
 		"Blocks": 21,
-		"Modules": 555,
-		"Read": 487,
+		"Modules": 558,
+		"Read": 488,
 		"Declared": 20
 	}
 }

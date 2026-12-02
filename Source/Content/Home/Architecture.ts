@@ -469,8 +469,7 @@ export const ElementCards = (T: HomeTranslate): readonly ElementCard[] =>
 export const ElementCardOf = (
 	T: HomeTranslate,
 	Id: string,
-): ElementCard | undefined =>
-	ElementCards(T).find((Card) => Card.Id === Id);
+): ElementCard | undefined => ElementCards(T).find((Card) => Card.Id === Id);
 
 /**
  * The territory an element is filed under, with its cards resolved.
@@ -484,7 +483,9 @@ export const ElementGroupOf = (
 	T: HomeTranslate,
 	Id: string,
 ): ElementGroup | undefined =>
-	ElementGroups(T).find((Group) => Group.Cards.some((Card) => Card.Id === Id));
+	ElementGroups(T).find((Group) =>
+		Group.Cards.some((Card) => Card.Id === Id),
+	);
 
 /**
  * The sixteen ids, in the wall's reading order, without a translator.

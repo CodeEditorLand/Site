@@ -9,8 +9,14 @@
 	"Forms": [
 		{
 			"Block": "RecordHero",
-			"Routes": ["/404", "/Compare", "/Contents", "/Specimen"],
-			"Count": 4
+			"Routes": [
+				"/404",
+				"/Compare",
+				"/Contents",
+				"/Elements",
+				"/Specimen"
+			],
+			"Count": 5
 		},
 		{
 			"Block": "RecordBand",
@@ -18,6 +24,7 @@
 				"/Compare",
 				"/Contents",
 				"/Doc",
+				"/Element/:Slug",
 				"/Glossary",
 				"/Motion",
 				"/Specimen",
@@ -26,7 +33,7 @@
 				"/Status",
 				"/Verify"
 			],
-			"Count": 10
+			"Count": 11
 		},
 		{
 			"Block": "RecordPair",
@@ -135,6 +142,8 @@
 				"/Doc/:Slug",
 				"/Doc/Rust",
 				"/Download",
+				"/Element/:Slug",
+				"/Elements",
 				"/Glossary",
 				"/Legal/Privacy",
 				"/Legal/Term",
@@ -148,12 +157,20 @@
 				"/Status",
 				"/Verify"
 			],
-			"Count": 44
+			"Count": 46
 		},
 		{
 			"Block": "RecordTrace",
-			"Routes": ["/", "/Compare", "/Doc/:Slug", "/Specimen", "/Status"],
-			"Count": 5
+			"Routes": [
+				"/",
+				"/Compare",
+				"/Doc/:Slug",
+				"/Element/:Slug",
+				"/Elements",
+				"/Specimen",
+				"/Status"
+			],
+			"Count": 7
 		},
 		{
 			"Block": "RecordFailure",

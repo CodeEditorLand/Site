@@ -548,11 +548,9 @@ for (const Request of Object.values(Requests)) {
  * read directly, because this module has no translator and the alternative is a
  * sixteenth copy of sixteen paragraphs.
  */
-const EnglishArchitecture = (
-	EnglishHome.architecture as unknown as Readonly<
-		Record<string, { readonly subtitle: string; readonly description: string }>
-	>
-);
+const EnglishArchitecture = EnglishHome.architecture as unknown as Readonly<
+	Record<string, { readonly subtitle: string; readonly description: string }>
+>;
 
 /** The sixteen records, in the wall's reading order. */
 const ElementRecords = [

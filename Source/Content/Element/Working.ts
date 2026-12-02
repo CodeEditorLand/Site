@@ -216,7 +216,11 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 				Note: "THE PATH CACHE",
 			},
 
-			{ Index: "03", Path: "Source/Library.rs", Note: "WHAT THE CRATE EXPORTS" },
+			{
+				Index: "03",
+				Path: "Source/Library.rs",
+				Note: "WHAT THE CRATE EXPORTS",
+			},
 		],
 	},
 
