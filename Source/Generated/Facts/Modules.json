@@ -1573,7 +1573,7 @@
 			"Path": "Component/Home/FeatureBand.astro",
 			"Kind": "component",
 			"Carries": "FeatureBand - `# OBSERVATION_01`: the six element records that carry the claim, and the specimen observation filed under them.",
-			"Lines": 105,
+			"Lines": 114,
 			"Readers": 2,
 			"ReadBy": [
 				"Test/Component/DynamicFeatures.test.tsx",
@@ -3525,10 +3525,11 @@
 			"Kind": "content",
 			"Carries": "The architecture band: all fifteen elements, one record card each.",
 			"Lines": 308,
-			"Readers": 4,
+			"Readers": 5,
 			"ReadBy": [
 				"Component/Doc/ProcessRecords.astro",
 				"Component/Home/ArchitectureBand.astro",
+				"Component/Home/FeatureBand.astro",
 				"Component/Specimen/SpecimenComposition.astro",
 				"Content/Record/Process.ts"
 			],
@@ -3538,7 +3539,7 @@
 			"Path": "Content/Home/Band.ts",
 			"Kind": "content",
 			"Carries": "The five bands below the hero's openings, in the order the page prints them.",
-			"Lines": 167,
+			"Lines": 169,
 			"Readers": 7,
 			"ReadBy": [
 				"Component/Home/ArchitectureBand.astro",
@@ -3554,7 +3555,7 @@
 			"Path": "Content/Home/Feature.ts",
 			"Kind": "content",
 			"Carries": "The features band: six element records, one card each.",
-			"Lines": 99,
+			"Lines": 101,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Home/FeatureBand.astro",
@@ -5278,7 +5279,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6505,
+			"Lines": 6506,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -6094,8 +6095,8 @@
 		{
 			"Path": "pages/index.astro",
 			"Kind": "route",
-			"Carries": "The home page - the opening spread of the dossier, and four parts after it.",
-			"Lines": 283,
+			"Carries": "The home page - the opening spread of the dossier, and the five bands after it.",
+			"Lines": 315,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true

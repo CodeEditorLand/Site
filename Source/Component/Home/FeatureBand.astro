@@ -19,13 +19,18 @@
  * page, and this band composes it as a sibling of its observation - the two are
  * adjacent, not nested, because neither owns the other.
  *
- * The band's props are unchanged, defaults included: a caller that passes
- * nothing still gets the page's six records, and `of` still defaults to the
- * same six so a caller that hands in a subset of them still prints its figure.
- * What changed is where the answer comes from: `FeatureSet` derives the figure
- * from the records' identities, so a caller with unrelated records and no `of`
- * is no longer read as a selection from this page's six, and a set of seven is
- * no longer printed as `07 OF 06`.
+ * THE SIX ARE A SELECTION FROM THE FIFTEEN. `Content/Home/Feature.ts` files six
+ * of the fifteen element records - Mountain, Cocoon, Wind, Sky, Air, Echo - and
+ * the architecture wall two bands below prints all fifteen. That relation is the
+ * page's, and it used to be stated only in that module's docstring: the plate
+ * defaulted `of` to the six themselves, so the set read as a whole and the reader
+ * never learned there were nine more. `of` now defaults to the fifteen
+ * (`ElementCards`), which is the universe the six are actually drawn from, and
+ * the plate prints `# RECORDS / 06` and `SELECTION: 06 OF 15` under the seam.
+ *
+ * The figure is derived from record identity, never from a count: a caller with
+ * unrelated records and no `of` is not read as a selection from this page's
+ * fifteen, and a set of seven is no longer printed as `07 OF 06`.
  *
  * ─── THE RUNTIME RAIL IS NOT HERE ─────────────────────────────────────────
  * It is the hero's foot (`RUNTIME PATH`, under the pair), not a band's: it is
@@ -44,6 +49,7 @@
  * owns the ledger's anatomy, and a borrowed class is not a block.
  */
 import { BandOf, HomeBands, Sequence } from "../../Content/Home/Band.js";
+import { ElementCards } from "../../Content/Home/Architecture.js";
 import { FeatureCards, FeatureEmpty } from "../../Content/Home/Feature.js";
 import { GetI18n } from "../../Library/I18n/Server";
 
@@ -66,9 +72,12 @@ interface Props {
 
 	/**
 	 * The whole set the plate is a selection from, where it is a selection.
-	 * Defaults to the page's six, so this band's own props keep the signature
-	 * they had before the collection was extracted. Used only for the extent
-	 * figure; the grid never renders a record from it.
+	 * Defaults to the fifteen element records the wall below files, because the
+	 * page's six are drawn from them - so the homepage's own plate prints
+	 * `SELECTION: 06 OF 15` without the page passing anything. A caller filing
+	 * records of its own passes its own universe, or nothing and prints no
+	 * figure. Used only for the extent figure; the grid never renders a record
+	 * from it.
 	 */
 	of?: readonly CardRecord[];
 
@@ -80,9 +89,9 @@ interface Props {
 	layout?: "seamed" | "separated" | "leading";
 }
 
-const { cards = FeatureCards, of = FeatureCards, layout } = Astro.props;
-
 const T = GetI18n();
+
+const { cards = FeatureCards, of = ElementCards(T), layout } = Astro.props;
 
 const Head = BandOf(HomeBands(T), "features");
 

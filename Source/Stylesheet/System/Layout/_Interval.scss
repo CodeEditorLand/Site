@@ -224,10 +224,22 @@
 
 // The homepage's bands are not `RecordBand`s, so no block adds the class for
 // them: the rule is written here, at the boundary mixin's own ink (`--Divider`,
-// 20 % - a hairline at 8 % measures 1.18:1 and is not a boundary). The page's
-// first band cancels it below, because the hero already ends the page.
+// 20 % - a hairline at 8 % measures 1.18:1 and is not a boundary).
 .home-band[data-interval="turn"] {
 	border-block-start: 1px solid var(--Divider);
+}
+
+// THE HERO ALREADY ENDS THE PAGE, so the band that follows it is not a second
+// page turn and draws no rule: the pair is the opening spread and its first
+// chapter, and a boundary 168px under the hero's own foot would divide a page
+// where the reader has not changed subject. This is the cancellation the two
+// composition notes promise (`Content/Home/Band.ts`'s `Sequence`, and the rule
+// above) - it was described and never written, so the features band has been
+// drawing a second edge under the hero since the ladder landed. The selector is
+// the pair `index.astro` composes, and it is (0,3,0) against the rule above, so
+// it wins without `!important` and without being moved after it.
+.hero-band + .home-band[data-interval="turn"] {
+	border-block-start: 0;
 }
 
 // ─── THE SEQUENCE GUARD ───────────────────────────────────────────────────

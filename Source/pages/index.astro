@@ -1,10 +1,12 @@
 ---
 /**
- * The home page - the opening spread of the dossier, and four parts after it.
+ * The home page - the opening spread of the dossier, and the five bands after it.
  *
  *   hero        `# LAND_01`   the two-panel record: the card beside the evidence,
  *                             with the runtime trace and the stack as its foot
- *   #features   `# OBSERVATION_01`      the six element records, as one matrix
+ *   #features   `# OBSERVATION_01`      six of the fifteen element records, as one
+ *                                       seamed plate, with the specimen observation
+ *                                       filed under them
  *   #pricing    `# CONDITIONS_01`       the two release states, as one manifest
  *   #testimonials `# CLASSIFICATION_01` all fifteen element records, as a wall
  *   #method     `# METHOD_01`           how the claim is checked: the build's
@@ -14,21 +16,48 @@
  *   close       `/MARKS`                the six marks the page stops on
  *
  * The order is the page's meaning and it is not free: the claim comes first, then
- * what is released, then what the thing is made of, then where it runs. A page
- * that prints the architecture before the release state answers a question the
- * reader has not asked yet.
+ * the six records that carry it, then what is released, then what the thing is
+ * made of, then how the claim is checked, then where it runs. A page that prints
+ * the architecture before the release state answers a question the reader has not
+ * asked yet.
  *
- * THE RHYTHM IS WIDE / WIDE / TIGHT / WIDE / TIGHT / WIDE, and each band declares
- * its own step (`Band`'s `rhythm` prop). The spread is one screen; the proof and
- * the release state open a subject; the wall packs; the method opens again,
- * because a reader who has just read fifteen records needs air before the
- * mechanism; the action closes. The method band is the one this page gained
- * after the wall: a page of six bands with three tight ones in a row is a page
- * that never lets the reader rest.
+ * ─── THE FOUR BORROWED STUDIES, AND WHERE EACH LANDS ──────────────────────
+ * The page is one authored sequence, not four compositions that happen to be
+ * adjacent. Each is named at the call site below rather than inherited from a
+ * component default, because the arrangement is the page's decision:
+ *
+ *   C01  the opening spread      the 49/51 record + evidence pair: the identity
+ *                                card, one 1px seam, the capture with its
+ *                                `FIGURE:` / `SOURCE:` / `CROP:` channel
+ *   C12  the seamed collection   the features plate: six cells, a 1px seam of
+ *                                the creme field, and `SELECTION: 06 OF 15`
+ *                                because the six are drawn from the wall's
+ *                                fifteen
+ *   C15  the irregular wall      the fifteen at authored spans of four to eight
+ *                                columns, four of them at `plate` depth (a
+ *                                three-step trace under the working register).
+ *                                The elements genuinely differ in weight, so the
+ *                                wall is irregular by composition and not by
+ *                                accident. C16's ordered sequence is the arm for
+ *                                a linked set whose reading order carries
+ *                                meaning; this wall is a classification, and its
+ *                                spans pair to exactly twelve, so dense packing
+ *                                never reorders it and the keyboard path is the
+ *                                authored one
+ *   N07  the trace               the method band's build trace: path, next path,
+ *                                and the `/DOC/BUILD-PIPELINE` source it was read
+ *                                from
+ *
+ * THE RHYTHM IS WIDE / WIDE / TIGHT / WIDE / TIGHT, and each band declares its
+ * own step (`Band`'s `rhythm` prop) from `Content/Home/Band.ts`'s `Sequence`:
+ * turn / break / rest / turn / beat - two registers, and never the same rung
+ * twice running. The spread is one screen; the proof and the release state open a
+ * subject; the wall packs; the method opens again, because a reader who has just
+ * read fifteen records needs air before the mechanism; the action closes.
  *
  * The page has ONE `h1`, and it is the hero record's claim - the baseline printed
  * no `h1` at all, and the fidelity wave's own composition gave the claim that
- * role. The four band headings are `h2`s, a full tier below it.
+ * role. The five band headings are `h2`s, a full tier below it.
  *
  * The hero is a React component (`DynamicHeroSection`) because it carries the
  * record's seal, its status and its evidence as components - but it is rendered
@@ -82,7 +111,7 @@ const HeroBand = HeroBandFor(T);
 const HeroContent = { PrimaryCTA: { Href: "/Download" } };
 ---
 
-<Base Title={MetaTitle} Description={MetaDescription} lang="en">
+<Base Title={MetaTitle} Description={MetaDescription} Language="en">
 	<Fragment slot="Head">
 		<script
 			type="application/ld+json"
@@ -169,11 +198,14 @@ const HeroContent = { PrimaryCTA: { Href: "/Download" } };
 		</div>
 	</DynamicHeroSection>
 
-	<FeatureBand />
+	{/* C12: the six are a seamed plate, and a selection from the wall's fifteen. */}
+	<FeatureBand layout="seamed" />
 
 	<RoadmapBand />
 
-	<ArchitectureBand />
+	{/* C15: the authored wall - dense packing, because the fifteen are a
+	    classification rather than a sequence (see the header). */}
+	<ArchitectureBand flow="wall" />
 
 	<WorkingBand />
 
