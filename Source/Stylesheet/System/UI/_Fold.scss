@@ -147,6 +147,24 @@
 	/* the fold's own alignment: at the row's end, after the word */
 }
 
+// ─── a fact the summary prints itself ────────────────────────────────────
+//
+// The clause register's summary IS the register's head, so it states the
+// reader's position beside the count. The slot sits after the printed run and
+// before the mark, and the mark keeps its own `auto` margin - so the fact stays
+// with the head's other facts and the glyph stays at the row's end. A `<summary>`
+// takes no interactive child, so this is a fact: text, never a control.
+.Fold__Aside {
+	display: flex;
+	align-items: baseline;
+
+	white-space: nowrap;
+
+	color: var(--Foreground);
+
+	font-variant-numeric: tabular-nums;
+}
+
 // ─── the head form ───────────────────────────────────────────────────────
 //
 // The doc rail's pinned head, folded: the label, its figure and the mark, with

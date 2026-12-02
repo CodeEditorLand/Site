@@ -48,7 +48,7 @@
 	"retryButton": "TRY THE CHECK AGAIN",
 	"emailLabel": "Email",
 	"emailPlaceholder": "Enter your email address",
-	"resendSuccess": "A new link was requested for the address on the account. The field above is the address you are waiting on; the request itself carries no address.",
+	"resendSuccess": "A new link was requested for the address on the signed-in account. The field above is the address you are waiting on; the request itself carries no address.",
 	"resendCooldown": "Resend in {{seconds}}s",
 	"resend": {
 		"success": "Verification email sent successfully."

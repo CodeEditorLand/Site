@@ -4,6 +4,8 @@
 //   .trust-contents                     the block's shared shape
 //   .trust-contents--rail               the sticky margin column (>= 1024px)
 //   .trust-contents--disclosure         the CSS-only list above the document
+//   .trust-contents--register           one open fold: the column at a desk, the
+//                                       in-flow disclosure on a phone
 //   .trust-contents__head               CLAUSES / count / position, one line
 //   .trust-contents__label              the list's name, in muted ink
 //   .trust-contents__count              how many clauses the document has
@@ -14,6 +16,7 @@
 //   .trust-contents__link--current      the clause the reader is in
 //   .trust-contents__number             `§NN`, read back by the wiring
 //   .trust-contents__name               the clause's own words
+//   .trust-contents__nav                the named nav the register's fold body holds
 //   .trust-contents__empty              the register's one sentence, when the index is empty
 //
 // Three decisions:
@@ -79,13 +82,20 @@
 
 // `min-inline-size` is the reserved cell: the figure is written by the wiring
 // after the first clause is reached, and the head must not reflow when it lands.
+// The `auto` margin that pushes it to the row's end belongs to the RAIL head
+// only: in the register the figure follows the count inside the fold's summary,
+// so it keeps the head's left-to-right order (`CLAUSES␁26␁§07`) and the mark
+// takes the row's end.
 .trust-contents__position {
 	min-inline-size: 4ch;
-	margin-inline-start: auto;
 
 	color: var(--Foreground);
 
 	text-align: end;
+}
+
+.trust-contents--rail .trust-contents__position {
+	margin-inline-start: auto;
 }
 
 .trust-contents__list {
@@ -149,6 +159,11 @@
 
 .trust-contents__name {
 	text-wrap: pretty;
+
+	/* A clause title can be a single long word - a statute's name, a URL, a
+	   compound. The rail's track is fixed, so the word breaks inside the row
+	   rather than widening the track. */
+	overflow-wrap: break-word;
 }
 
 /* The clause the reader is in. `Trust/TrustContents.ts` writes the class and
@@ -223,12 +238,54 @@
 	padding: 0 var(--space-reading) var(--space-reading);
 }
 
+// ─── The register (one fold, both states) ─────────────────────────────────
+//
+// The `register` arm is `UI/Fold` in its HEAD form, open by default, with one
+// named nav and one list inside. The fold owns the summary, the mark and the
+// open/closed state; this block states only what the fold cannot know: the
+// register's own tracking, the head's two inks, and the separator before the
+// position figure - the same `CLAUSES␁26␁§07` line the rail head printed.
+//
+// The rail's column and the narrow in-flow card are STATES of this one element,
+// and they are the caller's grid's business (`Reading/_Rail.scss`,
+// `Reading/_Document.scss`), never a rule here.
+
+.trust-contents--register .Fold__Summary {
+	letter-spacing: var(--track-rule);
+}
+
+.trust-contents--register .Fold__Name {
+	color: var(--MuteForeground);
+}
+
+.trust-contents--register .Fold__Count {
+	color: var(--Foreground);
+}
+
+/* U+2001 before the position, and never on an empty cell: before the first
+   clause is reached the figure has nothing to print, and a bare quad would be a
+   separator for a value that is not there. The cell's reserved width keeps the
+   head from reflowing when the figure lands. */
+.trust-contents--register .trust-contents__position::before {
+	content: "\2001";
+}
+
+.trust-contents--register .trust-contents__position:empty::before {
+	content: none;
+}
+
+/* The register's body is the fold's body; the nav is only the landmark around
+   the one list, so it adds no box of its own. */
+.trust-contents__nav {
+	display: block;
+}
+
 // ─── The empty register ───────────────────────────────────────────────────
 //
 // A document whose index holds no clause: the count prints (`0` is a counted
 // zero, and it is the honest figure) and the sentence under it says what would
 // be here and why it is not. It takes the list's own padding so the register's
-// head and its statement sit on one left edge in both registers.
+// head and its statement sit on one left edge in every register.
 .trust-contents__empty {
 	margin: 0;
 	padding: var(--space-tight) 0 0;

@@ -14,10 +14,55 @@ import Unconfigured from "./Unconfigured";
 
 import { WriteWorkerSession } from "../../Library/Session/Write";
 
+import type { SessionReceipt } from "../../Library/Session/Write";
+
+/** The states the page prints. `RefusedState` is the receipt's refusal arm. */
+const States = [
+	"LoadingState",
+	"SuccessState",
+	"PendingState",
+	"RefusedState",
+	"UnavailableState",
+	"ErrorState",
+] as const;
+
+/**
+ * Reveal one of the page's states.
+ *
+ * The page owns the markup and its inline script owns the `?token=` arm; this
+ * island owns the PKCE arm and reveals the same states through the same ids.
+ * `flex` travels with `hidden` because `SuccessState` is the one state laid out
+ * as a column.
+ */
+const Reveal = (Identifier: string): void => {
+	for (const Name of States) {
+		const Element = document.getElementById(Name);
+
+		if (!Element) continue;
+
+		const Shown = Name === Identifier;
+
+		Element.classList.toggle("hidden", !Shown);
+
+		Element.classList.toggle("flex", Shown && Name === "SuccessState");
+	}
+};
+
+/** Reveal the failure state on the arm the callback can actually name. */
+const RevealFailure = (Arm: string): void => {
+	Reveal("ErrorState");
+
+	document
+		.querySelectorAll<HTMLElement>("[data-failure]")
+		.forEach((Element) => {
+			Element.hidden = Element.dataset.failure !== Arm;
+		});
+};
+
 /**
  * The callback's React half: wait for the SPA SDK to settle the exchange, hand
  * the access token to the worker that guards `/Dashboard`, then go back to the
- * page the reader came from.
+ * page the reader came from - or state the receipt the worker gave.
  *
  * The token never becomes the site's own cookie here. Auth0's SDK keeps the
  * browser session on this route, and a second copy of "who is signed in" is a
@@ -31,6 +76,23 @@ import { WriteWorkerSession } from "../../Library/Session/Write";
  * performs - the candidate parsed against this origin, `//host` and `/\host`
  * refused, the answer a normalized local path - is the same contract the worker
  * applies to `?next=`, and it was typed here and missing in `Auth/Gate`.
+ *
+ * ─── THE RECEIPT, NOT THE TIMER ─────────────────────────────────────────────
+ * The page used to replace the address the moment the write was posted, so a
+ * hand-off the worker never acknowledged still sent the reader to a gate that
+ * would refuse them. Now:
+ *
+ *   written / unavailable   continue: the worker holds the row, or there is no
+ *                           worker and therefore no gate to satisfy.
+ *   pending                 the row may still land; the page prints the arm it
+ *                           has and the reader takes the dashboard action.
+ *   refused                 the worker that guards the dashboard said it does
+ *                           not hold the row, so the page prints that instead
+ *                           of bouncing the reader off the gate.
+ *   no token                the provider is authenticated but handed this page
+ *                           nothing to write; that is not a receipt, and the
+ *                           page says so rather than opening a gate with no
+ *                           row.
  */
 const Handler = () => {
 	const { isLoading, isAuthenticated, error, getAccessTokenSilently, user } =
@@ -39,35 +101,61 @@ const Handler = () => {
 	useEffect(() => {
 		if (isLoading) return;
 
-		const LoadingState = document.getElementById("LoadingState");
-
-		const ErrorState = document.getElementById("ErrorState");
-
-		const ErrorMessage = document.getElementById("ErrorMessage");
-
 		if (error) {
-			LoadingState?.classList.add("hidden");
+			Reveal("ErrorState");
 
-			ErrorState?.classList.remove("hidden");
+			const ErrorMessage = document.getElementById("ErrorMessage");
 
 			if (ErrorMessage) ErrorMessage.textContent = error.message;
 
 			return;
 		}
 
-		if (isAuthenticated) {
-			(async () => {
-				try {
-					const Token = await getAccessTokenSilently();
+		if (!isAuthenticated) return;
 
-					if (Token) await WriteWorkerSession(Token, user?.sub ?? "");
-				} catch {
-					// proceed even if SW sync fails
-				}
+		let Current = true;
 
+		void (async () => {
+			let Receipt: SessionReceipt | "no-token";
+
+			try {
+				const Token = await getAccessTokenSilently();
+
+				Receipt = Token
+					? await WriteWorkerSession(Token, user?.sub ?? "")
+					: "no-token";
+			} catch {
+				Receipt = "no-token";
+			}
+
+			if (!Current) return;
+
+			if (Receipt === "written" || Receipt === "unavailable") {
 				window.location.replace(TakeReturn("/Dashboard"));
-			})();
-		}
+
+				return;
+			}
+
+			if (Receipt === "pending") {
+				Reveal("PendingState");
+
+				return;
+			}
+
+			if (Receipt === "refused") {
+				Reveal("RefusedState");
+
+				return;
+			}
+
+			// No token: the exchange produced neither a session for this page
+			// nor a reason of its own, which is the arm the page prints for it.
+			RevealFailure("unknown");
+		})();
+
+		return () => {
+			Current = false;
+		};
 	}, [isLoading, isAuthenticated, error]);
 
 	return null;

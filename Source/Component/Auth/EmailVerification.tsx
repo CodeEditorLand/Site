@@ -375,7 +375,7 @@ const EmailVerification = ({
 		{
 			key: "RECIPIENT:",
 
-			value: "THE ADDRESS ON THE ACCOUNT - THE REQUEST CARRIES NO ADDRESS",
+			value: "THE ADDRESS ON THE SIGNED-IN ACCOUNT - THE REQUEST CARRIES NO ADDRESS",
 		},
 	];
 
@@ -477,7 +477,7 @@ const EmailVerification = ({
 						{Content.Pending.ResendSuccessMessage ||
 							T("verify:resendSuccess", {
 								defaultValue:
-									"A new link was requested for the address on the account. The field above is the address you are waiting on; the request itself carries no address.",
+									"A new link was requested for the address on the signed-in account. The field above is the address you are waiting on; the request itself carries no address.",
 							})}
 					</p>
 				)}

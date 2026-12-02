@@ -15,7 +15,9 @@ import { AuthAPI as AuthAPIClass } from "../../Library/API/Authentication";
 
 import { SubjectOf } from "../../Library/Session/Read";
 
-import { WriteSession } from "../../Library/Session/Write";
+import { Continues, WriteSession } from "../../Library/Session/Write";
+
+import type { SessionReceipt } from "../../Library/Session/Write";
 
 import { RememberLegacyUser } from "../../Library/Session/Legacy";
 
@@ -32,6 +34,52 @@ import type Property from "../Dynamic/Interface/Property/Page/Account.js";
 const Authentication = new AuthAPIClass();
 
 /**
+ * What the form says after a hand-off, in the receipt's own words.
+ *
+ * `written` is the worker's acknowledgement; `pending` is a posted message
+ * whose answer missed the window; `unavailable` is a browser with no worker at
+ * all. Each prints as itself, because a toast that says "written" over an
+ * unconfirmed row is exactly the guess the receipt exists to stop. `refused`
+ * is the one arm the form may not navigate through - the worker that guards
+ * `/Dashboard` has said it does not hold the row, so the destination would
+ * bounce the reader back here.
+ */
+const HandoffWords: Record<SessionReceipt, (Name: string) => string> = {
+	written: (Name) => `Session written${Name}`,
+
+	pending: (Name) =>
+		`Session handed over${Name}. The worker that guards the dashboard has not confirmed it yet.`,
+
+	unavailable: (Name) =>
+		`Session written in this browser${Name}. This browser has no worker to hand it to.`,
+
+	refused: (Name) =>
+		`The worker refused the session row${Name}. The dashboard would refuse the next navigation, so nothing was opened.`,
+};
+
+const HandoffOf = (Receipt: SessionReceipt, Subject?: string): string =>
+	HandoffWords[Receipt](Subject ? `: ${Subject}` : "");
+
+/**
+ * The same four arms, as a trailing clause.
+ *
+ * Sign-up's own sentence is about the account, not the session, and it must
+ * survive the hand-off whatever the worker answered - so the receipt follows
+ * it as one clause rather than replacing it.
+ */
+const HandoffNote: Record<SessionReceipt, string> = {
+	written: "The session is written.",
+
+	pending: "The worker has not confirmed the session row yet.",
+
+	unavailable:
+		"This browser has no worker, so the session lives in its cookie and storage row.",
+
+	refused:
+		"The worker refused the session row; the dashboard may ask you to sign in again.",
+};
+
+/**
  * The site's own session, written by the one module that owns the hand-off.
  *
  * `Library/Session/Write` writes the three parts together - the `session`
@@ -40,13 +88,12 @@ const Authentication = new AuthAPIClass();
  * the first two by hand and never wrote the third, so a reader who signed in
  * here arrived at a gate that had no row for them.
  *
- * The receipt is not awaited: the form's job after a successful sign-in is to
- * show the session and move on, and `WriteSession` never rejects - it reports
- * what happened, and the surfaces that need to state the receipt read it.
+ * The receipt is returned, not awaited and dropped: the worker's answer is the
+ * only evidence the next navigation will be allowed, and `WriteSession` never
+ * rejects - it reports which of its four arms happened.
  */
-const SetSessionToken = (Token: string): void => {
-	void WriteSession(Token, SubjectOf(Token));
-};
+const SetSessionToken = (Token: string): Promise<SessionReceipt> =>
+	WriteSession(Token, SubjectOf(Token));
 
 const NavigateToPath = (Path: string): void => {
 	window.location.href = Path;
@@ -115,22 +162,32 @@ const Form = ({
 
 			const { session: SessionData, user: UserData } = ResponseData;
 
-			SetSessionToken(SessionData.token);
+			// The receipt is the gate's evidence: by the time this resolves,
+			// the dashboard's worker row has been acknowledged, has not
+			// answered, or has been refused - so the navigation follows the
+			// answer instead of a fixed second that guessed one had arrived.
+			const Receipt = await SetSessionToken(SessionData.token);
+
+			const Sentence = HandoffOf(Receipt, UserData.username);
 
 			RememberLegacyUser(UserData);
 
-			toast.success(
-				UserData.username
-					? `Session written: ${UserData.username}`
-					: "Session written",
-			);
-
 			OnSignIn?.(Email, Password);
 
-			// Redirect to account dashboard
-			setTimeout(() => {
+			if (Continues(Receipt)) {
+				toast.success(Sentence);
+
+				// Redirect to account dashboard. A browser with no worker has
+				// no gate to satisfy, and a pending row may still land, so both
+				// continue - only a refusal stays here.
 				Navigate("/Dashboard");
-			}, 1000);
+			} else {
+				// The worker that guards /Dashboard holds no row for this
+				// session, so opening the dashboard would bounce the reader
+				// straight back. The form stays, and signing in again is the
+				// action that is actually available.
+				toast.error(Sentence);
+			}
 		} catch (ErrorInstance) {
 			const ErrorMessage =
 				ErrorInstance instanceof Error
@@ -173,20 +230,23 @@ const Form = ({
 
 			const { session: SessionData, user: UserData } = ResponseData;
 
-			SetSessionToken(SessionData.token);
+			const Receipt = await SetSessionToken(SessionData.token);
 
 			RememberLegacyUser(UserData);
 
+			// The account was created whatever the worker answered, so the
+			// success sentence stays; the hand-off's own note follows it,
+			// because a session the worker refused will be asked for again at
+			// the dashboard and the reader should know that now.
 			toast.success(
-				"Account created successfully! Please verify your email.",
+				`Account created successfully! Please verify your email. ${HandoffNote[Receipt]}`,
 			);
 
 			OnSignUp?.(Email, Password, ConfirmPassword, TermsAccepted);
 
-			// Redirect to email verification page
-			setTimeout(() => {
-				Navigate("/Verify");
-			}, 1000);
+			// Redirect to email verification page. `/Verify` is not the
+			// worker-gated route, so a refused row does not change this step.
+			Navigate("/Verify");
 		} catch (ErrorInstance) {
 			const ErrorMessage =
 				ErrorInstance instanceof Error
@@ -289,16 +349,37 @@ const Form = ({
 		}
 	};
 
-	// OAuth callback handler:extract token from URL when returning from OAuth
+	// OAuth callback handler: extract the token from the URL when returning
+	// from OAuth. The hand-off is awaited, so the toast states the receipt the
+	// worker actually gave and the dashboard is only opened on an arm its gate
+	// can honour - this used to post the write and navigate in the same tick.
 	useEffect(() => {
 		const UrlParameters = new URLSearchParams(window.location.search);
 
 		const OAuthToken = UrlParameters.get("token");
 
-		if (OAuthToken && Route === "signin") {
-			SetSessionToken(OAuthToken);
+		if (!OAuthToken || Route !== "signin") return;
 
-			toast.success("OAuth authentication successful!");
+		let Current = true;
+
+		void (async () => {
+			const Receipt = await SetSessionToken(OAuthToken);
+
+			if (!Current) return;
+
+			const Handoff = HandoffOf(Receipt);
+
+			if (!Continues(Receipt)) {
+				toast.error(Handoff);
+
+				return;
+			}
+
+			toast.success(
+				Receipt === "written"
+					? "OAuth authentication successful!"
+					: `OAuth authentication successful! ${HandoffNote[Receipt]}`,
+			);
 
 			// Fetch user profile with the new token
 			Authentication.GetSession()
@@ -310,7 +391,11 @@ const Form = ({
 				});
 
 			Navigate("/Dashboard");
-		}
+		})();
+
+		return () => {
+			Current = false;
+		};
 	}, [Route, Navigate]);
 
 	return (

@@ -251,6 +251,49 @@ const AUTH_STATE_KEY = "/auth-state";
 // AuthState = active session. Invalidated by WriteAuthState / ClearAuthState.
 let _CachedAuth: AuthState | null | undefined = undefined;
 
+// ─── Auth state sequencing ───
+// One session is two records (`/auth-state` and the unencrypted
+// `/auth-user-id` its key is derived from), and a write or a clear that lands
+// between the two puts leaves a pair that describes nothing. Three things keep
+// the pair single-valued:
+//
+//   `_AuthQueue`      every mutation runs after the one before it, so a clear
+//                     cannot interleave with a write.
+//   `_AuthGeneration` bumped the moment a sign-in or a sign-out is RECEIVED,
+//                     not when it runs. A write that was superseded while it
+//                     was queued (a clear arrived, or a newer write did)
+//                     notices the change before it stores anything and drops
+//                     its own result - so a slow write cannot revive the
+//                     session it was replacing, and a clear cannot be undone by
+//                     a write that was already in flight.
+//   `Replaces`        the refresh path's compare-and-swap. A token refresh
+//                     resolves later than the sign-in it started before, so it
+//                     names the token it was minted from and only lands while
+//                     that token is still the stored one. It takes no new
+//                     generation, because the session it would supersede is
+//                     exactly the one it refuses to overwrite.
+let _AuthQueue: Promise<unknown> = Promise.resolve();
+
+let _AuthGeneration = 0;
+
+const SerializeAuth = <T>(Step: () => Promise<T>): Promise<T> => {
+	const Run = _AuthQueue.then(Step, Step);
+
+	_AuthQueue = Run.then(
+		() => undefined,
+		() => undefined,
+	);
+
+	return Run;
+};
+
+/** Thrown by a write whose generation was superseded before it stored. */
+class SupersededAuthWrite extends Error {
+	constructor() {
+		super("Auth write superseded by a later write or clear.");
+	}
+}
+
 // ─── Base64 helpers ───
 
 const ByteListToBase64 = (ByteList: Uint8Array): string =>
@@ -412,7 +455,29 @@ const ReadAuthState = async (): Promise<AuthState | null> => {
 	}
 };
 
-const WriteAuthState = async (State: AuthState): Promise<void> => {
+/**
+ * Store a session, optionally only if it still replaces the one named.
+ *
+ * `Replaces` is the token the caller is replacing. A sign-in passes nothing: it
+ * is a new session and it supersedes everything received before it. A token
+ * refresh passes the token it refreshed, because a refresh that resolves after
+ * a sign-in must not overwrite the new session with a refreshed copy of the old
+ * one - the one case arrival order alone cannot settle.
+ */
+const WriteAuthState = async (
+	State: AuthState,
+
+	Replaces?: string,
+): Promise<void> => {
+	const Conditional = Replaces !== undefined;
+
+	// Received now, run later: the generation is taken before the first await,
+	// so a clear or a newer write that arrives while this one derives its key
+	// supersedes it even though the queue has not reached this step yet. A
+	// conditional write takes no new generation - the session it would
+	// supersede is the one it refuses to overwrite.
+	const Generation = Conditional ? _AuthGeneration : ++_AuthGeneration;
+
 	const Salt = crypto.getRandomValues(new Uint8Array(16));
 
 	const IV = crypto.getRandomValues(new Uint8Array(12));
@@ -423,9 +488,7 @@ const WriteAuthState = async (State: AuthState): Promise<void> => {
 
 	const Ciphertext = await crypto.subtle.encrypt(
 		{ name: "AES-GCM", iv: IV },
-
 		Key,
-
 		Plaintext,
 	);
 
@@ -437,39 +500,93 @@ const WriteAuthState = async (State: AuthState): Promise<void> => {
 		Data: ByteListToBase64(new Uint8Array(Ciphertext)),
 	};
 
-	const Cache = await caches.open(CACHE_AUTH);
+	return SerializeAuth(async () => {
+		if (Generation !== _AuthGeneration) throw new SupersededAuthWrite();
 
-	await Cache.put(
-		AUTH_STATE_KEY,
+		// The compare-and-swap: a refresh only lands while the session it was
+		// minted from is still the one stored.
+		if (Conditional && (await ReadAuthState())?.Token !== Replaces) {
+			throw new SupersededAuthWrite();
+		}
 
-		new Response(JSON.stringify(Payload), {
-			headers: { "Content-Type": "application/json" },
-		}),
-	);
+		const Cache = await caches.open(CACHE_AUTH);
 
-	await Cache.put(
-		"/auth-user-id",
+		// The identifier first: the key is derived from it, so a stop between
+		// the two puts leaves a state that cannot be decrypted and is dropped
+		// by the reader - never a state that decrypts with another user's key.
+		await Cache.put(
+			"/auth-user-id",
 
-		new Response(State.UserId, {
-			headers: { "Content-Type": "text/plain" },
-		}),
-	);
+			new Response(State.UserId, {
+				headers: { "Content-Type": "text/plain" },
+			}),
+		);
 
-	_CachedAuth = State;
+		await Cache.put(
+			AUTH_STATE_KEY,
 
-	__DEV__ && Log("Auth state encrypted and written to cache.");
+			new Response(JSON.stringify(Payload), {
+				headers: { "Content-Type": "application/json" },
+			}),
+		);
+
+		// Nothing newer has stored yet - the queue orders every mutation - so a
+		// write that was superseded while it stored removes the pair it just
+		// wrote and reports that it did not land, instead of leaving a session
+		// that a clear has already ended.
+		if (Generation !== _AuthGeneration) {
+			await Cache.delete(AUTH_STATE_KEY);
+
+			await Cache.delete("/auth-user-id");
+
+			throw new SupersededAuthWrite();
+		}
+
+		_CachedAuth = State;
+
+		__DEV__ && Log("Auth state encrypted and written to cache.");
+	});
 };
 
-const ClearAuthState = async (): Promise<void> => {
-	_CachedAuth = null;
+/**
+ * End the session, optionally only if it is still the one named.
+ *
+ * An unconditional clear is a sign-out: it is received now, so a write that is
+ * still in flight drops its own result rather than storing the session this
+ * clear has ended, and the memory copy goes at the same moment so a read
+ * between the receipt and the cache delete cannot answer with the session.
+ *
+ * `Replaces` is the refresh path's: a refresh that comes back rejected must not
+ * end a session that replaced the one it was minted from, so the comparison and
+ * the delete happen in one queued step and the generation does not move - a
+ * sign-in that arrived after the rejection is newer, not superseded.
+ */
+const ClearAuthState = (Replaces?: string): Promise<void> => {
+	const Conditional = Replaces !== undefined;
 
-	const Cache = await caches.open(CACHE_AUTH);
+	if (!Conditional) {
+		_AuthGeneration += 1;
 
-	await Cache.delete(AUTH_STATE_KEY);
+		_CachedAuth = null;
+	}
 
-	await Cache.delete("/auth-user-id");
+	return SerializeAuth(async () => {
+		if (Conditional && (await ReadAuthState())?.Token !== Replaces) {
+			return;
+		}
 
-	__DEV__ && Log("Auth state cleared.");
+		if (Conditional) {
+			_CachedAuth = null;
+		}
+
+		const Cache = await caches.open(CACHE_AUTH);
+
+		await Cache.delete(AUTH_STATE_KEY);
+
+		await Cache.delete("/auth-user-id");
+
+		__DEV__ && Log("Auth state cleared.");
+	});
 };
 
 // ─── Path normalization ───
@@ -673,7 +790,10 @@ const MaybeRefreshToken = async (): Promise<void> => {
 			if (RefreshResponse.status === 401) {
 				__DEV__ && WarnLog("Token refresh 401, clearing auth state.");
 
-				await ClearAuthState();
+				// Only if the session that was rejected is still the stored
+				// one: a sign-in that landed while this refresh was in flight
+				// is newer than the token the server just refused.
+				await ClearAuthState(State.Token);
 			} else {
 				__DEV__ &&
 					WarnLog(
@@ -691,18 +811,31 @@ const MaybeRefreshToken = async (): Promise<void> => {
 		};
 
 		if (Data.success && Data.data) {
-			await WriteAuthState({
-				Token: Data.data.token,
-				ExpiresAt: Date.now() + Data.data.expiresIn * 1000,
-				UserId: State.UserId,
-			});
+			// Conditional: this refreshed copy only lands while the session it
+			// was minted from is still the stored one. A newer sign-in is not
+			// an error to report - there is simply nothing left to write.
+			try {
+				await WriteAuthState(
+					{
+						Token: Data.data.token,
+						ExpiresAt: Date.now() + Data.data.expiresIn * 1000,
+						UserId: State.UserId,
+					},
+					State.Token,
+				);
+			} catch {
+				return;
+			}
 
 			__DEV__ && Log("Token refreshed successfully.");
 		} else {
 			__DEV__ &&
 				WarnLog("Token refresh response invalid, clearing auth state.");
 
-			await ClearAuthState();
+			// Conditional for the same reason as the 401 arm: the rejected
+			// session must still be the stored one for this clear to mean
+			// anything.
+			await ClearAuthState(State.Token);
 		}
 	} catch (RefreshError) {
 		__DEV__ && ErrorLog("Token refresh network error:", RefreshError);
@@ -1092,10 +1225,19 @@ self.addEventListener("fetch", (Event: FetchEvent) => {
 // so it can inject it on subsequent API requests without reading from DOM APIs.
 //
 // Message shapes:
-// { Type: "Auth:Write", Token: string, ExpiresAt: number, UserId: string }
-// { Type: "Auth:Clear" }
+// { Type: "Auth:Write", Token: string, ExpiresAt: number, UserId: string,
+//   OperationId?: string }
+//   → { Type: "Auth:Written", OperationId?: string }
+//   → { Type: "Auth:Failed", OperationId?: string, Reason: string }
+//   → { Type: "Auth:Error", OperationId?: string, Reason: "missing-fields" }
+// { Type: "Auth:Clear" } → { Type: "Auth:Cleared" }
 // { Type: "Auth:Read" } → SW replies with { Type: "Auth:State", State: AuthState | null }
 // { Type: "Auth:Refresh" } → triggers MaybeRefreshToken, replies with { Type: "Auth:State", State }
+//
+// `OperationId` is echoed, never read for anything else: a page with two
+// writes in flight settles each promise by its own identifier, and a worker
+// that receives none answers without one, which the page still accepts. The
+// identifier is not a credential and no receipt carries the token.
 
 self.addEventListener("message", (Event: ExtendableMessageEvent) => {
 	if (Event.origin !== self.location.origin && Event.origin !== BASE_REMOTE) {
@@ -1124,9 +1266,23 @@ self.addEventListener("message", (Event: ExtendableMessageEvent) => {
 		ExpiresAt?: number;
 
 		UserId?: string;
+
+		OperationId?: string;
 	} | null;
 
 	if (!Data || typeof Data.Type !== "string") return;
+
+	// The operation this answer belongs to, echoed back untouched. A string or
+	// nothing: anything else is a client that does not speak the correlation
+	// yet, and answering without an identifier is what it already accepts.
+	const OperationId =
+		typeof Data.OperationId === "string" ? Data.OperationId : undefined;
+
+	const Answer = (Reply: Record<string, unknown>): void => {
+		Event.source?.postMessage(
+			OperationId === undefined ? Reply : { ...Reply, OperationId },
+		);
+	};
 
 	if (Data.Type === "Auth:Write") {
 		// UserId may be an empty string (anonymous/local-first sessions) - only
@@ -1139,10 +1295,7 @@ self.addEventListener("message", (Event: ExtendableMessageEvent) => {
 		) {
 			__DEV__ && ErrorLog("Auth:Write missing required fields.");
 
-			Event.source?.postMessage({
-				Type: "Auth:Error",
-				Reason: "missing-fields",
-			});
+			Answer({ Type: "Auth:Error", Reason: "missing-fields" });
 
 			return;
 		}
@@ -1159,16 +1312,22 @@ self.addEventListener("message", (Event: ExtendableMessageEvent) => {
 					// acknowledgement, not authentication - no server has
 					// judged this token, and the page that reads it may not
 					// print it as a session.
-					Event.source?.postMessage({ Type: "Auth:Written" });
+					Answer({ Type: "Auth:Written" });
 				})
 				.catch((_Error: unknown) => {
-					// The row did not land, and nothing is posted: `Auth:Written`
-					// is the only receipt `Library/Session/Write` reads, so a
-					// client that heard anything else would have to be taught
-					// what it meant - that is the receipt protocol's next
-					// change, not this one. The page's window closes on
-					// `unconfirmed` ("it may still land"), which is the honest
-					// answer for a client that was told nothing.
+					// The row did not land. The client is told which arm it
+					// reached - a clear or a newer write superseded this one,
+					// or the cache refused it - so the page states a refusal
+					// instead of waiting out its window and calling it
+					// pending. The reason is a word, never the payload.
+					Answer({
+						Type: "Auth:Failed",
+						Reason:
+							_Error instanceof SupersededAuthWrite
+								? "superseded"
+								: "storage",
+					});
+
 					__DEV__ && ErrorLog("Auth:Write failed.", _Error);
 				}),
 		);
@@ -1179,7 +1338,7 @@ self.addEventListener("message", (Event: ExtendableMessageEvent) => {
 	if (Data.Type === "Auth:Clear") {
 		Event.waitUntil(
 			ClearAuthState().then(() => {
-				Event.source?.postMessage({ Type: "Auth:Cleared" });
+				Answer({ Type: "Auth:Cleared" });
 			}),
 		);
 

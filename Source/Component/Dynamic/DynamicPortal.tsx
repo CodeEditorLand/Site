@@ -1,5 +1,10 @@
 import { ThemeImage } from "@Library/Theme";
 
+import {
+	Continues,
+	WriteWorkerSession,
+} from "@Library/Session/Write";
+
 import * as lucide from "lucide-react";
 
 import { useEffect, useRef, useState } from "react";
@@ -1039,72 +1044,32 @@ const PortalTierRow = ({
 									}}
 
 									onClick={async () => {
-										// Local-first: write a synthetic SW session so
-										// the auth gate on /Dashboard lets this through.
-										// The Dashboard then handles Air Daemon discovery.
-										try {
-											if (
-												typeof navigator !==
-													"undefined" &&
-												navigator.serviceWorker
-													?.controller
-											) {
-												await new Promise<void>(
-													(Resolve) => {
-														const Timeout =
-															setTimeout(
-																Resolve,
+										// Local-first: hand a synthetic session
+										// to the worker that guards /Dashboard,
+										// so the auth gate lets this through.
+										// The Dashboard then handles Air Daemon
+										// discovery.
+										//
+										// The hand-off is
+										// `Library/Session/Write`'s: this block
+										// used to type its own `Auth:Write` and
+										// wait on any `Auth:Written`, so an
+										// answer belonging to another write could
+										// settle it.
+										const Receipt = await WriteWorkerSession(
+											"local-first",
+											"local-first",
+											3_600_000,
+										);
 
-																2000,
-															);
-
-														const OnMessage = (
-															Event: MessageEvent,
-														) => {
-															if (
-																Event.data
-																	?.Type ===
-																"Auth:Written"
-															) {
-																clearTimeout(
-																	Timeout,
-																);
-
-																navigator.serviceWorker.removeEventListener(
-																	"message",
-
-																	OnMessage,
-																);
-
-																Resolve();
-															}
-														};
-
-														navigator.serviceWorker.addEventListener(
-															"message",
-
-															OnMessage,
-														);
-
-														navigator.serviceWorker.controller!.postMessage(
-															{
-																Type: "Auth:Write",
-																Token: "local-first",
-																ExpiresAt:
-																	Date.now() +
-																	3600_000,
-																UserId: "local-first",
-															},
-														);
-													},
-												);
-											}
-										} catch {
-											// proceed without SW write
-										}
-
-										window.location.href =
-											"/Dashboard?mode=local";
+										// A worker that refused the row would
+										// refuse the dashboard with it, so a
+										// refusal goes to the one place that can
+										// issue a session rather than into a gate
+										// that bounces the reader back.
+										window.location.href = Continues(Receipt)
+											? "/Dashboard?mode=local"
+											: "/Account/SignIn";
 									}}
 								>
 									{T("portal.localfirst.connect", {

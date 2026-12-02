@@ -23,9 +23,11 @@
  * away, and it belongs to the surface that called it - this module clears what
  * the SITE wrote, then the caller ends the provider's session.
  *
- * `Library/WorkerClient`'s fire-and-forget `Auth:Write` stays where it is too:
- * that one is the API client's own, and it does not wait for a receipt. The
- * hand-off that does wait is `Session/Write`'s.
+ * `Library/WorkerClient`'s hand-off is `Session/Write`'s now, and it drops the
+ * receipt on purpose - the API client has no surface to report on. Clearing
+ * does not wait for the worker's `Auth:Cleared` either: the worker orders a
+ * clear against every write it has received, so the row is gone before the
+ * next navigation asks for it.
  *
  * Nothing here throws. A browser with no worker, no storage or no cookie is a
  * browser that still has to render the page it just landed on.

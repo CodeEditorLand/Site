@@ -1,28 +1,36 @@
 /**
- * TrustContents - the clause rail's marking and its position figure.
+ * TrustContents - the clause register's marking and its position figure.
  *
- * The rail answers two questions while the reader is inside a legal document:
- * *which clause am I in*, and *where am I in the document*. The first is
- * `aria-current="location"` on the row plus the ink, the weight and the 2px
- * rule the stylesheet draws; the second is the `§NN` printed in the rail's head.
+ * The register answers two questions while the reader is inside a legal
+ * document: *which clause am I in*, and *where am I in the document*. The first
+ * is `aria-current="location"` on the row plus the ink, the weight and the 2px
+ * rule the stylesheet draws; the second is the `§NN` printed in the register's
+ * summary.
  *
- * Four rules it keeps:
+ * Five rules it keeps:
  *
  * - **It reads the DOM, it does not guess.** The anchors point at the ids the
  *   clauses already carried, and the marked element is whatever element carries
  *   that id. No slug and no number is re-derived here, so a row, its clause and
  *   the figure in the head cannot disagree.
  * - **The current entry is a location, not a page.** `aria-current="location"`
- *   is the value for "the reader is here within this document".
+ *   is the value for "the reader is here within this document", and it is set on
+ *   the row the reader is in and removed from every other.
  * - **Nothing is required.** With JavaScript off the list is a working jump
  *   list; only the marking and the figure are absent - the figure's cell
  *   reserves its width in the stylesheet, so nothing reflows when it arrives.
+ * - **Each register owns the document it names.** A page can mount more than one
+ *   reading surface (the specimen plates mount five), so a register is wired to
+ *   the surface that CONTAINS it - the nearest `.reading-document`, else the
+ *   nearest `.PageShell` that holds both the rail and the document. There is no
+ *   `document.querySelector(".reading-document__body")` reaching for the first
+ *   body on the page.
  * - **The scroll handler reads one number and nothing else.** Every target's
  *   offset is measured when the module wires, on resize and once on load; a
  *   scroll frame compares `window.scrollY` against the cached offsets and
- *   touches the DOM only when the current clause actually changes. A legal
- *   document is ten thousand pixels of prose, and a contents rail that forces a
- *   layout every frame is a rail that stutters while you read.
+ *   touches the DOM only when a register's current clause actually changes. A
+ *   legal document is ten thousand pixels of prose, and a contents rail that
+ *   forces a layout every frame is a rail that stutters while you read.
  *
  * The marking is a position, not a transition: nothing animates, so nothing
  * needs a reduced-motion branch.
@@ -63,25 +71,50 @@ const HeaderHeight = (): number => {
 	return Height;
 };
 
-export const WireTrustContents = (): void => {
-	if (Wired) return;
+/**
+ * One register and the document it navigates.
+ *
+ * The offsets and the figure belong to this instance: two registers on one page
+ * measure two documents, and neither may write the other's marks.
+ */
+interface Register {
+	Root: HTMLElement;
+	Links: Map<string, HTMLAnchorElement[]>;
+	Targets: HTMLElement[];
+	Figures: HTMLElement[];
+	Offsets: number[];
+	Marked: string | null;
+}
 
-	Wired = true;
+/**
+ * The surface a register belongs to: the reading document that contains it
+ * (the embedded form), else the shell that holds both the rail and the document
+ * (the page form). Never the first reading body on the page.
+ */
+const ScopeOf = (Root: HTMLElement): HTMLElement | null =>
+	Root.closest<HTMLElement>(".reading-document") ??
+	Root.closest<HTMLElement>(".PageShell");
 
-	const Roots = Array.from(
+/** Every register on the page, each bound to its own document body. */
+const Collect = (): Register[] => {
+	const Registers: Register[] = [];
+
+	for (const Root of Array.from(
 		document.querySelectorAll<HTMLElement>("[data-trust-contents]"),
-	);
+	)) {
+		const Scope = ScopeOf(Root);
 
-	if (!Roots.length) return;
+		if (!Scope) continue;
 
-	const Body = document.querySelector<HTMLElement>(".reading-document__body");
+		const Body = Scope.querySelector<HTMLElement>(
+			".reading-document__body",
+		);
 
-	if (!Body) return;
+		if (!Body) continue;
 
-	/** Every anchor in every register, filed by the id it points at. */
-	const Links = new Map<string, HTMLAnchorElement[]>();
+		/** Every anchor in this register, filed by the id it points at. */
+		const Links = new Map<string, HTMLAnchorElement[]>();
 
-	for (const Root of Roots) {
 		for (const Link of Root.querySelectorAll<HTMLAnchorElement>(
 			'a[href^="#"]',
 		)) {
@@ -97,77 +130,110 @@ export const WireTrustContents = (): void => {
 
 			Links.set(Id, Found);
 		}
+
+		if (!Links.size) continue;
+
+		/** The clauses, in document order: the body's elements the list points at. */
+		const Targets = Array.from(
+			Body.querySelectorAll<HTMLElement>("[id]"),
+		).filter((Target) => Links.has(Target.id));
+
+		if (!Targets.length) continue;
+
+		Registers.push({
+			Root,
+			Links,
+			Targets,
+			Figures: Array.from(
+				Root.querySelectorAll<HTMLElement>("[data-trust-position]"),
+			),
+			Offsets: [],
+			Marked: null,
+		});
 	}
 
-	/** The clauses, in document order: the body's elements the list points at. */
-	const Targets = Array.from(
-		Body.querySelectorAll<HTMLElement>("[id]"),
-	).filter((Target) => Links.has(Target.id));
+	return Registers;
+};
 
-	if (!Targets.length) return;
+export const WireTrustContents = (): void => {
+	if (Wired) return;
 
-	/** The figure in each rail's head; both registers may carry one. */
-	const Figures = Array.from(
-		document.querySelectorAll<HTMLElement>("[data-trust-position]"),
-	);
+	Wired = true;
 
-	let Offsets: number[] = [];
+	const Registers = Collect();
+
+	if (!Registers.length) return;
 
 	let Header = 0;
 
 	const Measure = (): void => {
 		Header = HeaderHeight();
 
-		Offsets = Targets.map(
-			(Target) => Target.getBoundingClientRect().top + window.scrollY,
-		);
-	};
+		for (const Register of Registers) {
+			Register.Offsets = Register.Targets.map(
+				(Target) =>
+					Target.getBoundingClientRect().top + window.scrollY,
+			);
 
-	let Marked: string | null = null;
+			/* A re-measure can land the reader in a different clause; the next
+			   frame marks it. */
+			Register.Marked = null;
+		}
+	};
 
 	const Mark = (): void => {
 		const Line = window.scrollY + Header + Land;
 
-		let Current: HTMLElement | null = null;
+		for (const Register of Registers) {
+			if (Register.Offsets.length !== Register.Targets.length) continue;
 
-		for (let Position = 0; Position < Targets.length; Position++) {
-			if (Offsets[Position]! <= Line) Current = Targets[Position]!;
-			else break;
-		}
+			let Current: HTMLElement | null = null;
 
-		const Id = Current?.id ?? null;
+			for (
+				let Position = 0;
+				Position < Register.Targets.length;
+				Position++
+			) {
+				if (Register.Offsets[Position]! <= Line)
+					Current = Register.Targets[Position]!;
+				else break;
+			}
 
-		if (Id === Marked) return;
+			const Id = Current?.id ?? null;
 
-		Marked = Id;
+			if (Id === Register.Marked) continue;
 
-		for (const [Target, Found] of Links) {
-			const IsCurrent = Target === Id;
+			Register.Marked = Id;
 
-			for (const Link of Found) {
-				Link.classList.toggle(
-					"trust-contents__link--current",
+			for (const [Target, Found] of Register.Links) {
+				const IsCurrent = Target === Id;
 
-					IsCurrent,
-				);
+				for (const Link of Found) {
+					Link.classList.toggle(
+						"trust-contents__link--current",
+						IsCurrent,
+					);
 
-				if (IsCurrent) Link.setAttribute("aria-current", "location");
-				else Link.removeAttribute("aria-current");
+					if (IsCurrent)
+						Link.setAttribute("aria-current", "location");
+					else Link.removeAttribute("aria-current");
+				}
+			}
+
+			/* The figure prints the clause's own number, read back off its row
+			   in THIS register - never recomputed from the position in the
+			   list. */
+			const Number =
+				(Id &&
+					Register.Root.querySelector<HTMLElement>(
+						`.trust-contents__link[href="#${CSS.escape(Id)}"] [data-trust-number]`,
+					)?.textContent?.trim()) ||
+				"";
+
+			for (const Figure of Register.Figures) {
+				Figure.textContent = Number;
 			}
 		}
-
-		/* The figure prints the clause's own number, read back off its row -
-		   never recomputed from the position in the list. */
-		const Number =
-			(Id &&
-				document
-					.querySelector<HTMLElement>(
-						`.trust-contents__link[href="#${CSS.escape(Id)}"] [data-trust-number]`,
-					)
-					?.textContent?.trim()) ||
-			"";
-
-		for (const Figure of Figures) Figure.textContent = Number;
 	};
 
 	/**
@@ -183,8 +249,6 @@ export const WireTrustContents = (): void => {
 
 	const Remeasure = (): void => {
 		Measure();
-
-		Marked = null;
 
 		Mark();
 	};

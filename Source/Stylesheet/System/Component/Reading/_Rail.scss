@@ -1,53 +1,78 @@
-// ReadingRail - the reading page's rail, in its two forms.
+// ReadingRail - the reading page's rail: one register, in its two states.
 //
 // Publishes:
-//   .reading-rail            the block, and the one place the two forms are paired
-//   .reading-rail__column    the sticky register beside the document
-//   .reading-rail__narrow    the site's disclosure above the document
+//   .reading-rail            the register (a `Trust/TrustContents` `register`)
 //
-// ─── THE SWITCH IS THE SHELL'S CONTAINER ──────────────────────────────────
-// A rail becomes a column when the desk can hold it beside the document and a
-// disclosure when it cannot, and "can hold it" is a fact about the box the
-// composition was given - not about the window. So both rules query
-// `container: shell / inline-size`, the query container `PageShell` declares,
-// and the block is only ever mounted in that shell's rail slot. A reading page
-// inside a narrower slot therefore folds its index at the width it actually has,
-// which is the whole reason the layer moved from `bp()` to `@container`.
+// ─── ONE ELEMENT, TWO STATES, AND THE SWITCH IS THE SHELL'S CONTAINER ────
+// The register is ONE `<details>`: the sticky column beside the document at a
+// wide measure and the in-flow disclosure above it at a narrow one. Nothing is
+// hidden and nothing is duplicated - the state is where the shell's grid puts
+// the element, and the element itself is `Trust/TrustContents`'s.
+//
+// "Can hold a column" is a fact about the box the composition was given, not
+// about the window, so the rules query `container: shell / inline-size` - the
+// query container `PageShell` declares - and the block is only ever mounted in
+// that shell's rail slot. A reading page inside a narrower slot therefore folds
+// its register at the width it actually has.
 //
 // The threshold is `$ReadingTwoColumn` (`_Mixin.scss`, THE READING LANGUAGE'S
 // TRACKS): the rail plus the plate at its floor. It is the same number the
 // shell's own two-column arm opens at, so the register and the composition
 // beside it can never disagree about when the page has room for both.
 //
-// ─── ONE IS PAINTED, AND THE OTHER IS GONE ────────────────────────────────
-// `display: none` - not `visibility` and not a folded height - so the register
-// that is not painted takes no space, no tab stop and no accessible name. Both
-// registers print the same list on purpose: which one the reader meets is the
-// CSS's business, and the list itself is `TrustContentsList`'s once.
+// ─── THE PIN IS THE SHELL'S ───────────────────────────────────────────────
+// The shell's rail slot is already sticky (`Layout/_Shell.scss`, the
+// `reading-rail` mixin), so this file does not pin a second time. What it adds
+// is the bound: a twenty-six-clause index is taller than a viewport, and a
+// sticky element taller than its container cannot be read from the top once the
+// reader has scrolled past its head - so the register is capped at the viewport
+// it has and scrolls inside that cap, with the register's head stuck to the top
+// of that scroll so the count and the position never leave the reader.
 //
-// ─── THE COLUMN SCROLLS ITSELF ────────────────────────────────────────────
-// The shell's rail slot is already sticky (`Layout/_Shell.scss`), so the column
-// does not pin a second time; what it does add is a bound. A twenty-six-clause
-// index is taller than a viewport, and a sticky element taller than its
-// container cannot be read from the top once the reader has scrolled past its
-// head - so the register is capped at the viewport it has and scrolls inside
-// that cap, with `overscroll-behavior: contain` keeping the gesture in the
-// register it started in. Nothing is clipped: the whole list is reachable, one
-// scroll at a time.
+// ─── LONG CLAUSE LABELS ───────────────────────────────────────────────────
+// The rail's track is `20rem` (`data-rail="index"`), and a clause title can be
+// longer than it. The register keeps `min-inline-size: 0` so it shrinks inside
+// whatever track it is given, and the row wraps its name
+// (`Trust/_Contents.scss`), so a long title breaks inside the track rather than
+// widening it.
 @use "../../Mixin" as *;
 
 .reading-rail {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
 	min-inline-size: 0;
 }
 
-@container shell (min-width: #{$ReadingTwoColumn}) {
-	.reading-rail__narrow {
-		display: none;
+// ─── Narrow: the disclosure in the flow above the document ────────────────
+// The register keeps the card the site gives a folded register, because it is
+// still the page's one disclosure - only now it is open by default and prints
+// the whole list above the text.
+
+@container shell (max-width: #{$ReadingTwoColumn - 0.01rem}) {
+	.reading-rail {
+		background: var(--Card);
+		color: var(--CardForeground);
+
+		@include hairline;
 	}
 
-	.reading-rail__column {
+	.reading-rail .Fold__Summary {
+		padding-inline: var(--space-reading);
+	}
+
+	.reading-rail .trust-contents__list {
+		padding: 0 var(--space-reading) var(--space-reading);
+	}
+}
+
+// ─── Wide: the sticky column beside the document ──────────────────────────
+
+@container shell (min-width: #{$ReadingTwoColumn}) {
+	.reading-rail {
+		// The column's own rule, which the shell's rail slot does not draw: the
+		// register begins under it, one reading step down.
+		@include hairline(top);
+
+		padding-block-start: var(--space-reading);
+
 		max-block-size: calc(
 			100dvh - var(--HeaderHeight) - 2 * var(--space-group)
 		);
@@ -55,10 +80,15 @@
 		overflow-y: auto;
 		overscroll-behavior: contain;
 	}
-}
 
-@container shell (max-width: #{$ReadingTwoColumn - 0.01rem}) {
-	.reading-rail__column {
-		display: none;
+	// The register's head stays at the top of its own scroll, so a long list
+	// never takes the count and the position away from the reader. The field's
+	// fill covers the rows passing under it.
+	.reading-rail .Fold__Summary {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 1;
+
+		background: var(--Background);
 	}
 }

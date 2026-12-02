@@ -28,6 +28,8 @@ import type User from "./Interface/User.js";
 
 import { ClearSession } from "./Session/Clear.js";
 
+import { SessionLifetime, WriteWorkerSession } from "./Session/Write.js";
+
 const IsLocalhost = (): boolean => {
 	try {
 		return (
@@ -85,23 +87,20 @@ const LocalDevToken = async (): Promise<{
 	}
 };
 
+/**
+ * Hand a session to the worker that guards `/Dashboard`.
+ *
+ * This is `Library/Session/Write`'s `WriteWorkerSession`, not a second copy of
+ * the message: the client used to post its own `Auth:Write` with a hardcoded
+ * seven days and no acknowledgement, which was a second answer to "what does
+ * the worker hold" that could drift from the first. The receipt is ignored on
+ * purpose - this is the API client, it has no surface to report on - but the
+ * operation is correlated and the worker still answers it, so a write that
+ * failed is a fact the rest of the page can reach instead of a message that
+ * vanished.
+ */
 const PostAuthToServiceWorker = (Token: string, UserId: string): void => {
-	try {
-		if (
-			typeof navigator === "undefined" ||
-			!navigator.serviceWorker?.controller
-		)
-			return;
-
-		navigator.serviceWorker.controller.postMessage({
-			Type: "Auth:Write",
-			Token,
-			ExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
-			UserId,
-		});
-	} catch {
-		// ServiceWorker not available - gracefully degrade
-	}
+	void WriteWorkerSession(Token, UserId, SessionLifetime);
 };
 
 /**

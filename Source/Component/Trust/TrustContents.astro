@@ -14,6 +14,19 @@
  *   where the rail is not painted at all. Collapsed by default: the reading
  *   column stays the first thing on the screen, and the whole contents list is
  *   one tap away.
+ * - **`register`** - ONE body that is both: a single open `<details>` (the
+ *   site's fold in its HEAD form) whose summary is the register's head and
+ *   whose body holds one named `<nav>` with the one list. At a wide measure it
+ *   is the sticky register in the page's rail track; at a narrow measure the
+ *   same element sits in the flow above the document. Which of the two it is
+ *   painted as is the CALLER's grid (`Reading/_Rail.scss`,
+ *   `Reading/_Document.scss`) - never a second element, never a second SSR
+ *   tree. This is the form the four reading routes mount.
+ *
+ * `rail` and `disclosure` stay for the independent uses that want one of the
+ * two shapes on its own (the specimen plates mount each). `register` is the
+ * composition for a page that reads one document and must not print its
+ * contents twice.
  *
  * The list is rendered from `index` - the document's own `ReadingIndexItem[]` -
  * so a rail row and the clause it names cannot disagree. The marking is
@@ -23,7 +36,7 @@
  * working jump list; only the marking and the position figure are absent, which
  * is why the position cell reserves its width instead of printing a guess.
  *
- * ─── BOTH REGISTERS ARE THE SITE'S ONE DISCLOSURE ────────────────────────
+ * ─── EVERY REGISTER IS THE SITE'S ONE DISCLOSURE ─────────────────────────
  * The narrow register used to print its own `<details>`, its own `<summary>` and
  * a hand-typed `↓` - a third spelling of a construction `UI/Fold` already owns,
  * and a glyph the mark layer already draws. It takes the fold's HEAD form now
@@ -38,14 +51,25 @@
  * files empty, so it travels through `Fold`'s `Body` slot with its own classes
  * and its own `data-trust-contents` root above it.
  *
- * Both registers carry `data-trust-contents`, so the wiring finds one behaviour
- * and which of the two is painted is the CSS's business, not the script's.
+ * Every register carries `data-trust-contents` on the element the browser
+ * opens, so the wiring finds one behaviour per register and never a hidden
+ * spare.
+ *
+ * ─── THE REGISTER IS ONE BODY, NOT TWO PAINTED COPIES ────────────────────
+ * The `register` arm is the composition the reading routes mount: one `<details
+ * open>` in the fold's HEAD form, whose summary states the name, the count and
+ * the reader's position (through the fold's `Aside` slot), and whose body holds
+ * exactly one named `<nav>` around `TrustContentsList`. The rail's sticky
+ * column and the narrow in-flow disclosure are two STATES of that one element,
+ * decided by the caller's grid; there is no second list in the DOM for CSS to
+ * hide. `open` is in the server HTML, so every link exists before any script
+ * runs and the native summary stays the control at both measures.
  *
  * ─── WHAT THE MATRIX ADDED ────────────────────────────────────────────────
  * A document whose index is empty printed `CLAUSES 0` over an empty `<ol>`: a
  * count with nothing under it, which reads as a list that failed to render
  * rather than as a document with no clauses. `empty` prints the composed
- * sentence instead - what would be here, why it is not - in both registers, and
+ * sentence instead - what would be here, why it is not - in every register, and
  * the count still prints, because the count is the one thing that must not
  * disappear: `00` is a counted zero and it is the honest figure.
  *
@@ -68,8 +92,14 @@ interface Props {
 	/** The list's visible label and its accessible name (`Clauses`, `Parts`). */
 	label: string;
 
-	/** `rail` in the margin at >= 1024px; `disclosure` above the document below it. */
-	variant?: "rail" | "disclosure";
+	/**
+	 * `rail` in the margin at >= 1024px; `disclosure` above the document below
+	 * it; `register` for one body that is both (a sticky register at a wide
+	 * measure, an in-flow disclosure at a narrow one), decided by the caller's
+	 * grid. The reading routes mount `register`; the specimen plates mount the
+	 * two single-shape arms.
+	 */
+	variant?: "rail" | "disclosure" | "register";
 
 	/**
 	 * What the register says when the document's index is empty: what would be
@@ -105,13 +135,41 @@ const ClassOf = (Base: string): string =>
 ---
 
 {/*
-	 * THE NARROW REGISTER IS THE SITE'S ONE DISCLOSURE, IN ITS HEAD FORM.
+	 * EVERY ARM IS THE SITE'S ONE DISCLOSURE, IN ITS HEAD FORM.
 	 * The list is the body, so the fold never learns the clause grammar - and
 	 * the `data-trust-contents` hook sits on the element the browser opens,
 	 * where `Trust/TrustContents.ts` looks for its roots.
 	 */}
 {
-	variant === "disclosure" ? (
+	variant === "register" ? (
+		/*
+		 * ONE BODY. The fold's head is the register's head (name, count, the
+		 * reader's position through `Aside`, the turning mark), and its body is
+		 * one named nav around the one list. `Wide` keeps it painted at every
+		 * measure; `Open` puts the list in the server HTML. The caller's grid
+		 * decides whether that element is the sticky column or the in-flow
+		 * disclosure - never this file and never a second copy of the list.
+		 */
+		<Fold
+			Name={label}
+			Count={items.length}
+			Head
+			Wide
+			Open
+			class={ClassOf("trust-contents--register")}
+			Empty={Absent}
+			Attrs={{ "data-trust-contents": true }}
+		>
+			<Fragment slot="Body">
+				<nav class="trust-contents__nav" aria-label={label}>
+					<TrustContentsList items={items} empty={empty} />
+				</nav>
+			</Fragment>
+			<Fragment slot="Aside">
+				<span class="trust-contents__position" data-trust-position />
+			</Fragment>
+		</Fold>
+	) : variant === "disclosure" ? (
 		<Fold
 			Name={label}
 			Count={items.length}

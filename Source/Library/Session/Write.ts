@@ -21,33 +21,56 @@
  *   `WriteSession`        the site's own session: the `session` cookie, the
  *                         `session_token` storage row and the worker's cache.
  *                         Seven days - the window `Account.json` states.
- *   `WriteWorkerSession`  the identity provider's access token: the worker's
- *                         cache only, and one hour - the token's own life. No
- *                         cookie, because Auth0's SPA SDK keeps the session in
- *                         its own store and a second copy would be a second
- *                         answer to "is this reader signed in".
+ *   `WriteWorkerSession`  the worker's row alone, with the lifetime its caller
+ *                         states. The Auth0 routes pass one hour - the access
+ *                         token's own life - and no cookie, because Auth0's SPA
+ *                         SDK keeps the session in its own store and a second
+ *                         copy would be a second answer to "is this reader
+ *                         signed in". The API client passes the site's window,
+ *                         because the session it just received is the site's.
  *
  * Both share `PostWorker`, because the protocol is the worker's and there is
  * only one of it. `Function/Route/ServiceWorker.ts` reads the message
- * (`Auth:Write` → `Auth:Written`), and `Library/WorkerClient.ts` posts a third,
- * fire-and-forget variant for its own API calls; that one stays where it is -
- * it is the client's, and it does not wait.
+ * (`Auth:Write` → `Auth:Written` / `Auth:Failed`), and `Library/WorkerClient`
+ * hands its own sign-in result to the same `WriteWorkerSession` and drops the
+ * receipt on purpose - the API client has no surface to report on, but it no
+ * longer types a second copy of the message.
  *
  * ─── WHY THE RECEIPT MATTERS ────────────────────────────────────────────────
  * The worker guards `/Dashboard`: it lets a navigation through only after its
  * cache carries the token. So a surface that says "the session is written" the
  * instant it posts the message is guessing - the acknowledgement is the only
  * evidence the next navigation will be allowed. `PostWorker` therefore waits
- * for `Auth:Written` and answers with what actually happened:
+ * for the worker's answer and reports what actually happened, in four arms:
  *
  *   written       the worker acknowledged the row.
- *   unconfirmed   the message was posted and no acknowledgement arrived inside
- *                 the window. The row may still land; the page must not claim
+ *   pending       the message was posted and no acknowledgement arrived inside
+ *                 the window - or the controlling worker was replaced before
+ *                 it answered. The row may still land; the page must not claim
  *                 it did.
+ *   refused       a controlling worker answered and did not store the row: it
+ *                 named a field it would not accept, or the cache write threw,
+ *                 or the write was superseded by a clear that arrived after it.
+ *                 This is the one arm a page may not navigate through: the
+ *                 gate reads the same row and would refuse the destination.
  *   unavailable   there is no worker to write to (no controller, or a browser
  *                 without service workers). The page degrades, it does not
  *                 fail: the browser write was still attempted, and the worker's
  *                 gate simply never runs.
+ *
+ * ─── ONE OPERATION, ONE ANSWER ──────────────────────────────────────────────
+ * Two writes from one page overlap - a sign-in and a refresh, a sign-in and a
+ * worker update - and the acknowledgement used to be matched by its type
+ * alone, so the first `Auth:Written` settled every promise waiting on it. Each
+ * hand-off now carries an `OperationId` that the worker echoes, and an answer
+ * naming a different operation is ignored rather than read as this one's. A
+ * worker that predates the field answers without it, and an answer carrying no
+ * identifier is still this operation's - that is what keeps a page talking to
+ * an older worker working across a deploy, in either direction.
+ *
+ * The worker orders the writes and clears it receives, so a clear cannot land
+ * between the two records a session is stored in, and a write that was
+ * superseded before it ran cannot revive the session it was replacing.
  *
  * Nothing here throws. A browser that refuses a cookie, a storage write or the
  * message is a browser that still has to render the page, so every step is
@@ -88,16 +111,66 @@ export const SessionLifetime = 7 * 24 * 60 * 60 * 1000;
 export const ProviderLifetime = 60 * 60 * 1000;
 
 /** What a hand-off actually produced. */
-export type SessionReceipt = "written" | "unconfirmed" | "unavailable";
+export type SessionReceipt = "written" | "pending" | "refused" | "unavailable";
+
+/**
+ * Whether a surface may continue to the route the session guards.
+ *
+ * Three arms continue and they are not the same fact; the fourth is the only
+ * one navigation cannot answer:
+ *
+ *   written      the worker holds the row; the gate will let the reader in.
+ *   unavailable  no worker controls this page, so the gate never runs and the
+ *                browser's own copy is what the destination reads. A reader
+ *                with no worker is not a reader to trap.
+ *   pending      the message was posted and the acknowledgement missed the
+ *                window. The row may still land; refusing to move would strand
+ *                a reader whose cookie and storage row are already written,
+ *                and the page states the receipt either way.
+ *   refused      a worker that guards the destination has said it does not
+ *                hold the row. Navigating would be a navigation the gate
+ *                refuses, so the surface states the receipt and its next
+ *                action instead.
+ *
+ * This says what a navigation is PERMITTED to do, not what a surface must do:
+ * the OAuth landing exists to report the receipt, so it may hold a reader on
+ * `pending` and print the arm rather than moving them.
+ */
+export const Continues = (Receipt: SessionReceipt): boolean =>
+	Receipt !== "refused";
 
 /** How long the page waits for the worker's acknowledgement before answering. */
 const ReceiptTimeout = 5000;
 
 /**
+ * One identifier per hand-off.
+ *
+ * The worker echoes it, so two operations in flight cannot settle each other's
+ * promise. `randomUUID` is not available in every context this site runs in
+ * (it needs a secure context), so the clock and a counter carry the identity
+ * when it is not.
+ */
+let _Operation = 0;
+
+const OperationOf = (): string => {
+	_Operation += 1;
+
+	const Serial =
+		typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+			? crypto.randomUUID()
+			: `${Date.now().toString(36)}-${_Operation.toString(36)}`;
+
+	return Serial;
+};
+
+/**
  * Post the worker's `Auth:Write` and wait for its receipt.
  *
  * The one implementation of the protocol. `ExpiresAt` is absolute because the
- * worker stores a row, not a duration.
+ * worker stores a row, not a duration. The answer is correlated by
+ * `OperationId`, the timeout and the listener are released on every arm, and a
+ * controller that is replaced mid-window settles as `pending` rather than
+ * hanging until the timer.
  */
 const PostWorker = (
 	Token: string,
@@ -107,48 +180,121 @@ const PostWorker = (
 	Lifetime: number,
 ): Promise<SessionReceipt> =>
 	new Promise<SessionReceipt>((Resolve) => {
-		if (
-			typeof navigator === "undefined" ||
-			!navigator.serviceWorker?.controller
-		) {
+		if (typeof navigator === "undefined" || !navigator.serviceWorker) {
 			Resolve("unavailable");
 
 			return;
 		}
 
+		const Registration = navigator.serviceWorker;
+
+		const Worker = Registration.controller;
+
+		if (!Worker) {
+			Resolve("unavailable");
+
+			return;
+		}
+
+		const OperationId = OperationOf();
+
+		// A container that cannot carry a message back (a test double, or an
+		// environment that is not a browser) still has a controller to post
+		// to; it just has no channel to hear the answer on. That is a fact
+		// about this page, not a failure, and it is handled below rather than
+		// thrown at a page that only wanted to sign someone in.
+		const Listens = typeof Registration.addEventListener === "function";
+
+		let Settled = false;
+
 		let Timeout = 0;
 
-		const OnMessage = (Event: MessageEvent) => {
-			if (Event.data?.Type !== "Auth:Written") return;
+		const Settle = (Receipt: SessionReceipt): void => {
+			if (Settled) return;
+
+			Settled = true;
 
 			clearTimeout(Timeout);
 
-			navigator.serviceWorker.removeEventListener("message", OnMessage);
+			if (Listens) {
+				Registration.removeEventListener("message", OnMessage);
 
-			Resolve("written");
+				Registration.removeEventListener(
+					"controllerchange",
+					OnControllerChange,
+				);
+			}
+
+			Resolve(Receipt);
 		};
 
-		Timeout = window.setTimeout(() => {
-			navigator.serviceWorker.removeEventListener("message", OnMessage);
+		/**
+		 * Read one answer from the worker.
+		 *
+		 * The type and the operation are the whole of the discrimination: an
+		 * answer naming another operation belongs to that operation's promise,
+		 * and an answer carrying no identifier comes from a worker that
+		 * predates correlation and is this operation's by elimination.
+		 */
+		const OnMessage = (Event: MessageEvent): void => {
+			const Data = Event.data as {
+				Type?: unknown;
 
-			Resolve("unconfirmed");
-		}, ReceiptTimeout);
+				OperationId?: unknown;
+			} | null;
 
-		navigator.serviceWorker.addEventListener("message", OnMessage);
+			if (!Data || typeof Data.Type !== "string") return;
+
+			if (
+				typeof Data.OperationId === "string" &&
+				Data.OperationId !== OperationId
+			)
+				return;
+
+			if (Data.Type === "Auth:Written") {
+				Settle("written");
+
+				return;
+			}
+
+			if (Data.Type === "Auth:Failed" || Data.Type === "Auth:Error") {
+				Settle("refused");
+			}
+		};
+
+		// A worker that is replaced mid-window takes the message with it. The
+		// row may have been stored before it went - Cache Storage is the
+		// origin's, not the worker's - so the honest answer is `pending`, not
+		// a refusal and not a wait for a timer that has nothing left to hear.
+		const OnControllerChange = (): void => Settle("pending");
+
+		if (Listens) {
+			Registration.addEventListener("message", OnMessage);
+
+			Registration.addEventListener("controllerchange", OnControllerChange);
+
+			Timeout = window.setTimeout(() => Settle("pending"), ReceiptTimeout);
+		}
 
 		try {
-			navigator.serviceWorker.controller?.postMessage({
+			Worker.postMessage({
 				Type: "Auth:Write",
+				OperationId,
 				Token,
 				ExpiresAt: Date.now() + Lifetime,
 				UserId: UserIdentifier,
 			});
 		} catch {
-			clearTimeout(Timeout);
+			Settle("unavailable");
 
-			navigator.serviceWorker.removeEventListener("message", OnMessage);
+			return;
+		}
 
-			Resolve("unavailable");
+		// No channel back: the message is posted and nothing can acknowledge
+		// it, which is `pending` - posted, not confirmed - not a claim that it
+		// landed.
+		if (!Listens) {
+			Settle("pending");
 		}
 	});
 

@@ -74,6 +74,15 @@
  * The right-hand cell carries the section's own count (`13 ROWS`, `07 BANDS`) or
  * its form. A row that cannot state one prints nothing rather than a dash: the
  * site has no dash in its grammar and an empty cell is not a zero.
+ *
+ * ─── THE `Aside` SLOT IS A FACT, NEVER A CONTROL ──────────────────────────
+ * One caller has a fact to print in the summary itself: the clause register
+ * states the reader's position (`§07`) beside the count, because the summary IS
+ * the register's head. `Aside` is the narrow seam for it - a span after the
+ * printed run and before the mark - and it is a slot rather than a prop because
+ * the fact is the caller's, not the fold's. A `<summary>` may hold no
+ * interactive child (a link or a button there would fight the native toggle),
+ * so this slot takes text only.
  */
 import { Padded } from "../../Record/RegisterLine.js";
 
@@ -245,6 +254,11 @@ const HasBody = Astro.slots.has("Body");
 				</span>
 			)}
 		</span>
+		{Astro.slots.has("Aside") && (
+			<span class="Fold__Aside">
+				<slot name="Aside" />
+			</span>
+		)}
 		{/* The mark is the summary's own child rather than part of the printed
 		    run, so the mark layer's hover travel (`Mark/_Arrow.scss`,
 		    `summary:hover > .MarkFold`) still reaches it - a fold whose glyph

@@ -406,8 +406,31 @@
 
 .reading-document--rail .reading-document__head,
 .reading-document--rail .reading-document__ledger,
-.reading-document--rail .reading-document__contents-narrow {
+.reading-document--rail .reading-document__contents {
 	grid-column: 1 / -1;
+}
+
+/* Narrow: the register is the page's in-flow disclosure above the document,
+   and it keeps the card the site gives a folded register. One element, one
+   list - the column below is a state of this same register, never a second
+   copy of it. */
+@media (max-width: 1023.98px) {
+	.reading-document--rail .reading-document__contents {
+		margin-block-start: var(--space-group);
+
+		background: var(--Card);
+		color: var(--CardForeground);
+
+		@include hairline;
+	}
+
+	.reading-document--rail .reading-document__contents .Fold__Summary {
+		padding-inline: var(--space-reading);
+	}
+
+	.reading-document--rail .reading-document__contents .trust-contents__list {
+		padding: 0 var(--space-reading) var(--space-reading);
+	}
 }
 
 @include bp(1024px) {
@@ -421,6 +444,34 @@
 
 	.reading-document--rail .reading-document__contents {
 		grid-column: 1;
+
+		/* The rail is a workspace column, not a scroll target: it pins under
+		   the running head and scrolls itself when a document has more clauses
+		   than the viewport has rows, so a 26-clause document never pushes the
+		   page and the register never runs off the bottom of the screen. */
+		position: sticky;
+		inset-block-start: calc(var(--HeaderHeight) + var(--space-reading));
+
+		@include hairline(top);
+
+		padding-block-start: var(--space-reading);
+
+		max-block-size: calc(
+			100dvh - var(--HeaderHeight) - 2 * var(--space-group)
+		);
+
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	/* The register's head stays at the top of its own scroll, so a long list
+	   never takes the count and the position away from the reader. */
+	.reading-document--rail .reading-document__contents .Fold__Summary {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 1;
+
+		background: var(--Background);
 	}
 
 	.reading-document--rail .reading-document__body {
@@ -434,32 +485,8 @@
 	}
 }
 
-/* The rail is a workspace column, not a scroll target: it pins under the running
-   head and scrolls itself when a document has more clauses than the viewport has
-   rows, so a 26-clause document never pushes the page and the rail never runs
-   off the bottom of the screen. */
-.reading-document--rail .reading-document__contents {
-	position: sticky;
-	inset-block-start: calc(var(--HeaderHeight) + var(--space-reading));
-	max-block-size: calc(100dvh - var(--HeaderHeight) - 2 * var(--space-group));
-	overflow-y: auto;
-	overscroll-behavior: contain;
-}
+/* The register is one element in both states: the column above the document at
+   a desk, the card above it on a phone. There is no second list to hide - the
+   breakpoint moves the element through the grid, it does not swap one register
+   for another. */
 
-/* Below the rail's breakpoint the list is the disclosure above the document and
-   the rail is not painted at all - one contents list is drawn at any width. */
-.reading-document--rail .reading-document__contents-narrow {
-	margin-block-start: var(--space-group);
-}
-
-@include bp(1024px) {
-	.reading-document--rail .reading-document__contents-narrow {
-		display: none;
-	}
-}
-
-@media (max-width: 1023.98px) {
-	.reading-document--rail .reading-document__contents {
-		display: none;
-	}
-}

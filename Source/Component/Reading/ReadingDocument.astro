@@ -29,11 +29,12 @@
  *
  * `layout` is the composition switch. `stack` prints the index between the facts
  * and the document; `rail` moves it into the margin beside the document as the
- * trust surface's clause rail (`Trust/TrustContents`), sticky under the running
- * head, with the same list as a CSS-only disclosure above the text below 1024.
- * The legal documents use `rail`: a 26-clause contents list is consulted while
- * reading, not scrolled past once, and the rail sits outside the measure so
- * navigation never narrows the prose.
+ * trust surface's clause register (`Trust/TrustContents`, its `register` arm),
+ * sticky under the running head, with the same single element above the text
+ * when the composition has no room for a column. It is ONE body at both widths -
+ * no second list for CSS to hide. The legal documents hand this job to the page
+ * shell's rail instead (`Reading/ReadingRail.astro`); `rail` here is the
+ * embedded form, for a document read inside a wider track.
  *
  * ─── THE PAGE'S RAIL IS NOT THIS ONE ─────────────────────────────────────
  * A page filed as reading hands its rail to `PageShell`'s rail slot
@@ -84,9 +85,10 @@ interface Props {
 	/**
 	 * Where the index sits. `stack` (the default) prints it between the facts
 	 * and the document; `rail` moves it into the margin beside the document as
-	 * the trust surface's clause rail, sticky under the running head, and adds
-	 * the narrow-viewport disclosure above the text. A legal document is read
-	 * with its contents list open beside it, not scrolled past once.
+	 * the trust surface's clause register, sticky under the running head, and
+	 * the same single element sits above the text when the composition is
+	 * narrow. A legal document is read with its contents list open beside it,
+	 * not scrolled past once.
 	 */
 	layout?: "stack" | "rail";
 
@@ -183,20 +185,12 @@ const IndexLabel = indexLabel ?? "Contents";
 	</div>
 
 	{index && index.length > 0 && layout === "rail" && (
-		<>
-			<TrustContents
-				class="reading-document__contents"
-				items={index}
-				label={IndexLabel}
-				variant="rail"
-			/>
-			<TrustContents
-				class="reading-document__contents-narrow"
-				items={index}
-				label={IndexLabel}
-				variant="disclosure"
-			/>
-		</>
+		<TrustContents
+			class="reading-document__contents"
+			items={index}
+			label={IndexLabel}
+			variant="register"
+		/>
 	)}
 
 	{index && index.length > 0 && layout === "stack" && (
@@ -204,12 +198,12 @@ const IndexLabel = indexLabel ?? "Contents";
 			<p class="reading-document__index-label">{IndexLabel}</p>
 			{/*
 			 * The rows are `Trust/TrustContentsList`'s, the same list the clause
-			 * rail and its narrow disclosure print. The stacked register used to
-			 * retype the row - `§NN`, the clause's words - and it disagreed with
-			 * the other two registers on the one cell the index can leave empty:
-			 * a clause filed without a number printed a bare `§` here and
-			 * `UNAVAILABLE` in the rail. One list, one vocabulary; this block
-			 * owns only the composition it sits in (`Reading/_Document.scss`).
+			 * register prints. The stacked register used to retype the row -
+			 * `§NN`, the clause's words - and it disagreed with the clause
+			 * register on the one cell the index can leave empty: a clause filed
+			 * without a number printed a bare `§` here and `UNAVAILABLE` in the
+			 * rail. One list, one vocabulary; this block owns only the composition
+			 * it sits in (`Reading/_Document.scss`).
 			 */}
 			<TrustContentsList items={index} />
 		</nav>
