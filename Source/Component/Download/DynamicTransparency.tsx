@@ -307,7 +307,9 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 		 */
 		<section
 			id="Transparency"
-			{...(Title === undefined ? {} : { "aria-label": "Build Transparency" })}
+			{...(Title === undefined
+				? {}
+				: { "aria-label": "Build Transparency" })}
 			className={`w-full py-20 ${ClassName || ""}`}
 		>
 			<div className="container mx-auto px-4">

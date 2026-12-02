@@ -15,8 +15,10 @@
  *
  * The regions are the sceptic's questions, in order:
  *
- *   /POSITION       how far along the line from source to signed artifact
- *   /PLATFORMS      what each target's artifact state is today - the matrix
+ *   /PLATFORMS      what each target's artifact state is today - the matrix,
+ *                   which leads the record because it is the manifest's own table
+ *   /POSITION       how far along the line from source to signed artifact - the
+ *                   same release read as one axis, after the table it reads
  *   /EVIDENCE       what the release has a picture of: one verified plate beside
  *                   the three screens the manual documents and does not photograph
  *   /REQUIREMENTS   what a build needs, minimum and recommended, plus the toolchain
@@ -147,12 +149,20 @@ const MetaDescription = T("meta.downloads.description", {
 
 	<PageShell index="# AUDIT_04" label="THE RELEASE MANIFEST">
 		<Record record={Manifest(T)} release={ReleaseFacts(T)}>
-			<Region region={RegionCopy.Ladder}>
-				<RecordCompare compare={Ladder()} />
-			</Region>
-
+			{/* The manifest's own table leads the record: the release says what it
+			    is, then shows what is true of each target. The position line
+			    follows it because it is a reading OF that table - "how far along
+			    the line from source to signed artifact" is answered by the three
+			    rows just printed - and its own standfirst says so ("a matrix
+			    compares what is true in each column; this line answers a
+			    different question"). Two adjacent regions swap places; no
+			    chapter is added, removed or rewritten. */}
 			<Region region={RegionCopy.Platforms}>
 				<PlatformMatrix matrix={PlatformTable(T)} artifacts={Published} />
+			</Region>
+
+			<Region region={RegionCopy.Ladder}>
+				<RecordCompare compare={Ladder()} />
 			</Region>
 
 			{/* The evidence spread: one verified plate beside the set of screens the

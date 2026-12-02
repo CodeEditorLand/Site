@@ -29,7 +29,7 @@
 			"Path": "Component/Auth/Account.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 56,
+			"Lines": 58,
 			"Readers": 2,
 			"ReadBy": [
 				"pages/Account/SignIn.astro",
@@ -66,7 +66,7 @@
 			"Path": "Component/Auth/Callback.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 98,
+			"Lines": 187,
 			"Readers": 1,
 			"ReadBy": ["pages/OAuth/Success.astro"],
 			"Reached": true
@@ -104,7 +104,7 @@
 			"Path": "Component/Auth/EmailVerification.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 394,
+			"Lines": 667,
 			"Readers": 1,
 			"ReadBy": ["Component/Auth/Verify.tsx"],
 			"Reached": true
@@ -134,7 +134,7 @@
 			"Path": "Component/Auth/Form.tsx",
 			"Kind": "component",
 			"Carries": "Form - orchestrates sign-in, sign-up, forgot-password, and reset-password views as a single-page flow.",
-			"Lines": 371,
+			"Lines": 457,
 			"Readers": 2,
 			"ReadBy": [
 				"pages/Account/ForgotPassword.astro",
@@ -146,7 +146,7 @@
 			"Path": "Component/Auth/Gate.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 322,
+			"Lines": 479,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Auth/Account.tsx",
@@ -168,9 +168,10 @@
 			"Kind": "component",
 			"Carries": "AuthReport - one state inside the auth card.",
 			"Lines": 250,
-			"Readers": 4,
+			"Readers": 5,
 			"ReadBy": [
 				"Component/Auth/EmailVerification.tsx",
+				"Component/Auth/Gate.tsx",
 				"Component/Auth/Reset.tsx",
 				"Component/Auth/Verify.tsx",
 				"Component/Specimen/SpecimenSmall.astro"
@@ -259,7 +260,7 @@
 			"Path": "Component/Auth/Verify.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 212,
+			"Lines": 227,
 			"Readers": 1,
 			"ReadBy": ["pages/Verify.astro"],
 			"Reached": true
@@ -301,7 +302,7 @@
 			"Path": "Component/Blog/Data.ts",
 			"Kind": "component",
 			"Carries": "Blog - the derivations the blog surface needs, in one module.",
-			"Lines": 349,
+			"Lines": 343,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
@@ -665,8 +666,8 @@
 		{
 			"Path": "Component/Contact/RequestContext.astro",
 			"Kind": "component",
-			"Carries": "RequestContext - a request route's record: its facts, its process, its margin note and its folded aside, in reading order.",
-			"Lines": 186,
+			"Carries": "RequestContext - a request route's record: its supplementary facts, its process, its scope note and its folded aside, in reading order.",
+			"Lines": 228,
 			"Readers": 1,
 			"ReadBy": ["Component/Contact/ContactWorkspace.astro"],
 			"Reached": true
@@ -812,7 +813,7 @@
 			"Path": "Component/Doc/Contents.ts",
 			"Kind": "component",
 			"Carries": "Contents - the page's own contents list, marked as the reader scrolls.",
-			"Lines": 253,
+			"Lines": 302,
 			"Readers": 1,
 			"ReadBy": ["Component/Doc/DocContents.astro"],
 			"Reached": true
@@ -833,7 +834,7 @@
 			"Path": "Component/Doc/DocArticle.astro",
 			"Kind": "component",
 			"Carries": "DocArticle - the reading shell every documentation surface shares: the site's route line (`Route/Trail`), then kicker, the page's only `h1`, standfirst, the metadata strip, then...",
-			"Lines": 287,
+			"Lines": 301,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/Specimen/SpecimenReading.astro",
@@ -860,7 +861,7 @@
 			"Path": "Component/Doc/DocContents.astro",
 			"Kind": "component",
 			"Carries": "DocContents - the page's own contents: the sections of this document, or the sections of this index, as a list of in-page anchors that marks where the reader is.",
-			"Lines": 220,
+			"Lines": 235,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Doc/DocArticle.astro",
@@ -896,8 +897,8 @@
 		{
 			"Path": "Component/Doc/DocLayer.astro",
 			"Kind": "component",
-			"Carries": "DocLayer - the layer this page belongs to, as a map: every page in the same section, in the order the collection puts them, with the current page marked.",
-			"Lines": 123,
+			"Carries": "DocLayer - the layer this page belongs to, stated at the foot of the article.",
+			"Lines": 221,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenReading.astro",
@@ -909,7 +910,7 @@
 			"Path": "Component/Doc/DocLayout.astro",
 			"Kind": "component",
 			"Carries": "DocLayout - the documentation column: a sticky navigation rail beside the content column, and the same navigation collapsed into a panel above it on narrow viewports.",
-			"Lines": 236,
+			"Lines": 229,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Specimen/SpecimenReading.astro",
@@ -980,10 +981,12 @@
 			"Path": "Component/Download/Data.ts",
 			"Kind": "component",
 			"Carries": "Data - every row, label and ordering the Download page renders.",
-			"Lines": 1481,
-			"Readers": 2,
+			"Lines": 1534,
+			"Readers": 4,
 			"ReadBy": [
+				"Component/Download/Requirements.astro",
 				"Component/Specimen/SpecimenComposition.astro",
+				"Content/Surface/Dashboard.ts",
 				"pages/Download.astro"
 			],
 			"Reached": true
@@ -1004,7 +1007,7 @@
 			"Path": "Component/Download/DynamicTransparency.tsx",
 			"Kind": "component",
 			"Carries": "DynamicTransparency - build transparency section showing SBOM, dependency tree, and build reproducibility information.",
-			"Lines": 615,
+			"Lines": 608,
 			"Readers": 1,
 			"ReadBy": ["pages/Download.astro"],
 			"Reached": true
@@ -1061,12 +1064,21 @@
 			"Path": "Component/Download/Requirements.astro",
 			"Kind": "component",
 			"Carries": "Requirements - what a build needs, and what the source build needs first.",
-			"Lines": 128,
+			"Lines": 149,
 			"Readers": 2,
 			"ReadBy": [
 				"Test/Component/RecordGrammar.test.ts",
 				"pages/Download.astro"
 			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Download/StrategyRecord.tsx",
+			"Kind": "component",
+			"Carries": "StrategyRecord - one deployment strategy, as a record rather than a card of utilities.",
+			"Lines": 265,
+			"Readers": 1,
+			"ReadBy": ["Component/Download/DynamicTransparency.tsx"],
 			"Reached": true
 		},
 		{
@@ -1089,7 +1101,7 @@
 			"Path": "Component/Download/Verify.astro",
 			"Kind": "component",
 			"Carries": "Verify - the checksum and signature record.",
-			"Lines": 48,
+			"Lines": 49,
 			"Readers": 1,
 			"ReadBy": ["pages/Download.astro"],
 			"Reached": true
@@ -1188,7 +1200,7 @@
 			"Path": "Component/Dynamic/DynamicDocSidebar.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 632,
+			"Lines": 681,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Doc/DocLayout.astro",
@@ -1259,7 +1271,7 @@
 			"Path": "Component/Dynamic/DynamicPortal.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 1557,
+			"Lines": 1522,
 			"Readers": 1,
 			"ReadBy": ["Test/Component/DynamicPortal.test.tsx"],
 			"Reached": false
@@ -1370,7 +1382,7 @@
 			"Path": "Component/Dynamic/Properties/Data.ts",
 			"Kind": "component",
 			"Carries": "Data - the six properties as records, and the band's own words.",
-			"Lines": 267,
+			"Lines": 274,
 			"Readers": 5,
 			"ReadBy": [
 				"Component/Dynamic/DynamicHeroSection.tsx",
@@ -2143,7 +2155,7 @@
 			"Path": "Component/Provider/Auth0Provider.tsx",
 			"Kind": "component",
 			"Carries": "Exports TenantConfigured.",
-			"Lines": 80,
+			"Lines": 81,
 			"Readers": 6,
 			"ReadBy": [
 				"Component/Auth/Account.tsx",
@@ -2168,7 +2180,7 @@
 			"Path": "Component/Reading/ReadingDocument.astro",
 			"Kind": "component",
 			"Carries": "ReadingDocument - the reading surface: the facts that date and scope a document, an index into it, and one measure to read it on.",
-			"Lines": 250,
+			"Lines": 248,
 			"Readers": 5,
 			"ReadBy": [
 				"Component/Specimen/SpecimenReading.astro",
@@ -2182,8 +2194,8 @@
 		{
 			"Path": "Component/Reading/ReadingRail.astro",
 			"Kind": "component",
-			"Carries": "ReadingRail - the reading page's rail: the document's own index, in the two forms the reading language gives a rail.",
-			"Lines": 87,
+			"Carries": "ReadingRail - the reading page's rail: the document's own index, as ONE register that is a column at a desk and a disclosure on a phone.",
+			"Lines": 78,
 			"Readers": 4,
 			"ReadBy": [
 				"pages/Contributing.astro",
@@ -2601,8 +2613,9 @@
 			"Kind": "component",
 			"Carries": "SourceLink - the one line in an evidence channel that opens the capture at full size.",
 			"Lines": 52,
-			"Readers": 2,
+			"Readers": 3,
 			"ReadBy": [
+				"Component/Download/Requirements.astro",
 				"Component/Record/RecordFigure.astro",
 				"Component/Record/RecordPlate.astro"
 			],
@@ -2765,13 +2778,12 @@
 			"Kind": "component",
 			"Carries": "ShellRow - the capacity row's typed face: the count a set is composed for and the floor one of its artifacts needs, in two words instead of two custom properties.",
 			"Lines": 119,
-			"Readers": 5,
+			"Readers": 4,
 			"ReadBy": [
 				"Component/Blog/BlogIndex.astro",
 				"pages/Contact/Sale.astro",
 				"pages/Doc/Rust.astro",
-				"pages/Status.astro",
-				"pages/Verify.astro"
+				"pages/Status.astro"
 			],
 			"Reached": true
 		},
@@ -3010,7 +3022,7 @@
 			"Path": "Component/Specimen/SpecimenReading.astro",
 			"Kind": "component",
 			"Carries": "SpecimenReading - the doc, reading and detail family, printed live.",
-			"Lines": 912,
+			"Lines": 914,
 			"Readers": 1,
 			"ReadBy": ["pages/Specimen.astro"],
 			"Reached": true
@@ -3321,7 +3333,7 @@
 			"Path": "Component/Trust/TrustContents.astro",
 			"Kind": "component",
 			"Carries": "TrustContents - the clause rail: the document's own index, beside the text rather than above it, and marked as the reader moves.",
-			"Lines": 149,
+			"Lines": 207,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Reading/ReadingDocument.astro",
@@ -3333,8 +3345,8 @@
 		{
 			"Path": "Component/Trust/TrustContents.ts",
 			"Kind": "component",
-			"Carries": "TrustContents - the clause rail's marking and its position figure.",
-			"Lines": 205,
+			"Carries": "TrustContents - the clause register's marking and its position figure.",
+			"Lines": 269,
 			"Readers": 4,
 			"ReadBy": [
 				"pages/Contributing.astro",
@@ -3370,7 +3382,7 @@
 			"Path": "Content/Artifact/Inset.ts",
 			"Kind": "content",
 			"Carries": "Inset - the margin's figures, derived from the page they annotate.",
-			"Lines": 171,
+			"Lines": 172,
 			"Readers": 2,
 			"ReadBy": ["pages/Blog/[Slug].astro", "pages/Doc/[...Slug].astro"],
 			"Reached": true
@@ -3379,7 +3391,7 @@
 			"Path": "Content/Artifact/Manifest.ts",
 			"Kind": "content",
 			"Carries": "Manifest - the release's published artifacts, as data.",
-			"Lines": 151,
+			"Lines": 159,
 			"Readers": 6,
 			"ReadBy": [
 				"Component/Download/Data.ts",
@@ -3603,7 +3615,7 @@
 			"Path": "Content/Index/Page.ts",
 			"Kind": "content",
 			"Carries": "Page - the index's copy, and nothing else.",
-			"Lines": 596,
+			"Lines": 599,
 			"Readers": 2,
 			"ReadBy": ["Content/Index/Rhythm.ts", "pages/Contents.astro"],
 			"Reached": true
@@ -3688,7 +3700,7 @@
 			"Path": "Content/More/Glossary.ts",
 			"Kind": "content",
 			"Carries": "Glossary - the document's own words, in three runs.",
-			"Lines": 900,
+			"Lines": 911,
 			"Readers": 6,
 			"ReadBy": [
 				"Component/More/Lexicon.astro",
@@ -4256,7 +4268,7 @@
 			"Path": "Content/Surface/Dashboard.ts",
 			"Kind": "content",
 			"Carries": "Dashboard - the dashboard page's content table.",
-			"Lines": 809,
+			"Lines": 858,
 			"Readers": 1,
 			"ReadBy": ["pages/Dashboard.astro"],
 			"Reached": true
@@ -4281,7 +4293,7 @@
 			"Path": "Content/Surface/Portal.ts",
 			"Kind": "content",
 			"Carries": "Portal - the portal page's content table.",
-			"Lines": 850,
+			"Lines": 882,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Portal/TierRecord.astro",
@@ -4790,7 +4802,7 @@
 			"Path": "Function/Doc/BuildDocToc.ts",
 			"Kind": "function",
 			"Carries": "BuildDocToc - the in-page table of contents, from the page's own `##` headings.",
-			"Lines": 98,
+			"Lines": 74,
 			"Readers": 1,
 			"ReadBy": ["pages/Doc/[...Slug].astro"],
 			"Reached": true
@@ -4842,7 +4854,7 @@
 			"Path": "Function/Markdown/Heading.ts",
 			"Kind": "function",
 			"Carries": "remarkHeading - the page owns the level-one heading, and the markdown never renders a second one.",
-			"Lines": 59,
+			"Lines": 63,
 			"Readers": 1,
 			"ReadBy": ["astro.config.ts"],
 			"Reached": true
@@ -4921,7 +4933,7 @@
 			"Path": "Function/OpenGraph/PageMetadata.ts",
 			"Kind": "function",
 			"Carries": "Static page metadata for OpenGraph image generation.",
-			"Lines": 480,
+			"Lines": 481,
 			"Readers": 2,
 			"ReadBy": ["Layout/Base.astro", "pages/OpenGraph/[...Slug].png.ts"],
 			"Reached": true
@@ -5064,7 +5076,7 @@
 			"Path": "Function/Route/ServiceWorker.ts",
 			"Kind": "function",
 			"Carries": "ServiceWorker - route redirector, auth gate, and cache manager.",
-			"Lines": 1136,
+			"Lines": 1398,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -5194,7 +5206,7 @@
 			"Path": "Function/Utility/CopyCommand.ts",
 			"Kind": "function",
 			"Carries": "─── Copy command blocks ───────────────────────────────────────────────────── Wires <jelly-icon-button data-copy> buttons (each sitting next to a <pre> in a flex row) to copy th...",
-			"Lines": 160,
+			"Lines": 140,
 			"Readers": 3,
 			"ReadBy": [
 				"Layout/Base.astro",
@@ -5216,7 +5228,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6367,
+			"Lines": 6455,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5268,7 +5280,7 @@
 			"Path": "Library/API/Authentication.ts",
 			"Kind": "library",
 			"Carries": "Exports AuthAPI.",
-			"Lines": 137,
+			"Lines": 155,
 			"Readers": 2,
 			"ReadBy": ["Component/Auth/Form.tsx", "Component/Auth/Verify.tsx"],
 			"Reached": true
@@ -5281,6 +5293,21 @@
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": false
+		},
+		{
+			"Path": "Library/API/Outcome.ts",
+			"Kind": "library",
+			"Carries": "Outcome - what an account operation actually proved, in three arms.",
+			"Lines": 82,
+			"Readers": 5,
+			"ReadBy": [
+				"Component/Auth/EmailVerification.tsx",
+				"Component/Auth/Verify.tsx",
+				"Component/Dynamic/Interface/Property/Page/Verify.ts",
+				"Component/Dynamic/Interface/Property/Verification/Email.ts",
+				"Library/API/Authentication.ts"
+			],
+			"Reached": true
 		},
 		{
 			"Path": "Library/API/Status.ts",
@@ -5320,7 +5347,7 @@
 			"Path": "Library/Contact/Purpose.ts",
 			"Kind": "library",
 			"Carries": "Purpose - what each Contact route is *for*, as data.",
-			"Lines": 480,
+			"Lines": 481,
 			"Readers": 11,
 			"ReadBy": [
 				"Component/Dashboard/Data.ts",
@@ -5400,7 +5427,7 @@
 			"Path": "Library/Document/WireWells.ts",
 			"Kind": "library",
 			"Carries": "Wire the copy control inside RecordWell blocks.",
-			"Lines": 167,
+			"Lines": 70,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Doc/Well.ts",
@@ -5443,7 +5470,7 @@
 			"Path": "Library/Identity/Provider.ts",
 			"Kind": "library",
 			"Carries": "Provider - what a session's `sub` says about where it came from.",
-			"Lines": 149,
+			"Lines": 184,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Auth/Profile.tsx",
@@ -5478,10 +5505,11 @@
 		{
 			"Path": "Library/Interface/APIResponse.ts",
 			"Kind": "library",
-			"Carries": "Exports APIResponse.",
-			"Lines": 10,
-			"Readers": 2,
+			"Carries": "APIResponse - the one shape every worker call answers in.",
+			"Lines": 27,
+			"Readers": 3,
 			"ReadBy": [
+				"Library/API/Outcome.ts",
 				"Library/Interface/PaginatedResponse.ts",
 				"Library/WorkerClient.ts"
 			],
@@ -5611,7 +5639,7 @@
 			"Path": "Library/Session/Clear.ts",
 			"Kind": "library",
 			"Carries": "Clear - the one place this site ends a session.",
-			"Lines": 71,
+			"Lines": 73,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Auth/Profile.tsx",
@@ -5624,7 +5652,7 @@
 			"Path": "Library/Session/Destination.ts",
 			"Kind": "library",
 			"Carries": "Destination - where a signed-in reader is sent next, and the one rule that decides it.",
-			"Lines": 84,
+			"Lines": 190,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Auth/Callback.tsx",
@@ -5637,7 +5665,7 @@
 			"Path": "Library/Session/Legacy.ts",
 			"Kind": "library",
 			"Carries": "Legacy - the `current_user` row the older surfaces still read.",
-			"Lines": 116,
+			"Lines": 130,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/Auth/Form.tsx",
@@ -5651,21 +5679,27 @@
 			"Path": "Library/Session/Read.ts",
 			"Kind": "library",
 			"Carries": "Read - what a credential says about itself, without trusting it.",
-			"Lines": 87,
-			"Readers": 2,
-			"ReadBy": ["Component/Auth/Form.tsx", "pages/OAuth/Success.astro"],
+			"Lines": 125,
+			"Readers": 3,
+			"ReadBy": [
+				"Component/Auth/Form.tsx",
+				"Library/Session/Write.ts",
+				"pages/OAuth/Success.astro"
+			],
 			"Reached": true
 		},
 		{
 			"Path": "Library/Session/Write.ts",
 			"Kind": "library",
 			"Carries": "Write - the one place this site hands a session to the browser.",
-			"Lines": 171,
-			"Readers": 4,
+			"Lines": 365,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Auth/Callback.tsx",
 				"Component/Auth/Form.tsx",
 				"Component/Auth/Gate.tsx",
+				"Component/Dynamic/DynamicPortal.tsx",
+				"Library/WorkerClient.ts",
 				"pages/OAuth/Success.astro"
 			],
 			"Reached": true
@@ -5707,7 +5741,7 @@
 			"Path": "Library/WorkerClient.ts",
 			"Kind": "library",
 			"Carries": "WorkerClient - typed HTTP client for all Cloudflare Worker APIs.",
-			"Lines": 1129,
+			"Lines": 1133,
 			"Readers": 6,
 			"ReadBy": [
 				"Component/Provider/AnalyticsProvider.tsx",
@@ -5723,7 +5757,7 @@
 			"Path": "pages/404.astro",
 			"Kind": "route",
 			"Carries": "The 404: the canonical small record (`DesignSystem-Pages.md` §3), and the site's second plate page.",
-			"Lines": 298,
+			"Lines": 300,
 			"Readers": 1,
 			"ReadBy": ["Test/Page/NotFound.test.ts"],
 			"Reached": true
@@ -5741,7 +5775,7 @@
 			"Path": "pages/Account/index.astro",
 			"Kind": "route",
 			"Carries": "Account - the account workspace.",
-			"Lines": 192,
+			"Lines": 207,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -5939,7 +5973,7 @@
 			"Path": "pages/Contents.astro",
 			"Kind": "route",
 			"Carries": "Contents - the index.",
-			"Lines": 639,
+			"Lines": 688,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -5957,7 +5991,7 @@
 			"Path": "pages/Dashboard.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 633,
+			"Lines": 648,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -5966,7 +6000,7 @@
 			"Path": "pages/Doc.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 195,
+			"Lines": 194,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -5975,7 +6009,7 @@
 			"Path": "pages/Doc/[...Slug].astro",
 			"Kind": "route",
 			"Carries": "Exports getStaticPaths.",
-			"Lines": 362,
+			"Lines": 428,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -5993,7 +6027,7 @@
 			"Path": "pages/Download.astro",
 			"Kind": "route",
 			"Carries": "Download - the installation contract: can I install this today, and if not, what can I do instead? The page is one artifact, opened by the keeper masthead: 1.",
-			"Lines": 265,
+			"Lines": 275,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6002,7 +6036,7 @@
 			"Path": "pages/Glossary.astro",
 			"Kind": "route",
 			"Carries": "Glossary - the document's own words: the fifteen elements, the grammar's nouns, and the five words this site retired.",
-			"Lines": 239,
+			"Lines": 214,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6047,7 +6081,7 @@
 			"Path": "pages/Motion.astro",
 			"Kind": "route",
 			"Carries": "Motion - the register: what this paper moves, why, and what it refuses to.",
-			"Lines": 485,
+			"Lines": 472,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6056,7 +6090,7 @@
 			"Path": "pages/OAuth/Success.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 422,
+			"Lines": 691,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6083,7 +6117,7 @@
 			"Path": "pages/Portal.astro",
 			"Kind": "route",
 			"Carries": "Portal - the authentication gateway, in the baseline's three movements.",
-			"Lines": 324,
+			"Lines": 325,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6128,7 +6162,7 @@
 			"Path": "pages/Verify.astro",
 			"Kind": "route",
 			"Carries": "Verify - the verification link, composed as an AUDIT.",
-			"Lines": 238,
+			"Lines": 254,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6337,7 +6371,7 @@
 			"Path": "Function/Route/ServiceWorker.ts",
 			"Kind": "function",
 			"Carries": "ServiceWorker - route redirector, auth gate, and cache manager.",
-			"Lines": 1136,
+			"Lines": 1398,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6407,14 +6441,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2508,
+		"Files": 2512,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
 		"Elements": 15,
 		"Blocks": 21,
-		"Modules": 540,
-		"Read": 472,
+		"Modules": 542,
+		"Read": 474,
 		"Declared": 20
 	}
 }

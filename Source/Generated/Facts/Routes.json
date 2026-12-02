@@ -29,7 +29,7 @@
 			"File": "pages/404.astro",
 			"Title": "404: No Record At This Address",
 			"Forms": ["RecordHero", "RecordLedger", "RecordFigure"],
-			"Lines": 298,
+			"Lines": 300,
 			"NoIndex": true
 		},
 		{
@@ -37,7 +37,7 @@
 			"File": "pages/Account/index.astro",
 			"Title": "Account | Code Editor Land",
 			"Forms": ["RecordAside", "RecordLedger"],
-			"Lines": 192,
+			"Lines": 207,
 			"NoIndex": false
 		},
 		{
@@ -310,7 +310,7 @@
 				"RecordWell",
 				"RecordStamp"
 			],
-			"Lines": 639,
+			"Lines": 688,
 			"NoIndex": false
 		},
 		{
@@ -326,7 +326,7 @@
 			"File": "pages/Dashboard.astro",
 			"Title": "Dashboard | Code Editor Land",
 			"Forms": ["RecordMatrix", "RecordLedger"],
-			"Lines": 633,
+			"Lines": 648,
 			"NoIndex": false
 		},
 		{
@@ -340,7 +340,7 @@
 				"RecordLedger",
 				"RecordPlate"
 			],
-			"Lines": 195,
+			"Lines": 194,
 			"NoIndex": false
 		},
 		{
@@ -354,7 +354,7 @@
 				"RecordInset",
 				"RecordTranscript"
 			],
-			"Lines": 362,
+			"Lines": 428,
 			"NoIndex": false
 		},
 		{
@@ -382,7 +382,7 @@
 				"RecordStamp",
 				"RecordTranscript"
 			],
-			"Lines": 265,
+			"Lines": 275,
 			"NoIndex": false
 		},
 		{
@@ -390,7 +390,7 @@
 			"File": "pages/Glossary.astro",
 			"Title": "Glossary | Code Editor Land",
 			"Forms": ["RecordBand", "RecordLedger", "RecordMargin"],
-			"Lines": 239,
+			"Lines": 214,
 			"NoIndex": false
 		},
 		{
@@ -427,15 +427,15 @@
 				"RecordLedger",
 				"RecordMargin"
 			],
-			"Lines": 485,
+			"Lines": 472,
 			"NoIndex": false
 		},
 		{
 			"Path": "/OAuth/Success",
 			"File": "pages/OAuth/Success.astro",
-			"Title": "Authentication Successful - Code Editor Land",
+			"Title": "Sign-In Result - Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 422,
+			"Lines": 691,
 			"NoIndex": true
 		},
 		{
@@ -443,7 +443,7 @@
 			"File": "pages/Portal.astro",
 			"Title": "Editor Portal | Code Editor Land",
 			"Forms": ["RecordMatrix", "RecordLedger", "RecordWell"],
-			"Lines": 324,
+			"Lines": 325,
 			"NoIndex": false
 		},
 		{
@@ -513,7 +513,7 @@
 			"File": "pages/Verify.astro",
 			"Title": "Verify Email - Code Editor Land",
 			"Forms": ["RecordMatrix", "RecordLedger", "RecordWell"],
-			"Lines": 238,
+			"Lines": 254,
 			"NoIndex": true
 		},
 		{

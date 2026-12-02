@@ -2,13 +2,12 @@
  * BindCopyControl - the one binder for a Jelly icon copy control.
  *
  * ─── WHY THIS FILE EXISTS ─────────────────────────────────────────────────
- * The site has four copy affordances and three of them are the same control: a
- * `jelly-icon-button` whose glyph swaps and whose `label` / `aria-label` /
- * `title` say what the clipboard did. Two wirers built that control by hand -
- * `Library/Document/WireWells` for every `RecordWell`, transcript and doc well,
- * and `Function/Utility/CopyCommand` for the sitewide `data-copy` buttons and
- * every Shiki block - and the two copies had already drifted from the receipt
- * they were supposed to be:
+ * The site has four copy affordances: the receipt row (`CopyReceipt`), the
+ * inline chip (`RichText`), and a Jelly icon control that TWO wirers built by
+ * hand - `Library/Document/WireWells` for every `RecordWell`, transcript and
+ * doc well, and `Function/Utility/CopyCommand` for the sitewide `data-copy`
+ * buttons and every Shiki block. The two copies of the icon control had already
+ * drifted from the receipt they were supposed to be:
  *
  * - both timed a REFUSAL out after 1800 ms, while `Copy/Data.ts` states the
  *   rule they were reading the words from: "A failure receipt is never timed

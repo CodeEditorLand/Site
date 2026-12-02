@@ -34,12 +34,17 @@
  *
  * ─── ONE TABLE, THREE RENDERERS ────────────────────────────────────────────
  *
- * This table is read by the React receipt (`Copy/Copy.tsx`), by `WireWells`
- * (the static `RecordWell` control on `/Verify` and through the docs), and by
+ * This table is read by the React receipt (`Copy/Copy.tsx`), by the static
+ * binder (`Copy/Control.ts`) that wires every Jelly icon control, and by
  * `Function/Utility/CopyCommand` (the sitewide `data-copy` buttons and every
- * Shiki code block). The three present it differently - a row, a Jelly label, a
- * 1.1em chip - but they classify a failure here, so the same refusal cannot be
- * worded three ways or, worse, reported as a success by one of them.
+ * Shiki code block). The renderers present it differently - a row, a Jelly
+ * label, a 1.1em chip - but they classify a failure here, so the same refusal
+ * cannot be worded three ways or, worse, be reported as a success by one of
+ * them.
+ *
+ * The BEHAVIOUR has two owners, not five: the hook (`useCopyReceipt`) for the
+ * React controls, the binder (`BindCopyControl`) for the static ones. Both read
+ * the states and the two holds below.
  */
 
 export type CopyState = "idle" | "copied" | "denied" | "error" | "empty";
