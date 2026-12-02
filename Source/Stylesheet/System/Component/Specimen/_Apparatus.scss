@@ -848,14 +848,15 @@
 	overflow: visible;
 }
 
-/* The index's plate is full-bleed on its own page: its rules run to the viewport
-   edge. A stage is not a viewport, so the plate's bleed is the stage's width and
-   its inner measure is the stage's - the same composition, one container down. */
-.specimen-apparatus__stage .blog-index__plate {
+/* The index's extent band is full-bleed on its own page: its rule runs to the
+   viewport edge. A stage is not a viewport, so the band's bleed is the stage's
+   width and its inner measure is the stage's - the same composition, one
+   container down. */
+.specimen-apparatus__stage .blog-index__extent {
 	margin-inline: 0;
 }
 
-.specimen-apparatus__stage .blog-index__plate-inner {
+.specimen-apparatus__stage .blog-index__extent-inner {
 	padding-inline: 0;
 }
 

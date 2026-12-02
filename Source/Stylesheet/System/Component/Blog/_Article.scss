@@ -23,6 +23,7 @@
 //   .blog-article__register-empty  the composed empty state, below the heading floor
 //   .blog-article__body          the prose, on the reading measure
 //   .blog-article__back          the way back to the index
+//   .blog-article__onward        the related register at the close
 //
 // Seven decisions this file makes:
 //
@@ -180,16 +181,30 @@
 	display: none;
 }
 
-/* Below 1024px the margin is a ruled section under the piece. The rule is the
-   divider, and the section opens at the chapter distance: the margin is a new
-   subject when it is stacked, not a footnote to the prose. */
+/* Below the two-column composition the margin is a ruled section ABOVE the
+   piece, not under it.
+
+   The register is the article's local table of contents, and the card's
+   requirement is that it is available before the prose on a narrow measure. Under
+   the piece it was reachable only after the whole article had been scrolled - a
+   contents list that arrives after the text it indexes. The margin therefore
+   takes `order: -1`, which is exactly what the 59-84rem arm already did when it
+   turned the margin into the pinned bar: the same four objects, above the piece,
+   in the same order (summary, register, inset, notes, aside).
+
+   The rule moves to the section's foot for the same reason it was at its head:
+   the divider separates the apparatus from the piece, and the piece is now below.
+   The section still opens at the chapter distance, because the margin is still a
+   new subject when it is stacked, not a footnote to the prose. */
 .blog-article__margin {
+	order: -1;
+
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-group);
 	min-inline-size: 0;
-	padding-block-start: var(--space-group);
-	border-block-start: 1px solid var(--Divider);
+	padding-block-end: var(--space-group);
+	border-block-end: 1px solid var(--Divider);
 }
 
 /* ─── THE TWO-COLUMN FORM: the piece on the desk, the margin as a bar ─────
@@ -420,6 +435,7 @@
 		padding-inline: 0;
 		padding-inline-start: var(--space-reading);
 		border-block-start: 0;
+		border-block-end: 0;
 		align-self: stretch;
 	}
 }
@@ -790,4 +806,21 @@
 
 .blog-article__back a {
 	color: var(--Primary);
+}
+
+/* ─── The way on ──────────────────────────────────────────────────────────────
+   The related register closes the piece: the articles that share a subject, as
+   the site's `Onward` rows. It keeps the article's own measure because it is read
+   at the width of the prose it follows, and it opens on a hairline at one group
+   of air - the piece's way back has already paid the chapter distance above it,
+   so a second chapter would be two gaps for one boundary.
+
+   Absent when the piece shares no tag with anything filed here: the block prints
+   nothing rather than a register with no rows, because an empty "further
+   reading" is a slot filled to look complete. */
+.blog-article__onward {
+	padding-block-start: var(--space-group);
+	padding-block-end: var(--space-chapter);
+
+	@include hairline(top);
 }

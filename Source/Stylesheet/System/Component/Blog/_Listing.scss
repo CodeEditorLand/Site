@@ -9,19 +9,20 @@
 //   .blog-index__head        the centred opening block
 //   .blog-index__heading     the page's only h1
 //   .blog-index__standfirst  the one line under it
-//   .blog-index__plate       the full-bleed band: its rules run to the viewport edge
-//   .blog-index__plate-inner the band's content, on the container's gutters
-//   .blog-index__register    the plate's media: `# BLOG / 08 ENTRIES` and its measures
-//   .blog-index__register-label  the plate's register line
+//   .blog-index__extent      the full-bleed colophon: its rule runs to the viewport edge
+//   .blog-index__extent-inner the band's content, on the container's gutters
+//   .blog-index__register    the extent's media: `# BLOG / 08 ENTRIES` and its measures
+//   .blog-index__register-label  the extent's register line
 //   .blog-index__register-rows   the three measures
 //   .blog-index__register-row    one measure
 //   .blog-index__register-key    its `:`-label
 //   .blog-index__register-value  its figure
 //   .blog-index__register-unit   its unit, at caption weight
-//   .blog-index__archive-wrap    the grid's measure and the close
+//   .blog-index__archive-wrap    the grid's measure
 //   .blog-index__archive     the section the grid sits in
 //   .blog-index__grid        the cards, on the shell's capacity line
 //   .blog-index__empty       the empty state, when the collection is bare
+//   .blog-index__close       the page's close, on the archive's measure
 //   .blog-index__back        the back-to-top row
 //
 // The cards themselves are `BlogCard`'s, and their names are `Blog/_Card.scss`'s
@@ -31,9 +32,10 @@
 // THE SHELL IS FULL WIDTH, THE MEASURES ARE INSIDE IT. Before this, `.blog-index`
 // carried the page's one container (`max-inline-size: 56rem`) and every child
 // inherited it - which is why the page could never hold anything wider than its
-// own cards. The container is now three children: `__open`, `__plate` and
-// `__archive-wrap`. The first and third carry the 56rem measure and the gutter;
-// the plate carries neither, so its two hairlines run to the viewport edge.
+// own cards. The container is now four children: `__open`, `__archive-wrap`,
+// `__extent` and `__close`. The first two and the last carry the 56rem measure
+// and the gutter; the extent carries neither, so its hairline runs to the
+// viewport edge.
 //
 // ─── THE ARCHIVE IS A LEAD AND A CAPACITY LINE, NOT A 3-UP GRID ──────────
 // The baseline's `1 / 2 / 3` columns at `gap-6` printed three equal 250.7px
@@ -64,7 +66,8 @@
 }
 
 .blog-index__open,
-.blog-index__archive-wrap {
+.blog-index__archive-wrap,
+.blog-index__close {
 	max-inline-size: 56rem;
 	margin-inline: auto;
 	padding-inline: var(--Gutter);
@@ -74,18 +77,21 @@
 	margin-block-end: var(--space-group);
 }
 
-// ─── The plate ────────────────────────────────────────────────────────────
+// ─── The extent ──────────────────────────────────────────────────────────────
 //
-// The one full-bleed band on the site that is not a hero. Two `--Divider` rules
-// run edge to edge; the content stays on the container's gutters; and the whole
-// band sits between the header and the grid at the chapter distance, so it reads
-// as a plate inserted into the document rather than as a band inside it.
-.blog-index__plate {
-	margin-block: 0 var(--space-chapter);
-	border-block: 1px solid var(--Divider);
+// The one full-bleed band on the site that is not a hero, and it CLOSES the
+// page. It printed between the header and the grid until this composition, which
+// made the archive's arithmetic the first thing a reader met on a page whose
+// subject is one piece of writing; the archive's extent is a colophon, so it sits
+// after the eight cards. One `--Divider` above it and none below: a band with
+// rules at both edges reads as an object inserted into the document, and a band
+// that closes one reads as its last row.
+.blog-index__extent {
+	margin-block: var(--space-chapter) 0;
+	border-block-start: 1px solid var(--Divider);
 }
 
-.blog-index__plate-inner {
+.blog-index__extent-inner {
 	@include band-inner;
 	padding-block: var(--space-group);
 }

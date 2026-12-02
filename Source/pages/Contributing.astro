@@ -13,6 +13,7 @@ import { ComposeFacts } from "../Component/Trust/Facts.js";
 import { LinkFor } from "../Library/Contact/Purpose.js";
 import Trail from "../Component/Route/Trail.astro";
 import {
+	Elements,
 	Index,
 	Ledger,
 	Process,
@@ -64,6 +65,18 @@ const MetaDescription = T("meta.contributing.description", {
  */
 const Card =
 	"--jelly-fill:var(--Card);--jelly-radius:0;--jelly-card-font-size:inherit;--jelly-card-padding-block:var(--space-group);--jelly-card-padding-inline:var(--space-group)";
+
+/**
+ * The element chip's surface: the same card, at a chip's distance.
+ *
+ * The fifteen element cells are names, not boxes - the card is the surface they
+ * share with the two quick links and the four ways in, and a chip that paid the
+ * group inset would stand as tall as the paragraph beside it. One custom-property
+ * set, one distance changed: the fill, the radius and the inherited type size
+ * are the card's.
+ */
+const Chip =
+	"--jelly-fill:var(--Card);--jelly-radius:0;--jelly-card-font-size:inherit;--jelly-card-padding-block:var(--space-tight);--jelly-card-padding-inline:var(--space-tight)";
 
 /**
  * The two doors a contributor leaves this guide by.
@@ -123,7 +136,15 @@ const Support = LinkFor("support");
 		>
 			<!-- Quick Links -->
 			<section class="reading-document__part" data-interval="beat">
-				<TrustClause number="01" id="quick-links" class="sr-only">
+				{/*
+				 * The section's name is VISIBLE. It was `sr-only`, so the rail's
+				 * first part - `#01 QUICK LINKS` - pointed at a heading no reader
+				 * could see, and the page's most useful row arrived unlabelled
+				 * under the facts strip. The card's requirement is that the quick
+				 * links are visible at their real point of use, and a part the
+				 * register names has to be a part a reader can see the name of.
+				 */}
+				<TrustClause number="01" id="quick-links">
 					{T("common.contributing.quickLinks.heading", {
 						defaultValue: "Quick Links",
 					})}
@@ -133,50 +154,54 @@ const Support = LinkFor("support");
 						href="https://github.com/CodeEditorLand/Land/tree/Current/CONTRIBUTING.md"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer block bg-card p-6 transition-colors hover:bg-secondary focus:outline-2 focus:outline-offset-2 focus:outline-[var(--Primary)]"
+						class="block focus:outline-2 focus:outline-offset-2 focus:outline-[var(--Primary)]"
 					>
-						<h3
-							class="text-card-foreground mb-2 type-sub font-medium"
-							id="contributing-guide"
-						>
-							{T("common.contributing.guide.title", {
-								defaultValue: "Contributing Guide",
-							})}
-							<span class="InlineSeparator">→</span>
-						</h3>
-						<p class="whitespace-pre-line text-card-foreground">
-							{T("common.contributing.guide.description", {
-								defaultValue:
-									"Read CONTRIBUTING.md on GitHub for the full setup walkthrough: environment, branch conventions, and how to submit changes.",
-							})}
-						</p>
-					</a>
+						<jelly-card style={Card}>
+							<h3
+								class="text-card-foreground mb-2 type-sub font-medium"
+								id="contributing-guide"
+							>
+								{T("common.contributing.guide.title", {
+									defaultValue: "Contributing Guide",
+								})}
+								<span class="InlineSeparator">→</span>
+							</h3>
+							<p class="whitespace-pre-line text-card-foreground">
+								{T("common.contributing.guide.description", {
+									defaultValue:
+										"Read CONTRIBUTING.md on GitHub for the full setup walkthrough: environment, branch conventions, and how to submit changes.",
+								})}
+							</p>
+						</jelly-card>
+				</a>
 
 					<a
 						href="https://github.com/CodeEditorLand/Land/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer block bg-card p-6 transition-colors hover:bg-secondary focus:outline-2 focus:outline-offset-2 focus:outline-[var(--Primary)]"
+						class="block focus:outline-2 focus:outline-offset-2 focus:outline-[var(--Primary)]"
 					>
-						<h3
-							class="text-card-foreground mb-2 type-sub font-medium"
-							id="good-first-issues"
-						>
-							{T("common.contributing.goodFirstIssues.title", {
-								defaultValue: "Good First Issues",
-							})}
-							<span class="InlineSeparator">→</span>
-						</h3>
-						<p class="whitespace-pre-line text-card-foreground">
-							{T(
-								"common.contributing.goodFirstIssues.description",
-								{
-									defaultValue:
-										'Browse issues labeled "good first issue" to find approachable tasks for new contributors.',
-								},
-							)}
-						</p>
-					</a>
+						<jelly-card style={Card}>
+							<h3
+								class="text-card-foreground mb-2 type-sub font-medium"
+								id="good-first-issues"
+							>
+								{T("common.contributing.goodFirstIssues.title", {
+									defaultValue: "Good First Issues",
+								})}
+								<span class="InlineSeparator">→</span>
+							</h3>
+							<p class="whitespace-pre-line text-card-foreground">
+								{T(
+									"common.contributing.goodFirstIssues.description",
+									{
+										defaultValue:
+											'Browse issues labeled "good first issue" to find approachable tasks for new contributors.',
+									},
+								)}
+							</p>
+						</jelly-card>
+				</a>
 				</div>
 			</section>
 
@@ -233,184 +258,44 @@ const Support = LinkFor("support");
 						}),
 					)}
 				/>
+				{/*
+				 * The element index, from the page's own table.
+				 *
+				 * Fifteen cells were typed by hand here, each one a `StaccatoCard`
+				 * on `bg-card` - the vendor scatter skin the page's own `Card`
+				 * constant forbids for static content (`DESIGN.md` §2.9), and the
+				 * same `<a>` plus utilities the page had already replaced
+				 * everywhere else. The set is `Elements` in the page's data module
+				 * now: one array, in the architecture band's order, so a cell
+				 * cannot drift from the band and a sixteenth Element is one row
+				 * rather than one more copy of this block.
+				 *
+				 * The grid is unchanged. It is a five-up chip wall inside a
+				 * reading part, and the count it wraps at is the part's width -
+				 * the capacity row is the page's own composition, not this set's,
+				 * and re-cutting it here would be a second layout decision for one
+				 * row of names.
+				 */}
 				<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-					<a
-						href="https://github.com/CodeEditorLand/Mountain"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">
-							Mountain&#x2001;&#x26F0;&#xFE0F;
-						</span>
-						<span class="block text-card-foreground">
-							Native backend
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Cocoon"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">Cocoon&#x2001;&#x1F98B;</span>
-						<span class="block text-card-foreground">
-							Extension host
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Wind"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">Wind&#x2001;&#x1F343;</span>
-						<span class="block text-card-foreground">
-							Workbench shell
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Sky"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">Sky&#x2001;&#x1F30C;</span>
-						<span class="block text-card-foreground">
-							UI components
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Air"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">Air&#x2001;&#x1FA81;</span>
-						<span class="block text-card-foreground">
-							Background daemon
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Echo"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">Echo&#x2001;&#x1F4E3;</span>
-						<span class="block text-card-foreground">
-							Work-stealing scheduler
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Common"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">
-							Common&#x2001;&#x1F468;&#x1F3FB;&#x200D;&#x1F3ED;
-						</span>
-						<span class="block text-card-foreground">
-							Traits &amp; DTOs
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Vine"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">Vine&#x2001;&#x1F33F;</span>
-						<span class="block text-card-foreground">
-							gRPC protocol
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Rest"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">
-							Rest&#x2001;&#x26F1;&#xFE0F;
-						</span>
-						<span class="block text-card-foreground">
-							TypeScript compiler
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Output"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">Output&#x2001;&#x26AB;</span>
-						<span class="block text-card-foreground">
-							Build output
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Mist"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">
-							Mist&#x2001;&#x1F32B;&#xFE0F;
-						</span>
-						<span class="block text-card-foreground">
-							DNS resolver
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Grove"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">Grove&#x2001;&#x1F333;</span>
-						<span class="block text-card-foreground">
-							WASM sandbox
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/SideCar"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">
-							SideCar&#x2001;&#x1F683;
-						</span>
-						<span class="block text-card-foreground">
-							Node.js binary distributor
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Worker"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">Worker&#x2001;&#x1F369;</span>
-						<span class="block text-card-foreground">
-							Web Worker pool
-						</span>
-					</a>
-					<a
-						href="https://github.com/CodeEditorLand/Maintain"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="StaccatoCard StaccatoBorderShimmer bg-card p-3 text-center transition-colors hover:bg-secondary"
-					>
-						<span class="font-medium">
-							Maintain&#x2001;&#x1F4AA;&#x1F3FB;
-						</span>
-						<span class="block text-card-foreground">
-							Build orchestrator
-						</span>
-					</a>
+					{Elements.map((Element) => (
+						<a
+							href={Element.repo}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="block focus:outline-2 focus:outline-offset-2 focus:outline-[var(--Primary)]"
+						>
+							<jelly-card style={Chip}>
+								<span class="block text-center">
+									<span class="font-medium">
+										{Element.name}&#x2001;{Element.glyph}
+									</span>
+									<span class="block text-card-foreground">
+										{Element.role}
+									</span>
+								</span>
+							</jelly-card>
+						</a>
+					))}
 				</div>
 				<p
 					class="mt-4 whitespace-pre-line text-muted-foreground"
@@ -431,7 +316,7 @@ const Support = LinkFor("support");
 					})}
 				</TrustClause>
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					<jelly-card style={Card}>
+						<jelly-card style={Card}>
 						<h3
 							class="text-card-foreground mb-2 font-medium"
 							id="code"
@@ -450,8 +335,8 @@ const Support = LinkFor("support");
 								}),
 							)}
 						/>
-					</jelly-card>
-					<jelly-card style={Card}>
+						</jelly-card>
+						<jelly-card style={Card}>
 						<h3
 							class="text-card-foreground mb-2 font-medium"
 							id="documentation"
@@ -473,8 +358,8 @@ const Support = LinkFor("support");
 								),
 							)}
 						/>
-					</jelly-card>
-					<jelly-card style={Card}>
+						</jelly-card>
+						<jelly-card style={Card}>
 						<h3
 							class="text-card-foreground mb-2 font-medium"
 							id="testing"
@@ -496,8 +381,8 @@ const Support = LinkFor("support");
 								),
 							)}
 						/>
-					</jelly-card>
-					<jelly-card style={Card}>
+						</jelly-card>
+						<jelly-card style={Card}>
 						<h3
 							class="text-card-foreground mb-2 font-medium"
 							id="design"
@@ -519,7 +404,7 @@ const Support = LinkFor("support");
 								),
 							)}
 						/>
-					</jelly-card>
+						</jelly-card>
 				</div>
 			</section>
 

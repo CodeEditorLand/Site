@@ -162,3 +162,69 @@ export const ResolveSteps = (
 		line: Translate(Row.lineKey, Row.line),
 		command: Row.command,
 	}));
+
+// ─── THE ELEMENT ROUTES ──────────────────────────────────────────────────────
+
+/**
+ * One Element as the guide's index lists it: what it is called, the glyph the
+ * architecture band gives it, what it does in one phrase, and its repository.
+ *
+ * `glyph` is printed after a U+2001 EM QUAD, the site's one separator, so the
+ * name and its mark are one line and the mark is not welded to the word.
+ *
+ * The set is the site's own fifteen - the Elements the architecture band, the
+ * manual and the plate-set all present - and the order is that band's order.
+ * `Land/Element/` carries a sixteenth directory (`Cache`, process-wide caching
+ * primitives) that the site has no record for yet: it is not printed here
+ * because this index is the guide to the records the site publishes, and adding
+ * a cell the rest of the site cannot answer for would be a destination without a
+ * page. When the sixteenth joins the architecture band, it joins this array.
+ */
+export interface ElementRoute {
+	/** The Element's name, as its repository is named. */
+	readonly name: string;
+
+	/** Its glyph, printed after the em quad. */
+	readonly glyph: string;
+
+	/** What it does, in one phrase - the band's own role line. */
+	readonly role: string;
+
+	/** Its repository, which is what the cell links to. */
+	readonly repo: string;
+}
+
+/** The Element's repository URL, from its name. */
+const RepoOf = (Name: string): string =>
+	`https://github.com/CodeEditorLand/${Name}`;
+
+/** The fifteen, in the architecture band's order. */
+export const Elements: readonly ElementRoute[] = [
+	{ name: "Mountain", glyph: "\u26F0\uFE0F", role: "Native backend" },
+	{ name: "Cocoon", glyph: "\uD83E\uDD8B", role: "Extension host" },
+	{ name: "Wind", glyph: "\uD83C\uDF43", role: "Workbench shell" },
+	{ name: "Sky", glyph: "\uD83C\uDF0C", role: "UI components" },
+	{ name: "Air", glyph: "\uD83E\uDE81", role: "Background daemon" },
+	{ name: "Echo", glyph: "\uD83D\uDCE3", role: "Work-stealing scheduler" },
+	{
+		name: "Common",
+		glyph: "\uD83D\uDC68\uD83C\uDFFB\u200D\uD83C\uDFED",
+		role: "Traits & DTOs",
+	},
+	{ name: "Vine", glyph: "\uD83C\uDF3F", role: "gRPC protocol" },
+	{ name: "Rest", glyph: "\u26F1\uFE0F", role: "TypeScript compiler" },
+	{ name: "Output", glyph: "\u26AB", role: "Build output" },
+	{ name: "Mist", glyph: "\uD83C\uDF2B\uFE0F", role: "DNS resolver" },
+	{ name: "Grove", glyph: "\uD83C\uDF33", role: "WASM sandbox" },
+	{
+		name: "SideCar",
+		glyph: "\uD83D\uDE83",
+		role: "Node.js binary distributor",
+	},
+	{ name: "Worker", glyph: "\uD83C\uDF69", role: "Web Worker pool" },
+	{
+		name: "Maintain",
+		glyph: "\uD83D\uDCAA\uD83C\uDFFB",
+		role: "Build orchestrator",
+	},
+].map((Element) => ({ ...Element, repo: RepoOf(Element.name) }));

@@ -10,6 +10,7 @@
  * Every array is `readonly`, and so are its elements, because a surface renders
  * the data a page hands it and never sorts, splices or pushes it.
  */
+import type { OnwardCopy, OnwardRow } from "../../Content/More/Page.js";
 
 /**
  * One article as the index lists it: what a reader needs to choose without
@@ -102,4 +103,21 @@ export interface BlogTrailItem {
 
 	/** Where the crumb leads. Absent on the current page. */
 	readonly href?: string;
+}
+
+/**
+ * The related reading at the close of an article, as the site's `Onward`
+ * register: the rows and the copy that names them.
+ *
+ * `Data.ts`'s `RelatedOf` derives it from shared tags and returns `null` when the
+ * piece stands alone, so the close prints nothing rather than an empty register.
+ * The rows are the register's own shape, which is why this type is a container
+ * and not a second row model.
+ */
+export interface BlogRelated {
+	/** The rows, in the order they print. */
+	readonly rows: readonly OnwardRow[];
+
+	/** The register's copy: its head, its sentence, its provenance, its empty arm. */
+	readonly copy: OnwardCopy;
 }

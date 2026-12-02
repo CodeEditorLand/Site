@@ -14,8 +14,9 @@
  * not this module's.
  */
 import type { Aside, LedgerRow, MarginNote } from "../Record/Type.js";
+import type { OnwardRow } from "../../Content/More/Page.js";
 
-import type { BlogRow, BlogToc, BlogTocItem } from "./Type.js";
+import type { BlogRelated, BlogRow, BlogToc, BlogTocItem } from "./Type.js";
 
 /**
  * One collection entry, structurally.
@@ -340,3 +341,94 @@ export const RegisterEmpty =
  * `TrailOf` from here keep working unchanged.
  */
 export { TrailOf } from "../Route/Trail.js";
+
+// ─── THE CLOSE ───────────────────────────────────────────────────────────────
+
+/**
+ * The related reading at the close of an article, as the site's `Onward` register.
+ *
+ * The relation is a SHARED TAG, and nothing else. A blog has no series, no
+ * chapter and no pager, so the only genuine "read this next" this collection can
+ * back is "these two pieces are filed under the same subject" - and the register
+ * prints the shared tags in the row's `want` column so the reader can see the
+ * relation rather than take it on trust.
+ *
+ * Three rules keep it a register and not a second archive:
+ *
+ * - **Only a real relation.** A piece that shares no tag is not related, and the
+ *   close prints nothing rather than filling the slot. `null` is the honest
+ *   answer for the piece that stands alone.
+ * - **Never a link the prose already carries.** A piece the article's own
+ *   markdown links is dropped: a register that repeats the body's links is the
+ *   second copy of a navigation, not a way on.
+ * - **Three at most**, ordered by how many tags the pair shares and then by the
+ *   newer publication. Eight entries would make the close a third of the index.
+ *
+ * The order is derived, so two builds of one collection close identically.
+ */
+
+/** How many related pieces the close will list. */
+const RelatedLimit = 3;
+
+/** The site's em-quad separator, which no other space may stand in for. */
+const Quad = "\u2001";
+
+export const RelatedOf = (
+	Entry: BlogEntry,
+	Entries: readonly BlogEntry[],
+): BlogRelated | null => {
+	const Own = new Set(Entry.data.tags);
+
+	if (Own.size === 0) return null;
+
+	const Body = Entry.body ?? "";
+
+	const Rows: OnwardRow[] = Entries.filter((Other) => Other.id !== Entry.id)
+		.map((Other) => ({
+			Other,
+
+			Shared: Other.data.tags.filter((Tag) => Own.has(Tag)),
+		}))
+		.filter(
+			({ Other, Shared }) =>
+				Shared.length > 0 && !Body.includes(`/Blog/${Other.id}`),
+		)
+		.sort(
+			(A, B) =>
+				B.Shared.length - A.Shared.length ||
+				B.Other.data.publishedAt.localeCompare(
+					A.Other.data.publishedAt,
+				),
+		)
+		.slice(0, RelatedLimit)
+		.map(({ Other, Shared }) => ({
+			mark: "/",
+
+			want: `THE SAME SUBJECT: ${Shared.map((Tag) => Tag.toUpperCase()).join(Quad)}`,
+
+			where: Other.data.title.toUpperCase(),
+
+			href: `/Blog/${Other.id}`,
+
+			note: Other.data.summary,
+		}));
+
+	if (Rows.length === 0) return null;
+
+	return {
+		rows: Rows,
+
+		copy: {
+			index: `ONWARD / 0${Rows.length}`,
+
+			label: "/FURTHER READING",
+
+			statement:
+				"Every article here is filed under the tags its own frontmatter declares. The register lists the pieces that share a subject with this one, and the tags they share; a piece that shares none is not listed, and a piece the text above already links is not listed twice.",
+
+			note: `SOURCE: SOURCE/CONTENT/BLOG${Quad}THE FRONTMATTER'S OWN TAGS`,
+
+			empty: "This piece shares no tag with any other article filed here, so there is no further reading to hand over.",
+		},
+	};
+};

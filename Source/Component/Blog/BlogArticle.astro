@@ -30,11 +30,14 @@
  * past them. A page whose margin is apparatus reads as a document someone
  * marked up, which is the whole brief.
  *
- * Below 1024px the channel is re-composed, not squeezed: the piece takes the
- * full measure, the margin becomes a ruled section under it (summary, register,
- * insets, notes, aside), and nothing is pinned - the unit is a stacked pair there.
- * Nothing is hidden and nothing is reduced - the same five things, in the same
- * order, one column.
+ * Below the two-column composition the channel is re-composed, not squeezed: the
+ * margin becomes a ruled section ABOVE the piece (summary, register, insets,
+ * notes, aside), the piece then takes the full measure under it, and nothing is
+ * pinned - the unit is a stacked pair there. The register therefore sits before
+ * the prose at every measure, which is the one thing a contents list has to do:
+ * on the desk it is the sticky column beside the text, and on a phone it is the
+ * first thing under the opening. Nothing is hidden and nothing is reduced - the
+ * same five things, in the same order, one column.
  *
  * ─── THE SHELL'S FOUR RULES ──────────────────────────────────────────────
  * - **One `h1`.** The title is the page's only level-one heading. The article's
@@ -61,10 +64,11 @@ import RecordInset from "../Record/RecordInset.astro";
 import RecordLedger from "../Record/RecordLedger.astro";
 import RecordMargin from "../Record/RecordMargin.astro";
 import type { Register as RegisterShape } from "../Record/RegisterLine.js";
+import Onward from "../More/Onward.astro";
 import Trail from "../Route/Trail.astro";
 
 import type { Aside, Inset, LedgerRow, MarginNote } from "../Record/Type.js";
-import type { BlogToc, BlogTrailItem } from "./Type.js";
+import type { BlogRelated, BlogToc, BlogTrailItem } from "./Type.js";
 import { TrailOf } from "./Data.js";
 
 interface Props {
@@ -132,6 +136,18 @@ interface Props {
 	 * `null` toc prints this instead of an empty list.
 	 */
 	registerEmpty: string;
+
+	/**
+	 * The related reading at the close: the pieces that share a tag with this one,
+	 * as `Onward` rows. Absent or `null`, no register prints - which is the honest
+	 * close for a piece that stands alone, and is why the block never invents a
+	 * "you might also like".
+	 *
+	 * It sits AFTER the piece and after the way back, because a related reading is
+	 * a way on from the article, not a second opening: a register at the head
+	 * would answer "what else is there" before the reader has read this one.
+	 */
+	related?: BlogRelated | null;
 }
 
 const {
@@ -151,6 +167,7 @@ const {
 	insets = [],
 	aside,
 	registerEmpty,
+	related,
 } = Astro.props;
 
 /**
@@ -221,6 +238,21 @@ const Meta = [
 					<span aria-hidden="true">←</span>
 				</a>
 			</p>
+
+			{/*
+			 * THE WAY ON. The related reading closes the article: a register of the
+			 * pieces that share a subject, derived from the frontmatter's own tags
+			 * by `Blog/Data.ts`. It sits inside the piece's column, after the body
+			 * and after the way back, so it lines up with the prose it follows and
+			 * answers "what else is there" only once this piece has been read.
+			 * Absent when the piece shares no tag with anything filed here - an
+			 * empty register at the close would be a slot filled to look complete.
+			 */}
+			{related ? (
+				<div class="blog-article__onward">
+					<Onward rows={related.rows} copy={related.copy} />
+				</div>
+			) : null}
 		</div>
 
 		<div class="blog-article__gutter" aria-hidden="true"></div>

@@ -1,28 +1,33 @@
 ---
 /**
- * BlogIndex - the blog's archive page: a centred header, a full-bleed plate of
- * the archive's extent, and the articles on the shell's capacity line.
+ * BlogIndex - the blog's archive page: a centred header, the archive led by the
+ * newest article, and the archive's own extent closing it.
  *
- * ─── THE COMPOSITION ─────────────────────────────────────────────────────
+ * ─── THE COMPOSITION ─────────────────────────────────────────────────────────
  * Three gears, and the page changes gear between them:
  *
  *   open     the trail and the centred header (the baseline's, unchanged)
- *   plate    a full-bleed instrument: `# BLOG / 08 ENTRIES` and three measured
- *            facts, edge to edge, with the caption in a channel beside it
- *   archive  the eight cards, on the baseline's measure
+ *   archive  the eight cards, on the baseline's measure: the lead first, then
+ *            the capacity line
+ *   extent   a full-bleed colophon: `# BLOG / 08 ENTRIES` and three measured
+ *            facts, one `--Divider` above them and no rule below, with the
+ *            caption in a channel beside it
  *
- * The plate is the one full-width element on any page of the site that is not a
- * hero: its rules run to the viewport edge, its content stays on the container's
- * gutters, and its caption sits in a channel at the right rather than under it.
- * That is the gear change - a centred poster head, then a wide ruled plate, then
- * the grid - and it is why the page reads as a composed document rather than a
- * header with cards under it.
+ * The extent band is the page's one full-width element, and it CLOSES the page
+ * rather than introducing it. It printed between the header and the grid until
+ * this composition: a reader met `08 ENTRIES`, `TOPICS`, `SPAN` and `READING`
+ * before the newest article, so the loudest object on a page whose subject is
+ * one piece of writing was the arithmetic of the eight. What the archive adds up
+ * to is apparatus - a colophon - and the page leads with the editorial lead. The
+ * band's content is unchanged; only its position is, and its bottom rule is
+ * dropped so it reads as the archive's close rather than as a plate inserted
+ * into the document.
  *
- * The plate is a `RecordFigure` with its composed arm: the media is the page's
+ * The band is a `RecordFigure` with its composed arm: the media is the page's
  * own register (a label and four `dt`/`dd` rows), not a picture. The information
  * type is evidence - *what this archive is, measured* - and a figure whose
  * evidence is its own figures is exactly what the block's caption channel was
- * built for. When the collection is empty the same plate prints the tombstone
+ * built for. When the collection is empty the same band prints the tombstone
  * (`STATUS: UNAVAILABLE`) instead of four zeroes: a zero is a claim, and an
  * empty archive is not zero entries of something.
  *
@@ -190,8 +195,54 @@ const Seed = (Position: number): BlogSeed => ({
 		</header>
 	</div>
 
-	<div class="blog-index__plate">
-		<div class="blog-index__plate-inner">
+	<div class="blog-index__archive-wrap">
+		{rows.length === 0 ? (
+			<div class="blog-index__empty">
+				<p class="blog-index__empty-title">{emptyTitle}</p>
+				<p class="blog-index__empty-note">{emptyNote}</p>
+			</div>
+		) : (
+			<section class="blog-index__archive" aria-labelledby={HeadingID}>
+				{/*
+				 * The row is the shell's capacity line at its typed face: `ShellRow`
+				 * publishes the ceiling (three) and the floor (`card` - one card's
+				 * measured minimum), so the track count follows what a card can hold
+				 * and no page writes a custom property to say it. The element stays a
+				 * `<ul>`: the cards are a list, and a layout is not a reason to lose
+				 * that - `BlogCard` renders each `<li>`, this row only places them.
+				 * The lead's cell declares its own floor as the full measure,
+				 * which is how it takes the first line without a second layout
+				 * mechanism. See `Blog/_Card.scss` (the lead's floor and its tier),
+				 * `Blog/_Listing.scss` (this row) and `Layout/_Shell.scss`
+				 * (THE NAMED FLOORS).
+				 */}
+				<ShellRow as="ul" class="blog-index__grid" tracks={3} floor="card">
+					{rows.map((Row, Position) => (
+						<BlogCard
+							row={Row}
+							lead={Position === 0}
+							seed={Seed(Position)}
+						/>
+					))}
+				</ShellRow>
+			</section>
+		)}
+	</div>
+
+	{/*
+	 * THE ARCHIVE'S EXTENT, AT THE CLOSE.
+	 *
+	 * This band printed above the archive and was the page's first full-width
+	 * object: a reader met the count and the measures before the newest article.
+	 * The archive's extent is apparatus - what the eight add up to - and the page
+	 * leads with the editorial lead, so the band closes the archive instead of
+	 * introducing it. Nothing is dropped: the register line, the three measures,
+	 * the caption and the provenance all print, at the same weights, one
+	 * `--Divider` above them and no rule below, so the band reads as the
+	 * archive's colophon rather than as a plate inserted into the document.
+	 */}
+	<div class="blog-index__extent">
+		<div class="blog-index__extent-inner">
 			<RecordFigure
 				caption={plateCaption}
 				provenance={plateSource}
@@ -225,39 +276,7 @@ const Seed = (Position: number): BlogSeed => ({
 		</div>
 	</div>
 
-	<div class="blog-index__archive-wrap">
-		{rows.length === 0 ? (
-			<div class="blog-index__empty">
-				<p class="blog-index__empty-title">{emptyTitle}</p>
-				<p class="blog-index__empty-note">{emptyNote}</p>
-			</div>
-		) : (
-			<section class="blog-index__archive" aria-labelledby={HeadingID}>
-				{/*
-				 * The row is the shell's capacity line at its typed face: `ShellRow`
-				 * publishes the ceiling (three) and the floor (`card` - one card's
-				 * measured minimum), so the track count follows what a card can hold
-				 * and no page writes a custom property to say it. The element stays a
-				 * `<ul>`: the cards are a list, and a layout is not a reason to lose
-				 * that - `BlogCard` renders each `<li>`, this row only places them.
-				 * The lead's cell declares its own floor as the full measure,
-				 * which is how it takes the first line without a second layout
-				 * mechanism. See `Blog/_Card.scss` (the lead's floor and its tier),
-				 * `Blog/_Listing.scss` (this row) and `Layout/_Shell.scss`
-				 * (THE NAMED FLOORS).
-				 */}
-				<ShellRow as="ul" class="blog-index__grid" tracks={3} floor="card">
-					{rows.map((Row, Position) => (
-						<BlogCard
-							row={Row}
-							lead={Position === 0}
-							seed={Seed(Position)}
-						/>
-					))}
-				</ShellRow>
-			</section>
-		)}
-
+	<div class="blog-index__close">
 		<p class="blog-index__back">
 			<a href={backHref}>
 				{backLabel}

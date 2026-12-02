@@ -269,7 +269,7 @@
 			"Path": "Component/Blog/BlogArticle.astro",
 			"Kind": "component",
 			"Carries": "BlogArticle - the reading surface an article is read on.",
-			"Lines": 283,
+			"Lines": 315,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenApparatus.astro",
@@ -289,8 +289,8 @@
 		{
 			"Path": "Component/Blog/BlogIndex.astro",
 			"Kind": "component",
-			"Carries": "BlogIndex - the blog's archive page: a centred header, a full-bleed plate of the archive's extent, and the articles on the shell's capacity line.",
-			"Lines": 269,
+			"Carries": "BlogIndex - the blog's archive page: a centred header, the archive led by the newest article, and the archive's own extent closing it.",
+			"Lines": 288,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenApparatus.astro",
@@ -302,7 +302,7 @@
 			"Path": "Component/Blog/Data.ts",
 			"Kind": "component",
 			"Carries": "Blog - the derivations the blog surface needs, in one module.",
-			"Lines": 343,
+			"Lines": 435,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
@@ -316,7 +316,7 @@
 			"Path": "Component/Blog/Type.ts",
 			"Kind": "component",
 			"Carries": "Blog - the shapes the blog surface renders.",
-			"Lines": 106,
+			"Lines": 124,
 			"Readers": 5,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
@@ -2009,14 +2009,14 @@
 			"Kind": "component",
 			"Carries": "Onward - the routing register: what the reader wanted, and where it is.",
 			"Lines": 125,
-			"Readers": 10,
+			"Readers": 11,
 			"ReadBy": [
+				"Component/Blog/BlogArticle.astro",
 				"Component/Specimen/SpecimenSmall.astro",
 				"pages/404.astro",
 				"pages/Compare.astro",
 				"pages/Contents.astro",
-				"pages/Doc/[...Slug].astro",
-				"pages/Glossary.astro"
+				"pages/Doc/[...Slug].astro"
 			],
 			"Reached": true
 		},
@@ -3801,14 +3801,14 @@
 			"Kind": "content",
 			"Carries": "Page - the copy the three \"more\" surfaces share: the onward register, and the one sentence each register opens on.",
 			"Lines": 309,
-			"Readers": 8,
+			"Readers": 10,
 			"ReadBy": [
+				"Component/Blog/Data.ts",
+				"Component/Blog/Type.ts",
 				"Component/More/Onward.astro",
 				"Component/Specimen/SpecimenSmall.astro",
 				"Content/Doc/Reading.ts",
-				"Content/Index/Page.ts",
-				"pages/404.astro",
-				"pages/Compare.astro"
+				"Content/Index/Page.ts"
 			],
 			"Reached": true
 		},
@@ -5324,7 +5324,7 @@
 			"Path": "Generated/Facts/Forms.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 313,
+			"Lines": 254,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5333,7 +5333,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6979,
+			"Lines": 6560,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5342,7 +5342,7 @@
 			"Path": "Generated/Facts/Records.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 1244,
+			"Lines": 1066,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5351,7 +5351,7 @@
 			"Path": "Generated/Facts/Routes.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 646,
+			"Lines": 589,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5496,7 +5496,7 @@
 			"Path": "Library/Document/Contributing/Data.ts",
 			"Kind": "library",
 			"Carries": "Contributing - the Contributing page's own rows.",
-			"Lines": 165,
+			"Lines": 231,
 			"Readers": 1,
 			"ReadBy": ["pages/Contributing.astro"],
 			"Reached": true
@@ -5925,7 +5925,7 @@
 			"Path": "pages/Blog/[Slug].astro",
 			"Kind": "route",
 			"Carries": "One article, on the reading surface.",
-			"Lines": 150,
+			"Lines": 168,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6087,7 +6087,7 @@
 			"Path": "pages/Contributing.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 670,
+			"Lines": 555,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true

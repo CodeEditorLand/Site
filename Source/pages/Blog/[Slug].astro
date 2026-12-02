@@ -6,7 +6,10 @@
  * renders the page's only `h1` from the frontmatter `title`, the tag chips from
  * the frontmatter `tags`, the `summary` as standfirst, the baseline's mono
  * metadata row (author, date, reading time), a contents list built from the
- * headings `render()` actually emitted, and the body on one measure.
+ * headings `render()` actually emitted, the body on one measure, and - at the
+ * close, after the way back - the register of pieces that share a subject with
+ * this one. That register is derived, never curated: `RelatedOf` reads the
+ * frontmatter's own tags, so a piece that shares none gets no register at all.
  *
  * Two rules the article files keep, and this page enforces:
  *
@@ -35,6 +38,7 @@ import {
 	ManualTargetFor,
 	ReadTimeLabel,
 	RegisterEmpty,
+	RelatedOf,
 } from "../../Component/Blog/Data.js";
 import { PieceInset } from "../../Content/Artifact/Inset.js";
 import MermaidFallback from "../../Component/Dynamic/MermaidFallback.astro";
@@ -81,6 +85,19 @@ const Diagram = HasDiagram(Entry.body);
  */
 const Docs = await getCollection("doc");
 const DocIds = Docs.map((Doc) => Doc.id);
+
+/**
+ * The collection again, for the close.
+ *
+ * The register at the foot of the piece lists the articles that share a tag with
+ * this one, so the page needs its siblings as well as itself. `getStaticPaths`
+ * already read the collection and the content layer caches it, so this is a
+ * lookup rather than a second scan - and passing the whole collection through
+ * every page's props would put the other seven entries into eight payloads to
+ * answer one question.
+ */
+const Entries = await getCollection("blog");
+const Related = RelatedOf(Entry, Entries);
 
 const Sections = headings.filter((Heading) => Heading.depth === 2).length;
 const Manual = ManualTargetFor(Entry.id, DocIds);
@@ -141,6 +158,7 @@ const Trail = [
 		insets={[Extent]}
 		aside={Aside}
 		registerEmpty={RegisterEmpty}
+		related={Related}
 	>
 		<Content />
 	</BlogArticle>

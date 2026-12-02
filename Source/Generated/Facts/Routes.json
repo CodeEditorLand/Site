@@ -90,7 +90,7 @@
 				"RecordMargin",
 				"RecordInset"
 			],
-			"Lines": 150,
+			"Lines": 168,
 			"NoIndex": false
 		},
 		{
@@ -318,7 +318,7 @@
 			"File": "pages/Contributing.astro",
 			"Title": "Contributing | Code Editor Land",
 			"Forms": ["RecordLedger", "RecordWell"],
-			"Lines": 670,
+			"Lines": 555,
 			"NoIndex": false
 		},
 		{

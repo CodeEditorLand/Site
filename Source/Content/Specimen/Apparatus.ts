@@ -1660,7 +1660,7 @@ export const Rows: readonly Row[] = [
 
 		file: "COMPONENT/BLOG/BLOGINDEX.ASTRO",
 
-		note: "The archive page: a centred opening, a full-bleed plate of the archive's extent, and the articles as a lead and a capacity-ruled grid.",
+		note: "The archive page: a centred opening, the articles as a lead and a capacity-ruled grid, and a full-bleed colophon of the archive's extent closing them.",
 
 		cells: {
 			loading: BuildTime(
@@ -2811,7 +2811,7 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "BLOGINDEX",
 
-		when: "The blog's index: a centred opening, a full-bleed plate of the archive's extent, then a lead at the full measure and a capacity-ruled row.",
+		when: "The blog's index: a centred opening, then a lead at the full measure and a capacity-ruled row, then a full-bleed colophon of the archive's extent.",
 
 		kind: "blogindex",
 
