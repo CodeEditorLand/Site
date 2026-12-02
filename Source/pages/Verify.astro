@@ -47,9 +47,9 @@ import RecordWell from "../Component/Record/RecordWell.astro";
 import { RegisterOf } from "../Component/Record/RegisterLine.js";
 import Trail from "../Component/Route/Trail.astro";
 import PageShell from "../Component/Shell/PageShell.astro";
-import ShellRow from "../Component/Shell/ShellRow.astro";
 import ShellState from "../Component/Shell/ShellState.astro";
 import SurfaceHead from "../Component/Surface/SurfaceHead.astro";
+import Fold from "../Component/UI/Fold/Fold.astro";
 import { SurfaceLives } from "../Content/Surface/Life.js";
 import { VerifyAudit } from "../Content/Layout/Verify.js";
 import Base from "../Layout/Base.astro";
@@ -205,33 +205,49 @@ const MetaDescription = T("verify:pending.description", {
 			source={Audit.well.source}
 		/>
 
-		<ShellRow slot="foot" tracks={3}>
-			<ShellState
-				kind="error"
-				index="FAILURE / 01"
-				statement={Audit.adverse.error.statement}
-				cause={Audit.adverse.error.cause}
-				next={Audit.adverse.error.next}
-				note="SOURCE: PROVIDER RESPONSE"
-			/>
-			<ShellState
-				kind="stale"
-				index="FAILURE / 02"
-				statement={Audit.adverse.stale.statement}
-				cause={Audit.adverse.stale.cause}
-				next={Audit.adverse.stale.next}
-				asOf="ISSUED AT LINK CREATION"
-				age="PAST THE WINDOW"
-				note="SOURCE: WINDOW DECLARATION"
-			/>
-			<ShellState
-				kind="denied"
-				index="FAILURE / 03"
-				statement={Audit.adverse.denied.statement}
-				cause={Audit.adverse.denied.cause}
-				next={Audit.adverse.denied.next}
-				note="SOURCE: SESSION"
-			/>
-		</ShellRow>
+		{/* The three ways the check can fail, as a reference register rather
+		    than three parallel statuses beside the live report. The page is
+		    prerendered, so at build time it cannot know which arm a reader
+		    will meet; printing all three at the same weight as the card made
+		    three possibilities read as three current states. The fold names
+		    them as possible arms and the live card above is the one current
+		    report. */}
+		<Fold
+			slot="foot"
+			Name="POSSIBLE ARMS"
+			Count={3}
+			Wide
+			Empty="This route has no adverse arms beyond the live report above, which would mean the check cannot fail."
+		>
+			<Fragment slot="Body">
+				<ShellState
+					kind="error"
+					index="FAILURE / 01"
+					statement={Audit.adverse.error.statement}
+					cause={Audit.adverse.error.cause}
+					next={Audit.adverse.error.next}
+					note="SOURCE: PROVIDER RESPONSE"
+				/>
+				<ShellState
+					kind="stale"
+					index="FAILURE / 02"
+					statement={Audit.adverse.stale.statement}
+					cause={Audit.adverse.stale.cause}
+					next={Audit.adverse.stale.next}
+					asOf="ISSUED AT LINK CREATION"
+					age="PAST THE WINDOW"
+					note="SOURCE: WINDOW DECLARATION"
+				/>
+				<ShellState
+					kind="denied"
+					index="FAILURE / 03"
+					statement={Audit.adverse.denied.statement}
+					cause={Audit.adverse.denied.cause}
+					next={Audit.adverse.denied.next}
+					note="SOURCE: SESSION"
+				/>
+			</Fragment>
+		</Fold>
+
 	</PageShell>
 </Base>

@@ -43,6 +43,28 @@
 	min-inline-size: 0;
 }
 
+/* ─── THE REGION'S OBSERVATION SCOPE ────────────────────────────────────────
+ * Three regions on this page - telemetry, build and tiers - state facts about
+ * the project, not about the account reading them. They say so in one meta
+ * line before their first row, and the line's link names the surface that owns
+ * the full record: a compact summary with its scope is honest; a compact
+ * summary that looks like the reader's own state is not.
+ */
+.surface-region__scope {
+	margin: 0;
+	padding-block: var(--space-tight);
+
+	@include mono-meta;
+	@include track(var(--track-row));
+	@include hairline(bottom);
+
+	color: var(--MuteForeground);
+}
+
+.surface-region__scope a {
+	color: var(--Primary);
+}
+
 /* Quick links: a route strip. Three destinations, one hairline row each. */
 .surface-links {
 	display: grid;

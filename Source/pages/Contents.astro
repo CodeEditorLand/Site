@@ -415,16 +415,48 @@ const MovementMeta: Partial<Record<keyof typeof BandIds, string>> = {
 };
 
 const Movements: {
+	Key: keyof typeof BandIds;
 	Index: string;
 	Label: string;
 	Href: string;
 	Meta?: string;
 }[] = Object.entries(Bands).map(([Key, Entry], Index) => ({
+	Key: Key as keyof typeof BandIds,
 	Index: String(Index + 1).padStart(2, "0"),
 	Label: Entry.heading.toUpperCase(),
 	Href: `#${BandIds[Key as keyof typeof BandIds]}`,
 	Meta: MovementMeta[Key as keyof typeof BandIds],
 }));
+
+/**
+ * The page's ten movements, split into the two jobs a contents list does.
+ *
+ * The public index is the reader's way into the document: the chapters, the
+ * forms an information type takes, what the document has a picture of, the
+ * four ways a page composes, and every address the build answers on. The
+ * technical appendix is the document's own apparatus - the intervals, the
+ * grammar, the extent, the declared files and the page's making - which a
+ * reader consults after the subjects, not before them.
+ *
+ * Every movement keeps its own number in the page's order, and every movement
+ * is in exactly one list. The split is a reading order, never a deletion, and
+ * the two figures are each list's own length.
+ */
+const PublicBands: readonly (keyof typeof BandIds)[] = [
+	"Chapters",
+	"Forms",
+	"Plates",
+	"Languages",
+	"Routes",
+];
+
+const PublicMovements = Movements.filter((Movement) =>
+	PublicBands.includes(Movement.Key),
+);
+
+const AppendixMovements = Movements.filter(
+	(Movement) => !PublicBands.includes(Movement.Key),
+);
 
 /** The forms matrix's control: the columns a reader may narrow by. */
 const FormFacets = FormColumns.map((Column, Index) => ({
@@ -453,16 +485,26 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 	<PageShell index="# AUDIT_06" label="THE INDEX" class="PageShell--more">
 		<Trail slot="head" trail={TrailItems} />
 
-		{/* The index's own contents. `wide` because this page has no rail at
-		    any width - a table of contents is the document's index, not a
-		    small-screen convenience, and the page about what is in the
-		    document is the last place to hide it. */}
+		{/* The index's own contents, in the two jobs a contents list does.
+		    `wide` because this page has no rail at any width - a table of
+		    contents is the document's index, not a small-screen convenience,
+		    and the page about what is in the document is the last place to
+		    hide it. The public index opens first; the technical appendix
+		    follows it, and neither list repeats the other. */}
 		<Fold
 			slot="head"
-			Items={Movements}
+			Items={PublicMovements}
 			Name="ON THIS PAGE"
 			Wide
-			Empty="This page prints one subject and no sections, so there is nothing to list. Read it top to bottom - it is ten movements."
+			Empty="This page prints no public movements, so there is nothing to list here. The technical appendix below still names every band the page carries."
+		/>
+
+		<Fold
+			slot="head"
+			Items={AppendixMovements}
+			Name="TECHNICAL APPENDIX"
+			Wide
+			Empty="This page carries no apparatus bands, so there is nothing to list here. The public index above still names every subject the page prints."
 		/>
 
 		<RecordHero slot="head" {...Record} />

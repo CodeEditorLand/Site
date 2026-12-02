@@ -40,6 +40,7 @@ import ShellPanes from "../../Component/Shell/ShellPanes.astro";
 import ShellRail from "../../Component/Shell/ShellRail.astro";
 import ShellState from "../../Component/Shell/ShellState.astro";
 import SurfaceHead from "../../Component/Surface/SurfaceHead.astro";
+import Fold from "../../Component/UI/Fold/Fold.astro";
 import { AccountWorkspace } from "../../Content/Layout/Account.js";
 import { SurfaceLives } from "../../Content/Surface/Life.js";
 import Base from "../../Layout/Base.astro";
@@ -178,14 +179,28 @@ const Workspace = AccountWorkspace(T);
 			</div>
 		</ShellPanes>
 
-		<ShellState
-			kind="denied"
-			index="ACCESS / 00"
-			statement={Workspace.denied.statement}
-			cause={Workspace.denied.cause}
-			next={Workspace.denied.next}
-			note="SOURCE: AUTH0 SESSION"
+		{/* The signed-out arm is a possible state of this workspace, not the
+		    reader's current one: the rail, the access ledger and the aside
+		    print for every reader, and the profile answers only with a
+		    session. It sits in a reference fold so it is labelled as the arm
+		    it is instead of reading as a status beside the live profile. */}
+		<Fold
 			slot="foot"
-		/>
+			Name="POSSIBLE ARMS"
+			Count={1}
+			Wide
+			Empty="This workspace has no adverse arms beyond the profile island's own report, which would mean the record cannot be withheld."
+		>
+			<Fragment slot="Body">
+				<ShellState
+					kind="denied"
+					index="ACCESS / 00"
+					statement={Workspace.denied.statement}
+					cause={Workspace.denied.cause}
+					next={Workspace.denied.next}
+					note="SOURCE: AUTH0 SESSION"
+				/>
+			</Fragment>
+		</Fold>
 	</PageShell>
 </Base>

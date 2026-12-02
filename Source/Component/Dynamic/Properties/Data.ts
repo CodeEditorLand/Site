@@ -85,8 +85,15 @@ export const ElementOrder = [
 	"Echo",
 ] as const;
 
-/** The specimen observation the record has always carried. */
-export const ObservationLabel = "SPECIMEN";
+/**
+ * The specimen observation the record has always carried.
+ *
+ * `SPECIMEN OBSERVATION` rather than `SPECIMEN`: the block is filed under the
+ * features grid and is the one place the second metadata block prints, so its
+ * label says what the rows are - an observation, not a second set of claims
+ * about the record.
+ */
+export const ObservationLabel = "SPECIMEN OBSERVATION";
 
 /**
  * Where a property is argued at length when it is not one of the three claims.

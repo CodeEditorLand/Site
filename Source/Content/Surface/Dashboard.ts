@@ -24,6 +24,8 @@
  */
 import type { TFunction } from "i18next";
 
+import { Transparency } from "../../Component/Download/Data.js";
+
 import { Erase, Rights, Support } from "../../Component/Dashboard/Data.js";
 
 import { Padded } from "../../Component/Record/RegisterLine.js";
@@ -32,6 +34,20 @@ import type { BadgeTone } from "../../Component/Surface/Badge.js";
 
 /** The field-record separator: U+2001, never U+00B7. */
 const Quad = "\u2001";
+
+/**
+ * The release's own build table, read once.
+ *
+ * The Dashboard's build region is a compact summary of the build facts the
+ * release already states in full on `/Download`'s `/TRANSPARENCY` region
+ * (`Component/Download/Data.ts`, `Transparency()`). The profile count, the
+ * permutation count and the badge that names it are read from that table, so
+ * the summary cannot say `16 verified` about a release that publishes a
+ * different number. The two rows that describe the active profile and its
+ * deployment stay this page's own: they are the current build's, not the
+ * release's catalogue.
+ */
+const Release = Transparency();
 
 /** A state word and the tint it carries. */
 export interface DashboardBadge {
@@ -311,7 +327,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 
 		AccessSubtitle: T("common.dashboard.portal.subtitle", {
 			defaultValue:
-				"The current authentication method and the tiers the account can reach.",
+				"The four authentication tiers this project offers, and the protocol each one speaks. The account panel above reports which one this session used.",
 		}),
 
 		Data: T("common.dashboard.privacy.heading", {
@@ -524,10 +540,16 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 				{
 					title: "Test Matrix",
 
-					badge: { label: "16 Permutations", tone: "mute" },
+					badge: {
+						label: `${Release.MatrixPermutation} Permutations`,
+						tone: "mute",
+					},
 
 					rows: [
-						{ key: "Profiles", value: "9 named" },
+						{
+							key: "Profiles",
+							value: `${Release.Variant.length} named`,
+						},
 
 						{ key: "Workbenches", value: "5 variants" },
 
@@ -536,7 +558,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 						{
 							key: "Permutations",
 
-							value: "16 verified",
+							value: `${Release.MatrixPermutation} verified`,
 
 							strong: true,
 						},

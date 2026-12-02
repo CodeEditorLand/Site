@@ -84,7 +84,7 @@ const DocIds = Docs.map((Doc) => Doc.id);
 
 const Sections = headings.filter((Heading) => Heading.depth === 2).length;
 const Manual = ManualTargetFor(Entry.id, DocIds);
-const Summary = BuildSummary(Entry, Sections, ReadTime);
+const Summary = BuildSummary(Entry, Sections);
 const Notes = BuildNotes(Entry, Sections, Manual, Toc !== null);
 const Aside = BuildAside(Entry);
 

@@ -282,6 +282,11 @@ const MatrixRows = [
 			<!-- 04 Telemetry. Three paths, each a record: its marker, its state
 			 badges, its heading and the sentence that qualifies it. -->
 			<SurfaceRegion {...Head("telemetry")}>
+				<p class="surface-region__scope">
+					PUBLIC PROJECT STATUS{"\u2001"}
+					<a href="/Download">THE TELEMETRY POLICY</a>
+				</p>
+
 				<div class="surface-panel surface-telemetry">
 					{Page.telemetry.paths.map((Path, Position) => (
 						<div class="surface-telemetry__row">
@@ -322,6 +327,11 @@ const MatrixRows = [
 				{...Head("build")}
 				standfirst={Page.build.subtitle}
 			>
+				<p class="surface-region__scope">
+					PUBLIC PROJECT STATUS{"\u2001"}
+					<a href="/Download">THE RELEASE'S BUILD TABLE</a>
+				</p>
+
 				<div class="surface-panel surface-build">
 					{Page.build.cards.map((Card) => (
 						<div class="surface-build__column">
@@ -381,6 +391,11 @@ const MatrixRows = [
 				{...Head("tiers")}
 				standfirst={Page.tiers.subtitle}
 			>
+				<p class="surface-region__scope">
+					PUBLIC PROJECT STATUS{"\u2001"}
+					<a href="/Portal">THE FOUR TIERS</a>
+				</p>
+
 				<div class="surface-tiers">
 					{Page.tiers.cards.map((Card) => (
 						<a

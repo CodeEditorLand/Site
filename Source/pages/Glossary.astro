@@ -62,10 +62,15 @@ const MetaTitle = "Glossary | Code Editor Land";
 const MetaDescription =
 	"The document's own words: the fifteen elements, the grammar's nouns - record, form, band, ledger, matrix - and the five words this site used and retired.";
 
-/** The three runs' sizes, as the head and the margin state them. */
-const Elements = Runs[0]!.terms.length;
-const Words = Runs[1]!.terms.length;
-const Retired = Runs[2]!.terms.length;
+/**
+ * The head's proposition is orientation, not a second statement of the
+ * extent. The three runs' sizes live in the rail (where each figure is scoped
+ * to the run it names) and the whole lexicon's count and source live in
+ * `Facts`; a proposition that repeated either would be a third print of one
+ * fact. It says what the page is for instead.
+ */
+const Proposition =
+	"Look up any word this document uses: the named parts, the grammar's own nouns, and the words the site used and does not any more. Each run is one kind of word, and every entry is the record's or the rule's own words.";
 
 /** The margin's note: where every definition on this page comes from. */
 const Note = {
@@ -96,7 +101,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/GLOSSARY" }];
 			index="LEXICON_01"
 			label="/THE DOCUMENT'S OWN WORDS"
 			title="The words this document uses"
-			proposition={`${Elements} named parts, ${Words} nouns the grammar gives a job, and ${Retired} words the site used and does not any more. Every definition cites the file it came from.`}
+			proposition={Proposition}
 			rows={Facts}
 		/>
 

@@ -215,30 +215,24 @@ export const ManualTargetFor = (
 };
 
 /**
- * The margin's summary: the article's own facts, as ledger rows.
+ * The margin's summary: the facts the opening above does not already carry.
  *
- * Five rows, and every one of them is printed somewhere in the opening above -
- * the author, the date, the reading time and the tags. The fifth, `SECTIONS`, is
- * the one fact the opening does not carry, and it is the one a reader deciding
- * whether to start needs: a nine-section piece and a two-section piece are
- * different commitments.
+ * The opening prints the author, the date, the reading time and the tags - the
+ * four facts a reader decides with - so the margin does not restate them. It
+ * prints the two facts that belong to the reading itself: how many sections
+ * the piece has (a nine-section piece and a two-section piece are different
+ * commitments) and the file the piece was read from. The date, the author and
+ * the tags keep their owning position in the opening; the margin is apparatus,
+ * not a second header.
  */
 export const BuildSummary = (
 	Entry: BlogEntry,
 
 	Sections: number,
-
-	ReadTime: string,
 ): readonly LedgerRow[] => [
-	{ key: "AUTHOR:", value: Entry.data.author },
-
-	{ key: "FILED:", value: Entry.data.publishedAt },
-
-	{ key: "READ:", value: ReadTime },
-
-	{ key: "TAGS:", value: Entry.data.tags.join("\u2001") },
-
 	{ key: "SECTIONS:", value: String(Sections) },
+
+	{ key: "SOURCE:", value: `Source/Content/blog/${Entry.id}.md`, code: true },
 ];
 
 /**

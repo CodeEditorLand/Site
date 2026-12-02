@@ -6,8 +6,8 @@
  * The piece is the page; its apparatus is printed in the margin beside it. The
  * margin carries five things in reading order:
  *
- *   1. the summary (`RecordLedger`): who filed it, when, how long it takes,
- *      what it is tagged, how many sections it has;
+ *   1. the summary (`RecordLedger`): how many sections the piece has, and the
+ *      file it was read from - the facts the opening above does not carry;
  *   2. the section register (`ON THIS PAGE`), the article's own `##` headings;
  *   3. the insets (`RecordInset`): the piece's own extent, drawn;
  *   4. the margin notes (`RecordMargin`): the date, the piece's shape, and the
@@ -16,11 +16,11 @@
  *
  * The first two are ONE object and it is the one that stays with the reader
  * (`.blog-article__pinned`): the register answers "where am I in this piece" for
- * as long as the piece is being read, and the summary's plate is five facts read
- * once. Pinned on its own the plate covered the register from the moment it
- * pinned - the margin's navigation hidden exactly while it was needed - and two
- * stickies cannot be stacked without knowing the first one's height, so the
- * wrapper is here rather than in the stylesheet.
+ * as long as the piece is being read, and the summary's ledger is two reading
+ * facts read once. Pinned on its own the ledger covered the register from the
+ * moment it pinned - the margin's navigation hidden exactly while it was needed
+ * - and two stickies cannot be stacked without knowing the first one's height,
+ * so the wrapper is here rather than in the stylesheet.
  *
  * This is the first page on the site composed this way. The legal documents put
  * their clause rail on the *left* and it is navigation; the manual's rail is
@@ -42,10 +42,10 @@
  *   produces a second `h1` the moment the shell renders the title.
  * - **The opening is the baseline's opening.** A row of tag chips, the title,
  *   the summary as a standfirst, and one mono metadata row: the author, the
- *   publication date and the reading time, separated by U+2001 EM QUAD. The
- *   summary ledger in the margin *repeats* those facts on purpose - the opening
- *   is what a reader meets, the ledger is what stays with them - and the two
- *   print from one source, so they cannot disagree.
+ *   publication date and the reading time, separated by U+2001 EM QUAD. Those
+ *   four facts own the opening; the summary ledger in the margin does not
+ *   restate them, and carries only the reading's own facts - the section count
+ *   and the file - so the header and the margin each print one thing once.
  * - **One measure.** The body is capped at `--Measure` (the plate, 72-88ch,
  *   fluid on the window) and the opening at `--MeasureOpening` (62ch).
  * - **The contents list is generated, never hand-written.** `BuildToc` reads the
@@ -231,10 +231,10 @@ const Meta = [
 		>
 			{/*
 			 * The summary and the register are one pinned unit: the register is
-			 * navigation and has to stay with the reader, the plate is five facts
-			 * read once - and a plate pinned on its own covers the register for
-			 * the whole piece. The wrapper exists because two stickies cannot be
-			 * stacked without knowing the first one's height.
+			 * navigation and has to stay with the reader, the ledger is two
+			 * reading facts read once - and a ledger pinned on its own covers
+			 * the register for the whole piece. The wrapper exists because two
+			 * stickies cannot be stacked without knowing the first one's height.
 			 */}
 			<div class="blog-article__pinned">
 				<RecordLedger rows={summaryRows} register={summaryRegister} />
