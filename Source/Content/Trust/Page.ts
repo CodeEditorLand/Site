@@ -41,14 +41,108 @@ import type {
 const Quad = "\u2001";
 
 /**
+ * The boundary register's columns.
+ *
+ * Three, because a boundary is a pair of facts and the file that states them:
+ * what stays, what crosses and on whose decision, and where the reader can
+ * check the row. The last column is the source rather than a fourth value -
+ * a boundary with no citation is the exact thing this page exists to stop
+ * being taken on trust.
+ */
+export const BoundaryColumns: readonly MatrixColumn[] = [
+	{ label: "STAYS ON THE DEVICE" },
+
+	{ label: "CROSSES ONLY IF" },
+
+	{ label: "SOURCE", ink: "MuteForeground" },
+];
+
+/**
+ * The seven boundaries, read from the protocol page and the files it names.
+ *
+ * Each cell is a fragment, not a sentence: a matrix cell is read across its
+ * row, and the sentence a cell would need belongs in the band's standfirst
+ * where the reader meets it once. `EXTENSION SECRETS` is the row with a
+ * consequence a reader does not expect - the key is derived from the machine
+ * UUID, so the ciphertext is not portable - and that consequence is the cell,
+ * because a secret that will not move with you is a boundary as well.
+ */
+export const BoundaryRows: readonly MatrixRow[] = [
+	{
+		label: "EDITOR STATE",
+
+		cells: ["SQLITE, PER EXTENSION", "AN EXTENSION ASKS", "LOCAL-FIRST-PROTOCOL"],
+	},
+
+	{
+		label: "EXTENSION SECRETS",
+
+		cells: [
+			"AES-256-GCM CIPHERTEXT",
+			"NEVER, AND NOT PORTABLE",
+			"LOCAL-FIRST-PROTOCOL",
+		],
+	},
+
+	{
+		label: "FILE OPERATIONS",
+
+		cells: [
+			"EVERY READ AND WRITE",
+			"AN EXTENSION ADDS A REMOTE ONE",
+			"LOCAL-FIRST-PROTOCOL",
+		],
+	},
+
+	{
+		label: "THE AIR DAEMON",
+
+		cells: ["THE EDITOR NEEDS NONE", "UPDATES, OAUTH BROKERS", "LOCAL-FIRST-PROTOCOL"],
+	},
+
+	{
+		label: "TELEMETRY",
+
+		cells: ["NOTHING, BY DEFAULT", "TWO FLAGS ARE FLIPPED", "POSTHOG ENV"],
+	},
+
+	{
+		label: "THE WEBSITE",
+
+		cells: ["THE EDITOR'S WORK", "A BROWSER VISITS THE SITE", "LEGAL/PRIVACY"],
+	},
+
+	{
+		label: "THE PORTAL",
+
+		cells: ["NOTHING YET", "A TIER SHIPS", "SURFACE/PORTAL.TS"],
+	},
+];
+
+/**
+ * The register's provenance, printed under it as its caption.
+ *
+ * The cells name their owners in short form because a matrix cell is
+ * `nowrap` - a full path in a cell would scroll the table at every width. The
+ * caption is where the full paths live, so a reader can still check every row
+ * against the file it was read from.
+ */
+export const BoundarySource = `SOURCE: SOURCE/CONTENT/DOC/LOCAL-FIRST-PROTOCOL.MD${Quad}LAND/.ENV.LAND.PRODUCTION.POSTHOG${Quad}SOURCE/CONTENT/SURFACE/PORTAL.TS${Quad}SOURCE/PAGES/LEGAL/PRIVACY.ASTRO`;
+
+/**
  * The page's artifact record.
  *
- * No evidence panel: a boundary has no picture of itself, and a figure drawn
- * to fill the second panel would be the one thing this page argues against -
- * a diagram of a guarantee. The four facts are the four a reader needs before
- * scrolling: how many boundaries the register files, the document they are
- * read from, the answer to the question they arrived with, and the licence
- * that makes the local path possible at all.
+ * Declared after the register because its first fact is the register's own
+ * length: a figure typed beside a list is the one fact on a page that can drift
+ * from the list under it, and this page's whole argument is that a fact is
+ * worth only the file it was read from.
+ *
+ * No evidence panel: a boundary has no picture of itself, and a figure drawn to
+ * fill the second panel would be the one thing this page argues against - a
+ * diagram of a guarantee. The four facts are the four a reader needs before
+ * scrolling: how many boundaries the register files, the document they are read
+ * from, the answer to the question they arrived with, and the licence that
+ * makes the local path possible at all.
  */
 export const Record: Hero = {
 	index: "TRUST_01",
@@ -65,7 +159,7 @@ export const Record: Hero = {
 		{
 			key: "BOUNDARIES:",
 
-			value: String(7),
+			value: String(BoundaryRows.length),
 
 			note: "one row per boundary in the register",
 		},
@@ -101,104 +195,6 @@ export const Record: Hero = {
 
 	proposition: "READ THE REGISTER",
 };
-
-/**
- * The boundary register's columns.
- *
- * Three, because a boundary is a pair of facts and the file that states them:
- * what stays, what crosses and on whose decision, and where the reader can
- * check the row. The last column is the source rather than a fourth value -
- * a boundary with no citation is the exact thing this page exists to stop
- * being taken on trust.
- */
-export const BoundaryColumns: readonly MatrixColumn[] = [
-	{ label: "STAYS ON THE DEVICE" },
-
-	{ label: "CROSSES ONLY IF" },
-
-	{ label: "SOURCE", ink: "MuteForeground" },
-];
-
-/**
- * The seven boundaries, read from the protocol page and the files it names.
- *
- * Each cell is a fragment, not a sentence: a matrix cell is read across its
- * row, and the sentence a cell would need belongs in the band's standfirst
- * where the reader meets it once. `EXTENSION SECRETS` is the row with a
- * consequence a reader does not expect - the key is derived from the machine
- * UUID, so the ciphertext is not portable - and that consequence is the cell,
- * because a secret that will not move with you is a boundary as well.
- */
-export const BoundaryRows: readonly MatrixRow[] = [
-	{
-		label: "EDITOR STATE",
-
-		cells: [
-			"SQLITE, PER EXTENSION",
-			"AN EXTENSION ASKS",
-			"DOC/LOCAL-FIRST-PROTOCOL",
-		],
-	},
-
-	{
-		label: "EXTENSION SECRETS",
-
-		cells: [
-			"AES-256-GCM CIPHERTEXT",
-			"NEVER, AND NOT PORTABLE",
-			"DOC/LOCAL-FIRST-PROTOCOL",
-		],
-	},
-
-	{
-		label: "FILE OPERATIONS",
-
-		cells: [
-			"EVERY READ AND WRITE",
-			"AN EXTENSION ADDS A REMOTE ONE",
-			"DOC/LOCAL-FIRST-PROTOCOL",
-		],
-	},
-
-	{
-		label: "THE AIR DAEMON",
-
-		cells: [
-			"THE EDITOR NEEDS NONE",
-			"UPDATES, OAUTH BROKERS",
-			"DOC/LOCAL-FIRST-PROTOCOL",
-		],
-	},
-
-	{
-		label: "TELEMETRY",
-
-		cells: [
-			"NOTHING, BY DEFAULT",
-			"TWO FLAGS ARE FLIPPED",
-			"LAND/.ENV.LAND.PRODUCTION.POSTHOG",
-		],
-	},
-
-	{
-		label: "THE WEBSITE",
-
-		cells: [
-			"THE EDITOR'S WORK",
-			"A BROWSER VISITS THE SITE",
-			"LEGAL/PRIVACY",
-		],
-	},
-
-	{
-		label: "THE PORTAL",
-
-		cells: ["NOTHING YET", "A TIER SHIPS", "CONTENT/SURFACE/PORTAL.TS"],
-	},
-];
-
-/** The register's provenance, printed under it as its caption. */
-export const BoundarySource = `SOURCE: SOURCE/CONTENT/DOC/LOCAL-FIRST-PROTOCOL.MD${Quad}LAND/.ENV.LAND.PRODUCTION.POSTHOG${Quad}EVERY ROW NAMES THE FILE IT IS READ FROM`;
 
 /**
  * The account question, as the two arms it actually has.
