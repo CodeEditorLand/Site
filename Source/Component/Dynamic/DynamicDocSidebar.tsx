@@ -76,8 +76,16 @@ interface DynamicDocSidebarProps {
 
 	ActiveId?: string;
 
-	/** Rendered inline as a mobile panel (no sticky wrapper, full width) */
-	Mobile?: boolean;
+	/**
+	 * Render the tree inside the responsive panel: one toggle row and one body.
+	 *
+	 * At the rail's measure the toggle is not painted and the body IS the rail's
+	 * tree; below it the same body is the panel the toggle opens. One instance,
+	 * one expansion state, one filter - never a second copy of the tree, and
+	 * never a second prop payload. `DocLayout` mounts this once for the whole
+	 * manual, at every width.
+	 */
+	Panel?: boolean;
 }
 
 /**
@@ -117,7 +125,7 @@ interface DynamicDocSidebarProps {
 const DynamicDocSidebar = ({
 	Sections,
 	ActiveId,
-	Mobile = false,
+	Panel = false,
 }: DynamicDocSidebarProps) => {
 	/**
 	 * The tree is walked once, not once per render.
@@ -569,15 +577,30 @@ const DynamicDocSidebar = ({
 		</nav>
 	);
 
-	/* Declared before the mobile early-return: a hook below a conditional
+	/* Declared before the panel early-return: a hook below a conditional
 	   return is a hook React can be asked to skip, and this one used to sit
 	   under `if (!Mobile) return Nav`. */
-	const [MobileOpen, SetMobileOpen] = useState(false);
+	const [PanelOpen, SetPanelOpen] = useState(false);
 
-	if (!Mobile) return Nav;
+	/**
+	 * The panel's one initial state, decided once and never again.
+	 *
+	 * The server renders the body closed, which is the right answer below the
+	 * rail's measure and is why the first paint is already correct there. At
+	 * the rail's measure the body is the rail's tree and CSS paints it open
+	 * whatever this state says, so the hydration only has to open it for the
+	 * `aria-expanded` the toggle reports. There is no resize listener: the
+	 * reader's own toggle stands from the first frame, and a window that
+	 * crosses the breakpoint keeps the state the reader left.
+	 */
+	useEffect(() => {
+		SetPanelOpen(!window.matchMedia("(max-width:1023.98px)").matches);
+	}, []);
 
-	// Mobile: wrap in a collapsible panel
-	// The disclosure's second half names where the reader is: the page they are
+	if (!Panel) return Nav;
+
+	// The panel: one toggle row and one body, at every width.
+	// The toggle's second half names where the reader is: the page they are
 	// on, else the section that holds it. It falls back to the section's LABEL,
 	// never to its id - `ActiveSectionId` is a slug (`deep-dive`), and printing a
 	// slug in the rail is the one thing this row must not do. A page with no
@@ -588,12 +611,12 @@ const DynamicDocSidebar = ({
 		Sections.find((S) => S.Id === ActiveSectionId)?.Label;
 
 	return (
-		<div className="doc-sidebar doc-sidebar--mobile">
+		<div className="doc-sidebar doc-sidebar--panel">
 			<button
 				type="button"
-				onClick={() => SetMobileOpen((O) => !O)}
+				onClick={() => SetPanelOpen((O) => !O)}
 				className="doc-sidebar__toggle"
-				aria-expanded={MobileOpen}
+				aria-expanded={PanelOpen}
 			>
 				<span className="doc-sidebar__toggle-label">Docs</span>
 				{ActiveLabel ? (
@@ -612,7 +635,7 @@ const DynamicDocSidebar = ({
 				<span
 					aria-hidden="true"
 					className={
-						MobileOpen
+						PanelOpen
 							? "doc-sidebar__marker MarkFold"
 							: "doc-sidebar__marker MarkFold"
 					}
@@ -621,7 +644,33 @@ const DynamicDocSidebar = ({
 				</span>
 			</button>
 
-			{MobileOpen && <div className="doc-sidebar__panel">{Nav}</div>}
+			{/*
+			 * THE BODY IS IN THE SERVER HTML, ALWAYS.
+			 *
+			 * The tree is not a client render: every section, every group and
+			 * every page link is printed here, and the closed state is one
+			 * class the stylesheet honours below the rail's measure only. Above
+			 * it the body IS the rail's tree and prints whatever the state
+			 * says. That is what makes the tree reachable without hydration -
+			 * and what keeps one expansion state across a resize, because
+			 * there is one component holding it.
+			 */}
+			<div
+				className={
+					PanelOpen
+						? "doc-sidebar__panel"
+						: "doc-sidebar__panel doc-sidebar__panel--closed"
+				}
+			>
+				{Nav}
+			</div>
+
+			{/* With scripting off nothing can open the panel, so the one state
+			    the server sent is the one state the reader gets: the tree, in
+			    full. It is a fallback, not a second tree - the same links. */}
+			<noscript>
+				<style>{`.doc-sidebar__panel--closed{display:block}`}</style>
+			</noscript>
 		</div>
 	);
 };

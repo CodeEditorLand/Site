@@ -1,14 +1,22 @@
 /**
  * Contents - the page's own contents list, marked as the reader scrolls.
  *
- * `DocContents` renders the list twice on an article: once in the sticky rail
- * (the pinned register, >= 1024px) and once as a collapsed disclosure above the
- * paper (the narrow-viewport register). Both carry `data-doc-contents`, and this
- * module wires every root it finds, so the two instances share one behaviour and
- * which of them is painted is the CSS's business, not this module's.
+ * `DocContents` renders ONE list on a documentation page: the register at the
+ * head of the rail, which is the sticky column at the wide measure and the
+ * in-flow row above the paper below it. This module marks that list, and it
+ * marks it against the document the list is ABOUT - never against whichever
+ * `.doc-article__body` happened to come first in the page.
  *
  * Six rules it keeps:
  *
+ * - **One root, one body, resolved by the DOM that owns them.** A register
+ *   names its document one of three ways, in this order: `data-doc-contents`
+ *   carrying the id of the shell it belongs to; the `.doc-layout` it sits
+ *   inside; or - for a standalone register on a page with exactly one paper -
+ *   that paper. A page with two documents and no explicit target is left
+ *   unwired rather than wired to a guess: marking the wrong document's rows is
+ *   worse than marking none, because the mark is a claim about where the reader
+ *   is.
  * - **It reads the DOM, it does not guess.** The anchors point at the ids the
  *   markdown pipeline wrote, and the marked element is whatever element carries
  *   that id - a `##` heading on an article, a section wrapper on the index. No
@@ -49,41 +57,68 @@
 
 let Wired = false;
 
-export const WireContents = (): void => {
-	if (Wired) return;
+/**
+ * The document a register answers for.
+ *
+ * The order is deliberate. An explicit id wins, because it is the one answer a
+ * page gave on purpose. The shell the register sits in is the manual's own
+ * composition - the rail and the paper are two tracks of one `.doc-layout`.
+ * The lone paper is the last resort, and it is only taken when there is exactly
+ * one: a page with two papers and no target is a page this module cannot answer
+ * honestly.
+ */
+const BodyFor = (Root: HTMLElement): HTMLElement | null => {
+	const Key = Root.getAttribute("data-doc-contents");
 
-	Wired = true;
+	if (Key && Key !== "true") {
+		const Named = document.getElementById(Key);
 
-	const Roots = Array.from(
-		document.querySelectorAll<HTMLElement>("[data-doc-contents]"),
+		const Body = Named?.querySelector<HTMLElement>(".doc-article__body");
+
+		if (Body) return Body;
+	}
+
+	const Shell = Root.closest(".doc-layout");
+
+	const ShellBody = Shell?.querySelector<HTMLElement>(".doc-article__body");
+
+	if (ShellBody) return ShellBody;
+
+	/* A register inside its own article - the shell's standalone arm - is
+	   answered by that article and nothing else. */
+	const ArticleBody = Root.closest(".doc-article")?.querySelector<HTMLElement>(
+		".doc-article__body",
 	);
 
-	if (!Roots.length) return;
+	if (ArticleBody) return ArticleBody;
 
-	const Body = document.querySelector<HTMLElement>(".doc-article__body");
+	const Bodies = document.querySelectorAll<HTMLElement>(".doc-article__body");
 
-	if (!Body) return;
+	return Bodies.length === 1 ? Bodies[0]! : null;
+};
 
-	/** Every anchor in every root, filed by the id it points at. */
+/** Wire one register against the one document it answers for. */
+const WireOne = (Root: HTMLElement, Body: HTMLElement): void => {
+	/** Every anchor in this root, filed by the id it points at. */
 	const Links = new Map<string, HTMLAnchorElement[]>();
 
-	for (const Root of Roots) {
-		for (const Link of Root.querySelectorAll<HTMLAnchorElement>(
-			'a[href^="#"]',
-		)) {
-			const Id = decodeURIComponent(
-				(Link.getAttribute("href") ?? "").slice(1),
-			);
+	for (const Link of Root.querySelectorAll<HTMLAnchorElement>(
+		'a[href^="#"]',
+	)) {
+		const Id = decodeURIComponent(
+			(Link.getAttribute("href") ?? "").slice(1),
+		);
 
-			if (!Id) continue;
+		if (!Id) continue;
 
-			const Found = Links.get(Id) ?? [];
+		const Found = Links.get(Id) ?? [];
 
-			Found.push(Link);
+		Found.push(Link);
 
-			Links.set(Id, Found);
-		}
+		Links.set(Id, Found);
 	}
+
+	if (!Links.size) return;
 
 	/**
 	 * The targets, in document order: any element the list points at. On an
@@ -247,6 +282,20 @@ export const WireContents = (): void => {
 	);
 
 	for (const Target of Targets) Observer.observe(Target);
+};
+
+export const WireContents = (): void => {
+	if (Wired) return;
+
+	Wired = true;
+
+	for (const Root of Array.from(
+		document.querySelectorAll<HTMLElement>("[data-doc-contents]"),
+	)) {
+		const Body = BodyFor(Root);
+
+		if (Body) WireOne(Root, Body);
+	}
 };
 
 export default WireContents;

@@ -5,7 +5,7 @@
 // Publishes:
 //   .doc-layout            the page container (one gutter, one reading desk)
 //   .doc-layout__shell     the rail/content grid
-//   .doc-layout__aside     the rail's landmark, hidden below 1024px
+//   .doc-layout__aside     the rail above 1024px; the panel in the flow below it
 //   .doc-layout__sticky    the rail's own box under the sticky header
 //   .doc-layout__head      the rail's pinned register - the page's own contents
 //   .doc-layout__tree      the rail's scrolling register - the manual's tree
@@ -314,12 +314,16 @@
 // ─── The stacked form's rule ──────────────────────────────────────────────
 // (stated above the two layout states, which override it)
 
+/* THE ASIDE IS ONE ELEMENT IN TWO POSITIONS.
+   Above the rail's breakpoint it is the sticky column beside the paper; below
+   it, the same aside is the in-flow panel above the paper - the contents
+   register, the tree's toggle row and the Rust API link, in that order. It is
+   not hidden at either measure, because hiding it below the breakpoint is
+   exactly what used to force a second copy of the tree into the content
+   column: a panel has to be somewhere, and a CSS-hidden rail plus a mobile
+   clone is two trees in one document. */
 .doc-layout__aside {
-	display: none;
-
-	@include bp(1024px) {
-		display: block;
-	}
+	display: block;
 }
 
 .doc-layout__sticky {
@@ -453,4 +457,48 @@
 
 .doc-layout__main {
 	min-inline-size: 0;
+}
+
+// ─── NARROW: THE ASIDE IS THE PANEL ───────────────────────────────────────
+// The same aside, in the flow above the paper. Everything that made it a
+// column - the pin, the viewport height, the clipped overflow, the tree's own
+// scroller - is a wide-measure state, and it is given back here. The contents
+// register keeps its register line and its rows; the tree keeps its toggle row
+// and its panel; the Rust API link keeps its place at the foot of the panel,
+// which is what keeps that destination reachable when the rail is not painted.
+@media (max-width: 1023.98px) {
+	.doc-layout__sticky {
+		position: static;
+
+		block-size: auto;
+
+		overflow: visible;
+
+		padding: 0;
+	}
+
+	.doc-layout__head {
+		max-block-size: none;
+
+		overflow: visible;
+	}
+
+	.doc-layout__tree {
+		overflow: visible;
+
+		padding-block-start: var(--space-group);
+	}
+
+	/* The panel's toggle row names the tree and the page the reader is on; a
+	   second "Documentation" label above it would say the same thing twice. */
+	.doc-layout__title {
+		display: none;
+	}
+
+	/* The index: its card grid is the navigation, so the tree does not print
+	   below the breakpoint. The contents register above still does - the
+	   index's own sections are the page's map, not the manual's. */
+	.doc-layout--no-tree .doc-layout__tree {
+		display: none;
+	}
 }

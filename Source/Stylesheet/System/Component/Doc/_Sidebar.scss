@@ -2,8 +2,8 @@
 // current page.
 //
 // Publishes:
-//   .doc-sidebar                      the nav (and the mobile wrapper)
-//   .doc-sidebar--mobile              the collapsed panel above the content
+//   .doc-sidebar                      the nav (and the panel wrapper)
+//   .doc-sidebar--panel               the tree's one responsive body
 //   .doc-sidebar__list                the top-level list
 //   .doc-sidebar__children            a nested list
 //   .doc-sidebar__item                one row
@@ -17,11 +17,12 @@
 //   .doc-sidebar__link                a page
 //   .doc-sidebar__link--active        the current page
 //   .doc-sidebar__link--section       a section that has no children
-//   .doc-sidebar__toggle              the mobile panel's trigger
+//   .doc-sidebar__toggle              the panel's trigger, narrow only
 //   .doc-sidebar__toggle-label        "Docs"
 //   .doc-sidebar__toggle-separator    the "/" between label and current page
 //   .doc-sidebar__toggle-current      the current page's name, in the trigger
-//   .doc-sidebar__panel               the opened panel
+//   .doc-sidebar__panel               the body: the rail's tree, or the panel
+//   .doc-sidebar__panel--closed       the same body, closed below the rail
 //
 // THE CURRENT PAGE IS MARKED FOUR WAYS, AND ONLY ONE IS THE HUE:
 //
@@ -178,18 +179,21 @@
 	border-inline-start-color: var(--Accent);
 }
 
-/* ─── MOBILE ────────────────────────────────────────────────────────────── */
+/* ─── THE PANEL: ONE BODY, TWO MEASURES ─────────────────────────────────── */
 
-/* Below the rail's breakpoint the tree is not a column at all: it is one
-   disclosure row above the content, so the page never scrolls sideways and the
-   reader always knows which page they are on without opening anything. */
-.doc-sidebar--mobile {
+/* The tree is mounted once. At the rail's measure the panel's toggle is not
+   painted and its body IS the rail's tree; below it the same body is the
+   disclosure the toggle opens, at the content's own measure. Nothing is
+   hidden by width in either state except the toggle itself - the body holds
+   the same links in the same order, and `--closed` is honoured only below the
+   rail's measure. A second copy of the tree is what this block replaces. */
+.doc-sidebar--panel {
 	display: block;
 
 	margin-block-end: var(--space-group);
 
 	@include bp(1024px) {
-		display: none;
+		margin-block-end: 0;
 	}
 }
 
@@ -211,6 +215,13 @@
 	text-align: start;
 
 	cursor: pointer;
+
+	/* At the rail's measure there is nothing to open: the body is already the
+	   rail's tree, and a toggle over a permanently open list is a control that
+	   does nothing. */
+	@include bp(1024px) {
+		display: none;
+	}
 }
 
 .doc-sidebar__toggle-label {
@@ -242,4 +253,26 @@
 	border-block-start: 0;
 
 	padding: var(--space-reading);
+
+	/* At the rail's measure the body is the rail's tree: the card frame, the
+	   inset and the closed state all belong to the disclosure below it. The
+	   tree's own register padding and hairlines are the rail's, unchanged. */
+	@include bp(1024px) {
+		background: none;
+
+		border: 0;
+
+		padding: 0;
+	}
+}
+
+/* Closed is a narrow-measure state and nothing more. The server prints it (so
+   the first paint below the rail is the one row a reader expects), and above
+   the rail's measure the same body prints open because it IS the rail. */
+.doc-sidebar__panel--closed {
+	display: none;
+
+	@include bp(1024px) {
+		display: block;
+	}
 }

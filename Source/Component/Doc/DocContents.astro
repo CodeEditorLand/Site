@@ -13,8 +13,10 @@
  * Two registers, one data shape, and the register is the only thing a caller
  * chooses:
  *
- * - **`rail`** - the pinned block at the top of the sticky rail, >= 1024px. The
- *   rail's head; the tree takes the rail's scroll underneath it.
+ * - **`rail`** - the register at the top of the rail: the sticky column's head
+ *   above the rail's breakpoint, and the in-flow register above the paper below
+ *   it, because the aside is one element in two positions (`Doc/_Layout.scss`).
+ *   The tree takes the rail's scroll underneath it at the wide measure.
  * - **`disclosure`** - a CSS-only `<details>` between the metadata strip and the
  *   paper, below 1024px, where the rail is not painted at all. Collapsed by
  *   default: the page's sections are one tap away, and the reading column stays
@@ -90,6 +92,17 @@ interface Props {
 	 */
 	dense?: boolean;
 
+	/**
+	 * The id of the shell this register answers for.
+	 *
+	 * `Doc/Contents.ts` marks a register against the paper it is about, and a
+	 * page that mounts more than one document names each paper's shell here.
+	 * Absent, the wiring answers with the `.doc-layout` the register sits in,
+	 * then with its own `.doc-article`, then with the page's only paper - and
+	 * refuses to guess between two.
+	 */
+	target?: string;
+
 	/** Extra classes from the caller, appended after the block's own. */
 	class?: string;
 }
@@ -99,6 +112,7 @@ const {
 	variant = "rail",
 	collapsible = false,
 	dense = false,
+	target,
 	class: Class,
 } = Astro.props;
 
@@ -158,7 +172,7 @@ const RootClass = (Base: string): string =>
 			Count={Count}
 			class={RootClass("doc-contents--disclosure")}
 			Empty="This document has no section headings to list, so there is nowhere to jump to."
-			Attrs={{ "data-doc-contents": true }}
+			Attrs={{ "data-doc-contents": target ?? true }}
 		>
 			<Fragment slot="Body">
 				<nav class="doc-contents__nav" aria-label={Label}>
@@ -189,7 +203,7 @@ const RootClass = (Base: string): string =>
 			Wide
 			class={RootClass("doc-contents--rail")}
 			Empty="This document has no section headings to list, so there is nowhere to jump to."
-			Attrs={{ "data-doc-contents": true }}
+			Attrs={{ "data-doc-contents": target ?? true }}
 		>
 			<Fragment slot="Body">
 				<nav class="doc-contents__nav" aria-label={Label}>

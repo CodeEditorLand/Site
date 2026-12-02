@@ -38,17 +38,24 @@
  * nothing on the page defined it.
  *
  * The sidebar is an island because it collapses: it is the one part of this
- * shell that hydrates. It is rendered twice - once as the rail, once as the
- * mobile panel - and exactly one of the two is painted at any viewport width
- * (`.doc-layout__aside` is `display:none` below 1024px, `.doc-sidebar--mobile`
- * is `display:none` above it), so each instance carries `client:media` with the
- * complement of its own `display:none` rule instead of `client:load`:
- * hydrating both meant hydrating a 78-row tree that was never painted.
+ * shell that hydrates. It is mounted ONCE, and it is one body at both measures.
+ * At the rail's width the panel's toggle is not painted and its body is the
+ * rail's tree; below the rail's breakpoint the same body is the disclosure the
+ * toggle opens, in the flow above the paper. There is no second `client:media`
+ * instance, no second prop payload and no second expansion state - resizing the
+ * window keeps the reader's filter and the groups they opened, because the
+ * component was never unmounted.
  *
- * The two queries are written without spaces on purpose. The build strips
- * attribute quotes, and an unquoted attribute value cannot contain a space -
- * `(min-width: 1024px)` would be truncated at the space and the island would
- * silently never hydrate.
+ * The tree's links are in the server HTML in both states: the closed panel is
+ * one class the stylesheet honours below the rail's measure only, and a reader
+ * with scripting off gets the whole tree (the component prints a `<noscript>`
+ * rule that opens the body). Nothing about the manual is a client render.
+ *
+ * `mobile` therefore means one thing now: whether the TREE prints below the
+ * breakpoint at all. `true` on a page, where the rail is the only way around the
+ * tree; `false` on the index, where the page's own card grid is the navigation
+ * and the baseline showed no panel - the rail's contents register still prints
+ * there, because the index's own sections are the page's map.
  */
 import { GetI18n } from "../../Library/I18n/Server";
 import { DynamicDocSidebar } from "../Dynamic/DynamicDocSidebar";
@@ -66,10 +73,11 @@ interface Props {
 	activeId?: string;
 
 	/**
-	 * Render the collapsed navigation panel above the content below the rail's
-	 * breakpoint. `true` on a page, where the rail is the only way around the
-	 * tree; `false` on the index, where the page's own card grid IS the
-	 * navigation and the baseline showed no panel at all.
+	 * Render the tree's panel below the rail's breakpoint. `true` on a page,
+	 * where the rail is the only way around the tree; `false` on the index,
+	 * where the page's own card grid IS the navigation and the baseline showed
+	 * no panel at all. The rail's contents register prints at both measures
+	 * either way: it is the page's own map, not the manual's.
 	 */
 	mobile?: boolean;
 
@@ -166,7 +174,10 @@ const SidebarEmpty = T("sidebar.empty", {
 });
 ---
 
-<div class="doc-layout" id={id}>
+<div
+	class:list={["doc-layout", mobile ? null : "doc-layout--no-tree"]}
+	id={id}
+>
 	<div class="doc-layout__shell">
 		<aside class="doc-layout__aside" aria-label="Documentation navigation">
 			<div class="doc-layout__sticky">
@@ -177,6 +188,7 @@ const SidebarEmpty = T("sidebar.empty", {
 							variant="rail"
 							collapsible={FoldContents}
 							dense={DenseContents}
+							target={id}
 						/>
 					</div>
 				) : null}
@@ -187,7 +199,8 @@ const SidebarEmpty = T("sidebar.empty", {
 						<DynamicDocSidebar
 							Sections={sections}
 							ActiveId={activeId}
-							client:media="(min-width:1024px)"
+							Panel={true}
+							client:idle
 						/>
 					) : (
 						<p class="doc-layout__absent" data-state="empty">
@@ -207,22 +220,6 @@ const SidebarEmpty = T("sidebar.empty", {
 		</aside>
 
 		<div class="doc-layout__main">
-			{mobile && sections.length > 0 ? (
-				<DynamicDocSidebar
-					Sections={sections}
-					ActiveId={activeId}
-					Mobile={true}
-					client:media="(max-width:1023.98px)"
-				/>
-			) : mobile ? (
-				<p
-					class="doc-layout__absent doc-layout__absent--panel"
-					data-state="empty"
-				>
-					<Mark kind="fallback" />
-					{SidebarEmpty}
-				</p>
-			) : null}
 			<slot />
 		</div>
 
