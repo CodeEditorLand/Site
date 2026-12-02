@@ -19,7 +19,7 @@ Each graph has its own manifest, shared file, and command:
 | Graph           | Scope                                         | Manifest per element | Shared file                                                                          | Command                                  |
 | --------------- | --------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------- |
 | pnpm workspace  | All TypeScript elements                       | `package.json`       | `pnpm-lock.yaml`                                                                     | `pnpm install` from the repo root        |
-| Cargo workspace | All Rust elements                             | `Cargo.toml`         | workspace root `Cargo.toml`, which carries the 51 active `[patch.crates-io]` entries | `cargo build -p <element-name>`          |
+| Cargo workspace | All Rust elements                             | `Cargo.toml`         | workspace root `Cargo.toml`, which carries the 17 active `[patch.crates-io]` entries | `cargo build -p <element-name>`          |
 | npm submodule   | `Dependency/Microsoft/Dependency/Editor` only | `package.json`       | `package-lock.json`, `.npmrc`                                                        | `npm install` inside that directory only |
 
 ## JavaScript Dependencies (pnpm) 📦
@@ -73,16 +73,23 @@ Node 24 compile steps.
    workspace build unless needed - the [Maintain](https://github.com/CodeEditorLand/Maintain) crate does not require
    rebuilding when only source files change.
 
-### The 51 Active `[patch.crates-io]` Redirects
+### The 17 Active `[patch.crates-io]` Redirects
 
-The workspace [`Cargo.toml`](https://github.com/CodeEditorLand/Land/tree/Current/Cargo.toml) contains 51 active `[patch.crates-io]` entries.
-These exist for one of three reasons:
+The workspace [`Cargo.toml`](https://github.com/CodeEditorLand/Land/tree/Current/Cargo.toml) contains 17 active `[patch.crates-io]` entries.
+Every one of them redirects a Tauri-ecosystem crate to the vendored tree under
+`Dependency/Tauri/Dependency/`, pinned to an exact version:
 
-| Reason                                                                                   | Example              |
-| ---------------------------------------------------------------------------------------- | -------------------- |
-| Pinned fork for Tauri 2.x compatibility                                                  | `wry`, `tao`         |
-| Unreleased upstream fix not yet on crates.io                                             | gRPC transport fixes |
-| [Land](https://github.com/CodeEditorLand/Land)-specific patch applied to upstream source | Asset scheme handler |
+| Group                     | Crates                                                                                                                       |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Tauri crates              | `tauri`, `tauri-build`, `tauri-codegen`, `tauri-macros`, `tauri-plugin`, `tauri-runtime`, `tauri-runtime-wry`, `tauri-utils` |
+| Tauri plugins             | `tauri-plugin-dialog`, `tauri-plugin-fs`, `tauri-plugin-localhost`, `tauri-plugin-log`                                       |
+| Standalone window/webview | `wry`, `tao`, `tao-macros`, `muda`, `tray-icon`                                                                              |
+
+The reason is the vendored tree itself: the desktop shell compiles against the
+sources in `Dependency/`, not against whatever crates.io publishes, and the
+`version = "=X.Y.Z"` on each line is the exact release that tree corresponds to.
+A patch entry that names a different crate is a change of policy, not a routine
+addition.
 
 > [!WARNING]
 > Do not remove `[patch.crates-io]` entries without verifying that the
@@ -90,11 +97,12 @@ These exist for one of three reasons:
 > still needed causes either a compile error or a silent runtime regression.
 
 When a new patch is needed, add it to the workspace root [`Cargo.toml`](https://github.com/CodeEditorLand/Land/tree/Current/Cargo.toml) under
-`[patch.crates-io]` with a `git` and `branch` or `rev` specifier:
+`[patch.crates-io]` in the same shape every existing entry uses - a pinned
+version plus the vendored path, never a branch specifier:
 
 ```toml
 [patch.crates-io]
-some-crate = { git = "https://github.com/CodeEditorLand/some-crate", branch = "Current" }
+some-crate = { version = "=1.2.3", path = "Dependency/<Vendor>/Dependency/some-crate" }
 ```
 
 ## Submodule Update Workflow 🔄
@@ -109,6 +117,11 @@ cd Element/Mountain
 git fetch --all
 git reset --hard origin/Current
 ```
+
+`git reset --hard` discards every uncommitted change in that submodule, and a
+`git clean -dfx` (used in the VS Code submodule below) also deletes untracked and
+ignored files. Run both only on a submodule whose work is committed or stashed,
+never on a tree that holds the only copy of something.
 
 Then return to the repo root and stage the updated gitlink by name:
 

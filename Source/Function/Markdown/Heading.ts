@@ -8,8 +8,10 @@
  * The demotion below is the net for a file that still opens that way - it keeps
  * the page's one `h1` a single heading - while the pages themselves now start at
  * their first `##` and keep the old heading's id as an `<a id>` alias at the top
- * of the body. Measured 2026-12-02: none of the 77 documents under
- * `Source/Content/doc` opens with `# `.
+ * of the body. Measured 2026-12-02: none of the 81 documents under
+ * `Source/Content/doc` opens with `# ` (the four `telemetry/` pages were the
+ * last four that did; each now opens at its first section and keeps its old
+ * heading id as an alias).
  *
  * The demotion is the net rather than the fix: the markdown is the source of the
  * document, and a heading level is a rendering decision, so a stray `# ` must

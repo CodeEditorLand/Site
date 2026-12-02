@@ -1,14 +1,16 @@
 ---
 title: "Sidecar Telemetry"
 section: "Development"
-order: 8
+order: 10
 description:
     "Documents how every Rust sidecar (Air, Echo, Rest, Grove, Mist, SideCar,
     Worker) and the Worker service worker emit telemetry through the same
     land:<tier>:* namespace and stamp $tier for dashboard pivoting."
+navTitle: "Sidecar Telemetry"
+group: "Telemetry"
 ---
 
-# Sidecar Telemetry - Air / Echo / Rest / Grove / Mist / SideCar / Worker
+<a id="sidecar-telemetry---air--echo--rest--grove--mist--sidecar--worker"></a>
 
 Every Rust sidecar and the [Worker](https://github.com/CodeEditorLand/Worker) service worker emit through the same
 `land:<tier>:*` namespace and stamp `$tier` so dashboards can pivot without

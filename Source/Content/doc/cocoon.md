@@ -474,12 +474,12 @@ module loading.
 - [VSCode-API-Coverage-Matrix](/Doc/vscode-api-coverage) - Comprehensive
   API status
 
-## See Also
+<a id="see-also"></a>
 
 - [🟠 Low-Level Shim](/Doc/low-level-shim) - Engine-level prototype hooks
 - [🔵 Coverage / Telemetry](/Doc/coverage) - Application-level service routing
 
-## Funding 💎
+## Credits 💎
 
 **Project Maintainers:** Source Open
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |

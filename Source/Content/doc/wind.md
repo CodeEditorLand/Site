@@ -289,7 +289,7 @@ await workbench.startup();
 - [EditorCore](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/EditorCore.md) -
   Editor workbench adaptation
 
-## See Also
+<a id="see-also"></a>
 
 - [🟠 Low-Level Shim](/Doc/low-level-shim) - Engine-level prototype hooks
 - [🔵 Coverage / Telemetry](/Doc/coverage) - Application-level service routing

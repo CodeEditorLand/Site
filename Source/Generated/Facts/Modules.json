@@ -3514,7 +3514,7 @@
 			"Path": "Content/Doc/Reading.ts",
 			"Kind": "content",
 			"Carries": "Reading - which of the five reading tasks a manual page is for, and the genuine related close a page can state at its foot.",
-			"Lines": 411,
+			"Lines": 415,
 			"Readers": 1,
 			"ReadBy": ["pages/Doc/[...Slug].astro"],
 			"Reached": true
@@ -4957,7 +4957,7 @@
 			"Path": "Function/Markdown/Heading.ts",
 			"Kind": "function",
 			"Carries": "remarkHeading - the page owns the level-one heading, and the markdown never renders a second one.",
-			"Lines": 63,
+			"Lines": 65,
 			"Readers": 1,
 			"ReadBy": ["astro.config.ts"],
 			"Reached": true

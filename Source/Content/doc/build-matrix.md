@@ -5,17 +5,27 @@ order: 11
 description: "Every build configuration variant, environment variable, and how they propagate across all Elements in the Land monorepo."
 ---
 
-Twelve build profiles, fifteen Elements, and one shared set of `.env.Land*`
-files - this page is the lookup table for which file sets a value and which
-Element reads it.
+Twelve environment-file combinations, fifteen Elements, and one shared set of
+`.env.Land*` files - this page is the lookup table for which file sets a value
+and which Element reads it.
+
+Two different things are called a profile in this repository, and this page only
+owns one of them. The table below is the **env-file combination**: which
+`.env.Land*` files are sourced for a build. The **`--profile` string** a build
+script accepts (`debug-electron`, `release-electron-bundled`, ...) is the
+script's own interface, and the [Build Pipeline](/Doc/build-pipeline) page
+carries the table of the fifteen debug and thirteen release names its two
+scripts accept.
 
 ---
 
 ## Build Variant Profiles
 
-Land ships multiple build profiles that gate features, performance tiers, and
-runtime behavior at compile time. Each profile combines a set of `.env.Land*`
-files that are read by every Element's build system.
+Land gates features, performance tiers, and runtime behavior at compile time
+through its env files. Each combination below sources a set of `.env.Land*`
+files that every Element's build system reads. Which combination a build uses is
+decided by the `--profile` string you pass to the build script - the two tables
+are different views of one build.
 
 | Profile                       | Files Loaded                                              | Purpose                                   |
 | :---------------------------- | :-------------------------------------------------------- | :---------------------------------------- |

@@ -248,7 +248,7 @@ for the full propagation workflow.
 - [Workflow/](/Doc/workflow-overview) - Detailed component interaction workflows
 - [VSCode-API-Coverage-Matrix](/Doc/vscode-api-coverage) - `vscode.*` API implementation status per namespace
 
-## See Also
+<a id="see-also"></a>
 
 - [🟠 Low-Level Shim](/Doc/low-level-shim) - Engine-level prototype hooks
 - [🔵 Coverage / Telemetry](/Doc/coverage) - Application-level service routing

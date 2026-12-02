@@ -134,8 +134,10 @@ const Sections: Readonly<Record<string, ReadingMode>> = {
  *
  * `Start` opens with an explanation and then files a procedure and an
  * architecture document under it; `Guide` is mostly procedures but its two
- * look-up pages are references; `Development` is mostly references but three of
- * its pages are things to carry out and one is a history to understand;
+ * look-up pages are references; `Development` is mostly references but four of
+ * its pages are things to carry out - `contributing`, `extension-development`,
+ * `troubleshooting` and `dependency-management`, whose three step lists are the
+ * page - and one is a history to understand;
  * `Reference` files the build pipeline and the workflow overview, and both map a
  * system rather than stating a fact to look up. `cocoon-vscode-validation` is
  * filed under `Elements` but reports what a validation run found, which is a
@@ -155,6 +157,8 @@ const Overrides: Readonly<Record<string, ReadingMode>> = {
 	"extension-development": "procedure",
 
 	troubleshooting: "procedure",
+
+	"dependency-management": "procedure",
 
 	"development-history": "explanation",
 

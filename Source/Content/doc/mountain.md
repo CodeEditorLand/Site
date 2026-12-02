@@ -378,7 +378,7 @@ app_handle.emit("configuration-changed", serde_json::json!({
 - [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
   Protocol specification
 
-## See Also
+<a id="see-also"></a>
 
 - [🟠 Low-Level Shim](/Doc/low-level-shim) - Engine-level prototype hooks
 - [🔵 Coverage / Telemetry](/Doc/coverage) - Application-level service routing

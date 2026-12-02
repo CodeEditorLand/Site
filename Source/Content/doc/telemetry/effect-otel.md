@@ -1,14 +1,16 @@
 ---
 title: "Effect-TS + OpenTelemetry - Integration Pattern"
 section: "Development"
-order: 8
+order: 9
 description:
     "Describes how Wind and Cocoon use Effect's first-class OpenTelemetry
     support through @effect/opentelemetry, exporting to both an OTLP collector
     and PostHog events via custom SpanProcessors."
+navTitle: "Effect-TS + OpenTelemetry"
+group: "Telemetry"
 ---
 
-# [Effect-TS](https://effect.website) + OpenTelemetry - Integration Pattern
+<a id="effect-ts--opentelemetry---integration-pattern"></a>
 
 [Wind](https://github.com/CodeEditorLand/Wind) and [Cocoon](https://github.com/CodeEditorLand/Cocoon) are written in [Effect-TS](https://effect.website). Effect ships first-class OpenTelemetry
 support through `@effect/opentelemetry`, and the natural [Land](https://github.com/CodeEditorLand/Land) integration is to

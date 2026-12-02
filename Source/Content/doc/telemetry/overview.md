@@ -5,9 +5,11 @@ order: 8
 description:
     "Overview of Land's telemetry architecture using two parallel pipes - logs
     and traces - that share a single trace_id for correlation."
+navTitle: "Overview"
+group: "Telemetry"
 ---
 
-# Land Telemetry - Overview
+<a id="land-telemetry---overview"></a>
 
 Land emits telemetry through **two parallel pipes** that share one `trace_id`:
 
@@ -120,3 +122,14 @@ export Trace=all
 
 See `Effect-OTel.md` for the [Effect-TS](https://effect.website) integration pattern [Wind](https://github.com/CodeEditorLand/Wind) / [Cocoon](https://github.com/CodeEditorLand/Cocoon) use,
 and `Tree-Shaking.md` for the production-zero contract.
+
+## The rest of this family 📑
+
+This page is the map of the telemetry layer. Three focused pages take one part of
+it each, and each answers a question this overview does not:
+
+| Page                                                      | The question it answers                                                                               |
+| :-------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| [`Effect-TS + OpenTelemetry`](/Doc/telemetry/effect-otel) | How Wind and Cocoon create spans through `@effect/opentelemetry`, and how one span reaches two sinks. |
+| [`Sidecar Telemetry`](/Doc/telemetry/sidecars)            | How every Rust sidecar and the Worker service worker join the same `land:<tier>:*` namespace.         |
+| [`Tree-Shaking Telemetry`](/Doc/telemetry/tree-shaking)   | What a release build must contain - zero bytes of SDK code, no endpoint string - and how to check it. |

@@ -234,7 +234,7 @@ export async function registerWorker(): Promise<ServiceWorkerRegistration> {
 - [BuildPipeline](/Doc/build-pipeline) - Build pipeline
 - [Polyfills](/Doc/polyfills) - Polyfill layers
 
-## Funding 💎
+## Credits 💎
 
 **Project Maintainers:** Source Open
 ([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |

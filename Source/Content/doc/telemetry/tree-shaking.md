@@ -1,14 +1,16 @@
 ---
 title: "Production Zero - Tree-Shaking Telemetry"
 section: "Development"
-order: 8
+order: 11
 description:
     "Contract specifying that a cargo build --release of any Rust element and
     an astro build of Sky must contain zero bytes of telemetry SDK code, no
     PostHog endpoint string, and no feature flag SDK code."
+navTitle: "Tree-Shaking"
+group: "Telemetry"
 ---
 
-# Production Zero - Tree-Shaking Telemetry
+<a id="production-zero---tree-shaking-telemetry"></a>
 
 The contract: a `cargo build --release` of any Rust element, and an
 `astro build` of [Sky](https://github.com/CodeEditorLand/Sky) / a `pnpm run --filter Output build` of [Output](https://github.com/CodeEditorLand/Output), must contain

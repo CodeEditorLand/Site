@@ -79,8 +79,10 @@ The build script invokes, in sequence:
     - Wind + Sky compilation via `Vite`/`Astro` for the UI layer
 2. **PreBake** (`Maintain/Build/Manifest/PreBake.ts`) - runs via
    `beforeBundleCommand` inside `tauri.conf.json`; walks extension roots and
-   writes `extensions.manifest.json`. Fires in **all** build paths (direct
-   `pnpm tauri build`, `Build.sh`, CI) - not only via the wrapper script.
+   writes `extensions.manifest.json`. Fires in **all** build paths (a direct
+   `pnpm tauri build`, `Build.sh`, or any script that calls the Tauri bundler) -
+   not only via the wrapper script. No GitHub workflow invokes it: CI does not
+   build the desktop application (see [CI/CD Pipeline](/Doc/ci-cd-pipeline)).
    Consumed by `LoadFromCache.rs` at boot (<50 ms vs ~1200 ms live scan).
 3. **Rust workspace compilation** via `cargo build -p Mountain`
 4. **Tauri bundling** for the final `.app` bundle
@@ -92,11 +94,19 @@ The build script invokes, in sequence:
     BundleLevel=debug sh Maintain/Script/SignBundle.sh
     ```
 
+After stage 6 the pipeline has written the Mountain binary and the bundled
+`.app` under `Element/Mountain/Target/`; the full tree is enumerated under
+Artifact Layout below. The resolved tier table echoed at the start of the run is
+the record of which configuration that build used.
+
 ---
 
 ## Environment Variable System ⚙️
 
-**Land** uses a multi-file `.env` system with 18 files across 6 domains:
+**Land** uses a multi-file `.env` system: twenty-two `.env.Land*` files at the
+repository root, in six domains (Core, Node, Extensions, PostHog, Diagnostics,
+Bundled), with a `Production` variant of each and a few single-purpose files
+(`.env.Land.Full`, `.env.Land.RustOnly`, `.env.Land.NodeFirst`, `.env.Land.Shim`).
 
 ### File Discovery
 
@@ -150,35 +160,46 @@ Each build profile loads a specific combination of env files:
 
 ### Available Build Profiles
 
-| Profile String                  | Workbench      | Feature Coverage                     | Output Type              |
-| ------------------------------- | -------------- | ------------------------------------ | ------------------------ |
-| `debug`                         | Browser        | 70-80%                               | Dev binary               |
-| `debug-mountain`                | Mountain       | 80-90%                               | Dev binary (recommended) |
-| `debug-electron`                | Electron       | 95%+                                 | Dev binary               |
-| `debug-electron-rest`           | Electron + OXC | 95%+ + fastest TS                    | Dev binary               |
-| `debug-electron-minimal`        | Electron       | No built-in extensions               | Dev binary               |
-| `debug-mountain-only`           | Mountain       | No `Cocoon` subprocess               | Dev binary               |
-| `debug-cocoon-headless`         | None           | Mountain + `Cocoon`, `Wind` disabled | Dev binary               |
-| `debug-kernel`                  | None           | Pure `Mountain`, no built-ins        | Dev binary               |
-| `debug-electron-compiled`       | Electron       | Single-binary embedded resources     | Dev binary               |
-| `debug-mountain-compiled`       | Mountain       | Single-binary embedded resources     | Dev binary               |
-| `debug-electron-bundled`        | Electron       | `Vite`/`Astro` compiled workbench    | Dev binary               |
-| `debug-browser-bundled`         | Browser        | `Vite`/`Astro` compiled workbench    | Dev binary               |
-| `debug-sessions-bundled`        | Sessions       | `Vite`/`Astro` compiled workbench    | Dev binary               |
-| `debug-workbench-bundled`       | Workbench      | `Vite`/`Astro` compiled workbench    | Dev binary               |
-| `debug-bundled-all`             | All four       | Single Rollup pass                   | Dev binary               |
-| `production-electron-bundled`   | Electron       | Optimized release                    | Prod binary              |
-| `production-electron-unbundled` | Electron       | Release without bundled assets       | Prod binary              |
+| Profile String            | Workbench      | Feature Coverage                     | Output Type              |
+| ------------------------- | -------------- | ------------------------------------ | ------------------------ |
+| `debug`                   | Browser        | 70-80%                               | Dev binary               |
+| `debug-mountain`          | Mountain       | 80-90%                               | Dev binary (recommended) |
+| `debug-electron`          | Electron       | 95%+                                 | Dev binary               |
+| `debug-electron-rest`     | Electron + OXC | 95%+ + fastest TS                    | Dev binary               |
+| `debug-electron-minimal`  | Electron       | No built-in extensions               | Dev binary               |
+| `debug-mountain-only`     | Mountain       | No `Cocoon` subprocess               | Dev binary               |
+| `debug-cocoon-headless`   | None           | Mountain + `Cocoon`, `Wind` disabled | Dev binary               |
+| `debug-kernel`            | None           | Pure `Mountain`, no built-ins        | Dev binary               |
+| `debug-electron-compiled` | Electron       | Single-binary embedded resources     | Dev binary               |
+| `debug-mountain-compiled` | Mountain       | Single-binary embedded resources     | Dev binary               |
+| `debug-electron-bundled`  | Electron       | `Vite`/`Astro` compiled workbench    | Dev binary               |
+| `debug-browser-bundled`   | Browser        | `Vite`/`Astro` compiled workbench    | Dev binary               |
+| `debug-sessions-bundled`  | Sessions       | `Vite`/`Astro` compiled workbench    | Dev binary               |
+| `debug-workbench-bundled` | Workbench      | `Vite`/`Astro` compiled workbench    | Dev binary               |
+| `debug-bundled-all`       | All four       | Single Rollup pass                   | Dev binary               |
+
+Those fifteen names are the ones `Maintain/Debug/Build.sh` accepts, and its own
+`--help` text is where the descriptions above come from. A release build is a
+different script with a different table - `Maintain/Release/Build.sh` accepts
+`production`, `release`, `release-electron`, `release-electron-minimal`,
+`release-mountain-only`, `release-cocoon-headless`, `release-kernel`,
+`release-electron-bundled`, `release-browser-bundled`,
+`release-sessions-bundled`, `release-workbench-bundled`, `release-bundled-all`
+and `web-browser`. There is no `production-electron-bundled` profile: the
+bundled release arm is `release-electron-bundled`.
 
 ### Program Launch Options
 
-The build script supports additional runtime flags:
+`Maintain/Debug/Build.sh` accepts two options:
 
-| Flag               | Effect                                     |
-| ------------------ | ------------------------------------------ |
-| `--run`            | Launch application immediately after build |
-| `--profile <name>` | Select build profile (default: `debug`)    |
-| `--help`           | Show profile documentation                 |
+| Flag               | Effect                                  |
+| ------------------ | --------------------------------------- |
+| `--profile <name>` | Select build profile (default: `debug`) |
+| `--help`           | Print the profile table                 |
+
+Launching is a separate script, `Maintain/Debug/Run.sh`, which takes the same
+`--profile` names and runs the built binary with hot-reload support. A build does
+not start the application by itself.
 
 ---
 
@@ -285,12 +306,14 @@ The `Rust` elements form a workspace at `Land/Cargo.toml`:
 members = [
 	"Element/Common",
 	"Element/Echo",
-	"Element/Mist",
+	"Element/Maintain",
 	"Element/Mountain",
+	"Element/Air",
+	"Element/Cache",
+	"Element/Grove",
+	"Element/Mist",
 	"Element/Rest",
 	"Element/SideCar",
-	"Element/Air",
-	"Element/Grove",
 	"Element/Vine",
 ]
 ```
@@ -333,7 +356,8 @@ features, keeping the baseline compilation lean.
 1. **Env-injected defines** via `CocoonEsbuildDefine` JSON blob
 2. **Target configuration** via `TargetConfig.ts` (resolves platform, arch,
    profile)
-3. **Output to** `Element/<Name>/Target/` or `Element/<Name>/Compiled/`
+3. **Output to** `Element/<Name>/Target/` (`Element/Cocoon/Target/Main.js` for
+   the extension host)
 
 ### Vite/Astro Compilation (Sky, Wind)
 
@@ -362,7 +386,7 @@ Notable artifacts:
 | `Element/Mountain/Target/<level>/extensions.manifest.json` | Pre-baked extension list (~50 ms load vs 1200 ms live scan) |
 | `Element/Sky/Target/Static/Application/`                   | VS Code workbench assets                                    |
 | `Element/Sky/Target/Static/Bundled/Electron/`              | Vite-bundled workbench (bundled profiles only)              |
-| `Element/Cocoon/Compiled/cocoon-bootstrap.js`              | Extension host bundle                                       |
+| `Element/Cocoon/Target/Main.js`                            | Extension host bundle                                       |
 
 ---
 
@@ -373,7 +397,7 @@ through two parallel compiler paths:
 
 ### Primary Path (ESBuild)
 
-1. **Input:** `Dependency/Editor/out/` (Stage 1 compiled VS Code)
+1. **Input:** `Dependency/Microsoft/Dependency/Editor/out/` (Stage 1 compiled VS Code)
 2. **Processing:** `ESBuild` applies transforms for `Tauri` compatibility:
     - Module resolution remapping (`electron` -> `@tauri-apps/api`)
     - `require()` interceptor patches
@@ -453,9 +477,7 @@ Target triples supported:
 - [EnvironmentVariables](/Doc/build-matrix) - Complete env var reference
 - [Workflow/TierGatedImplementationSelection](/Doc/workflow-tier-gated-implementation-selection)
 
----
-
-## See Also
+<a id="see-also"></a>
 
 - [🟠 Low-Level Shim](/Doc/low-level-shim) - Engine-level prototype hooks
 - [🔵 Coverage / Telemetry](/Doc/coverage) - Application-level service routing
