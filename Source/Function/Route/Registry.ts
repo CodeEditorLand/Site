@@ -392,6 +392,22 @@ const Declared: readonly RouteEntry[] = [
 		Card: "post-baseline",
 	},
 
+	{
+		Path: "/Compatibility",
+
+		File: "Compatibility.astro",
+
+		Kind: "page",
+
+		Canonical: true,
+
+		Baseline: false,
+
+		Heading: "Component/Record/RecordHero.astro",
+
+		Card: "post-baseline",
+	},
+
 	// ─── The front desk ───────────────────────────────────────────────────
 	{
 		Path: "/Contact",

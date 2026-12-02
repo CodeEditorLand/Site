@@ -298,6 +298,40 @@ const PageMetadata: Record<string, PageMeta> = {
 		Target: "LEGAL",
 	},
 
+	Trust: {
+		Title: "Trust | Code Editor Land",
+
+		Description:
+			"Seven boundaries read from the project's own local-first protocol: what stays on the device, what crosses it, and where the obligations are written.",
+
+		Section: "Legal",
+
+		Status: "READY",
+
+		License: "CC0",
+
+		Target: "BOUNDARIES",
+	},
+
+	/**
+	 * The compatibility reading. The card names the two things the page has:
+	 * the two tracks an extension can take, and the one measured figure.
+	 */
+	Compatibility: {
+		Title: "Compatibility | Code Editor Land",
+
+		Description:
+			"Land runs VS Code extensions through two tracks - the stock extension host and a native backend - with weighted API coverage of about 88% as of June 2026, the gaps the project documents, and the line between open-source code and marketplace licensing.",
+
+		Section: "Compatibility",
+
+		Status: "ACTIVE",
+
+		License: "CC0",
+
+		Target: "2 TRACKS / 1 FIGURE",
+	},
+
 	Verify: {
 		Title: "Verify Email | Code Editor Land",
 

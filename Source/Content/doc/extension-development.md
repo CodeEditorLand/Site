@@ -7,10 +7,13 @@ description: "How to develop, test, and report compatibility issues for VS Code
 ---
 
 [Land](https://github.com/CodeEditorLand/Land) hosts VS Code extensions through **[Cocoon](https://github.com/CodeEditorLand/Cocoon)**, a Node.js extension host that
-implements the `vscode.*` API surface. Current coverage is approximately **88%**
-of the VS Code extension API, making the majority of published extensions
-compatible without modification. What works, what does not,
-and how to test and report gaps are covered below.
+implements the `vscode.*` API surface. Weighted coverage across the measured
+`vscode.*` namespaces is approximately **88%** - the
+[VS Code API Coverage](/Doc/vscode-api-coverage) matrix's own summary, dated
+2026-06. That figure measures the API surface, not a share of published
+extensions: no public validation matrix across extensions and versions exists
+yet, so whether an extension runs depends on the APIs it uses. What works, what
+does not, and how to test and report gaps are covered below.
 
 ## API Coverage 📊
 
@@ -30,8 +33,12 @@ current release, the following areas are fully or substantially covered:
 | `vscode.authentication` | ~30%     | API surface present; no real OAuth backend                                                                                                                    |
 
 For a detailed method-level breakdown, see the
-[VS Code API Coverage](/Doc/cocoon-vscode-validation)
-reference page.
+[VS Code API Coverage](/Doc/vscode-api-coverage) matrix; the
+[source-validation checklist](/Doc/cocoon-vscode-validation) compares Cocoon's
+implementation against the VS Code source.
+
+The reader-facing view - the two tracks, the figure with its source and date,
+and the documented gaps in one place - is [Compatibility](/Compatibility).
 
 ## What Does Not Work ❌
 

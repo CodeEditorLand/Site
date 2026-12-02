@@ -259,6 +259,26 @@ const Filed: readonly (readonly [string, LayoutAnswer])[] = [
 
 	["/Legal/Privacy", "reading"],
 
+	// ─── THE BOUNDARY READING ──────────────────────────────────────────────
+	// `/Trust` is the reading that sits before the policy: a register of seven
+	// boundaries, a pair for the account question, and the flags a production
+	// build ships with. It declares `measure="full"` because the register reads
+	// across its columns and the page marks that band `PageShell__wide`. It is
+	// not an audit - nothing on it is checked against a matrix it does not own;
+	// the matrix IS the reading, and the three bands under it are prose.
+	["/Trust", "reading"],
+
+	// ─── THE COMPATIBILITY READING ─────────────────────────────────────────
+	// `/Compatibility` is the reading a reader needs before they trust
+	// "extensions run unmodified": the two tracks, the coverage figure with its
+	// source and date, the documented gaps, and the line between open-source
+	// code and marketplace licensing. It declares `measure="full"` because the
+	// coverage band carries a panel of six figures and a matrix that reads
+	// across its own columns, and the page marks that one band
+	// `PageShell__wide`. It is not an audit - the matrix is the reading, and
+	// the bands above and below it are prose.
+	["/Compatibility", "reading"],
+
 	["/Contact/Sale", "reading"],
 
 	["/Doc/Rust", "workspace"],
@@ -282,14 +302,6 @@ const Filed: readonly (readonly [string, LayoutAnswer])[] = [
 	// and the curves. It is not an audit - nothing on it is being checked - and
 	// not a plate: there is no single artifact, there are thirteen.
 	["/Motion", "reading"],
-
-	// ─── THE BOUNDARY READING ──────────────────────────────────────────────
-	// `/Trust` is a reading page with one wide arm: the register of seven
-	// boundaries reads across its columns, so the page declares
-	// `measure="full"` and marks that band `PageShell__wide`. It is not an
-	// audit - nothing on it is checked against a matrix it does not own; the
-	// matrix IS the reading, and the three bands under it are prose.
-	["/Trust", "reading"],
 
 	// ─── THE ELEMENT DIRECTORY AND THE ELEMENT RECORD ────────────────────
 	// Both are reading pages, and both declare `measure="full"` for the same

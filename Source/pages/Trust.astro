@@ -107,9 +107,11 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/TRUST" }];
 		</div>
 
 		{/* The account question is a pair, not a table: two arms with one
-		    paragraph each, and the caption states the rule the arms imply. */}
+		    paragraph each, and the caption states the rule the arms imply. Its
+		    `heading` is the pair's own field (`RecordPair` reads the level off
+		    the pair, not off a component prop). */}
 		<RecordBand band={Bands.Account}>
-			<RecordPair pair={Account} heading="h3" />
+			<RecordPair pair={Account} />
 		</RecordBand>
 
 		{/* The flags as a ledger, then the literal lines: a reader can read the

@@ -238,6 +238,10 @@ export const Account: Pair = {
 		"Neither column is a requirement. The editor is the subject; the account is an optional connection, and the portal is the surface that will hold it once a tier ships.",
 
 	relation: "ONE EDITOR, ONE OPTIONAL ACCOUNT",
+
+	// The pair is a section of the band above it, so its two labels are that
+	// section's headings - `h3` under the band's `h2`, never a second `h2`.
+	heading: "h3",
 };
 
 /**
@@ -440,8 +444,9 @@ export const Rail: readonly RailRow[] = [
  *
  * The rungs are `turn`, `break`, `rest` and `beat` - four distinct steps, so no
  * two adjacent bands open at the same distance. The first band is `flush`
- * because it is the band directly under the header: the header already draws
- * the rule a `canvas` band would draw again.
+ * because it is the first band in the shell's paper: the shell has already drawn
+ * the rule above it, and a `canvas` band there would draw a second one over the
+ * same boundary.
  */
 export const Bands = {
 	Boundaries: {
@@ -454,7 +459,7 @@ export const Bands = {
 		heading: "Seven boundaries, and what crosses each one",
 
 		standfirst:
-			"The editor keeps its work, its secrets and its files on the device. Four services are optional and two are not the editor's at all - and every row below names the file that states it, so a reader can check the boundary instead of trusting this page.",
+			"The editor keeps its work, its secrets and its files on the device. The Air daemon is optional, telemetry is off unless someone switches it on, and the website and the portal are not the editor's surfaces at all - every row below names the file that states it, so a reader can check the boundary instead of trusting this page.",
 
 		footnote: `THE LAST COLUMN IS THE CITATION${Quad}A ROW WITHOUT ONE WOULD BE AN ASSERTION, NOT A BOUNDARY${Quad}THE PROTOCOL PAGE NAMES THE PRODUCTION FILE; THE FLAGS LIVE IN ITS POSTHOG OVERLAY`,
 

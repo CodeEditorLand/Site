@@ -12,17 +12,19 @@
 			"Routes": [
 				"/404",
 				"/Compare",
+				"/Compatibility",
 				"/Contents",
 				"/Elements",
 				"/Specimen",
 				"/Trust"
 			],
-			"Count": 6
+			"Count": 7
 		},
 		{
 			"Block": "RecordBand",
 			"Routes": [
 				"/Compare",
+				"/Compatibility",
 				"/Contents",
 				"/Doc",
 				"/Element/:Slug",
@@ -35,12 +37,18 @@
 				"/Trust",
 				"/Verify"
 			],
-			"Count": 12
+			"Count": 13
 		},
 		{
 			"Block": "RecordPair",
-			"Routes": ["/Compare", "/Download", "/Specimen", "/Trust"],
-			"Count": 4
+			"Routes": [
+				"/Compare",
+				"/Compatibility",
+				"/Download",
+				"/Specimen",
+				"/Trust"
+			],
+			"Count": 5
 		},
 		{
 			"Block": "RecordAside",
@@ -74,6 +82,7 @@
 			"Block": "RecordMatrix",
 			"Routes": [
 				"/Compare",
+				"/Compatibility",
 				"/Contents",
 				"/Dashboard",
 				"/Download",
@@ -84,7 +93,7 @@
 				"/Trust",
 				"/Verify"
 			],
-			"Count": 10
+			"Count": 11
 		},
 		{
 			"Block": "RecordCompare",
@@ -98,8 +107,14 @@
 		},
 		{
 			"Block": "RecordInstrument",
-			"Routes": ["/Contents", "/Download", "/Specimen", "/Status"],
-			"Count": 4
+			"Routes": [
+				"/Compatibility",
+				"/Contents",
+				"/Download",
+				"/Specimen",
+				"/Status"
+			],
+			"Count": 5
 		},
 		{
 			"Block": "RecordPlateSet",
@@ -124,6 +139,7 @@
 				"/Blog",
 				"/Blog/:Slug",
 				"/Compare",
+				"/Compatibility",
 				"/Contact",
 				"/Contact/Amend",
 				"/Contact/Claim",
@@ -162,7 +178,7 @@
 				"/Trust",
 				"/Verify"
 			],
-			"Count": 47
+			"Count": 48
 		},
 		{
 			"Block": "RecordTrace",

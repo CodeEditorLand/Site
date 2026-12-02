@@ -1,0 +1,177 @@
+---
+/**
+ * Compatibility - the reading a reader needs before they trust "extensions run
+ * unmodified": the two tracks an extension can take, the coverage figure with
+ * its source and its date, the gaps the tree documents, and the line between
+ * open-source code and marketplace licensing.
+ *
+ * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
+ * The claim is on the homepage (`EXTENSIONS / UNMODIFIED`), argued in
+ * `Content/blog/VSCodeCompatibility.md`, measured in
+ * `Content/doc/vscode-api-coverage.md`, and worked through for a developer in
+ * `Content/doc/extension-development.md`. A reader deciding whether to switch
+ * had no single page where those four meet, and the one sentence they are most
+ * likely to leave with - "88% of extensions work" - is the sentence none of the
+ * four says. This page is that meeting place, and it adds no claim of its own:
+ * every row names the file it was read from.
+ *
+ * ─── THE LANGUAGE: READING, AT THE FULL ARM ───────────────────────────────
+ * `Language.ts` files this route as `reading`: a rail of the page's four
+ * chapters, a measure, and `measure="full"` because the coverage band carries a
+ * panel and a matrix. The prose bands stay at `--Measure`; the coverage band
+ * takes the whole track (`PageShell__wide`), because a panel of six figures and
+ * a matrix read across their own columns - the shell's own rule, the measure is
+ * for prose and the track is for artifacts.
+ *
+ * ─── THE TWO SUBJECTS COME BEFORE THE FIGURE ──────────────────────────────
+ * A coverage figure means nothing until a reader knows what the host does with
+ * an extension, so the first band names the two tracks at equal rank and the
+ * ledger under it states the routing rule. Neither pod is marked `subject`: the
+ * tracks are two paths through one host, not a winner, and a ranking between
+ * them would be a verdict this page does not have.
+ *
+ * ─── THE FIGURE IS PRINTED WITH BOTH ITS DATES ────────────────────────────
+ * The matrix says `2026-06` and the post says `2026-05-23` for the same
+ * measurement. They are two documents' own dates and the page prints both
+ * rather than reconciling them: a reader can check a date, and cannot check a
+ * date this page chose for them. The instrument carries the matrix's date per
+ * measure; the interpretation matrix carries both.
+ *
+ * ─── WHAT THE PAGE REFUSES TO DO ──────────────────────────────────────────
+ * It prints no share of published extensions, no runtime pass rate and no
+ * diagram of the routing - there is no source for the first two and no
+ * measured figure for the third. The licensing band separates the editor's
+ * open-source code from Microsoft's marketplace terms because the two are
+ * routinely read as one fact, and the tree states neither as a compatibility
+ * result.
+ */
+import { Header } from "../Component/Layout/Header";
+import Onward from "../Component/More/Onward.astro";
+import RecordBand from "../Component/Record/RecordBand.astro";
+import RecordHero from "../Component/Record/RecordHero.astro";
+import RecordInstrument from "../Component/Record/RecordInstrument.astro";
+import RecordLedger from "../Component/Record/RecordLedger.astro";
+import RecordMatrix from "../Component/Record/RecordMatrix.astro";
+import RecordPair from "../Component/Record/RecordPair.astro";
+import Trail from "../Component/Route/Trail.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRail from "../Component/Shell/ShellRail.astro";
+import Base from "../Layout/Base.astro";
+
+import {
+	Bands,
+	CompatibilityOnward,
+	CoverageDate,
+	CoverageFigure,
+	GapRows,
+	InterpretationColumns,
+	InterpretationRows,
+	InterpretationSource,
+	Licences,
+	Measures,
+	Rail,
+	Record,
+	RoutingRows,
+	Tracks,
+} from "../Content/Compatibility/Page.js";
+
+const MetaTitle = "Compatibility | Code Editor Land";
+
+const MetaDescription =
+	"Land runs VS Code extensions through two tracks - the stock extension host and a native backend - with weighted API coverage of about 88% as of June 2026, the gaps the project documents, and the line between open-source code and marketplace licensing.";
+
+/** The page's position in the dossier, printed above the record. */
+const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/COMPATIBILITY" }];
+
+/**
+ * The panel's caption: what the six cells are the extent of.
+ *
+ * It names the order and the one figure that is a sum, and it does not repeat
+ * either date - the measures carry their own `AS OF:` lines and the matrix
+ * under the panel is where the two documents' dates are compared.
+ */
+const CoverageCaption = `The six groups of the matrix's coverage summary, in its own order. ${CoverageFigure} is weighted across them, not summed from them.`;
+---
+
+<Base Title={MetaTitle} Description={MetaDescription}>
+	<Header client:load slot="Header" />
+
+	<PageShell
+		index="# READING_14"
+		label="THE COMPATIBILITY"
+		measure="full"
+		railLabel="The page's four chapters"
+	>
+		<Trail slot="head" trail={TrailItems} />
+
+		<RecordHero slot="head" {...Record} />
+
+		<ShellRail
+			slot="rail"
+			label="THE PAGE'S CHAPTERS"
+			count={Rail.length}
+			items={Rail}
+			current="location"
+			sticky={false}
+		/>
+
+		{/*
+			THE TWO TRACKS FIRST, THEN THE RULE.
+
+			The pair names what the host does with an extension before the page
+			prints a figure about it; the ledger under it states the routing rule
+			the pair's caption only summarises - who decides, what the default
+			is, when an operation is promoted, and what C and S are. Both are in
+			one band because a chapter boundary between a pair and its own rules
+			would be a reader holding two names in their head for no gain.
+		*/}
+		<RecordBand band={Bands.Tracks}>
+			<RecordPair pair={Tracks} />
+
+			<RecordLedger rows={RoutingRows} columns={1} />
+		</RecordBand>
+
+		{/*
+			THE COVERAGE BAND TAKES THE WHOLE TRACK.
+
+			A panel of six figures is a strip on the band's grid, and a matrix
+			reads across its own columns; at the reading measure both would
+			reflow into something that is no longer a comparison. This is the one
+			band the page widens, and every band under it returns to the measure.
+		*/}
+		<div class="PageShell__wide">
+			<RecordBand band={Bands.Coverage}>
+				<RecordInstrument
+					measures={Measures}
+					label="/COVERAGE"
+					caption={CoverageCaption}
+				/>
+
+				<RecordMatrix
+					columns={InterpretationColumns}
+					corner="READING"
+					rows={InterpretationRows}
+					caption={InterpretationSource}
+				/>
+			</RecordBand>
+		</div>
+
+		{/* The gaps are a ledger, not a matrix: one API and one state each, and
+		    the note is the sentence the developer guide gives it. */}
+		<RecordBand band={Bands.Limits}>
+			<RecordLedger rows={GapRows} columns={1} />
+		</RecordBand>
+
+		{/* The licences are a pair because they are two permissions, and the
+		    band's caption states the rule the two pods only imply. */}
+		<RecordBand band={Bands.Licences}>
+			<RecordPair pair={Licences} />
+		</RecordBand>
+
+		<Onward
+			slot="foot"
+			rows={CompatibilityOnward.rows}
+			copy={CompatibilityOnward.copy}
+		/>
+	</PageShell>
+</Base>

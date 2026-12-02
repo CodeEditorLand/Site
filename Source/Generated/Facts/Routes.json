@@ -111,6 +111,21 @@
 			"NoIndex": false
 		},
 		{
+			"Path": "/Compatibility",
+			"File": "pages/Compatibility.astro",
+			"Title": "Compatibility | Code Editor Land",
+			"Forms": [
+				"RecordHero",
+				"RecordBand",
+				"RecordPair",
+				"RecordMatrix",
+				"RecordInstrument",
+				"RecordLedger"
+			],
+			"Lines": 178,
+			"NoIndex": false
+		},
+		{
 			"Path": "/Contact",
 			"File": "pages/Contact/index.astro",
 			"Title": "Contact | Code Editor Land",
@@ -474,7 +489,7 @@
 				"RecordLedger",
 				"RecordWell"
 			],
-			"Lines": 137,
+			"Lines": 139,
 			"NoIndex": false
 		},
 		{
@@ -517,6 +532,7 @@
 			"/Legal/Term",
 			"/Legal/Privacy",
 			"/Trust",
+			"/Compatibility",
 			"/Contact",
 			"/Contact/Sale",
 			"/Contact/Amend",
@@ -550,8 +566,8 @@
 			"/Glossary",
 			"/Status"
 		],
-		"Count": 48,
-		"Canonical": 28,
+		"Count": 49,
+		"Canonical": 29,
 		"Collections": 3,
 		"Missing": [],
 		"Extra": []

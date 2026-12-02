@@ -128,6 +128,10 @@ export const PublicRoutes: string[] = [
 
 	"/Legal/Privacy",
 
+	"/Trust",
+
+	"/Compatibility",
+
 	"/Contact/Sale",
 
 	"/Portal",
