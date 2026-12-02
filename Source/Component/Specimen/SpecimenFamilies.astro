@@ -16,7 +16,12 @@
  *                   label      -> the register line's word, `GALLERY`
  *                   count      -> printed after the label
  *                   empty      -> what the index says with no band
- * MAY HOLD          one row per band. A mark, a kicker, two sentences, a figure.
+ * MAY HOLD          one row per band. A mark, a kicker, two sentences, a figure,
+ *                   and - on a family row - one door to the exhaustive
+ *                   cross-family view (`/Specimen/States`). The door is the
+ *                   chapter's hand-over, not a second row: the band proves what
+ *                   the row states, and the states gallery prints the same rows
+ *                   against the document's conditions.
  * MAY NOT HOLD      a cell of a matrix, a part, a control. The index states what
  *                   a band argues; the band proves it.
  *
@@ -69,6 +74,19 @@ const { families, label, count, empty, class: ClassName } = Astro.props;
 /** Whether a row opens a new set: the index prints a heavier rule there. */
 const OpensGroup = (Index: number): boolean =>
 	Index > 0 && families[Index]!.group !== families[Index - 1]!.group;
+
+/**
+ * The family's own row on the states gallery.
+ *
+ * A family band on `/Specimen` is the authored chapter - its contract, its
+ * rendered alternatives, its composites and its adverse states. The exhaustive
+ * cross-family view is the states gallery's sheet, where every family is one row
+ * against the document's twenty-two conditions. The anchor is derived from the
+ * band's own `#field` href, so the two pages cannot disagree about a family's
+ * name: `#field` is `#sheet-field`.
+ */
+const StatesHref = (Row: Family): string =>
+	`/Specimen/States#sheet-${Row.href.replace(/^#/, "")}`;
 ---
 
 <nav
@@ -114,6 +132,15 @@ const OpensGroup = (Index: number): boolean =>
 							{Row.figure}
 						</span>
 					</a>
+
+					{Row.group === "family" ? (
+						<p class="specimen-families__states">
+							<span class="specimen-families__states-key">FULL MATRIX:</span>
+							<a class="specimen-families__states-link" href={StatesHref(Row)}>
+								/SPECIMEN/STATES<span aria-hidden="true">{" "}→</span>
+							</a>
+						</p>
+					) : null}
 				</li>
 			))}
 		</ol>

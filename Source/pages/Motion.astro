@@ -92,8 +92,16 @@ const Quad = "\u2001";
 
 const MetaTitle = "Motion | Code Editor Land";
 
-const MetaDescription =
-	"The paper's motion register: thirteen interaction classes, three intervals, three curves, the artifact each one is for, and the nine adverse states this document prints without moving at all.";
+/**
+ * The head's description, composed from the same tables the page prints.
+ *
+ * The counts are the register's and the arms' own lengths: a class, an interval
+ * or an adverse state added to the data moves this sentence in the same edit,
+ * and the six that get no motion are counted rather than remembered.
+ */
+const NoMotion = ArmsRows.filter((Row) => Row.cells[0] === "NONE").length;
+
+const MetaDescription = `The paper's motion register: ${ClassCount} interaction classes, ${Intervals.length} intervals, ${Curves.length} curves, the artifact each one is for, and the ${ArmsRows.length} adverse states - ${NoMotion} of which get no motion at all.`;
 
 /**
  * The register as a ledger: one row per class. The key is the class's position
@@ -139,7 +147,36 @@ const IntervalsRegister = RegisterOf("THE INTERVALS", Intervals);
 
 const CurvesRegister = RegisterOf("THE CURVES", Curves);
 
-/** The page's seven registers, as both the rail and the contents fold print them. */
+/**
+ * The two sets the rail names that the page mounts from data: the specimens
+ * (one per `SpecimenNotes` entry) and the sizes of fold (`Gallery`).
+ *
+ * Both figures are read from the table the band mounts. A typed `06` beside a
+ * label is the claim the rail's own docstring forbids: the band and the rail
+ * would be two places to change one count, and the one that is not changed is
+ * the one the reader sees.
+ */
+const SpecimenCount = Object.keys(SpecimenNotes).length;
+
+const FoldSizes = Object.keys(Gallery).length;
+
+/**
+ * The rows of /THE RECORD that name a file. One of them states that the
+ * specimens are the blocks themselves rather than a path, and a rail that
+ * counted it as a file would print `05 FILES` over four.
+ */
+const RecordFiles = RecordRows.filter((Row) => "code" in Row && Row.code).length;
+
+/**
+ * The page's seven registers, as the rail prints them.
+ *
+ * The rail is the ONE owner of this list. An earlier composition printed the
+ * same seven registers twice - once as a contents fold and once as the rail -
+ * and the two could disagree about a count. There is no fold now: the shell
+ * re-composes this one rail at the narrow measure (a ruled register above the
+ * page, in reading order), so the same data is read twice by the layout and
+ * written once here.
+ */
 const Registers = [
 	{
 		mark: "01",
@@ -151,7 +188,7 @@ const Registers = [
 		mark: "02",
 		label: "THE SPECIMENS",
 		href: "#specimens",
-		meta: "06 LIVE",
+		meta: `${String(SpecimenCount).padStart(2, "0")} LIVE`,
 	},
 	{
 		mark: "03",
@@ -163,7 +200,7 @@ const Registers = [
 		mark: "04",
 		label: "THE FOLD",
 		href: "#fold",
-		meta: "03 SIZES",
+		meta: `${String(FoldSizes).padStart(2, "0")} SIZES`,
 	},
 	{
 		mark: "05",
@@ -181,7 +218,7 @@ const Registers = [
 		mark: "07",
 		label: "THE RECORD",
 		href: "#record",
-		meta: `${String(RecordRows.length).padStart(2, "0")} FILES`,
+		meta: `${String(RecordFiles).padStart(2, "0")} FILES`,
 	},
 ];
 
@@ -315,7 +352,7 @@ const ReducedNote = {
 					columns={SortColumns}
 					corner={SortCorner}
 					rows={SortRows}
-					caption="Eight classes, two columns. Narrow the facet or type in the match field: the rows travel to their new places and the table itself does not crossfade."
+					caption={`${SortRows.length} classes, ${SortColumns.length} columns. Narrow the facet or type in the match field: the rows travel to their new places and the table itself does not crossfade.`}
 				/>
 			</MotionSpecimen>
 
@@ -423,7 +460,7 @@ const ReducedNote = {
 				columns={ArmsColumns}
 				corner={ArmsCorner}
 				rows={ArmsRows}
-				caption="Nine adverse states and the motion each one gets. Seven of them get none, which is the design: an absence, a stale reading and a refusal are facts, and a fact that moved would be a claim the page cannot support."
+				caption={`${ArmsRows.length} adverse states and the motion each one gets. ${NoMotion} of them get none, which is the design: an absence, a stale reading and a refusal are facts, and a fact that moved would be a claim the page cannot support.`}
 				density="dense"
 			/>
 		</RecordBand>

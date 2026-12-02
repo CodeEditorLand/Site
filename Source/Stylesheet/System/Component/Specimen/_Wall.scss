@@ -35,6 +35,28 @@
 	list-style: none;
 }
 
+/* ─── THE THREE FAMILIES ─────────────────────────────────────────────────── */
+
+// The wall's rows are grouped by the condition's own family - the adverse
+// states, the shapes a block is composed at and the contexts it is read in - so
+// a reader asking one question is not made to read the other two.
+.gallery-wall__group {
+	margin: 0;
+	min-inline-size: 0;
+}
+
+.gallery-wall__group + .gallery-wall__group {
+	margin-block-start: var(--space-group);
+}
+
+// The group's own head is the wall's register line one rank down, and the
+// spine's heavier rule sits above it so a reader sees where one family ends.
+// Scoped to every group but the first: the wall's own head already opens it.
+.gallery-wall__group:not(:first-of-type) .gallery-wall__head--group {
+	padding-block-start: var(--space-group);
+	border-block-start: 2px solid var(--Divider);
+}
+
 .gallery-wall__row {
 	display: grid;
 	gap: 0.35rem;

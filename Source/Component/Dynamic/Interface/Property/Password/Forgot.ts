@@ -3,7 +3,12 @@ import type ForgotPasswordContent from "../../Content/Password/Forgot.js";
 export default interface Interface {
 	Content: ForgotPasswordContent;
 
-	OnSubmit?: (Email: string) => void;
+	/**
+	 * Files the request. It answers whether the provider accepted it: `false`
+	 * leaves the form on screen with its error, so a refused request cannot
+	 * print the sent state. `void` is the older shape and is read as accepted.
+	 */
+	OnSubmit?: (Email: string) => Promise<boolean> | void;
 
 	OnResend?: () => void;
 

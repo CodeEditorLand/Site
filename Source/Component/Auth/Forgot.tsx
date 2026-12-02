@@ -15,10 +15,12 @@ import type Property from "../Dynamic/Interface/Property/Password/Forgot.js";
 /**
  * Dynamic ForgotPassword component for password reset request.
  *
- * Renders the baseline's card: the `Reset Your Password` heading and its one
- * supporting sentence over the email form, then the sent state in the same
- * card. The card itself belongs to the route's `AuthShell`; this component
- * owns the interior - the fields, the validation and the two states.
+ * Renders the baseline's card: one supporting sentence over the email form,
+ * then the sent state in the same card. The card itself belongs to the route's
+ * `AuthShell`, which prints the page's single `h1` - so the interior opens on
+ * the sentence and carries no title of its own: a second print of the page's
+ * name under that `h1` is a duplicate, not a rank. This component owns the
+ * fields, the validation and the two states.
  */
 const Forgot = ({
 	Content,
@@ -37,7 +39,16 @@ const Forgot = ({
 
 	const [InternalError, SetInternalError] = useState("");
 
-	const HandleSubmit = (Event: React.FormEvent) => {
+	/*
+	 * The sent state is the provider's answer, not the press.
+	 *
+	 * This used to set `IsSubmitted` as soon as the handler returned, so a
+	 * refused request printed "A reset link was sent to <address>" over a toast
+	 * that said it had not been. The handler now answers whether the request
+	 * was accepted, and only then does the card change state; a refusal stays
+	 * on the form, where the durable error sentence sits under the field.
+	 */
+	const HandleSubmit = async (Event: React.FormEvent) => {
 		Event.preventDefault();
 
 		if (!Email) {
@@ -52,11 +63,13 @@ const Forgot = ({
 			return;
 		}
 
-		OnSubmit?.(Email);
+		SetInternalError("");
+
+		const Accepted = await OnSubmit?.(Email);
+
+		if (Accepted === false) return;
 
 		SetIsSubmitted(true);
-
-		SetInternalError("");
 	};
 
 	const BackToSignIn = T("account.forgotPassword.backToSignIn", {
@@ -66,8 +79,6 @@ const Forgot = ({
 	return (
 		<>
 			<div className="flex flex-col space-y-1 p-6 text-center">
-				<h3 className="type-heading">{Content.Title}</h3>
-
 				<p className="text-sm text-card-foreground opacity-70">
 					{Content.Description}
 				</p>
@@ -125,9 +136,16 @@ const Forgot = ({
 						/>
 					</div>
 
+					{/* The sentence ends on the address it was sent to. The copy
+					    ("A reset link was sent to") is a clause with the address as
+					    its object, so printing the clause alone left the card
+					    saying "sent to" and naming nothing; the value takes the
+					    record's own mono ink so it reads as the fact. */}
 					<p className="auth-shell__report-sentence">
-						{SuccessMessage ||
-							"We've sent a password reset link to your email address."}
+						{SuccessMessage || "A reset link was sent to"}{" "}
+						<span className="auth-shell__report-value">
+							{Email}
+						</span>
 					</p>
 
 					{ResendButton && (

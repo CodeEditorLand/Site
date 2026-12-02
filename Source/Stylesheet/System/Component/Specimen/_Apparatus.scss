@@ -1014,6 +1014,42 @@
 	white-space: nowrap;
 }
 
+/* ─── THE CHAPTER'S DOOR TO THE EXHAUSTIVE VIEW ─────────────────────────── */
+
+/* Each family row states its own contract, what it prints and the figure its
+   matrix counted; this line names where the exhaustive cross-family view is.
+   It sits under the row's body, not inside its anchor, so the row is one target
+   and the door is a second. */
+.specimen-families__states {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--space-tight);
+
+	margin: 0;
+	padding-block-end: var(--space-reading);
+	padding-inline-start: calc(3.5rem + var(--space-reading));
+
+	@include mono-meta;
+	@include track(var(--track-row));
+}
+
+.specimen-families__states-key {
+	color: var(--MuteForeground);
+}
+
+.specimen-families__states-link {
+	color: var(--Foreground);
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: var(--optical-underline-offset);
+	text-decoration-color: color-mix(
+		in srgb,
+		var(--Foreground) 20%,
+		transparent
+	);
+}
+
 .specimen-families__empty {
 	margin: 0;
 	padding-block: var(--space-group);

@@ -23,25 +23,29 @@
  * sitemap filter keeps it out of `sitemap-0.xml`. Nothing in this file changes
  * between the two states - the page simply is not emitted for a reader.
  *
- * ─── THE COMPOSITION: SPINE, SHEET, CATALOG, REASONS, UNASKED, WALL, CHANGES ─
- * The page is the term sheet in the order a term sheet is read: the vocabulary,
- * the summary, the detail, the evidence, the holes, the live proof, and what the
+ * ─── THE COMPOSITION: SHEET, SPINE, CATALOG, REASONS, UNASKED, WALL, CHANGES ─
+ * The page is the term sheet in the order a term sheet is read: the matrix, its
+ * legend, the detail, the evidence, the holes, the live proof, and what the
  * whole exercise changed.
  *
  *   head         # SPECIMEN_02, the h1 at L, the `↳` proposition, STATUS: VERIFIED
- *   /THE SPINE   the twenty-two conditions: what each asks, the status word it
- *                answers to where it has one, its figure down the document, and
- *                the one line saying when the state is right
- *   /THE SHEET   ten families against the spine, a figure per cell - where a
- *                family is thin, before reading a single component
+ *   /THE SHEET   ten families against the spine, a figure per cell - the state
+ *                matrix itself, and where a family is thin before reading a
+ *                single component
+ *   /THE SPINE   the twenty-two conditions the matrix's columns ask: what each
+ *                one asks, the status word it answers to where it has one, its
+ *                figure down the document, and the one line saying when the
+ *                state is right - the matrix's legend, printed after it
  *   /THE CATALOG every component as one disclosure: closed a strip of cells,
  *                open the whole ledger with every note and reason in full
  *   /THE REASONS the sentences that explain a class, with every cell each one
  *                explains; the singleton reasons print inside their own row
  *   /THE UNASKED the third disposition, per family - the work list, sorted by
  *                the size of the hole
- *   /THE WALL    twenty-two conditions mounted live, one per artifact that owns
- *                one, each with the same `when` line the spine prints
+ *   /THE WALL    twenty-two conditions mounted live, grouped by the condition's
+ *                own family - the adverse states, the shapes and the contexts -
+ *                each on the artifact that owns one, with the same `when` line
+ *                the spine prints
  *   /THE CHANGES six behaviours the unified view produced, and the three
  *                observations this card did not act on
  *   /THE REGISTER what the gallery counted, and the ten files it counted from
@@ -95,7 +99,7 @@ import Base from "../../Layout/Base.astro";
 
 const MetaTitle = "States | Code Editor Land";
 
-const MetaDescription = `Every component of the document in every state it is asked: ${ComponentCount} components against ${ConditionCount} conditions read from the ten family matrices, ${CellCount} cells of which ${BuiltCount} are built, ${ReasonCount} cannot exist and carry a written reason, and ${UnaskedCount} are conditions no matrix asks - plus the ${Reasons.length} shared sentences that explain a class, the work list per family, the ${WallCount} conditions mounted live, and the six behaviours the unified view produced.`;
+const MetaDescription = `Every component of the document in every state it is asked: ${ComponentCount} components against ${ConditionCount} conditions read from the ${FamilyCount} family matrices, ${CellCount} cells of which ${BuiltCount} are built, ${ReasonCount} cannot exist and carry a written reason, and ${UnaskedCount} are conditions no matrix asks - plus the ${Reasons.length} shared sentences that explain a class, the work list per family, the ${WallCount} conditions mounted live, and the ${Improvements.length} behaviours the unified view produced.`;
 
 /** The trail: the index, the sheet, then this gallery. A crumb is a place. */
 const TrailItems = [
@@ -134,20 +138,44 @@ const Complete = Unasked.filter((Entry) => Entry.conditions.length === 0);
 		rows={[
 			{ key: "COMPONENTS:", value: String(ComponentCount) },
 			{ key: "CONDITIONS:", value: String(ConditionCount) },
-			{ key: "CELLS:", value: String(CellCount) },
-			{ key: "FAMILIES:", value: String(FamilyCount) },
+			{ key: "BUILT:", value: String(BuiltCount) },
+			{ key: "UNASKED:", value: String(UnaskedCount) },
 		]}
 	>
+		{/* ─── THE SHEET ────────────────────────────────────────────── */}
+		{/* The state matrix leads. The page's subject is the answer to "is this
+		    component finished?", and the matrix is that answer at family scale:
+		    ten rows, the document's conditions across, a figure in every cell.
+		    The spine that follows is its legend, printed after the grid rather
+		    than before it - a reader meets the shape first and the vocabulary
+		    second, which is the order a term sheet is read. */}
+		<RecordBand band={{ ...Bands.Sheet, id: "sheet", interval: "turn" }}>
+			<SpecimenGallery part="sheet" />
+
+			<p class="gallery-page__note">
+				The grid is the families against the conditions, and every figure
+				in it is counted from the family's own rows: a component added to
+				`Frame.ts` moves a cell here in the same edit. The matrix reads the
+				same tables the family's own matrix reads, through the same
+				`MatrixCell`, so the two cannot disagree - which is the only
+				property a term sheet has to have.
+				{` `}The family matrices print {MatrixCellCount} cells between them
+				in their own column sets; this page reads {CellCount} because it
+				asks every component every condition, including the ones a
+				family's matrix never put a column against.
+			</p>
+		</RecordBand>
+
 		{/* ─── THE SPINE ────────────────────────────────────────────── */}
-		<RecordBand band={{ ...Bands.Spine, id: "spine" }}>
+		<RecordBand band={{ ...Bands.Spine, id: "spine", interval: "rest" }}>
 			<SpecimenSpine />
 
 			<p class="gallery-page__note">
-				The spine is the gallery's vocabulary and its unit at once: a
-				condition is a column on every other band of this page, and the
-				word it answers to is §1.5's. Eight words state a record's
-				condition; the twelve conditions without one are shapes and
-				contexts, and the cell prints the group rather than leaving a
+				The spine is the matrix's legend and the gallery's vocabulary at
+				once: a condition is a column of the sheet above, and the word it
+				answers to is §1.5's. The vocabulary's words state a record's
+				condition where it has one; the conditions without one are shapes
+				and contexts, and the cell prints the group rather than leaving a
 				blank - a blank cell in a table of dispositions is an excuse where
 				a fact belongs.
 				{` `}The figure under each condition is the transposed view no
@@ -155,24 +183,6 @@ const Complete = Unasked.filter((Entry) => Entry.conditions.length === 0);
 				not the document's. It is also where an unasked condition shows
 				itself: a condition reading `0 / 0` is one no matrix asks at all,
 				and /THE UNASKED names the family that would have to.
-			</p>
-		</RecordBand>
-
-		{/* ─── THE SHEET ────────────────────────────────────────────── */}
-		<RecordBand band={{ ...Bands.Sheet, id: "sheet" }}>
-			<SpecimenGallery part="sheet" />
-
-			<p class="gallery-page__note">
-				Ten families against {ConditionCount} conditions, and every figure
-				in the grid is counted from the family's own rows: a component
-				added to `Frame.ts` moves a cell here in the same edit. The matrix
-				reads the same tables the family's own matrix reads, through the
-				same `MatrixCell`, so the two cannot disagree - which is the only
-				property a term sheet has to have.
-				{` `}The ten matrices print {MatrixCellCount} cells between them in
-				their own column sets; this page reads {CellCount} because it asks
-				every component every condition, including the ones a family's
-				matrix never put a column against.
 			</p>
 		</RecordBand>
 
@@ -225,7 +235,7 @@ const Complete = Unasked.filter((Entry) => Entry.conditions.length === 0);
 				{UnaskedCount} cells are neither built nor impossible: they are
 				conditions a family's matrix has no column for, and this band is
 				the work list. {Complete.length === 0
-					? "No family asks every condition on the spine, which is the finding rather than a failure - ten matrices were written for ten subjects, and each one left the other nine's questions to the others."
+					? "No family asks every condition on the spine, which is the finding rather than a failure - each matrix was written for its own subject and left the other families' questions to them."
 					: `${Complete.length} of the ${FamilyCount} families ask every condition on the spine.`}
 				{` `}The list is sorted by the size of the hole, so a card that
 				picks this up starts where the most cells are unaccounted for.

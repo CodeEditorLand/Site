@@ -17,14 +17,19 @@
  *   page's own copy does not exist.
  *
  * Section order is the page's own order: the opening grid (account, downloads,
- * quick links), then telemetry, the build configuration, the four tiers, the
- * editor connection, the partners, the data-rights directory, and settings.
+ * quick links), then the project's public facts (telemetry, the build
+ * configuration, the four tiers, the partners), then this account's operations
+ * (the editor connection, the data-rights directory, and settings). The public
+ * block is contiguous so a reader can tell where the project's own record ends
+ * and their account's controls begin; the three scope lines say it in words.
  * The separators are U+2001 (EM QUAD), written as escapes so no editor can
  * fold them into a middle dot, which `DESIGN.md` §1.5 forbids.
  */
 import type { TFunction } from "i18next";
 
 import { Transparency } from "../../Component/Download/Data.js";
+
+import { Targets } from "../Artifact/Manifest.js";
 
 import { Erase, Rights, Support } from "../../Component/Dashboard/Data.js";
 
@@ -405,7 +410,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 
 			line: T("dashboard.downloads.description", {
 				defaultValue:
-					"The latest Land build for each platform. Native on macOS, Windows and Linux.",
+					"Prepared for macOS, Windows and Linux. No public installer is published yet: building from source is the only way to run Land today.",
 			}),
 		},
 
@@ -754,8 +759,11 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 	 * Every figure is counted from the data the region prints, so the rail
 	 * cannot report a set the region no longer holds; the two rows that state a
 	 * word instead of a count state the region's own: `AUTH0` is the session the
-	 * account island reads, `Not Connected` is the editor badge the page prints,
-	 * and `/Download` is where the downloads region's one action goes.
+	 * account island reads, and `Not Connected` is the editor badge the page
+	 * prints. The downloads row is a count too - `Targets` is the set the release
+	 * is prepared for, not the region's destination path, because a value cell
+	 * names what the region holds and the action beside it already names where it
+	 * goes.
 	 */
 	const Regions: readonly DashboardRegion[] = [
 		{ id: "account", index: "01", label: Copy.Account, meta: "AUTH0" },
@@ -767,7 +775,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 
 			label: Copy.Downloads,
 
-			meta: Surface.downloads.href,
+			meta: `${Padded(Targets.length)} PLATFORMS`,
 		},
 
 		{
@@ -811,23 +819,23 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 		},
 
 		{
-			id: "editor",
-
-			index: "07",
-
-			label: Surface.editor.heading,
-
-			meta: Copy.EditorStatus,
-		},
-
-		{
 			id: "partners",
 
-			index: "08",
+			index: "07",
 
 			label: Surface.partners.heading,
 
 			meta: `${Padded(Surface.partners.cards.length)} PARTNERS`,
+		},
+
+		{
+			id: "editor",
+
+			index: "08",
+
+			label: Surface.editor.heading,
+
+			meta: Copy.EditorStatus,
 		},
 
 		{

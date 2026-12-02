@@ -1,6 +1,6 @@
 ---
 import AuthShell from "../../Component/Auth/AuthShell.astro";
-import { AuthFrameFor } from "../../Component/Auth/Data";
+import { AuthCrumbs, AuthFrameFor } from "../../Component/Auth/Data";
 import Account from "../../Component/Auth/Account";
 import { Header } from "../../Component/Layout/Header";
 import Base from "../../Layout/Base.astro";
@@ -38,13 +38,28 @@ const { Auth0Domain, Auth0ClientIdentifier } =
    No behaviour changes: the island receives the same two identifiers and the
    same `Route`. */
 const Frame = AuthFrameFor("signIn", T);
+
+/* The route names its parent. `/Account/SignIn` is a child of `/Account` and
+   printed no breadcrumb at all, so the only way back to the account index was
+   the site's header; the last crumb is the frame's own kicker, which is the
+   surface's name in the site's grammar. */
+const Crumbs = AuthCrumbs(T, Frame.kicker);
 ---
 
 <Base Title={MetaTitle} Description={MetaDescription}>
 	<Header client:load Mode="functional" slot="Header" />
-	<AuthShell Label="Sign in" Frame={Frame}>
+	<AuthShell Label="Sign in" Frame={Frame} Trail={Crumbs}>
+		{/* `client:load`, not `client:only`: this route's first state is not a
+		   session but a statement about where the session is written, and a
+		   `client:only` island ships no HTML at all - the card was an empty
+		   box until the bundle booted, and a reader without JavaScript got a
+		   heading over nothing. `Auth/Gate` renders its loading arm from
+		   `isLoading`, which is true on the server and on the client's first
+		   render alike, so the prerendered card is the same sentence the
+		   browser starts from. `/Account`'s `Auth/Profile` island already
+		   proves the provider renders on the server. */}
 		<Account
-			client:only="react"
+			client:load
 			Route="signin"
 			Domain={Auth0Domain}
 			ClientIdentifier={Auth0ClientIdentifier}

@@ -37,7 +37,7 @@
 			"File": "pages/Account/index.astro",
 			"Title": "Account | Code Editor Land",
 			"Forms": ["RecordAside", "RecordLedger"],
-			"Lines": 218,
+			"Lines": 222,
 			"NoIndex": false
 		},
 		{
@@ -45,7 +45,7 @@
 			"File": "pages/Account/ForgotPassword.astro",
 			"Title": "Forgot Password - Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 49,
+			"Lines": 54,
 			"NoIndex": false
 		},
 		{
@@ -53,7 +53,7 @@
 			"File": "pages/Account/ResetPassword.astro",
 			"Title": "Reset Password - Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 48,
+			"Lines": 54,
 			"NoIndex": false
 		},
 		{
@@ -61,7 +61,7 @@
 			"File": "pages/Account/SignIn.astro",
 			"Title": "Sign In - Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 54,
+			"Lines": 69,
 			"NoIndex": false
 		},
 		{
@@ -69,7 +69,7 @@
 			"File": "pages/Account/SignUp.astro",
 			"Title": "Registration Is Not Open | Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 52,
+			"Lines": 72,
 			"NoIndex": false
 		},
 		{
@@ -261,7 +261,7 @@
 			"File": "pages/Dashboard.astro",
 			"Title": "Dashboard | Code Editor Land",
 			"Forms": ["RecordMatrix", "RecordLedger"],
-			"Lines": 648,
+			"Lines": 651,
 			"NoIndex": false
 		},
 		{
@@ -363,7 +363,7 @@
 				"RecordLedger",
 				"RecordMargin"
 			],
-			"Lines": 472,
+			"Lines": 509,
 			"NoIndex": false
 		},
 		{
@@ -409,7 +409,7 @@
 				"RecordInset",
 				"RecordTranscript"
 			],
-			"Lines": 1055,
+			"Lines": 1065,
 			"NoIndex": false
 		},
 		{
@@ -425,7 +425,7 @@
 			"File": "pages/Specimen/States.astro",
 			"Title": "States | Code Editor Land",
 			"Forms": ["RecordBand", "RecordLedger"],
-			"Lines": 327,
+			"Lines": 337,
 			"NoIndex": false
 		},
 		{

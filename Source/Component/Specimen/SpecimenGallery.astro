@@ -13,6 +13,16 @@
  * and because a second component would be a second place to keep the cell marks
  * in step with the family matrices.
  *
+ * ─── THE SECTION ROW NAMES THE COLUMN FAMILIES ────────────────────────────
+ * Twenty-two columns under one head row is a wall of labels, so the matrix
+ * prints its three column families above the heads: the adverse states, the
+ * shapes a block is composed at and the contexts it is read in, each spanning
+ * its own run of columns and named by the same table `/THE WALL` groups by
+ * (`Content/Specimen/Gallery.ts`'s `ConditionGroups`). The heavier rule at a
+ * group's first column stays - it is what the eye follows down the grid - and
+ * the row is what says which family that rule opens. `scope="colgroup"` gives
+ * a screen reader the same association.
+ *
  * ─── THE STRIP IS THE SCAN, THE OPEN ROW IS THE EVIDENCE ──────────────────
  * At this many components a footnote per cell is thousands of numbers to chase. The
  * disclosure is the answer the family matrices' anatomy cannot give at this
@@ -47,6 +57,7 @@ import {
 	ComponentCount,
 	Components,
 	ConditionCount,
+	ConditionGroups,
 	Conditions,
 	Families,
 	FamilyCount,
@@ -86,6 +97,46 @@ const Sheet = Families.map((Family) => ({
 const OpensGroup = (Index: number): boolean =>
 	Index > 0 && Conditions[Index]!.group !== Conditions[Index - 1]!.group;
 
+/**
+ * The three column families as contiguous spans over `Conditions`.
+ *
+ * The columns are printed in the table's order, and a condition carries the
+ * group it belongs to, so a family is a run. The section row above the heads
+ * names each run - twenty-two columns under one head row is a wall of labels,
+ * and a heavier rule says where a family begins without saying which family it
+ * is - and `scope="colgroup"` is what gives a screen reader the same
+ * association the rule gives the eye.
+ */
+const ColumnGroups: readonly {
+	readonly key: string;
+	readonly label: string;
+	readonly span: number;
+}[] = (() => {
+	const Runs: { key: string; label: string; span: number }[] = [];
+
+	for (const Condition of Conditions) {
+		const Last = Runs.at(-1);
+
+		if (Last !== undefined && Last.key === Condition.group) {
+			Last.span += 1;
+
+			continue;
+		}
+
+		Runs.push({
+			key: Condition.group,
+
+			label:
+				ConditionGroups.find((Group) => Group.key === Condition.group)?.label ??
+				Condition.group.toUpperCase(),
+
+			span: 1,
+		});
+	}
+
+	return Runs;
+})();
+
 /** `001` - the component's position on the whole page, printed after `#`. */
 const Marks = new Map(
 	Components.map(
@@ -112,6 +163,27 @@ const Anchor = (Id: string): string => InstanceID("row", Id);
 			<div class="gallery-sheet__scroll">
 				<table class="gallery-sheet__table">
 					<thead>
+						<tr class="gallery-sheet__group-row">
+							<th class="gallery-sheet__group-corner" scope="col">
+								<span class="gallery-sheet__group-corner-label">
+									CONDITION FAMILY
+								</span>
+							</th>
+
+							{ColumnGroups.map((Group) => (
+								<th
+									class="gallery-sheet__group"
+									colspan={Group.span}
+									scope="colgroup"
+									data-group={Group.key}
+								>
+									{Group.label}
+								</th>
+							))}
+
+							<th class="gallery-sheet__group-total" scope="col" aria-hidden="true" />
+						</tr>
+
 						<tr class="gallery-sheet__head-row">
 							<th class="gallery-sheet__corner" scope="col">
 								<span class="gallery-sheet__corner-label">FAMILY</span>
@@ -143,7 +215,7 @@ const Anchor = (Id: string): string => InstanceID("row", Id);
 
 					<tbody>
 						{Sheet.map((Row) => (
-							<tr class="gallery-sheet__row">
+							<tr class="gallery-sheet__row" id={`sheet-${Row.family.key}`}>
 								<th class="gallery-sheet__name" scope="row">
 									<a class="gallery-sheet__name-link" href={Row.family.href}>
 										{Row.family.band}

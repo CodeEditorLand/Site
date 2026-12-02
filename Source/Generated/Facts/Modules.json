@@ -75,7 +75,7 @@
 			"Path": "Component/Auth/Content.ts",
 			"Kind": "component",
 			"Carries": "The account and verify content tables, as data.",
-			"Lines": 221,
+			"Lines": 228,
 			"Readers": 3,
 			"ReadBy": [
 				"pages/Account/ForgotPassword.astro",
@@ -88,7 +88,7 @@
 			"Path": "Component/Auth/Data.ts",
 			"Kind": "component",
 			"Carries": "The seven frames, as data.",
-			"Lines": 171,
+			"Lines": 190,
 			"Readers": 7,
 			"ReadBy": [
 				"pages/Account/ForgotPassword.astro",
@@ -125,7 +125,7 @@
 			"Path": "Component/Auth/Forgot.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 162,
+			"Lines": 180,
 			"Readers": 1,
 			"ReadBy": ["Component/Auth/Form.tsx"],
 			"Reached": true
@@ -134,7 +134,7 @@
 			"Path": "Component/Auth/Form.tsx",
 			"Kind": "component",
 			"Carries": "Form - orchestrates sign-in, sign-up, forgot-password, and reset-password views as a single-page flow.",
-			"Lines": 457,
+			"Lines": 495,
 			"Readers": 2,
 			"ReadBy": [
 				"pages/Account/ForgotPassword.astro",
@@ -182,7 +182,7 @@
 			"Path": "Component/Auth/Reset.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 352,
+			"Lines": 363,
 			"Readers": 1,
 			"ReadBy": ["Component/Auth/Form.tsx"],
 			"Reached": true
@@ -732,7 +732,7 @@
 			"Path": "Component/Dashboard/User.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 574,
+			"Lines": 584,
 			"Readers": 1,
 			"ReadBy": ["pages/Dashboard.astro"],
 			"Reached": true
@@ -2830,14 +2830,14 @@
 			"Kind": "component",
 			"Carries": "ShellRow - the capacity row's typed face: the count a set is composed for and the floor one of its artifacts needs, in two words instead of two custom properties.",
 			"Lines": 119,
-			"Readers": 6,
+			"Readers": 7,
 			"ReadBy": [
 				"Component/Blog/BlogIndex.astro",
 				"Component/Doc/PathSet.astro",
 				"Component/Portal/TierSet.astro",
 				"pages/Contact/Sale.astro",
 				"pages/Doc/Rust.astro",
-				"pages/Status.astro"
+				"pages/Specimen.astro"
 			],
 			"Reached": true
 		},
@@ -2960,7 +2960,7 @@
 			"Path": "Component/Specimen/SpecimenFamilies.astro",
 			"Kind": "component",
 			"Carries": "SpecimenFamilies - the sheet's own index: a nav of the bands, with the figure each one counts and the sentence that says what it argues.",
-			"Lines": 122,
+			"Lines": 149,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenApparatus.astro",
@@ -3008,7 +3008,7 @@
 			"Path": "Component/Specimen/SpecimenGallery.astro",
 			"Kind": "component",
 			"Carries": "SpecimenGallery - the term sheet, at two scales.",
-			"Lines": 378,
+			"Lines": 450,
 			"Readers": 1,
 			"ReadBy": ["pages/Specimen/States.astro"],
 			"Reached": true
@@ -3122,7 +3122,7 @@
 			"Path": "Component/Specimen/SpecimenReference.astro",
 			"Kind": "component",
 			"Carries": "SpecimenReference - the component reference, at two magnifications.",
-			"Lines": 637,
+			"Lines": 646,
 			"Readers": 1,
 			"ReadBy": ["pages/Specimen/Reference.astro"],
 			"Reached": true
@@ -3169,8 +3169,8 @@
 		{
 			"Path": "Component/Specimen/SpecimenWall.astro",
 			"Kind": "component",
-			"Carries": "SpecimenWall - the twenty-two conditions, mounted live.",
-			"Lines": 182,
+			"Carries": "SpecimenWall - the twenty-two conditions, mounted live, grouped by the family of condition each one belongs to.",
+			"Lines": 231,
 			"Readers": 1,
 			"ReadBy": ["pages/Specimen/States.astro"],
 			"Reached": true
@@ -3446,15 +3446,15 @@
 			"Path": "Content/Artifact/Manifest.ts",
 			"Kind": "content",
 			"Carries": "Manifest - the release's published artifacts, as data.",
-			"Lines": 159,
-			"Readers": 7,
+			"Lines": 168,
+			"Readers": 8,
 			"ReadBy": [
 				"Component/Download/Data.ts",
 				"Component/Download/PlatformMatrix.astro",
 				"Component/Download/Type.ts",
 				"Content/More/Compare.ts",
 				"Content/More/Status.ts",
-				"pages/Download.astro"
+				"Content/Surface/Dashboard.ts"
 			],
 			"Reached": true
 		},
@@ -3827,7 +3827,7 @@
 			"Path": "Content/Motion/Page.ts",
 			"Kind": "content",
 			"Carries": "Page - the motion register's copy: bands, facts, sequences, arms, refusals.",
-			"Lines": 996,
+			"Lines": 1008,
 			"Readers": 2,
 			"ReadBy": ["Content/Index/Rhythm.ts", "pages/Motion.astro"],
 			"Reached": true
@@ -3837,9 +3837,10 @@
 			"Kind": "content",
 			"Carries": "Register - the site's interaction classes, as data.",
 			"Lines": 485,
-			"Readers": 2,
+			"Readers": 3,
 			"ReadBy": [
 				"Component/Specimen/SpecimenApparatus.astro",
+				"Content/Motion/Page.ts",
 				"pages/Motion.astro"
 			],
 			"Reached": true
@@ -4211,7 +4212,7 @@
 			"Path": "Content/Specimen/Gallery.ts",
 			"Kind": "content",
 			"Carries": "Gallery - the states gallery: every component of the document, every condition it is asked, and the answer it gives - on one page, generated from the ten families' own tables.",
-			"Lines": 2263,
+			"Lines": 2287,
 			"Readers": 6,
 			"ReadBy": [
 				"Component/Specimen/SpecimenGallery.astro",
@@ -4358,7 +4359,7 @@
 			"Path": "Content/Surface/Dashboard.ts",
 			"Kind": "content",
 			"Carries": "Dashboard - the dashboard page's content table.",
-			"Lines": 858,
+			"Lines": 866,
 			"Readers": 1,
 			"ReadBy": ["pages/Dashboard.astro"],
 			"Reached": true
@@ -5330,7 +5331,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6557,
+			"Lines": 6558,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5868,7 +5869,7 @@
 			"Path": "pages/Account/ForgotPassword.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 49,
+			"Lines": 54,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -5877,7 +5878,7 @@
 			"Path": "pages/Account/index.astro",
 			"Kind": "route",
 			"Carries": "Account - the account workspace.",
-			"Lines": 218,
+			"Lines": 222,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -5886,7 +5887,7 @@
 			"Path": "pages/Account/ResetPassword.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 48,
+			"Lines": 54,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -5895,7 +5896,7 @@
 			"Path": "pages/Account/SignIn.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 54,
+			"Lines": 69,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -5904,7 +5905,7 @@
 			"Path": "pages/Account/SignUp.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 52,
+			"Lines": 72,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6093,7 +6094,7 @@
 			"Path": "pages/Dashboard.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 648,
+			"Lines": 651,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6183,7 +6184,7 @@
 			"Path": "pages/Motion.astro",
 			"Kind": "route",
 			"Carries": "Motion - the register: what this paper moves, why, and what it refuses to.",
-			"Lines": 472,
+			"Lines": 509,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6228,7 +6229,7 @@
 			"Path": "pages/Specimen.astro",
 			"Kind": "route",
 			"Carries": "The specimen sheet: the document's own parts, printed.",
-			"Lines": 1055,
+			"Lines": 1065,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6246,7 +6247,7 @@
 			"Path": "pages/Specimen/States.astro",
 			"Kind": "route",
 			"Carries": "The states gallery: every component of the document in every state it is asked, on one page, generated from the ten family matrices.",
-			"Lines": 327,
+			"Lines": 337,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true

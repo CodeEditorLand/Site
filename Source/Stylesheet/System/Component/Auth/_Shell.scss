@@ -443,6 +443,17 @@
 	text-wrap: pretty;
 }
 
+/* The value a report's sentence names - the address a link was sent to, the
+   destination a hand-off was going to. It takes the record's own face and ink
+   so the fact reads as the fact and the sentence reads as the sentence; the
+   break is `anywhere` because an address is one unbreakable string and the
+   card's measure is 28rem. */
+.auth-shell__report-value {
+	font-family: var(--FontMono);
+	color: var(--Foreground);
+	overflow-wrap: anywhere;
+}
+
 /* ─── THE REPORT'S FACTS ───────────────────────────────────────────────── */
 
 /* The rows a report states under its sentence: `WINDOW:`, `CAUSE:`, `RETRY:`.

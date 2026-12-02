@@ -162,6 +162,37 @@
 	color: var(--MuteForeground);
 }
 
+/* The contract's own evidence line: the two instruments that print the laws'
+   proof, and the module the laws are stated in. Links in the site's one link
+   ink, so a reader can follow the evidence rather than take it on faith. */
+.reference-contract__sources {
+	max-inline-size: var(--Measure);
+	margin: var(--space-group) 0 0;
+
+	font-family: var(--FontMono);
+	font-size: var(--type-meta);
+	line-height: 1.6;
+
+	color: var(--MuteForeground);
+	text-wrap: pretty;
+
+	& a {
+		color: var(--Foreground);
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: var(--optical-underline-offset);
+		text-decoration-color: color-mix(
+			in srgb,
+			var(--Foreground) 20%,
+			transparent
+		);
+	}
+
+	& code {
+		color: var(--Foreground);
+	}
+}
+
 .reference-contract__key,
 .reference-entry__key {
 	margin-inline-end: 0.5em;

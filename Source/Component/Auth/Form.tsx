@@ -128,25 +128,32 @@ const Form = ({
 
 	const Navigate = OnNavigate || NavigateToPath;
 
-	// Loading states
+	// Loading states. The two password routes show the button's own pending arm,
+	// so their flags are read; the sign-in and sign-up handlers here are not
+	// reachable (those routes mount `Auth/Gate`), and their flags stay write-only.
 	const [, SetIsSignInLoading] = useState(false);
 
 	const [, SetIsSignUpLoading] = useState(false);
 
-	const [, SetIsForgotPasswordLoading] = useState(false);
+	const [IsForgotPasswordLoading, SetIsForgotPasswordLoading] =
+		useState(false);
 
-	const [, SetIsResetPasswordLoading] = useState(false);
+	const [IsResetPasswordLoading, SetIsResetPasswordLoading] = useState(false);
 
 	const [, SetIsOAuthLoading] = useState(false);
 
-	// Error states
+	// Error states. The two password routes print the durable sentence inside
+	// the card; the toast is the announcement, not the record. The two
+	// credential handlers here are unreachable for the same reason as above.
 	const [, SetSignInErrorMessage] = useState<string>("");
 
 	const [, SetSignUpErrorMessage] = useState<string>("");
 
-	const [, SetForgotPasswordErrorMessage] = useState<string>("");
+	const [ForgotPasswordError, SetForgotPasswordErrorMessage] =
+		useState<string>("");
 
-	const [, SetResetPasswordErrorMessage] = useState<string>("");
+	const [ResetPasswordError, SetResetPasswordErrorMessage] =
+		useState<string>("");
 
 	const HandleSignIn = async (
 		Email: string,
@@ -261,7 +268,16 @@ const Form = ({
 		}
 	};
 
-	const HandleForgotPassword = async (Email: string): Promise<void> => {
+	/*
+	 * The receipt of a recovery request, for the card to report.
+	 *
+	 * It returns whether the provider accepted the request instead of only
+	 * raising a toast: `Forgot` used to set its "sent" state the moment the
+	 * submit handler returned, so a refused request printed "A reset link has
+	 * been sent" over a toast that said it had not. The boolean is the form's
+	 * answer, and the sentence it sets is the card's durable error.
+	 */
+	const HandleForgotPassword = async (Email: string): Promise<boolean> => {
 		SetIsForgotPasswordLoading(true);
 
 		SetForgotPasswordErrorMessage("");
@@ -274,6 +290,8 @@ const Form = ({
 			);
 
 			OnForgotPassword?.(Email);
+
+			return true;
 		} catch (ErrorInstance) {
 			const ErrorMessage =
 				ErrorInstance instanceof Error
@@ -283,18 +301,26 @@ const Form = ({
 			SetForgotPasswordErrorMessage(ErrorMessage);
 
 			toast.error(ErrorMessage);
+
+			return false;
 		} finally {
 			SetIsForgotPasswordLoading(false);
 		}
 	};
 
+	/*
+	 * The same contract for the replacement itself: `Reset` reported success
+	 * before the provider answered, so a failed reset printed "Password
+	 * updated" while the toast said it had failed. The boolean is the answer
+	 * the card waits for, and a failure stays on the form with the error.
+	 */
 	const HandleResetPassword = async (
 		Token: string,
 
 		Password: string,
 
 		ConfirmPassword: string,
-	): Promise<void> => {
+	): Promise<boolean> => {
 		SetIsResetPasswordLoading(true);
 
 		SetResetPasswordErrorMessage("");
@@ -311,6 +337,8 @@ const Form = ({
 			setTimeout(() => {
 				Navigate("/Account/SignIn");
 			}, 2000);
+
+			return true;
 		} catch (ErrorInstance) {
 			const ErrorMessage =
 				ErrorInstance instanceof Error
@@ -320,6 +348,8 @@ const Form = ({
 			SetResetPasswordErrorMessage(ErrorMessage);
 
 			toast.error(ErrorMessage);
+
+			return false;
 		} finally {
 			SetIsResetPasswordLoading(false);
 		}
@@ -433,6 +463,10 @@ const Form = ({
 					OnResend={() => HandleForgotPassword("")}
 
 					OnNavigate={Navigate}
+
+					IsLoading={IsForgotPasswordLoading}
+
+					ErrorMessage={ForgotPasswordError}
 				/>
 			)}
 
@@ -445,6 +479,10 @@ const Form = ({
 					OnReset={HandleResetPassword}
 
 					OnNavigate={Navigate}
+
+					IsLoading={IsResetPasswordLoading}
+
+					ErrorMessage={ResetPasswordError}
 				/>
 			)}
 		</div>

@@ -34,8 +34,17 @@
  * authority instead of the module that happens to hold it.
  */
 
-/** The three platforms a release publishes for, in the manifest's order. */
-export type PlatformName = "macOS" | "Windows" | "Linux";
+/**
+ * The three platforms a release publishes for, in the manifest's order.
+ *
+ * The list is the owner and the type is derived from it, so a fourth target
+ * cannot be added to the union and left out of the count the dashboard prints
+ * (`Targets.length`), nor counted without being a platform a row may name.
+ */
+export const Targets = ["macOS", "Windows", "Linux"] as const;
+
+/** One platform a release publishes for. */
+export type PlatformName = (typeof Targets)[number];
 
 /** The signing state a published artifact can be in. */
 export type SignatureState = "VERIFIED" | "IN PREPARATION" | "UNAVAILABLE";

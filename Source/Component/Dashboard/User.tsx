@@ -428,18 +428,22 @@ const DashboardUserInner = () => {
 
 				<div className="record-ledger__row">
 					<dt className="record-ledger__key">
-						{T("dashboard.account.planLabel", {
-							defaultValue: "Plan",
+						{/* The tier the provider files this session in - the row
+						    `/Account`'s profile prints as `Portal Tier` and the
+						    four `/Portal` files every session into. It read
+						    `Plan` with `Free` or `Enterprise` until this pass:
+						    a billing fact the project has never made (`/Account`'s
+						    aside states `BILLING: NOT RECORDED` - "No tier is
+						    priced yet") inferred from the provider's prefix. The
+						    tier is what the prefix actually carries, and it is
+						    `UNAVAILABLE` when there is no row to read, never a
+						    guessed plan. */}
+						{T("dashboard.account.tierLabel", {
+							defaultValue: "Tier",
 						})}
 					</dt>
 					<dd className="record-ledger__value">
-						{IsEnterprise
-							? T("dashboard.account.planEnterprise", {
-									defaultValue: "Enterprise",
-								})
-							: T("dashboard.account.planFree", {
-									defaultValue: "Free",
-								})}
+						{Provider?.Tier ?? "UNAVAILABLE"}
 					</dd>
 				</div>
 
@@ -487,8 +491,14 @@ const DashboardUserInner = () => {
 
 				<div className="record-ledger__row">
 					<dt className="record-ledger__key">
-						{T("dashboard.account.memberSinceLabel", {
-							defaultValue: "Member Since",
+						{/* The value below is `User.updated_at`, and it was
+						    labelled `Member Since` - a claim about the day the
+						    account was created that the provider's update date
+						    cannot support. `/Account`'s profile row prints the
+						    same field as `Last Updated`; the two surfaces now
+						    name one field one way. */}
+						{T("dashboard.account.updatedLabel", {
+							defaultValue: "Last Updated",
 						})}
 					</dt>
 					<dd className="record-ledger__value">

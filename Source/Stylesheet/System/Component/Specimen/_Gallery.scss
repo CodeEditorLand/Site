@@ -9,6 +9,8 @@
 //   .gallery-spine              the twenty-two conditions, as one table
 //   .gallery-spine__row         one condition: head, when, asked-by
 //   .gallery-sheet              ten families against the spine, a figure per cell
+//   .gallery-sheet__group-row   the three column families, as one section row
+//   .gallery-sheet__group       one family's run of columns, named and spanned
 //   .gallery-catalog            every component, one disclosure each
 //   .gallery-row                one component: a strip when shut, a ledger when open
 //   .gallery-reasons            the sentences that explain a class
@@ -364,6 +366,71 @@
 
 .gallery-sheet__head-row {
 	border-block-end: var(--BorderWidth) var(--BorderStyle) var(--Divider);
+}
+
+// ─── THE SECTION ROW NAMES THE THREE COLUMN FAMILIES ──────────────────────
+// Twenty-two columns under one head row is a wall of labels: the heavier rule
+// at a group's first column says a family begins there, and this row says which
+// family it is. The names are `ConditionGroups`' - the table `/THE WALL` groups
+// by - so the matrix and the wall cannot call one family two things.
+//
+// The corner is sticky for the same reason the name column is: a reader
+// scrolled to the twentieth condition still needs to know which family they are
+// in. It is the `colgroup` head, so a cell's spoken column name carries the
+// family as well as the condition.
+.gallery-sheet__group-row {
+	border-block-end: var(--BorderWidth) var(--BorderStyle) var(--Border);
+}
+
+.gallery-sheet__group-corner,
+.gallery-sheet__group,
+.gallery-sheet__group-total {
+	padding: var(--space-tight) 0.35rem;
+
+	text-align: start;
+	vertical-align: bottom;
+}
+
+.gallery-sheet__group-corner-label {
+	@include mono-meta;
+	@include track(var(--track-row));
+
+	color: var(--MuteForeground);
+}
+
+.gallery-sheet__group {
+	@include mono-meta;
+	@include track(var(--track-row));
+
+	color: var(--Foreground);
+
+	border-inline-start: 2px solid var(--Divider);
+}
+
+// The first family's rule is the corner's own right edge; a second one there
+// would draw a 3px seam at the matrix's start.
+.gallery-sheet__group-row
+	> .gallery-sheet__group-corner
+	+ .gallery-sheet__group {
+	border-inline-start: 0;
+}
+
+.gallery-sheet__group-corner {
+	position: sticky;
+	inset-inline-start: 0;
+	z-index: 2;
+
+	inline-size: 16rem;
+
+	background: var(--Card);
+
+	border-inline-end: var(--BorderWidth) var(--BorderStyle) var(--Divider);
+}
+
+// The ALL column has no family, so its cell above the head is blank: it holds
+// the row's height and takes the card's ink, and claims nothing.
+.gallery-sheet__group-total {
+	background: var(--Card);
 }
 
 .gallery-sheet__corner {

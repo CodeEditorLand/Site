@@ -42,12 +42,12 @@ const Frames: Record<AuthSurface, (T: Translate) => AuthFrame> = {
 		sentence: T("auth.signIn.sentence", {
 			defaultValue: "Sign in to your Land workspace.",
 		}),
-		action: {
-			label: T("auth.signIn.action", {
-				defaultValue: "Create an account",
-			}),
-			href: "/Account/SignUp",
-		},
+		/* No alternate action: registration is closed (`Auth/Gate`'s
+		   `RegistrationEnabled` is false, and `/Account/SignUp` says so in its own
+		   report), so a "Create an account" door here would advertise a route that
+		   refuses. The trail names `/ACCOUNT`, whose rail lists the closed
+		   registration with its `PREPARING` word: reachable, not advertised as
+		   open. */
 	}),
 
 	signUp: (T) => ({
@@ -59,10 +59,10 @@ const Frames: Record<AuthSurface, (T: Translate) => AuthFrame> = {
 			defaultValue:
 				"Account creation is not open yet while the portal flow is being finished.",
 		}),
-		action: {
-			label: T("auth.signUp.action", { defaultValue: "Sign in" }),
-			href: "/Account/SignIn",
-		},
+		/* No alternate action either: the page drops it, because the closed
+		   report prints its own `Sign In` as the one way on, and a second door at
+		   the secondary rank would be the same destination twice. A frame that
+		   declared one would be a claim no route prints. */
 	}),
 
 	forgotPassword: (T) => ({
@@ -136,35 +136,54 @@ export const AuthFrameFor = (Surface: AuthSurface, T: Translate): AuthFrame =>
 	Frames[Surface](T);
 
 /**
- * The account index's breadcrumb, left where it was: Home / Dashboard /
- * Account. The frame's single alternate action covers the way back to the
- * editor, but not the way to the dashboard, so the row stays.
+ * The account index's breadcrumb: Home / Account.
+ *
+ * It named `/DASHBOARD` as the parent until this pass, and that is a hierarchy
+ * the address does not have - `/Account` is a top-level route, not a child of
+ * the workspace the reader may reach it from. The same correction the request
+ * routes took (`/HOME /CONTACT /<TITLE>`, not `/HOME /DASHBOARD /<TITLE>`): a
+ * trail is position, and the position `/Account` stands in is the site root.
+ * The dashboard is still a destination - the rail lists it - but it is not the
+ * account's parent.
  *
  * The shape is the Route surface's (`TrailItem`), because the row is the site's
  * one trail and not a second grammar: `Component/Route/Trail.astro` renders it
- * and prints each crumb as `/LABEL` (`DESIGN.md` §9 Q3). The three labels stay
+ * and prints each crumb as `/LABEL` (`DESIGN.md` §9 Q3). The labels stay
  * translated; the slash is added around the locale's word, never instead of it.
  */
 export type AuthCrumb = TrailItem;
 
+const HomeCrumb = (T: Translate): TrailItem => ({
+	label: `/${T("breadcrumb.home", { defaultValue: "Home" }).toUpperCase()}`,
+
+	href: "/",
+});
+
+const AccountCrumb = (T: Translate): TrailItem => ({
+	label: `/${T("breadcrumb.account", {
+		defaultValue: "Account",
+	}).toUpperCase()}`,
+
+	href: "/Account",
+});
+
 export const AccountCrumbs = (T: Translate): readonly TrailItem[] => [
-	{
-		label: `/${T("breadcrumb.home", { defaultValue: "Home" }).toUpperCase()}`,
+	HomeCrumb(T),
 
-		href: "/",
-	},
-
-	{
-		label: `/${T("breadcrumb.dashboard", {
-			defaultValue: "Dashboard",
-		}).toUpperCase()}`,
-
-		href: "/Dashboard",
-	},
-
-	{
-		label: `/${T("breadcrumb.account", {
-			defaultValue: "Account",
-		}).toUpperCase()}`,
-	},
+	AccountCrumb(T),
 ];
+
+/**
+ * A credential route's trail: Home / Account / the surface's own name.
+ *
+ * The four operations under `/Account` printed no breadcrumb at all, so the
+ * only way back to the account index from `/Account/SignIn` was the site's
+ * header - the route named no parent. The last crumb is the frame's own kicker
+ * (`/SIGN IN`), because that string is already the surface's name in the
+ * site's grammar; typing a second label here would be a second spelling of the
+ * one name.
+ */
+export const AuthCrumbs = (
+	T: Translate,
+	Kicker: string,
+): readonly TrailItem[] => [HomeCrumb(T), AccountCrumb(T), { label: Kicker }];

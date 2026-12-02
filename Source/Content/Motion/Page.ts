@@ -17,15 +17,27 @@
  */
 import type { Band, LedgerRow } from "../../Component/Record/Type.js";
 
+import { ClassCount, Curves, Intervals } from "./Register.js";
+
 /** U+2001 - the site's only separator. */
 const Quad = "\u2001";
 
-/** The head's facts: what this page is, in six rows. */
+/**
+ * The head's facts: what this page is, in six rows.
+ *
+ * The three counts are the register's own exports, not literals. This block is
+ * the page's declaration - the sentence beside `CLASSES:` says it is "counted
+ * from the register, not from memory" - so a thirteenth class or a fourth
+ * interval has to move the figure in the same edit that adds it. `PROPERTIES` is
+ * a claim about the motion layer's vocabulary (two properties, and colour
+ * joining them in one class), which no array in `Register.ts` holds; it stays
+ * stated here with its reason beside it.
+ */
 export const Facts: readonly LedgerRow[] = [
 	{
 		key: "CLASSES:",
 
-		value: "13",
+		value: String(ClassCount),
 
 		strong: true,
 
@@ -35,7 +47,7 @@ export const Facts: readonly LedgerRow[] = [
 	{
 		key: "INTERVALS:",
 
-		value: "3",
+		value: String(Intervals.length),
 
 		note: "150ms, 200ms, 320ms. A class that needed a fourth would be a state change nobody has named.",
 	},
@@ -43,7 +55,7 @@ export const Facts: readonly LedgerRow[] = [
 	{
 		key: "CURVES:",
 
-		value: "3",
+		value: String(Curves.length),
 
 		note: "Arrive, line, return. Taken from Jelly's own engine so a record block and a button cannot drift apart.",
 	},

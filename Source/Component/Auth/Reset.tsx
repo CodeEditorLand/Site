@@ -23,10 +23,12 @@ import { StrengthFill, StrengthOf, StrengthSegments } from "./Strength.js";
  * validation. Supports 4 states: checking, valid (form), invalid (error),
  * success.
  *
- * The card belongs to the route's `AuthShell`; this component owns the
- * interior. The checking state is the baseline's - the spinner and the
- * `Validating your reset link, please wait...` status line in the card's own
- * padding - and the other three states land on the same card.
+ * The card belongs to the route's `AuthShell`, which prints the page's single
+ * `h1`; this component owns the interior, and the form arm opens on its own
+ * sentence rather than a second print of the page's name. The checking state is
+ * the baseline's - the busy arm and the `Reading the reset token from the
+ * address.` status line in the card's own padding - and the other three states
+ * land on the same card.
  */
 const Reset = ({
 	Content,
@@ -51,7 +53,9 @@ const Reset = ({
 		CheckingMessage,
 	} = Content;
 
-	const [State, SetState] = useState<ResetState>("checking");
+	const [State, SetState] = useState<ResetState>(
+		PropToken ? "valid" : "checking",
+	);
 
 	const [Token, SetToken] = useState<string>(PropToken || "");
 
@@ -69,29 +73,27 @@ const Reset = ({
 		confirmPassword?: string;
 	}>({});
 
-	// Simulate token validation (would be API call in real implementation)
+	/*
+	 * The address's token, read - not validated.
+	 *
+	 * This arm used to wait one second and then declare the link valid without
+	 * asking anyone: a simulated round trip around a check that does not exist,
+	 * so a reader was held on a loading state that verified nothing and then
+	 * told, in the state machine, that the credential was good. The token is a
+	 * fact of the address and the provider is its only authority; the page reads
+	 * the string, keeps it for the submit, and lets the provider answer there.
+	 * `checking` stays for the one path that cannot know at render time - a
+	 * token arriving from the browser's own query string rather than the page's
+	 * props.
+	 */
 	useEffect(() => {
 		const TokenFromUrl =
 			PropToken ||
 			new URLSearchParams(window.location.search).get("token");
 
-		if (!TokenFromUrl) {
-			SetState("invalid");
+		SetToken(TokenFromUrl ?? "");
 
-			return;
-		}
-
-		// Simulate API call to validate token
-		const ValidateToken = async () => {
-			await new Promise((Resolve) => setTimeout(Resolve, 1000)); // Simulate delay
-
-			// In real implementation, call `/api/auth/verify-reset-token?token=${token}`
-			SetToken(TokenFromUrl);
-
-			SetState("valid"); // Assume valid for now
-		};
-
-		ValidateToken();
+		SetState(TokenFromUrl ? "valid" : "invalid");
 	}, [PropToken]);
 
 	const Validate = () => {
@@ -114,14 +116,25 @@ const Reset = ({
 		return Object.keys(NewErrors).length === 0;
 	};
 
-	const HandleSubmit = (Event: React.FormEvent) => {
+	/*
+	 * The success state is the provider's answer, not the press.
+	 *
+	 * This used to call `OnReset` and set `success` in the same tick, so a
+	 * refused replacement printed "Password updated" while the toast said it
+	 * had failed - the reader was told a credential changed when it had not.
+	 * The handler answers whether the provider accepted it; a refusal stays on
+	 * the form, with the parent's sentence in the card's error row.
+	 */
+	const HandleSubmit = async (Event: React.FormEvent) => {
 		Event.preventDefault();
 
-		if (Validate() && Token) {
-			OnReset?.(Token, Password, ConfirmPassword);
+		if (!Validate() || !Token) return;
 
-			SetState("success");
-		}
+		const Accepted = await OnReset?.(Token, Password, ConfirmPassword);
+
+		if (Accepted === false) return;
+
+		SetState("success");
 	};
 
 	const Tone = StrengthOf(Password);
@@ -246,8 +259,6 @@ const Reset = ({
 			aria-label="Reset password form"
 		>
 			<div className="flex flex-col space-y-1 text-center">
-				<h3 className="type-heading">{Content.Title}</h3>
-
 				<p className="text-sm text-card-foreground opacity-70">
 					{Content.Description}
 				</p>

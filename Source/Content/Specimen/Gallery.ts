@@ -443,6 +443,30 @@ export const Conditions: readonly Condition[] = Declared;
 /** How many conditions the spine asks. */
 export const ConditionCount = Conditions.length;
 
+/**
+ * The three families the columns are read in, in the order the matrix prints
+ * them: the adverse states the brief names, the shapes a block is composed at,
+ * and the contexts it is read in.
+ *
+ * One table, two printers. `/Specimen/States` prints these as the matrix's
+ * section row - a column family has a name, not only a heavier rule - and
+ * `/THE WALL` prints the same three names over its three groups. A fourth
+ * family would be a fourth entry here and a fourth span in both, with no
+ * second edit, and the two printers cannot disagree about what a family is
+ * called.
+ */
+export const ConditionGroups: readonly {
+	readonly key: Condition["group"];
+
+	readonly label: string;
+}[] = [
+	{ key: "condition", label: "THE ADVERSE STATES" },
+
+	{ key: "shape", label: "THE SHAPES A BLOCK IS COMPOSED AT" },
+
+	{ key: "context", label: "THE CONTEXTS IT IS READ IN" },
+];
+
 /** The conditions by key, for the lookups the builders do. */
 const ConditionByKey: ReadonlyMap<string, Condition> = new Map(
 	Conditions.map((Condition) => [Condition.key, Condition]),
@@ -2061,23 +2085,10 @@ export const Head = {
 
 /** The gallery's bands, in the order they are read. */
 export const Bands = {
-	Spine: {
-		kicker: "/THE SPINE",
-
-		interval: "turn",
-
-		heading: `The ${ConditionCount} conditions`,
-
-		standfirst: `Ten matrices ask seventy-five column keys between them, and those keys fold onto ${ConditionCount} conditions - \`oneitem\` is \`one\`, \`longtext\` is \`long\`, \`card\` is \`incard\`, \`reduced\` is \`reducedmotion\`. The spine is the fold, printed: what each condition asks, the status word it answers to where it has one, and the one line that says when the state is right.`,
-
-		footnote:
-			"A condition without a status word is not a gap in the register - it is a shape, and a shape has no tone. Eight words state a record's condition; a column width is not one.",
-	},
-
 	Sheet: {
 		kicker: "/THE SHEET",
 
-		interval: "rest",
+		interval: "turn",
 
 		heading: `Ten families, ${ConditionCount} conditions`,
 
@@ -2086,6 +2097,19 @@ export const Bands = {
 
 		footnote:
 			"A family's own conditions are not on this sheet, and that is the point of it: the spine is what the ten matrices have in common, and each family's own columns stay on its own matrix where they are the subject.",
+	},
+
+	Spine: {
+		kicker: "/THE SPINE",
+
+		interval: "rest",
+
+		heading: `The ${ConditionCount} conditions`,
+
+		standfirst: `Ten matrices ask seventy-five column keys between them, and those keys fold onto ${ConditionCount} conditions - \`oneitem\` is \`one\`, \`longtext\` is \`long\`, \`card\` is \`incard\`, \`reduced\` is \`reducedmotion\`. The spine is the fold, printed: what each condition asks, the status word it answers to where it has one, and the one line that says when the state is right.`,
+
+		footnote:
+			"A condition without a status word is not a gap in the register - it is a shape, and a shape has no tone. Eight words state a record's condition; a column width is not one.",
 	},
 
 	Catalog: {
@@ -2137,7 +2161,7 @@ export const Bands = {
 		heading: "The conditions, mounted",
 
 		standfirst:
-			"Twenty-two rows, one per condition, each on the artifact that owns it rather than on the component nearest to hand: `EMPTY` is the state block's, `READ-ONLY` is a field's, `ON PAPER` is the print layer's, `REDUCED` is the skeleton's.",
+			"Twenty-two rows, one per condition, each on the artifact that owns it rather than on the component nearest to hand: `EMPTY` is the state block's, `READ-ONLY` is a field's, `ON PAPER` is the print layer's, `REDUCED` is the skeleton's. The rows are grouped by the condition's own family - the ten adverse states, the six shapes a block is composed at and the six contexts it is read in - because those are three different questions and a flat list of twenty-two makes them read as one.",
 
 		footnote:
 			"Two of the twenty-two cannot be photographed on screen at all. Their rows print the contract they expose, because a picture of a print stylesheet is a picture of nothing.",

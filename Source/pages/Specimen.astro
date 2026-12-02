@@ -135,6 +135,7 @@ import RecordLedger from "../Component/Record/RecordLedger.astro";
 import { RegisterOf } from "../Component/Record/RegisterLine.js";
 import Trail from "../Component/Route/Trail.astro";
 import ShellState from "../Component/Shell/ShellState.astro";
+import ShellRow from "../Component/Shell/ShellRow.astro";
 import SpecimenMaterial from "../Component/Specimen/SpecimenMaterial.astro";
 import SpecimenDisplay from "../Component/Specimen/SpecimenDisplay";
 import SpecimenDisplayMatrix from "../Component/Specimen/SpecimenDisplayMatrix.astro";
@@ -193,6 +194,7 @@ import {
 	Families,
 	FamilyCount,
 	MatrixCellCount,
+	MatrixFamilies,
 	MatrixRowCount,
 } from "../Content/Specimen/Families.js";
 import { SpecimenCount as ApparatusSpecimenCount } from "../Content/Specimen/Apparatus.js";
@@ -210,7 +212,7 @@ import Base from "../Layout/Base.astro";
 
 const MetaTitle = "Specimen | Code Editor Land";
 
-const MetaDescription = `The document's own parts, printed: twelve components at 1:1 with their contracts, three stated absences, the nine adverse states composed, the gallery's index of all ${FamilyCount} bands with the figure each matrix counted, the input family's state matrix with its live rows, the overlay family's matrix, dismissal contract and ${OverlaySpecimens.length} live overlays, the display family's matrix, its two verdicts and ${DisplaySpecimens.length} live specimens, the record ledger family's matrix, its twelve improvements and ${RecordSpecimens.length} live rows, the record narrative family's matrix, its twenty-three improvements and ${NarrativeSpecimens.length} live rows, the frame family's matrix, its eleven improvements and ${FrameSpecimens.length} live compositions, the reading family's matrix, its eleven improvements and ${ReadingSpecimens.length} live rows, the composition family's matrix, its verdict on all ${Verdicts.length} Dynamic parts with ${LabCount} lab-only and ${OrphanCount} orphaned, its ten improvements and ${CompositionSpecimenCount} live compositions, the small-surface family's matrix, its eighteen improvements and ${SmallSpecimens.length} live rows across the credential, account, licence, request and reference blocks, the apparatus family's matrix, its thirteen improvements and ${ApparatusSpecimenCount} live rows across motion, the specimen surface, the head, the runtime, the trail and the blog, and the six things the site is printed with.`;
+const MetaDescription = `The document's own parts, printed: the sheet's ${PartCount} parts, each in the disposition it is filed under; ${PrintedParts.length} of them mounted live at 1:1 with their contracts; the ${AbsentCount} parts no page can print, stated as absences; the adverse states composed; the gallery's index of all ${FamilyCount} bands with the figure each matrix counted; the ${MatrixFamilies} family chapters, each a state matrix with its live rows, the behaviours it produced and the observations it did not fix; the verdict on all ${Verdicts.length} Dynamic parts; and the ${Material.length} things the site is printed with.`;
 
 /* ─── THE PARTS, BY DISPOSITION ────────────────────────────────────────── */
 
@@ -404,6 +406,14 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/SPECIMEN" }];
 					/SPECIMEN/STATES
 				</a>{" "}
 				- the term sheet this index is the table of contents for.
+				{` `}The occasions behind the state changes these bands print - and
+				the intervals and curves they cost - are the motion register:{" "}
+				<a class="specimen-page__link" href="/Motion">
+					/MOTION
+				</a>
+				. A family chapter shows its alternatives and its adverse states;
+				the exhaustive cross-family matrix and the motion register are the
+				two instruments it hands over rather than reprints.
 			</p>
 		</RecordBand>
 
@@ -617,7 +627,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/SPECIMEN" }];
 
 		{/* ─── THE ABSENCES ──────────────────────────────────────────── */}
 		<RecordBand band={{ ...Bands.Absences, id: "absences" }}>
-			<div class="specimen-page__absences">
+			<ShellRow tracks={2} floor="own" class="specimen-page__absences">
 				{Absent.map((Part) =>
 					Part.absence === undefined ? null : (
 						<div class="specimen-page__absence">
@@ -631,7 +641,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/SPECIMEN" }];
 						</div>
 					),
 				)}
-			</div>
+			</ShellRow>
 		</RecordBand>
 
 		{/* ─── THE STATES ────────────────────────────────────────────── */}
@@ -641,7 +651,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/SPECIMEN" }];
 				<SurfaceChips chips={Vocabulary} />
 			</div>
 
-			<div class="specimen-page__states">
+			<ShellRow tracks={3} floor="own" class="specimen-page__states">
 				{StateCells.map((Cell) => (
 					<div class="specimen-page__state">
 						<ShellState
@@ -663,7 +673,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/SPECIMEN" }];
 						/>
 					</div>
 				))}
-			</div>
+			</ShellRow>
 		</RecordBand>
 
 		{/* ─── THE FIELD ─────────────────────────────────────────────── */}

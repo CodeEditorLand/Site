@@ -99,9 +99,13 @@ export const AccountContent = (T: Translate): AccountContentShape => ({
 		Title: T("account.resetPassword.title", {
 			defaultValue: "Set a New Password",
 		}),
+		/* The requirement belongs beside the field that enforces it, so the
+		   description keeps the consequence the field cannot state (the old
+		   password stops working) and the floor moves to the field's own
+		   hint - one fact, printed once, where it is needed. */
 		Description: T("account.resetPassword.subtitle", {
 			defaultValue:
-				"The new password replaces the old one at the provider. Eight characters is the floor.",
+				"The new password replaces the old one at the provider.",
 		}),
 		PasswordField: {
 			Label: T("account.resetPassword.passwordLabel", {
@@ -109,6 +113,9 @@ export const AccountContent = (T: Translate): AccountContentShape => ({
 			}),
 			Placeholder: T("account.resetPassword.passwordPlaceholder", {
 				defaultValue: "Enter a strong new password",
+			}),
+			HelperText: T("account.resetPassword.passwordHint", {
+				defaultValue: "Minimum 8 characters",
 			}),
 			Type: "password",
 			Required: true,

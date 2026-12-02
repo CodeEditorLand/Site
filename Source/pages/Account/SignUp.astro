@@ -1,6 +1,6 @@
 ---
 import AuthShell from "../../Component/Auth/AuthShell.astro";
-import { AuthFrameFor } from "../../Component/Auth/Data";
+import { AuthCrumbs, AuthFrameFor } from "../../Component/Auth/Data";
 import Account from "../../Component/Auth/Account";
 import { Header } from "../../Component/Layout/Header";
 import Base from "../../Layout/Base.astro";
@@ -29,20 +29,40 @@ const { Auth0Domain, Auth0ClientIdentifier } =
    (`DESIGN-COMPLETE.md` §6 X10) - this route had none - and `584d6a814` shipped
    exactly this composition: `Header Mode="functional"` + `AuthShell` + island.
 
-   The frame's sentence and the report's sentence are two different facts: the
-   frame says account creation is not open yet, the report says what that means
-   for an existing account. Neither is removed.
+   The frame supplies the name, not the state. `auth.signUp.sentence` says
+   account creation is not open yet; the report says the same thing and what it
+   means for an existing account. One of the two prints - the report, which
+   carries the consequence and the way on - so the frame is handed in without a
+   sentence and the sentence survives in the card.
+
+   The frame's alternate action is not carried, and the reason is the one the
+   two password routes already state: the closed report prints its own primary
+   `Sign In`, and the frame's alternate pointed at the same destination - two
+   doors to `/Account/SignIn` in one card, one of them at the secondary rank.
+   The frame still owns the kicker and the `h1`; the report owns the sentence
+   and the way on. `AuthShell` renders no alternate when the frame has none, so the
+   card is the last thing on the page.
 
    No behaviour changes: the island receives the same two identifiers and the
    same `Route`. */
-const Frame = AuthFrameFor("signUp", T);
+const { kicker, heading } = AuthFrameFor("signUp", T);
+
+const Frame = { kicker, heading };
+
+/* The route names its parent; see `/Account/SignIn`. */
+const Crumbs = AuthCrumbs(T, Frame.kicker);
 ---
 
 <Base Title={MetaTitle} Description={MetaDescription}>
 	<Header client:load Mode="functional" slot="Header" />
-	<AuthShell Label="Create an account" Frame={Frame}>
+	<AuthShell Label="Create an account" Frame={Frame} Trail={Crumbs}>
+		{/* `client:load`, not `client:only`: the registration-closed record is
+		   this route's whole subject, and it is a server-known fact - the
+		   island decides it from a constant, not from a session. Shipping it
+		   only after the bundle boots left the page's one state out of the
+		   HTML. The loading arm is the same on both sides of hydration. */}
 		<Account
-			client:only="react"
+			client:load
 			Route="signup"
 			Domain={Auth0Domain}
 			ClientIdentifier={Auth0ClientIdentifier}

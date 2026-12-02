@@ -3,10 +3,11 @@
 //
 // Publishes:
 //   .specimen-page              the sheet's bands
-//   .specimen-page__states      the nine states, as a ruled wall
+//   .specimen-page__states      the nine states, as a capacity row of ruled cells
 //   .specimen-page__state       one state's cell
 //   .specimen-page__legend      the vocabulary, as chips, above the wall
-//   .specimen-page__absences    the parts that are not printed
+//   .specimen-page__absences    the parts that are not printed, two across
+//   .specimen-page__absence     one absence's box
 //   .specimen-page__register    the figures the sheet counted
 //   .specimen-page__note        one line under a band's body
 //
@@ -52,41 +53,51 @@
 	padding-inline-end: var(--space-tight);
 }
 
+// ─── THE STATES WALL IS A CAPACITY ROW, NOT A VIEWPORT LADDER ─────────────
+// Nine ruled cells, composed by the box they stand in. The count is the shell's
+// arithmetic (`Layout/_Shell.scss`, through `Shell/ShellRow.astro`), not a
+// breakpoint: three while three shares clear 22rem, two while two do, one when
+// none does - and 22rem is the measurement, not a preference. It is three across
+// at the band's full measure (a 1152px inner, 362px a cell), two from about
+// 928px of band and one below 736px, which is the same shape the old
+// 1280/768 ladder printed while being decided by the space the wall actually
+// has: the sheet is a lab surface that other compositions mount, so a wall put
+// inside a narrower frame stacks instead of printing three cells under their
+// own floor. The floor is `own` because it is this wall's measurement, not one
+// of the shell's three named artifacts.
 .specimen-page__states {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--space-group);
-
-	@include bp(768px) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
-	@include bp(1280px) {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
+	--row-floor: 22rem;
 }
 
 .specimen-page__state {
-	min-inline-size: 0;
 	padding-block-start: var(--space-group);
 
 	@include hairline(top);
 }
 
-// ─── THE ABSENCES ─────────────────────────────────────────────────────────
-
+// ─── THE ABSENCES ARE A CAPACITY ROW OF TWO ───────────────────────────────
+// Three absences at three across would read as a set of three equal conditions.
+// They are not equal: each is one part's own reason, and two across leaves the
+// third on its own line where a reader gives it its own attention. The count is
+// the row's arithmetic at 28rem a box - two at the band's full measure, one
+// below about 930px - and the boxes stretch, so the two white information boxes
+// in a line agree on their height the way they did inside the grid. The stretch
+// is stated at (0,2,0): `.PageShell__row` sets `flex-start` and this row is the
+// one that wants the boxes level.
 .specimen-page__absences {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: var(--space-group);
+	--row-floor: 28rem;
+}
 
-	@include bp(1024px) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
+.specimen-page__absences.PageShell__row {
+	align-items: stretch;
 }
 
 .specimen-page__absence {
-	min-inline-size: 0;
+	display: flex;
+}
+
+.specimen-page__absence > * {
+	flex: 1;
 }
 
 // ─── THE REGISTER ─────────────────────────────────────────────────────────

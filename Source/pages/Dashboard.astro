@@ -424,7 +424,41 @@ const MatrixRows = [
 				</div>
 			</SurfaceRegion>
 
-			<!-- 07 Editor Connection. The absent record, composed: what would be
+			<!-- 07 Partners. Three attributed organisations. The public block
+			 ends here: telemetry, build, tiers and attribution are the project's
+			 own facts, and the three regions that follow are this account's
+			 operations. -->
+			<SurfaceRegion {...Head("partners")}>
+				<div class="surface-partners">
+					{Page.partners.cards.map((Card) => (
+						<a class="surface-partner" href={Card.href}>
+							{Card.logo ? (
+								<img
+									class="surface-partner__logo"
+									src={Card.logo}
+									alt={Card.name}
+									width="32"
+									height="32"
+								/>
+							) : (
+								<span class="surface-partner__tile">
+									{Card.tile}
+								</span>
+							)}
+							<span class="surface-partner__body">
+								<span class="surface-partner__name">
+									{Card.name}
+								</span>
+								<span class="surface-partner__line">
+									{Card.line}
+								</span>
+							</span>
+						</a>
+					))}
+				</div>
+			</SurfaceRegion>
+
+			<!-- 08 Editor Connection. The absent record, composed: what would be
 			 here, why it is not, what to do - then the prose that explains it and
 			 the second exit. `?mode=local` swaps the panel body for the scan
 			 island. -->
@@ -496,37 +530,6 @@ const MatrixRows = [
 						</ActionRail>
 					</div>
 				)}
-			</SurfaceRegion>
-
-			<!-- 08 Partners. Three attributed organisations. -->
-			<SurfaceRegion {...Head("partners")}>
-				<div class="surface-partners">
-					{Page.partners.cards.map((Card) => (
-						<a class="surface-partner" href={Card.href}>
-							{Card.logo ? (
-								<img
-									class="surface-partner__logo"
-									src={Card.logo}
-									alt={Card.name}
-									width="32"
-									height="32"
-								/>
-							) : (
-								<span class="surface-partner__tile">
-									{Card.tile}
-								</span>
-							)}
-							<span class="surface-partner__body">
-								<span class="surface-partner__name">
-									{Card.name}
-								</span>
-								<span class="surface-partner__line">
-									{Card.line}
-								</span>
-							</span>
-						</a>
-					))}
-				</div>
 			</SurfaceRegion>
 
 			<!-- 09 Privacy & Data Rights. The directory keeps its own composition:
