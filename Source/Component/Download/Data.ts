@@ -395,6 +395,13 @@ export function Platforms(T: Translate): readonly PlatformTarget[] {
 					lines: [
 						"open Element/Mountain/Target/debug/bundle/macos/Mountain.app",
 					],
+
+					/* The region's footnote names the third section of the document;
+					   the well names it too, because a command with a citation under
+					   it and a command without one are two different promises in the
+					   same region - and the reader copies from the well, not from
+					   the footnote forty lines below it. */
+					source: "Documentation/GitHub/Building.md - Running the Application",
 				},
 			},
 		),
@@ -437,6 +444,8 @@ export function Platforms(T: Translate): readonly PlatformTarget[] {
 					language: "sh",
 
 					lines: ["./Element/Mountain/Target/debug/Mountain"],
+
+					source: "Documentation/GitHub/Building.md - Running the Application",
 				},
 			},
 		),
@@ -675,6 +684,14 @@ export const VerificationWell: Well = {
 
 		"gpg --verify <artifact>.sig <artifact>",
 	],
+
+	/* The well states its own nature, in the slot a well has for what a command
+	   assumes. `Verify.astro`'s note and the region's footnote both say this is
+	   a template rather than a command to paste - but the footnote does not
+	   actually say it, and the well is where a reader is standing when they
+	   press copy. `<artifact>` is a name the release has not published yet, so
+	   the line is the shape of the check and not the check. */
+	note: "<artifact> stands for the published file's name; no artifact has published one yet.",
 
 	source: "Documentation/GitHub/Building.md - the two checks a published artifact is held to",
 };
@@ -1424,14 +1441,18 @@ export function Regions(T: Translate): Regions {
 				defaultValue: "What each platform needs before it builds.",
 			}),
 
+			/* The fallback is the locale's own sentence, not a shorter paraphrase:
+			   a `defaultValue` is what prints when a language has not translated
+			   the key, so a fallback that says "before you download" promises a
+			   download this page exists to say does not exist. */
 			standfirst: T("download:systemRequirements.subtitle", {
 				defaultValue:
-					"A quick check before you download saves a reinstall later.",
+					"The floor each platform needs before a source build runs, and the figure the project recommends above it.",
 			}),
 
 			footnote: T("download:requirements.footnote", {
 				defaultValue:
-					"Minimum requirements, with the recommended figure in the panel beside it. Processor notes: your code runs at native CPU speed (minimum) and span your work across every monitor (recommended).",
+					"Minimum requirements, with the recommended figure in the panel beside it. The processor notes read as a pair: at the minimum your code runs at native CPU speed; at the recommended your work spans every monitor.",
 			}),
 		},
 

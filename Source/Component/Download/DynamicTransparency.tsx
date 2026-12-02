@@ -288,9 +288,26 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 	const CardHeading = Title === undefined ? "h5" : "h4";
 
 	return (
+		/*
+		 * THE INNER ELEMENT IS NOT A SECOND LANDMARK.
+		 *
+		 * On `/Download` this island is a REGION'S BODY: `Download/Region`
+		 * already publishes the `/TRANSPARENCY` `h3` inside a `<section
+		 * aria-labelledby=...>`, so the island's own wrapper is a grouping
+		 * element, not a region. It carried `aria-label="Build Transparency"`
+		 * unconditionally, which made it a second landmark for the same subject
+		 * nested inside the first - the same name announced twice, one of them
+		 * by a label the reader cannot see.
+		 *
+		 * A `<section>` with no accessible name is not a landmark (HTML-AAM maps
+		 * it to `region` only when it has one), so the name is the arm's
+		 * decision: the standalone arm prints its own `h2` and keeps the label,
+		 * the region arm hands the subject to the region and prints none. The
+		 * `#Transparency` id stays in both - it is a published anchor.
+		 */
 		<section
 			id="Transparency"
-			aria-label="Build Transparency"
+			{...(Title === undefined ? {} : { "aria-label": "Build Transparency" })}
 			className={`w-full py-20 ${ClassName || ""}`}
 		>
 			<div className="container mx-auto px-4">

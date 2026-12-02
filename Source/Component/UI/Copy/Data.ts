@@ -67,3 +67,15 @@ export const CopyCopy = {
  * the copy worked.
  */
 export const CopiedInterval = 8000;
+
+/**
+ * How long a *copied* receipt stands on an icon control.
+ *
+ * The two holds are two controls, not two opinions: a row (`CopyReceipt`) is
+ * the evidence of what the clipboard holds and keeps its word for
+ * `CopiedInterval`; an icon - a well's bar, a code block's corner, a doc's chip
+ * - is pressed in passing and returns to its own label after 1800 ms. Both are
+ * named here, in the table that owns the words, so neither is a literal in a
+ * wirer. A REFUSAL is never timed out on either control, at any hold.
+ */
+export const ControlInterval = 1800;

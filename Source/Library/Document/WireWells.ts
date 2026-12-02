@@ -25,150 +25,29 @@
  *   rides `data-copy-payload`, which the sitewide `jelly-icon-button[data-copy]`
  *   selector does not claim.
  *
- * The behaviour is the one contract every copy control on the site shares
- * (`DesignSystem-Components.md` §4.1): `navigator.clipboard.writeText`, the copy
- * icon swapped for a check, `label` / `aria-label` / `title` reading "Copied"
- * for 1800ms, then the original icon and label back.
+ * ─── THE RECEIPT IS NOT THIS MODULE'S ─────────────────────────────────────
+ * The control's states, words and holds belong to the copy family: `Data.ts`
+ * owns the five states and the two holds, and `Copy/Control.ts` owns the
+ * behaviour - the glyph swap, the standing refusal, `aria-invalid` and the
+ * return to rest. This module's one job is to find the controls a well prints
+ * and hand each one a payload. It used to carry a second copy of that state
+ * machine, and the copy had drifted: a refusal was timed out, `aria-invalid`
+ * survived a later success, and an empty payload was written to the clipboard.
+ * See `Copy/Control.ts` for the contract both wirers now share.
  *
- * A REFUSED write is the other half of that contract, and it is not silence:
- * the control states which refusal it met ("Copy denied" for a permission that
- * will not come back this session, "Copy failed" for a write that might clear),
- * carries `aria-invalid` while it says so - the same attribute the site's
- * refused fields carry, and the one the motion layer binds the interrupt to -
- * and returns to its own label on the same hold.
+ * Every consumer of a well gets this wiring - including a static record that
+ * ships no script of its own, because the block imports this module from its
+ * own module script. `WireWells` is idempotent per control (`data-copy-wired`),
+ * so a page that mounts three wells binds each one once.
  */
 
-import { CopyCopy } from "../../Component/UI/Copy/Data.js";
-
-/**
- * How long the confirmation stays before the control returns to its own label.
- */
-const Hold = 1800;
-
-/**
- * The words, from the one table every copy renderer reads.
- *
- * `Component/UI/Copy/Data.ts` owns the five states - the React receipt prints
- * them in a row, the sitewide code-block wirer says them in a Jelly label, and
- * this module says them here. A refusal worded twice would be two answers to
- * what the clipboard did, which is the one thing a receipt exists to prevent.
- */
-const Feedback = CopyCopy.copied.Label;
-
-/**
- * The word a refused write reads.
- *
- * `NotAllowedError` is the permission, and it is not coming back this session;
- * anything else may clear. Both carry the vocabulary's reason, because a label
- * that says only "denied" leaves the reader without the fact that explains it.
- */
-function RefusalWord(Reason: string): string {
-	const Words =
-		Reason === "NotAllowedError" ? CopyCopy.denied : CopyCopy.error;
-
-	/* Both arms carry their reason in `Meta`: a label that says only the state
-	   leaves the reader without the fact that explains it. */
-	return `${Words.Label}: ${Words.Meta}`;
-}
-
-/** One word, written to the three attributes the host reads its name from. */
-function Say(Button: HTMLElement, Word: string): void {
-	Button.setAttribute("label", Word);
-
-	Button.setAttribute("aria-label", Word);
-
-	Button.setAttribute("title", Word);
-}
-
-/** The glyph the control shows while the clipboard holds the payload. */
-const CheckMark = `<svg
-	xmlns="http://www.w3.org/2000/svg"
-	width="24"
-	height="24"
-	viewBox="0 0 24 24"
-	fill="none"
-	stroke="currentColor"
-	stroke-width="2"
-	stroke-linecap="round"
-	stroke-linejoin="round"
-	style="color: var(--jelly-label)"
-	aria-hidden="true"
-><path d="M20 6 9 17l-5-5" /></svg>`;
+import { BindCopyControl } from "../../Component/UI/Copy/Control.js";
 
 /** The clipboard write, or nothing when the context cannot copy at all. */
 const Clipboard =
 	typeof navigator === "undefined"
 		? undefined
 		: navigator.clipboard?.writeText?.bind(navigator.clipboard);
-
-function Bind(
-	Button: HTMLElement,
-
-	Write: (Text: string) => Promise<void>,
-): void {
-	const Label = Button.getAttribute("label") ?? "Copy to clipboard";
-
-	const Icon = Button.innerHTML;
-
-	/*
-	 * The confirmation swaps the glyph and the labels *inside* the control's
-	 * box - it never touches `hidden`, `display` or the host's size. That is a
-	 * hard rule, not a style preference: the pointer is standing on this
-	 * control when it fires, and a control that disappears under the pointer
-	 * takes its hover state (and, on a Jelly element, its place in the shared
-	 * animation loop) with it. The box the reader pressed is the box that says
-	 * "Copied".
-	 */
-	Button.addEventListener("click", async () => {
-		try {
-			await Write(Button.dataset.copyPayload ?? "");
-		} catch (Failure) {
-			/* ─── THE RECEIPT FOR A REFUSED COPY ─────────────────────────────
-			   This arm used to be empty: the click did nothing, the control
-			   said nothing, and a reader whose browser refused the write
-			   pressed again and again. The refusal is a fact the control
-			   can state, and the two causes are different facts:
-
-			   `NotAllowedError` is the permission, and it is not coming back
-			   this session, so the word says DENIED; anything else may
-			   clear, so it says FAILED. `aria-invalid` carries the state to
-			   the motion layer, which plays the interrupt relationship once
-			   (`System/_Motion.scss`, the well's own arm) - the same
-			   attribute the site's refused fields carry. */
-			const Refusal = Failure instanceof Error ? Failure.name : "";
-
-			Say(Button, RefusalWord(Refusal));
-
-			Button.setAttribute("aria-invalid", "true");
-
-			setTimeout(() => {
-				Button.removeAttribute("aria-invalid");
-
-				Say(Button, Label);
-			}, Hold);
-
-			return;
-		}
-
-		Button.innerHTML = CheckMark;
-
-		Say(Button, Feedback);
-
-		setTimeout(() => {
-			Button.innerHTML = Icon;
-
-			Say(Button, Label);
-		}, Hold);
-	});
-
-	/*
-	 * No reveal here. The control's visibility is the sheet's, gated on
-	 * `html[data-clipboard="ready"]`, which is set before the element is parsed -
-	 * a reveal from this module would be a reveal *after* the Jelly upgrade, and
-	 * that is the order that leaves a control with no physics body. See the
-	 * module note above.
-	 */
-}
 
 export function WireWells(Selector: string = "[data-record-well-copy]"): void {
 	if (!Clipboard) return;
@@ -182,6 +61,9 @@ export function WireWells(Selector: string = "[data-record-well-copy]"): void {
 
 		Button.dataset.copyWired = "true";
 
-		Bind(Button, Clipboard);
+		/* The payload is read at press time, not here: a well's lines are an
+		   attribute the DOM can be handed a second time, and the control that
+		   was wired once must copy what the page says now. */
+		BindCopyControl(Button, () => Button.dataset.copyPayload ?? null);
 	}
 }
