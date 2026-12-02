@@ -5289,6 +5289,7 @@ export type Group =
 	| "record"
 	| "lab"
 	| "wall"
+	| "set"
 	| "adverse";
 
 /** Which block a row mounts. The renderer switches on it and on nothing else. */
@@ -5296,7 +5297,7 @@ export type Kind =
 	| "hero"
 	| "masthead"
 	| "band"
-	| "featureband"
+	| "featureset"
 	| "architecture"
 	| "roadmap"
 	| "platform"
@@ -5505,11 +5506,11 @@ export const Specimens: readonly Specimen[] = [
 
 		state_name: "SIX RECORDS",
 
-		component: "FEATUREBAND",
+		component: "FEATURESET",
 
-		when: "The homepage's proof plate: six records, three across from `lg`, one 1px seam, the observation strip filed under it.",
+		when: "The collection alone, with no band head and no observation filed under it: six records on the shell's capacity row, two tracks at the homepage's measure, one 1px seam of the paper between the cells.",
 
-		kind: "featureband",
+		kind: "featureset",
 
 		width: "wide",
 	},
@@ -5517,17 +5518,17 @@ export const Specimens: readonly Specimen[] = [
 	{
 		mark: "CMP_10",
 
-		state_name: "THREE RECORDS",
+		state_name: "THREE OF SIX",
 
-		component: "FEATUREBAND",
+		component: "FEATURESET",
 
-		when: "A proof band that can only stand behind three claims: one row of three at `lg`, two-plus-a-lead below it, and the subset's figure `# RECORDS / 03` under the grid.",
+		when: "A set drawn from the six: three records, and under the grid `# RECORDS / 03` beside `SELECTION: 03 OF 06`. The figure is derived from the records' identities, so a caller that renames a card still gets its own subset's figure.",
 
-		kind: "featureband",
+		kind: "featureset",
 
 		width: "wide",
 
-		variant: "three",
+		variant: "subset",
 	},
 
 	{
@@ -5535,11 +5536,11 @@ export const Specimens: readonly Specimen[] = [
 
 		state_name: "ONE RECORD",
 
-		component: "FEATUREBAND",
+		component: "FEATURESET",
 
-		when: "A plate of one: the record takes the full seam and the band prints `# RECORDS / 01` - the shape a project with one claim has.",
+		when: "A plate of one, drawn from the six: the record takes the full seam and the set states `SELECTION: 01 OF 06` rather than implying the whole.",
 
-		kind: "featureband",
+		kind: "featureset",
 
 		width: "band",
 
@@ -5551,11 +5552,11 @@ export const Specimens: readonly Specimen[] = [
 
 		state_name: "NO RECORDS",
 
-		component: "FEATUREBAND",
+		component: "FEATURESET",
 
-		when: "A plate handed an empty set: `RECORDS: UNAVAILABLE` and one sentence where the matrix would be, on the record layer's hairline.",
+		when: "A plate handed an empty set: `RECORDS: UNAVAILABLE` and one sentence where the matrix would be, on the record layer's hairline. A set of none is stated, not drawn as an empty grid.",
 
-		kind: "featureband",
+		kind: "featureset",
 
 		width: "band",
 

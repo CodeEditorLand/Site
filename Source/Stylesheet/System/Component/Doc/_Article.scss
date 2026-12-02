@@ -283,6 +283,33 @@
 	margin-block-start: var(--space-group);
 }
 
+/* ─── THE RECORDS A DOCUMENT CITES ──────────────────────────────────────── */
+
+/* The one block on a reading page that is not prose: the records a document
+   names, composed on the shell's capacity row by `FeatureSet` and printed as
+   the wall's own cards. It sits at CHAPTER distance rather than the session's
+   group step, because a set of records is a new subject and not another line of
+   the paragraph above it - and the distance is the page's, so the block itself
+   stays a composition with no margin of its own.
+
+   The note is the page's sentence, set at the caption tier: it states why these
+   records and in what order, which is the one thing the set's own register
+   (`# ELEMENTS / 05`, `SELECTION: 05 OF 15`) cannot say. */
+.doc-records {
+	margin-block-start: var(--space-chapter);
+}
+
+.doc-records__note {
+	margin: 0 0 var(--space-group);
+
+	max-inline-size: 62ch;
+
+	font-size: var(--type-caption);
+	line-height: var(--type-caption-line);
+
+	color: var(--MuteForeground);
+}
+
 /* ─── THE READING CARD (DesignSystem-Pages.md §5) ───────────────────────── */
 
 /* Doc pages read on white cards. The card is the prose surface: it owns the

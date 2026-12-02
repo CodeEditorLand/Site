@@ -4,6 +4,7 @@ import { getCollection, render } from "astro:content";
 import DocArticle from "../../Component/Doc/DocArticle.astro";
 import DocLayer from "../../Component/Doc/DocLayer.astro";
 import DocLayout from "../../Component/Doc/DocLayout.astro";
+import ProcessRecords from "../../Component/Doc/ProcessRecords.astro";
 import MermaidFallback from "../../Component/Dynamic/MermaidFallback.astro";
 import { Header } from "../../Component/Layout/Header";
 import RecordInset from "../../Component/Record/RecordInset.astro";
@@ -338,6 +339,18 @@ const PageExtent = PageInset({
 					<Content />
 				</div>
 			</jelly-card>
+
+			{
+				/* The architecture document's process model, printed as the records it
+				   names. It is mounted here rather than written into the markdown
+				   because the set is a block, and a markdown file cannot mount one -
+				   the same seam `getting-started` uses for its session transcript. The
+				   set is a selection of the fifteen element records, and its own
+				   register states the count; the page prints it after the prose, where
+				   a reader who has just met the process table finds the records it
+				   named. */
+				Entry.id === "architecture" ? <ProcessRecords /> : null
+			}
 
 			{
 				/* The manual's own session, printed on the one page whose subject is

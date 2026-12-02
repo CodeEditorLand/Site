@@ -183,8 +183,13 @@ $feature-pair: $feature-floor * 2 + 0.0625rem;
 	/* The cell has no frame of its own inside the matrix: its tint is its edge,
 	   and the seam is the paper. The Jelly border property is set to transparent
 	   rather than to `none` so the element keeps its declared border box and the
-	   cells stay the same size whether or not the matrix is on. */
-	.feature-set__row:not([data-tracks="1"]) .home-feature {
+	   cells stay the same size whether or not the matrix is on.
+
+	   Both record families lose it. The set is the collection for `RecordCard`'s
+	   two kinds - a feature cell and an element record - and a seamed element
+	   card that kept its border would print the seam and a hairline 1px apart,
+	   which is one rule drawn twice. */
+	.feature-set__row:not([data-tracks="1"]) :is(.home-feature, .home-element) {
 		--jelly-color-border-default: transparent;
 	}
 }
