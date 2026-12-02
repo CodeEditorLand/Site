@@ -413,7 +413,7 @@ export const Rows: readonly Row[] = [
 			),
 
 			ninety: Built(
-				"the contents register folds itself (`contentsFold: auto` above 24 rows) and goes dense, so the tree keeps the rail's scroll",
+				"the contents register goes dense above 24 rows (`contentsDense: auto`), so the ninety-section head keeps its rows scrollable and the tree keeps the rail's scroll",
 			),
 
 			longheading: Built(
@@ -1717,7 +1717,7 @@ export const Improvements: readonly Improvement[] = [
 
 		found: "A document with ninety sections spent the rail's whole head on its contents. `Doc/_Layout.scss` caps that head at 50% of the rail, so the register was a scroll box the reader had to scroll to find the section they were already in - and the tree, which is the rail's other half, was left a slit. The block could be dense or not; it could not be folded, and a page could not choose either.",
 
-		built: '`DocContents.collapsible` prints the rail register as a `<details open>` - one row carrying the label, the count and the way back in - and `DocLayout.contentsFold: "auto"` folds it above 24 rows, so the ninety-section document folds itself and the twelve-section one does not. Open by default: the fold exists so a reader can give the rail\'s scroll to the tree, not so a page can withhold its own contents. `dense` is the second half of the same answer - the same rows in less air.',
+		built: '`DocContents.collapsible` prints the rail register as a `<details open>` - one row carrying the label, the count and the way back in - and `DocLayout` mounts it that way at BOTH measures, so the register is one row a reader can close on a phone and the head of the rail at a desk. Open by default: the fold exists so a reader can give the rail\'s scroll to the tree, not so a page can withhold its own contents. `DocLayout.contentsDense: "auto"` tightens a list above 24 rows - the same rows in less air - so the ninety-section document spends its half-rail head on rows it can scroll rather than on spacing.',
 	},
 
 	{

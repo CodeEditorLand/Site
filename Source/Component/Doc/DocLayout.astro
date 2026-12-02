@@ -92,18 +92,8 @@ interface Props {
 	contents?: DocToc | null;
 
 	/**
-	 * Fold the pinned contents register. `auto` - the default - folds it when
-	 * the list would take more than half the rail's head, which is the cap
-	 * `Doc/_Layout.scss` puts on the register: a document with ninety sections
-	 * spends the whole head on rows and leaves the tree a slit, so it folds
-	 * itself to one row and gives the scroll back. A page may force either
-	 * answer; nothing is hidden, because the fold is open by default.
-	 */
-	contentsFold?: boolean | "auto";
-
-	/**
-	 * The contents register's tight step. `auto` matches the fold: a long list
-	 * is dense, a short one is not.
+	 * The contents register's tight step. `auto` matches the list's length: a
+	 * long list is dense, a short one is not.
 	 */
 	contentsDense?: boolean | "auto";
 
@@ -121,21 +111,23 @@ const {
 	activeId,
 	mobile = true,
 	contents,
-	contentsFold = "auto",
 	contentsDense = "auto",
 	id = "top",
 } = Astro.props;
 
-/** The rows a half-rail head holds at the reading step, minus its label. */
-const FoldFloor = 24;
+/**
+ * The rows a half-rail head holds at the reading step, minus its label.
+ *
+ * Above it the register prints at the dense step: ninety rows at the reading
+ * step are four thousand pixels of a head capped at half the rail, and the tree
+ * underneath gets a slit. The step is air, never content - nothing is dropped.
+ */
+const DenseFloor = 24;
 
 const ContentsCount = contents?.Items.length ?? 0;
 
-const FoldContents =
-	contentsFold === "auto" ? ContentsCount > FoldFloor : contentsFold;
-
 const DenseContents =
-	contentsDense === "auto" ? ContentsCount > FoldFloor : contentsDense;
+	contentsDense === "auto" ? ContentsCount > DenseFloor : contentsDense;
 
 /**
  * The margin channel.
@@ -190,7 +182,7 @@ const SidebarEmpty = T("sidebar.empty", {
 						<DocContents
 							toc={contents}
 							variant="rail"
-							collapsible={FoldContents}
+							collapsible={true}
 							dense={DenseContents}
 							target={id}
 						/>

@@ -401,7 +401,7 @@ export const Bands = {
 			"Fourteen components against twenty-four conditions: the matrix with a reason printed in full for every cell that cannot exist, the eleven behaviours the exploration produced with the cell that produced each, the four things this card found and did not fix, and then the family mounted live - a document with one section and a document with ninety, a heading wider than the rail, an article with no summary, an index card with no description, a foot with no cross-references, a layer of one page, a viewer with no crate, a detail strip at 640px, and the seven adverse compositions a reader meets when the world is unkind.",
 
 		footnote:
-			"Three of the behaviours are the ones the brief named by hand, and each is a prop of the block itself: `DocContents.collapsible` is the fold, `DocLayout.contentsFold` decides it from the list's own length, and the folio's part breaks at its own separators. A behaviour in a wrapper would be a second artifact, and the containment law does not allow a leaf to hold one.",
+			"Three of the behaviours are the ones the brief named by hand, and each is a prop of the block itself: `DocContents.collapsible` is the fold, `DocLayout.contentsDense` tightens a long list, and the folio's part breaks at its own separators. A behaviour in a wrapper would be a second artifact, and the containment law does not allow a leaf to hold one.",
 	},
 
 	/**
