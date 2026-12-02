@@ -173,6 +173,14 @@ export const ElementRepos = {
 		Branch: BranchCurrent,
 	},
 
+	/**
+	 * The sixteenth element's repository. It reuses `CacheRepo` rather than
+	 * restating the URL: the registry already holds one definition of it
+	 * (`CacheRepo`, above), and a second literal beside it would be the second
+	 * place a branch rename has to be made.
+	 */
+	Cache: CacheRepo,
+
 	Echo: {
 		Base: "https://github.com/CodeEditorLand/Echo",
 

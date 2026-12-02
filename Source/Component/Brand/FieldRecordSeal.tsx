@@ -11,6 +11,7 @@ export type FieldRecordElement =
 	| "Wind"
 	| "Sky"
 	| "Air"
+	| "Cache"
 	| "Echo"
 	| "Grove"
 	| "Common"

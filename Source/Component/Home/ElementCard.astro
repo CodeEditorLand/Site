@@ -1,13 +1,13 @@
 ---
 /**
- * ElementCard - one of the fifteen element records in the architecture band.
+ * ElementCard - one element record, at one of three depths, at card or page rank.
  *
  * The card is the features card plus the three things an element record carries
  * and a feature record does not: its name row (the element's own name, its glyph
  * and the mark that says the name leaves the page), its role chips, and the
  * paragraph that says what it does. Under those, the working register every
- * element is checked against, and - on a `plate` card - the trace of the files
- * its manual names.
+ * element is checked against, and - at the deepest reading - the trace of the
+ * files its manual names.
  *
  * ─── THE PARTS ARE THE RECORD'S ───────────────────────────────────────────
  * The surface is `RecordCard`'s (the Jelly card, this family's class, the
@@ -16,19 +16,42 @@
  * (`Home/FeatureCard`), which is the point: a head or a middle that changed in
  * one family and not the other would be two records that only look alike.
  *
+ * ─── THREE DEPTHS, ONE FAMILY ─────────────────────────────────────────────
+ * `depth` says how much of the element's working the card prints, and the three
+ * values are one component's arms rather than three components:
+ *
+ *   compact  identity, chips, anatomy, paragraph. No register. What a reader
+ *            choosing an element needs, and what a directory and a
+ *            related-element strip print.
+ *   dossier  compact plus the six-fact register. The dense reading, and what
+ *            the wall prints for the twelve elements that are not its plates.
+ *   working  dossier plus the three-step trace. The full record: the wall's
+ *            four annotated entries, and the page that is about the element.
+ *
+ * The depth is authored content (`Content/Home/Type.ts`), and a caller may
+ * override it for the reading it is composing - a directory mounts the same
+ * sixteen cards the wall does, at `compact`, without a second card component
+ * and without the register the directory's reader did not come for.
+ *
+ * ─── TWO RANKS ────────────────────────────────────────────────────────────
+ * `rank` is the card's place in the document, not its size:
+ *
+ *   record  the default. The name row is a link to the element's page, or a
+ *           statement when the record names no destination.
+ *   page    the card is the artifact the page is about. The name row is the
+ *           page's one `h1` and there is no link to itself - a page that linked
+ *           its own heading would be a tab stop that goes nowhere.
+ *
+ * It is a prop rather than a second component because everything else about the
+ * card - the head, the chips, the anatomy, the register, the trace, the origin -
+ * is identical at both ranks, and a copy would be a copy that drifts.
+ *
  * `span` is the card's width in the twelve-column masonry. It is a custom
  * property rather than a class because the five widths the baseline uses are
  * values, not styles - the band sets the span per card and the stylesheet reads
  * it, so adding a width needs no new rule. The value is clamped to 1..12 where
  * it is printed (`SpanOf`), because the grid drops an out-of-range span instead
- * of reporting it. `depth` is the same kind of authored
- * fact: `record` is the wall's dense reading, `plate` adds the trace.
- *
- * The one element the record set draws without a device prints the seal's own
- * FORM instead - the neutral roundel (`Mark/SealNeutral.tsx`), with the grammar's
- * `◎` in its empty field - in the same box as every other element's seal, so the
- * band's markers line up and the wall carries one seal form rather than a
- * roundel beside a glyph in a box. The head takes that as its `symbol` arm.
+ * of reporting it. Outside a grid - a page-rank card - the property is inert.
  *
  * ─── THE NAME ROW, IN BOTH ITS ARMS ───────────────────────────────────────
  * With a destination, the name row is ONE anchor spanning the name, the glyph
@@ -43,6 +66,24 @@
  * tab stop that goes nowhere). The glyph then takes the row's end, because there
  * is no mark left for it to sit before. The register's `MANUAL` row is a separate
  * link to a separate page and is untouched by either arm.
+ *
+ * ─── THE TWO DESTINATIONS ARE TWO FACTS ───────────────────────────────────
+ * `Href` is where the record leads (the element's page, `/Element/<id>`), and
+ * `Source` is where the element lives (its repository). They were one field
+ * before, so the name row linked straight out to GitHub and the site had no page
+ * about an element to link to. Now the name row opens the record, and the
+ * repository prints under the chips as the record's own provenance - a line, not
+ * a second tab stop on the name.
+ *
+ * An external destination opens in its own tab; an internal one does not. The
+ * rule is the href's scheme, not a prop, because which one a record carries is
+ * the record's fact and not the caller's choice.
+ *
+ * The one element the record set draws without a device prints the seal's own
+ * FORM instead - the neutral roundel (`Mark/SealNeutral.tsx`), with the grammar's
+ * `◎` in its empty field - in the same box as every other element's seal, so the
+ * band's markers line up and the wall carries one seal form rather than a
+ * roundel beside a glyph in a box. The head takes that as its `symbol` arm.
  */
 import type { FieldRecordElement } from "../Brand/FieldRecordSeal";
 
@@ -55,11 +96,29 @@ import ElementRecordHead from "./ElementRecordHead.astro";
 import RecordAnatomy from "./RecordAnatomy.astro";
 import RecordCard from "./RecordCard.astro";
 
-import type { ElementCard as ElementCardData } from "../../Content/Home/Type.js";
+import type {
+	ElementCard as ElementCardData,
+	ElementDepth,
+} from "../../Content/Home/Type.js";
 import type { ElementSeal } from "./Type.js";
 
 interface Props {
 	card: ElementCardData;
+
+	/**
+	 * How much of the element's working the card prints. Absent, the card's own
+	 * authored `Depth` - which is what the wall reads. A caller that composes a
+	 * different reading passes its own: a directory mounts every record at
+	 * `compact`, and the page about an element mounts its record at `working`.
+	 */
+	depth?: ElementDepth;
+
+	/**
+	 * The card's place in the document. `record` (the default) is a card in a
+	 * set; `page` is the artifact a page is about, and prints its name as the
+	 * page's one `h1`.
+	 */
+	rank?: "record" | "page";
 
 	/**
 	 * Whether this card opens a row in the wall's `sequence` reading.
@@ -72,7 +131,7 @@ interface Props {
 	rowStart?: boolean;
 }
 
-const { card, rowStart = false } = Astro.props;
+const { card, depth = card.Depth, rank = "record", rowStart = false } = Astro.props;
 
 /**
  * The card's width in the wall's twelve tracks, as the grid can take it.
@@ -93,7 +152,23 @@ const Span = SpanOf(card.Span);
 const Seal = card.SealName as FieldRecordElement;
 
 /** The destination the name row opens, when the record has one. */
-const Href = card.Source ?? card.Href;
+const Href = card.Href;
+
+/** Whether that destination leaves the site, which is the href's own scheme. */
+const External = Href !== undefined && /^https?:/i.test(Href);
+
+/** Whether this card is the artifact its page is about. */
+const PageRank = rank === "page";
+
+/**
+ * The repository the record was read from, as the path inside `Land/`.
+ *
+ * It is derived from the element's own title rather than stored: the gitlink is
+ * `Land/Element/<Name>`, and the record's title is that name in the grammar's
+ * upper case. A stored copy would be a second spelling of a path the tree
+ * already states once.
+ */
+const Origin = card.Source === undefined ? undefined : `LAND/ELEMENT/${card.Title}`;
 
 /** How the head draws the record's mark: its figure, or the neutral roundel. */
 const Mark: ElementSeal =
@@ -140,7 +215,7 @@ const TraceSteps = card.Trace.map((Step) => ({
 
 <RecordCard
 	kind="element"
-	data-depth={card.Depth}
+	data-depth={depth}
 	data-wall-break={rowStart ? "" : undefined}
 	style={`--masonry-col:${Span}`}
 >
@@ -150,7 +225,15 @@ const TraceSteps = card.Trace.map((Step) => ({
 
 	<div class="home-record__name-row">
 		{
-			Href === undefined ? (
+			PageRank ? (
+				<Fragment>
+					<h1 class="home-record__name home-record__name--page">{card.Title}</h1>
+
+					<span class="home-record__glyph" aria-hidden="true">
+						{card.Glyph}
+					</span>
+				</Fragment>
+			) : Href === undefined ? (
 				<Fragment>
 					<span class="home-record__name">{card.Title}</span>
 
@@ -162,8 +245,8 @@ const TraceSteps = card.Trace.map((Step) => ({
 				<a
 					class="home-record__name-link"
 					href={Href}
-					target="_blank"
-					rel="noopener noreferrer"
+					target={External ? "_blank" : undefined}
+					rel={External ? "noopener noreferrer" : undefined}
 				>
 					<span class="home-record__name">{card.Title}</span>
 
@@ -196,30 +279,48 @@ const TraceSteps = card.Trace.map((Step) => ({
 		)
 	}
 
+	{
+		Origin !== undefined && (
+			<p class="home-record__origin">
+				<span class="home-record__origin-key">SOURCE:</span>
+				<a
+					class="home-record__origin-link"
+					href={card.Source}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					{Origin}
+				</a>
+			</p>
+		)
+	}
+
 	<RecordAnatomy card={card}>
 		<p class="home-record__body">{card.Body}</p>
 
-		<div class="home-record__working">
-			<RecordLedger
-				rows={RegisterRows}
-				density="register"
-				register={RegisterOf("WORKING", RegisterRows)}
-				state={RegisterRows.length === 0 ? "empty" : "rest"}
-				empty="NO WORKING IS RECORDED FOR THIS ELEMENT YET: THE RECORD PRINTS ITS OWN FACTS AND NAMES NO SOURCE."
-			/>
-
-			{
-				card.Depth === "plate" && (
-					<RecordTrace
-						trace={{
-							steps: TraceSteps,
-							label: card.Title,
-							source: ManualRoute,
-							empty: "NO TRACE IS RECORDED FOR THIS ELEMENT: ITS MANUAL PAGE NAMES NO FILE.",
-						}}
+		{
+			depth !== "compact" && (
+				<div class="home-record__working">
+					<RecordLedger
+						rows={RegisterRows}
+						density="register"
+						register={RegisterOf("WORKING", RegisterRows)}
+						state={RegisterRows.length === 0 ? "empty" : "rest"}
+						empty="NO WORKING IS RECORDED FOR THIS ELEMENT YET: THE RECORD PRINTS ITS OWN FACTS AND NAMES NO SOURCE."
 					/>
-				)
-			}
-		</div>
+
+					{depth === "working" && (
+						<RecordTrace
+							trace={{
+								steps: TraceSteps,
+								label: card.Title,
+								source: ManualRoute,
+								empty: "NO TRACE IS RECORDED FOR THIS ELEMENT: ITS MANUAL PAGE NAMES NO FILE.",
+							}}
+						/>
+					)}
+				</div>
+			)
+		}
 	</RecordAnatomy>
 </RecordCard>

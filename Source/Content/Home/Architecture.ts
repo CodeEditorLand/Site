@@ -1,5 +1,5 @@
 /**
- * The architecture band: all fifteen elements, one record card each, filed under
+ * The architecture band: all sixteen elements, one record card each, filed under
  * the five territories they belong to.
  *
  * The band prints every element the product is made of - not a selection - and
@@ -10,22 +10,34 @@
  * printed whole.
  *
  * ─── THE TERRITORIES ARE THE WALL'S STRUCTURE ─────────────────────────────
- * A flat wall of fifteen records is a classification a reader has to perform:
- * fifteen cards, each with a role chip, and no statement of how they group. The
+ * A flat wall of sixteen records is a classification a reader has to perform:
+ * sixteen cards, each with a role chip, and no statement of how they group. The
  * five territories below are the grouping the tree itself makes - the workbench
  * a reader opens, the two hosts an extension runs in, the contracts every
- * element shares, the services that run beside the window, and the chain that
+ * element shares, the services that run under the window, and the chain that
  * builds and ships the result - and each is printed with its name, its count and
  * one line saying what the group is for. Every record keeps its own card, its
- * own role chips and its own repository link; grouping adds the shape above the
+ * own role chips and its own repository; grouping adds the shape above the
  * cards and removes nothing.
  *
- * The sixteenth directory under `Land/Element/` (`Cache`) has no record in this
- * tree, and the wall does not print it: the site publishes fifteen records, and
- * a card the manual, the plate-set and the guide cannot answer for would be a
- * destination without a page (`Library/Document/Contributing/Data.ts` states
- * the same decision beside the guide's element index). When the sixteenth joins
- * the band, it joins one of these territories.
+ * ─── THE SIXTEENTH: CACHE ─────────────────────────────────────────────────
+ * `Land/Element/` carries sixteen gitlinks, and this table now files all
+ * sixteen. `Cache` was the one directory the site published no record for: the
+ * band printed fifteen, `Content/Element/Working.ts` carried fifteen working
+ * registers, and `Library/Document/Contributing/Data.ts` said so beside the
+ * guide's element index. It is a real element - `Land/Cargo.toml` lists it as a
+ * workspace member, `Land/Element/Cache/` carries a crate with an asset
+ * memory-map and a canonical-path cache - so the omission was the site's, not
+ * the product's, and it is closed here: `Content/Record/Cache.ts` is the
+ * record, `Working.ts` the register and the trace, and the glyph is the
+ * repository README's own `📦`.
+ *
+ * ─── THE CARD'S DESTINATION IS THE ELEMENT'S PAGE ─────────────────────────
+ * Each card's `Href` is `/Element/<id>` and its `Source` is the repository. The
+ * two are different facts and were one before: the name row linked straight out
+ * to GitHub, so the site had no page about an element and no link into one. The
+ * name row now opens the record the site publishes, and the repository prints
+ * under it as the record's provenance.
  *
  * `Span` is the card's width in columns of the twelve-column masonry. The five
  * widths (4, 5, 6, 7, 8) are the baseline's own set; the assignment follows the
@@ -36,6 +48,8 @@
 import EnglishHome from "../../Library/I18n/Locale/En/Home.json";
 
 import { Air } from "../Record/Air.js";
+
+import { Cache } from "../Record/Cache.js";
 
 import { Cocoon } from "../Record/Cocoon.js";
 
@@ -85,6 +99,8 @@ import type {
 const Glyphs: Readonly<Record<string, string>> = {
 	air: "🪁",
 
+	cache: "📦",
+
 	cocoon: "🦋",
 
 	common: "🧑🏼‍🏭",
@@ -125,9 +141,9 @@ const Symbolic: ReadonlySet<string> = new Set(["Common"]);
  *
  * They are the four a reader meets in the order they meet them: the native host,
  * the extension host, the service layer and the build. Each gets its three-step
- * trace under its register; the other eleven print the register alone. That is
+ * trace under its register; the other twelve print the register alone. That is
  * the band's density rhythm - four annotated entries inside one tight wall of
- * fifteen - and it is a decision per element, not a fallback.
+ * sixteen - and it is a decision per element, not a fallback.
  */
 const Plates: ReadonlySet<string> = new Set([
 	"cocoon",
@@ -163,7 +179,7 @@ const NoWorking: readonly RegisterRow[] = [
  * the English copy lives in the `defaultValue` **and** in `Locale/En/Home.json`
  * (`DESIGN.md` §4.4). An empty default would make the copy depend entirely on the
  * resolver being live at the moment the band renders, and when it is not, the band
- * would print fifteen records with no chips and an empty body instead of failing
+ * would print sixteen records with no chips and an empty body instead of failing
  * loudly. The locale module is the single source of truth and is imported here
  * rather than re-typed, so the two can never drift.
  */
@@ -210,7 +226,7 @@ interface Territory {
  *
  * The order is the runtime's own, not the alphabet's: the workbench a reader
  * opens first, the two hosts that run their extensions, the contracts the two
- * sides agree on, the services that run beside the window, and the chain that
+ * sides agree on, the services that run under the window, and the chain that
  * builds the result. Within a territory the lead record takes the wide span and
  * its supports fill the row, so a group's first row is a full twelve tracks.
  *
@@ -268,16 +284,29 @@ const Territories: readonly Territory[] = [
 
 		Name: "BACKGROUND",
 
-		Note: "What runs beside the window",
+		Note: "What runs under the window",
 
+		/**
+		 * Five, and the two rows fill exactly: the two services the editor always
+		 * has running (the asset and path caches, the update daemon) lead at six,
+		 * and the three that are conditional - the scheduler, the DNS sandbox and
+		 * the service worker - take four each.
+		 *
+		 * `Cache` leads the territory because every other element here is reached
+		 * through it or beside it: the scheme handlers that serve the webview's
+		 * assets read its memory map, and the path checks a file operation runs
+		 * before it is allowed read its canonical-path cache.
+		 */
 		Members: [
+			{ Record: Cache, Span: 6 },
+
 			{ Record: Air, Span: 6 },
 
-			{ Record: Echo, Span: 6 },
+			{ Record: Echo, Span: 4 },
 
-			{ Record: Mist, Span: 6 },
+			{ Record: Mist, Span: 4 },
 
-			{ Record: Worker, Span: 6 },
+			{ Record: Worker, Span: 4 },
 		],
 	},
 
@@ -337,11 +366,13 @@ const CardOf =
 		const Working = WorkingOf(Key);
 
 		return {
+			Id: Key,
+
 			Index: Record.Index,
 
 			Title: Record.Title,
 
-			Href: Record.Href,
+			Href: `/Element/${Key}`,
 
 			SealName: Record.Seal,
 
@@ -375,7 +406,7 @@ const CardOf =
 
 			Span,
 
-			Depth: Plates.has(Key) ? "plate" : "record",
+			Depth: Plates.has(Key) ? "working" : "dossier",
 
 			Register: Working?.Register ?? NoWorking,
 
@@ -427,16 +458,45 @@ export const ElementCards = (T: HomeTranslate): readonly ElementCard[] =>
 	ElementGroups(T).flatMap((Group) => Group.Cards);
 
 /**
+ * The record for one element, by the id its page is filed under.
+ *
+ * `/Element/[Slug]` is a collection over the same table the wall prints, so the
+ * page reads its record here rather than keeping a second list of sixteen cards
+ * that could disagree with the wall about what an element is. `undefined` is the
+ * honest answer for a slug the table does not hold, and the page states it
+ * rather than rendering an empty record.
+ */
+export const ElementCardOf = (
+	T: HomeTranslate,
+	Id: string,
+): ElementCard | undefined =>
+	ElementCards(T).find((Card) => Card.Id === Id);
+
+/**
+ * The territory an element is filed under, with its cards resolved.
+ *
+ * A related-element strip is not a similarity search and not an alphabetical
+ * neighbourhood: it is the group the element was filed in, because that group is
+ * the only relationship the tree itself states. The caller filters the element
+ * out of its own strip.
+ */
+export const ElementGroupOf = (
+	T: HomeTranslate,
+	Id: string,
+): ElementGroup | undefined =>
+	ElementGroups(T).find((Group) => Group.Cards.some((Card) => Card.Id === Id));
+
+/**
  * The arm the wall prints when it is handed no record.
  *
  * It lives with the records because it is a sentence about this wall, not about
  * collections: `ArchitectureBand` takes the words from its caller, and a wall of
  * none printed with a generic absence would be the block writing the page's
- * copy. The band defaults to this, because the fifteen are this module's own
+ * copy. The band defaults to this, because the sixteen are this module's own
  * set; a wall assembled on another page states its own absence in that page's
  * voice.
  *
- * The homepage never prints it - its fifteen are the territories' own, not a
+ * The homepage never prints it - its sixteen are the territories' own, not a
  * caller's - but the wall accepts an alternate set, and an alternate set of none
  * is a state the band has to be able to state rather than draw as an empty grid.
  */

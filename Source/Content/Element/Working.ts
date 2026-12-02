@@ -35,6 +35,8 @@
  * is a fact table, and a fact table is data.
  */
 
+import { CacheRepo, Link } from "../../Library/Links";
+
 /** One fact of the working: a `:`-less key, an ink value, an optional qualifier. */
 export interface WorkingRow {
 	/** `FORM`, `WRITTEN IN`, `BOUNDARY`, `DEPENDS ON`, `MANUAL`, `EVIDENCE`. */
@@ -108,7 +110,25 @@ const Manual = (Slug: string): WorkingRow => ({
 });
 
 /**
- * The fifteen elements, keyed by the record's `Id` - which is also the locale
+ * The manual row for an element the site carries no manual page for.
+ *
+ * `Cache` is the one element whose documentation is its own repository README
+ * and not a `/Doc` page, and the register says so rather than pointing at a
+ * route that would 404. The row is the same fact - where the element is
+ * documented - in the same shape; only the destination differs, and the value
+ * prints the path inside the repository so a reader can find it without the
+ * link. When a `/Doc/cache` page lands, this call becomes `Manual("CACHE")` and
+ * nothing else in the table changes.
+ */
+const Repository = (Path: string): WorkingRow => ({
+	Label: "MANUAL",
+	Value: `LAND/ELEMENT/CACHE/${Path.toUpperCase()}`,
+	Code: true,
+	Href: Link(CacheRepo, Path),
+});
+
+/**
+ * The sixteen elements, keyed by the record's `Id` - which is also the locale
  * key the band resolves its copy against, so a card and its working cannot be
  * matched to the wrong element by position.
  *
@@ -157,6 +177,42 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 
 				Note: "WHAT THE CRATE EXPORTS",
 			},
+		],
+	},
+
+	cache: {
+		Register: [
+			Row("FORM", "CACHING PRIMITIVES"),
+
+			Row("WRITTEN IN", "RUST"),
+
+			Row("BOUNDARY", "IN-PROCESS\u2001DASHMAP + MOKA"),
+
+			Row("DEPENDS ON", "NONE", "NO ELEMENT DEPENDENCY"),
+
+			Repository("README.md"),
+
+			NoManifest,
+		],
+
+		Trace: [
+			{
+				Index: "01",
+
+				Path: "Source/AssetMemoryMap/Map.rs",
+
+				Note: "THE ASSET MAP",
+			},
+
+			{
+				Index: "02",
+
+				Path: "Source/PathCanon/Canonicalize.rs",
+
+				Note: "THE PATH CACHE",
+			},
+
+			{ Index: "03", Path: "Source/Library.rs", Note: "WHAT THE CRATE EXPORTS" },
 		],
 	},
 

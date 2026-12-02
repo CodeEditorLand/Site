@@ -61,6 +61,7 @@ export type FieldRecord = {
 		| "Wind"
 		| "Sky"
 		| "Air"
+		| "Cache"
 		| "Echo"
 		| "Grove"
 		| "Common"

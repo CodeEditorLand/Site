@@ -60,10 +60,10 @@
  * workbench's second, at eight of twelve - ends short on purpose: the four empty
  * tracks are the seam the next territory's head opens on, which is the wall's own
  * ragged edge and not a row this file failed to fill. Dense is kept because it is
- * the keeper's own treatment, not because the fifteen need it.
+ * the keeper's own treatment, not because the sixteen need it.
  *
  * ─── A SET OF NONE, AND A SET OF ONE ──────────────────────────────────────
- * `cards` defaults to the fifteen this band files, and a caller may hand it any
+ * `cards` defaults to the sixteen this band files, and a caller may hand it any
  * set - a shorter wall, a linked set, another page's records. Two of those sets
  * have an arm of their own rather than a layout that has quietly failed:
  *
@@ -74,6 +74,21 @@
  *   one   a single record is read at a reading measure (44rem), not as a
  *         twelfth of a wall it does not fill. Its span is ignored, because one
  *         card is not a width out of twelve.
+ *
+ * ─── THE HEAD, THE DEPTH AND THE ANCHORS ARE THE CALLER'S ─────────────────
+ * The wall is one composition mounted on more than one page, so the three things
+ * that belong to a page rather than to the wall are props:
+ *
+ *   head    the chapter head. Absent, the homepage's own `testimonials` band -
+ *           the wall's opening there. The directory passes its own, because a
+ *           page whose subject is the whole ecology is not the homepage's
+ *           architecture chapter and must not print its title.
+ *   depth   the depth every card prints at. Absent, each card's authored depth,
+ *           which is the homepage's four annotated entries and twelve registers.
+ *           The directory mounts the same sixteen at `compact`.
+ *   anchor  a prefix for the territory heads' ids (`#territory-workbench`), for
+ *           a page whose rail links the five. Absent, no ids: an anchor nothing
+ *           points at is a destination the page does not have.
  *
  * The span each card prints is clamped to 1..12 at the card (`ElementCard`),
  * because the grid can only take twelve and an invalid `span` is dropped by the
@@ -87,7 +102,11 @@ import {
 import { BandOf, HomeBands, Sequence } from "../../Content/Home/Band.js";
 import { GetI18n } from "../../Library/I18n/Server";
 
-import type { ElementCard as ElementCardData } from "../../Content/Home/Type.js";
+import type {
+	BandHead,
+	ElementCard as ElementCardData,
+	ElementDepth,
+} from "../../Content/Home/Type.js";
 import type { ElementGroup } from "../../Content/Home/Architecture.js";
 import type { SetEmpty } from "./Type.js";
 
@@ -132,11 +151,36 @@ interface Props {
 	 * (`ElementEmpty`); a caller filing its own records states its own absence.
 	 */
 	empty?: SetEmpty;
+
+	/**
+	 * The wall's chapter head. Absent, the homepage's `testimonials` band - the
+	 * opening this wall has always printed there. A page whose subject is the
+	 * ecology itself passes its own head rather than inheriting that title.
+	 */
+	head?: BandHead;
+
+	/**
+	 * The depth every card in this wall prints at. Absent, each card's own
+	 * authored depth: the homepage's four annotated entries and twelve
+	 * registers. A directory mounts the same set at `compact`.
+	 */
+	depth?: ElementDepth;
+
+	/**
+	 * A prefix for each territory head's id, so a page whose rail links the five
+	 * can point at them (`anchor="territory"` gives `#territory-workbench`).
+	 * Absent, no ids print - an anchor nothing points at is not a destination.
+	 */
+	anchor?: string;
 }
 
 const T = GetI18n();
 
-const Head = BandOf(HomeBands(T), "testimonials");
+const Head = Astro.props.head ?? BandOf(HomeBands(T), "testimonials");
+
+const Depth = Astro.props.depth;
+
+const Anchor = Astro.props.anchor;
 
 const Groups = Astro.props.groups ?? [];
 
@@ -168,7 +212,11 @@ const CountOf = (Length: number): string => String(Length).padStart(2, "0");
 			) : Groups.length > 0 ? (
 				Groups.map((Group) => (
 					<Fragment>
-						<div class="home-element__group" data-group={Group.Key}>
+						<div
+							class="home-element__group"
+							data-group={Group.Key}
+							id={Anchor === undefined ? undefined : `${Anchor}-${Group.Key}`}
+						>
 							<h3 class="home-element__group-name">{Group.Name}</h3>
 
 							<span class="home-element__group-count">
@@ -185,7 +233,7 @@ const CountOf = (Length: number): string => String(Length).padStart(2, "0");
 							data-group={Group.Key}
 						>
 							{Group.Cards.map((Card) => (
-								<ElementCard card={Card} />
+								<ElementCard card={Card} depth={Depth} />
 							))}
 						</div>
 					</Fragment>
@@ -195,6 +243,7 @@ const CountOf = (Length: number): string => String(Length).padStart(2, "0");
 					{Cards.map((Card, Index) => (
 						<ElementCard
 							card={Card}
+							depth={Depth}
 							rowStart={Flow === "sequence" && Breaks.has(Index)}
 						/>
 					))}

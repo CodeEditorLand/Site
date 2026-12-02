@@ -13,6 +13,12 @@ description:
 
 ## Process Model 🏗️
 
+**Land** is one application made of processes, and the boundary between them is
+the architecture: the interface a reader types into is rendered by one process,
+the extensions they install run in a second, and the machine - the files, the
+terminals, the windows - is owned by a third. The interface is not the
+implementation; it is one of the three.
+
 **Land** operates as a multi-process application with three concurrent
 processes:
 
@@ -36,22 +42,61 @@ sidecar for updates and indexing.
 
 ---
 
+## Follow One Operation 🔎
+
+Opening a file is the shortest path through the system. It starts in the
+renderer's typed service, crosses the one boundary between the renderer and the
+native host, and lands on the capability contract the host implements. Read
+once, it places every component the rest of this page describes.
+
+| Step | Where it happens                                                                    | What it carries                                                                                                                                                                |
+| ---- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 01   | `Element/Wind/Source/FileSystem/Implementation/FileSystemProviderImplementation.ts` | The file service the workbench calls; a read picks its wire string from `MountainCommands.READ`                                                                                |
+| 02   | `Element/Wind/Source/Preload.ts`                                                    | `invoke(channel, ...args)` over `@tauri-apps/api/core` - the request leaves the renderer                                                                                       |
+| 03   | `Element/Mountain/Source/IPC/WindAirCommands/RegisterWindAirCommands.rs`            | The native host's command table, registered with `tauri::generate_handler!`                                                                                                    |
+| 04   | `Element/Common/Source/FileSystem/FileSystemReader.rs`                              | The capability contract the handler requires and calls - `ReadFile`, `StatFile`, `ReadDirectory` (`Element/Mountain/Source/Track/Effect/CreateEffectForRequest/FileSystem.rs`) |
+
+A change that originates in the host travels the other way: `Mountain` emits a
+`Tauri` event on a `sky://` channel, and `Sky`'s bridge
+(`Element/Sky/Source/Function/Sky/Bridge.ts`, module `Function/SkyBridge`)
+subscribes to every one of them and routes it to a workbench command - so
+`sky://editor/openDocument` opens a document in the interface that asked for it.
+
+An extension reaches the same capabilities through the extension host instead of
+the renderer. `Cocoon` binds its Vine server on port `50052`
+(`Element/Cocoon/Source/Service/Effect/RPCServer.ts`), `Mountain` serves the
+protocol on `50051` (`Element/Vine/Source/Server/Constants.rs`), and the contract
+both sides compile against is `Element/Vine/Proto/Vine.proto`. Which path a call
+takes is a runtime decision rather than a build one - `TierIPC Routing` below is
+that switch - so the same workbench can run with every handler in `Mountain`,
+every handler in `Cocoon`, or `Mountain` first with a `Cocoon` fallback.
+
+### Request Flow for UI Operations
+
+All requests from the user interface follow a consistent flow through the
+system:
+
+<img src="/Mermaid/8cee2b513c583966.svg" alt="Mermaid diagram" />
+
+---
+
 ## Component Map 🗺️
 
 ### Rust Components (Native)
 
-| Component    | Crate Type       | Role                                                                                                                                                                                                                                                                                                      |
-| ------------ | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Common**   | Library          | Abstract trait definitions, `ActionEffect` system, DTOs, error types. Foundation layer with zero concrete implementations. All service interfaces (`IFileService`, `IConfigurationService`, etc.) are defined here as async traits.                                                                       |
-| **Cache**    | Library          | Process-wide caching primitives. `AssetMemoryMap` maps workbench asset files into memory (`memmap2`) so the webview reads them without a copy; `PathCanon` memoises canonical path resolution (`Moka`). Both caches are optional - a build without them is slower, not incorrect. Consumed by `Mountain`. |
-| **Echo**     | Library          | Bounded work-stealing task scheduler. Implements priority-based scheduling (`High`/`Normal`/`Low`) with lock-free deques (`crossbeam-deque`). Core execution engine for `Mountain`'s async workloads.                                                                                                     |
-| **Mountain** | Binary (`Tauri`) | Primary native application. Implements every trait from `Common`. Hosts the `gRPC` server (`Vine` protocol), manages `AppState`, dispatches `Tauri` commands, orchestrates sidecar lifecycle, owns OS-level capabilities (file system, terminal PTY, clipboard, dialogs).                                 |
-| **Mist**     | Library + Binary | Local DNS server for `*.editor.land` resolution. Authoritative DNS for the private zone; resolves all subdomains to `127.0.0.1`. Implements forward allowlisting for controlled external domain access. Used by `Mountain` and `Air` for network isolation.                                               |
-| **Air**      | Binary           | Background daemon. Runs as a persistent sidecar managed by `Mountain`. Handles: update downloads and verification, file indexing and search, cryptographic signing and authentication, background asset downloading, health monitoring, metrics collection. Communicates via `gRPC` on port `50053`.      |
-| **Rest**     | Binary + Library | High-performance `TypeScript` compiler built on `OXC` (Oxidation Compiler). Replaces `esbuild`'s `TypeScript` loader with a `Rust`-powered `OXC` pipeline, producing VS Code-compatible output at 2-3x speed improvement. Handles decorators, class field transformations, `JSX`.                         |
-| **Grove**    | Library + Binary | Native `Rust`/`WASM` extension host. Provides a sandboxed environment via `WASMtime` for running `WASM`-compiled VS Code extensions. Shares the same VS Code API surface as `Cocoon`. Supports `gRPC`, IPC, and `WASM` host function transport strategies.                                                |
-| **SideCar**  | Library          | Vendored runtime binary management. Packages exact `Node.js` binaries per target triple (`aarch64`/`x86_64` for `macOS`/`Linux`/`Windows`). Provides download, caching, version resolution, and `Git LFS` management. Consumed at `Mountain` build time.                                                  |
-| **Vine**     | Protocol Library | gRPC protocol definitions for all inter-process communication. Defines `Vine.proto` - the service contracts used between `Mountain` (port 50051) and `Cocoon` (port 50052), and between `Mountain` and `Air` (port 50053). Generated stubs are consumed by every element that speaks gRPC.                |
+| Component    | Crate Type       | Role                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Common**   | Library          | Abstract trait definitions, `ActionEffect` system, DTOs, error types. Foundation layer with zero concrete implementations. All service interfaces (`IFileService`, `IConfigurationService`, etc.) are defined here as async traits.                                                                                                                                     |
+| **Cache**    | Library          | Process-wide caching primitives. `AssetMemoryMap` maps workbench asset files into memory (`memmap2`) so the webview reads them without a copy; `PathCanon` memoises canonical path resolution (`Moka`). Both caches are optional - a build without them is slower, not incorrect. Consumed by `Mountain`.                                                               |
+| **Echo**     | Library          | Bounded work-stealing task scheduler. Implements priority-based scheduling (`High`/`Normal`/`Low`) with lock-free deques (`crossbeam-deque`). Core execution engine for `Mountain`'s async workloads.                                                                                                                                                                   |
+| **Mountain** | Binary (`Tauri`) | Primary native application. Implements every trait from `Common`. Hosts the `gRPC` server (`Vine` protocol), manages `AppState`, dispatches `Tauri` commands, orchestrates sidecar lifecycle, owns OS-level capabilities (file system, terminal PTY, clipboard, dialogs).                                                                                               |
+| **Mist**     | Library + Binary | Local DNS server for `*.editor.land` resolution. Authoritative DNS for the private zone; resolves all subdomains to `127.0.0.1`. Implements forward allowlisting for controlled external domain access. Used by `Mountain` and `Air` for network isolation.                                                                                                             |
+| **Air**      | Binary           | Background daemon. Runs as a persistent sidecar managed by `Mountain`. Handles: update downloads and verification, file indexing and search, cryptographic signing and authentication, background asset downloading, health monitoring, metrics collection. Communicates via `gRPC` on port `50053`.                                                                    |
+| **Maintain** | Binary           | Build orchestration. One `Rust` binary that compiles, bundles and packages the editor from named profiles (`--profile`, `--list-profiles`) in build mode, `--run` mode for the development server, and `eliminate` mode for the code-elimination pass; it replaces the ad-hoc shell scripts. A workspace member, but it runs at build time and never inside the editor. |
+| **Rest**     | Binary + Library | High-performance `TypeScript` compiler built on `OXC` (Oxidation Compiler). Replaces `esbuild`'s `TypeScript` loader with a `Rust`-powered `OXC` pipeline, producing VS Code-compatible output at 2-3x speed improvement. Handles decorators, class field transformations, `JSX`.                                                                                       |
+| **Grove**    | Library + Binary | Native `Rust`/`WASM` extension host. Provides a sandboxed environment via `WASMtime` for running `WASM`-compiled VS Code extensions. Shares the same VS Code API surface as `Cocoon`. Supports `gRPC`, IPC, and `WASM` host function transport strategies.                                                                                                              |
+| **SideCar**  | Library          | Vendored runtime binary management. Packages exact `Node.js` binaries per target triple (`aarch64`/`x86_64` for `macOS`/`Linux`/`Windows`). Provides download, caching, version resolution, and `Git LFS` management. Consumed at `Mountain` build time.                                                                                                                |
+| **Vine**     | Protocol Library | gRPC protocol definitions for all inter-process communication. Defines `Vine.proto` - the service contracts used between `Mountain` (port 50051) and `Cocoon` (port 50052), and between `Mountain` and `Air` (port 50053). Generated stubs are consumed by every element that speaks gRPC.                                                                              |
 
 ### TypeScript Components (Web / Node.js)
 
@@ -62,6 +107,10 @@ sidecar for updates and indexing.
 | **Sky**    | `Astro` + `Vite`      | UI component layer. Renders the editor interface (editor, sidebar, activity bar, status bar, panels) using `Astro` pages. Loads the VS Code workbench from `@codeeditorland/output` and bridges `Tauri` events through `SkyBridge` (~2900 lines).                                                                                                                                                                                                                                                                                                         |
 | **Output** | `ESBuild`             | Build artifact management. Handles compilation of VS Code platform source via dual-compiler support (`esbuild` primary, `Rest` `OXC` optional). Produces the `@codeeditorland/output` npm package consumed by `Cocoon`, `Sky`, and `Wind`.                                                                                                                                                                                                                                                                                                                |
 | **Worker** | `ESBuild`             | Service worker implementation. Provides asset caching (network-first for navigation, cache-first for static assets), offline support, and dynamic CSS loading. Intercepts JS imports of CSS files and responds with JS modules that trigger `<link>` tag injection.                                                                                                                                                                                                                                                                                       |
+
+The eleven `Rust` rows are the workspace members `Land/Cargo.toml` declares; the
+five `TypeScript` rows are the packages `Land/pnpm-workspace.yaml` covers that
+run as processes or produce the packages the others consume.
 
 ---
 
@@ -77,13 +126,6 @@ sidecar for updates and indexing.
 | `Wind`/`Sky`        | `Mountain`   | `Tauri` Commands      | IPC (in-process) | N/A     |
 | `Mountain`          | `Wind`/`Sky` | `Tauri` Events        | IPC (in-process) | N/A     |
 | `Cocoon` extensions | `Mountain`   | `gRPC` (via `Cocoon`) | TCP (localhost)  | `50051` |
-
-### Request Flow for UI Operations
-
-All requests from the user interface follow a consistent flow through the
-system:
-
-<img src="/Mermaid/8cee2b513c583966.svg" alt="Mermaid diagram" />
 
 ### Protocol Layers
 
@@ -133,24 +175,38 @@ This is a runtime switch - no rebuild required. Set in `.env.Land` as
 
 ### Common Trait Architecture (Rust side)
 
-The `Common` crate defines application capabilities as abstract async traits.
-Each trait represents a domain:
+The `Common` crate defines application capabilities as abstract async traits, one
+domain per module under `Common/Source/`. Each trait represents a capability the
+native host serves:
 
 ```
-Common::Interface
-    +-- FileSystem (read, write, watch, stat, mkdir, readdir)
-    +-- Configuration (get, set, has, inspect, onDidChange)
-    +-- Terminal (create, write, resize, onData)
-    +-- Clipboard (read, write, readText, writeText)
-    +-- Dialog (open, save, message)
-    +-- Window (show, focus, maximize, minimize, close)
-    +-- ExtensionManagement (scan, install, uninstall, list)
-    +-- Process (spawn, kill, onExit)
+Common/Source
+    +-- FileSystem            FileSystemReader (ReadFile, StatFile, ReadDirectory)
+    |                         FileSystemWriter (WriteFile, CreateFile, CreateDirectory,
+    |                         Rename, Copy, Delete)
+    |                         FileWatcherProvider (RegisterWatcher, UnregisterWatcher)
+    +-- Configuration         ConfigurationProvider (GetConfigurationValue,
+    |                         UpdateConfigurationValue), ConfigurationInspector
+    +-- Terminal              TerminalProvider (CreateTerminal, SendTextToTerminal,
+    |                         ResizeTerminal, ShowTerminal, HideTerminal, DisposeTerminal)
+    +-- Command               RegisterCommand, UnregisterCommand, ExecuteCommand, GetAllCommands
+    +-- Document              OpenDocument, SaveDocument, SaveAllDocuments, ApplyDocumentChanges
+    +-- LanguageFeature       hover, completion, definition, symbols, references, rename
+    +-- ExtensionManagement   scan, install, uninstall, list
+    +-- Search, Secret, Storage, SourceControlManagement
+    +-- StatusBar, TreeView, UserInterface, Webview, CustomEditor
+    +-- Debug, Diagnostic, Output, Telemetry
 ```
 
-`Mountain` implements every trait with concrete `Rust` implementations. `Cocoon`
-and `Wind` never implement these traits directly -- they call `Mountain`'s
+`Mountain` implements them with concrete `Rust` implementations. `Cocoon` and
+`Wind` never implement these traits directly -- they call `Mountain`'s
 implementations through IPC.
+
+Some operations reach the machine without a `Common` trait at all: clipboard,
+dialog, window and process operations are dispatched by `Mountain`'s native-host
+handlers (`Mountain/Source/IPC/WindServiceHandlers/NativeHost/`,
+`.../NativeDialog/`), because they are `Tauri` capabilities rather than service
+contracts.
 
 ### Wind Effect-TS Service Architecture (UI side)
 
@@ -232,6 +288,32 @@ for the full propagation workflow.
 ### Configuration Change
 
 <img src="/Mermaid/3ac3d18466d160b6.svg" alt="Mermaid diagram" />
+
+---
+
+## Sources and Limits 🧭
+
+What this page is read from, and what it does not claim:
+
+- The tables name directories and files under `Land/Element/`. The component map's
+  `Rust` rows are the workspace members `Land/Cargo.toml` declares; its
+  `TypeScript` rows are packages under the pnpm workspace
+  `Land/pnpm-workspace.yaml` covers. A row that cannot be traced to one of them
+  does not belong on the page.
+- The diagrams are figures of a process, not captures: they show the order a
+  request takes. The paths in `Follow One Operation` and the tables beside each
+  figure are what a reader can check for themselves.
+- Not every operation takes the same path. The trace above is a file read through
+  the renderer; a language-feature request goes to the extension host, and a
+  configuration change is pushed back as a `Tauri` event rather than answered.
+- A system WebView is not one engine. On Windows the renderer can be a
+  Chromium-based `WebView2`, so a statement about the renderer's engine is a
+  statement about a platform, not about `Land`.
+- `Cache` is optional: both caches are optional primitives, and a build without
+  them is slower, not incorrect.
+- `TierIPC` and its per-subsystem variables are read at runtime, so a build's
+  routing is a fact about the environment it started with, not about the binary.
+  `Land/.env.Land` is the authority for the values a profile sets.
 
 ---
 

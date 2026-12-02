@@ -157,6 +157,17 @@ export interface CardRecord {
 }
 
 /**
+ * The three depths an element record is printed at.
+ *
+ * One union because the depths are one family: the card reads this value and
+ * adds one block per step, and a fourth step would be a fourth arm of the same
+ * decision rather than a fourth component. `Component/Home/ElementCard` reads
+ * it as `data-depth`, and the stylesheet keys the one treatment a `working`
+ * record takes on it.
+ */
+export type ElementDepth = "compact" | "dossier" | "working";
+
+/**
  * One element card of the architecture band.
  *
  * `Seal` says how the card's 36px mark is drawn: `figure` is the element's own
@@ -166,6 +177,15 @@ export interface CardRecord {
  * band a staggered wall rather than an even grid.
  */
 export interface ElementCard extends CardRecord {
+	/**
+	 * The element's `Id`, as `Content/Record/*.ts` files it - the key the
+	 * working register is read by and the slug its page is filed under
+	 * (`/Element/<Id>`). It is carried on the card because a card is one
+	 * element's record: a page that has a card has the element's identity
+	 * without a second lookup that could match the wrong record by position.
+	 */
+	readonly Id: string;
+
 	readonly Glyph: string;
 
 	readonly Seal: "figure" | "symbol";
@@ -183,15 +203,25 @@ export interface ElementCard extends CardRecord {
 	/**
 	 * How much of the element's working the card prints.
 	 *
-	 * `record` is the card as the wall prints it plus its six-fact
-	 * register - the dense reading, which is right for eleven of the fifteen.
-	 * `plate` adds the three-step trace, and it is reserved for the four
-	 * elements a reader meets first (the host, the extension host, the service
-	 * layer, the build). The wall is then a page with four annotated entries
-	 * rather than fifteen equal cards, which is what a manual does with the
-	 * entries that carry the argument.
+	 * The three depths are one family, not three components: the card is the
+	 * same head, the same name row, the same anatomy and the same body at every
+	 * depth, and each depth adds one block under it.
+	 *
+	 *   compact  the record as a record: identity, role chips, the anatomy and
+	 *            the element's own paragraph. No register, no trace. This is the
+	 *            card a directory prints, and the card a related-element strip
+	 *            prints, where the reader is choosing an element rather than
+	 *            checking one.
+	 *   dossier  compact plus the six-fact working register - form, language,
+	 *            boundary, dependencies, the manual page and the evidence the
+	 *            build holds. The dense reading, and what the wall prints for
+	 *            the twelve elements that are not one of its four plates.
+	 *   working  dossier plus the three-step trace: the files the element's
+	 *            manual names, in the order it names them. The full record, on
+	 *            the page that is about the element, and on the wall's four
+	 *            annotated entries.
 	 */
-	readonly Depth: "record" | "plate";
+	readonly Depth: ElementDepth;
 
 	/**
 	 * The six facts the record's claim is checked against: form, language,
