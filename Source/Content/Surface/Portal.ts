@@ -243,12 +243,15 @@ const Evidence = (
 	...ChannelOf(Src, Position),
 });
 
-/** One tier audit, resolved: the ledger, the comparison, and the token well. */
+/** One tier audit, resolved: its scope, the comparison, and the token well. */
 export interface PortalAudit {
-	/** The ledger's own name: the register above the rows reads `# TIERS / 04`. */
+	/** The scope ledger's own name: the register above its rows reads `# SCOPE / 02`. */
 	readonly scopeLabel: string;
 
-	/** What each connection tier means, one row per tier. */
+	/**
+	 * What the audit is OF and what it is read across - the audit's scope, not
+	 * the four tier records printed a second time.
+	 */
 	readonly scope: readonly LedgerRow[];
 
 	/** The row-label column's head: `TIER`. */
@@ -282,7 +285,34 @@ const Figure = (Count: number): string => String(Count).padStart(2, "0");
 const WellWidth = 38;
 
 /**
+ * The facts the matrix reads across: the five every tier states.
+ *
+ * One table, because the matrix's head and the scope ledger's `READ:` row name
+ * the same five - a second copy of the list is how a column is added to one
+ * and not to the other.
+ */
+const AuditColumns: readonly MatrixColumn[] = [
+	{ label: "SPEAKS" },
+
+	{ label: "STATE" },
+
+	{ label: "RECORDS" },
+
+	{ label: "CAPABILITIES" },
+
+	{ label: "ENTRY" },
+];
+
+/**
  * The tier audit: the same four records read as a check.
+ *
+ * ─── THE LEDGER SCOPES THE AUDIT; IT DOES NOT RE-LIST THE TIERS ───────────
+ * The four bands above already print each tier's marker, plan, protocol, state
+ * and action, and the matrix below reads the facts all four state. The ledger
+ * used to print those four tiers a third time - index, title, protocol, state -
+ * which is a third display of one set and no new information. It states what
+ * the audit is OF and what it is read across instead: the one thing neither the
+ * bands nor the matrix says about themselves.
  *
  * ─── THE COLUMNS ARE THE FACTS ALL FOUR STATE ─────────────────────────────
  * `SPEAKS`, `STATE`, `RECORDS`, `CAPABILITIES` and `ENTRY` are carried by every
@@ -307,23 +337,21 @@ const WellWidth = 38;
  * parameter, and `STATUS: PREPARING` still says no connection is live.
  */
 const Audit = (Tiers: readonly PortalTier[]): PortalAudit => ({
-	scopeLabel: "TIERS",
+	scopeLabel: "SCOPE",
 
-	scope: Tiers.map((Tier) => ({
-		key: `${Tier.index}:`,
-		value: Tier.title,
-		note: `${Tier.protocol}${Quad}${Tier.status}`,
-	})),
+	scope: [
+		{ key: "OF:", value: `${Figure(Tiers.length)} CONNECTION TIERS` },
+
+		{
+			key: "READ:",
+
+			value: AuditColumns.map((Column) => Column.label).join(Quad),
+		},
+	],
 
 	corner: "TIER",
 
-	columns: [
-		{ label: "SPEAKS" },
-		{ label: "STATE" },
-		{ label: "RECORDS" },
-		{ label: "CAPABILITIES" },
-		{ label: "ENTRY" },
-	],
+	columns: AuditColumns,
 
 	rows: Tiers.map((Tier) => ({
 		label: Tier.title,
