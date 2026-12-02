@@ -181,8 +181,8 @@ export interface PortalSurface {
 	readonly tiers: readonly PortalTier[];
 
 	/**
-	 * The same four tiers read as an audit: what each one means, the facts all
-	 * four state, and the token that reaches each.
+	 * The same four tiers read as an audit: what it is of, the facts all four
+	 * state, and the token that reaches each.
 	 */
 	readonly audit: PortalAudit;
 
