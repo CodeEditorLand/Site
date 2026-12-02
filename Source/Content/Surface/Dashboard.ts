@@ -343,7 +343,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 			defaultValue: "Build Configuration",
 		}),
 
-		BuildSubtitle: T("common.dashboard.buildLog.subtitle", {
+		BuildSubtitle: T("dashboard.buildLog.subtitle", {
 			defaultValue:
 				"Active build variant and deployment mode.\n\nAvailable over a Local-First Air Daemon connection.",
 		}),
@@ -365,7 +365,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 			defaultValue: "Not Connected",
 		}),
 
-		EditorDescription: T("common.dashboard.editor.description", {
+		EditorDescription: T("dashboard.editor.description", {
 			defaultValue:
 				"The Air Daemon connects this dashboard to a running Land editor over WebSocket.\n\nLaunch Land for real-time build logs, telemetry and configuration management.",
 		}),
@@ -469,7 +469,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 							"Opt-in OpenTelemetry. Your infrastructure only.",
 					}),
 
-					text: T("common.dashboard.telemetry.otel.description", {
+					text: T("dashboard.telemetry.otel.description", {
 						defaultValue:
 							"Distributed traces for a deployment are opt-in: enable with `cargo build --features Telemetry`.\n\nLocal-only OTEL tracing, metrics and spans. No external transmission; all data stays on your infrastructure.",
 					}),
@@ -483,7 +483,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 							"Extension host timing. Stays in the process.",
 					}),
 
-					text: T("common.dashboard.telemetry.effect.description", {
+					text: T("dashboard.telemetry.effect.description", {
 						defaultValue:
 							"Cocoon uses TelemetryService for internal RPC and bootstrap timing; the data is used for performance diagnostics only.\n\nAll of it stays local, and a TelemetryMock layer is available for zero-overhead testing.",
 					}),
@@ -720,7 +720,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 					}),
 
 					body: T(
-						"common.dashboard.settings.extensionSync.description",
+						"dashboard.settings.extensionSync.description",
 
 						{
 							defaultValue:

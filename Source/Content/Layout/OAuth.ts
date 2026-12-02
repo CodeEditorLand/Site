@@ -124,10 +124,10 @@ export const ArmOf = (Parameters: {
 
 /** Resolve the route's failure copy through the page's translator. */
 export const OAuthResult = (T: TFunction): OAuthSurface => ({
-	heading: T("common.oauth.failed", { defaultValue: "Sign-In Interrupted" }),
+	heading: T("oauth.failed", { defaultValue: "Sign-In Interrupted" }),
 
 	next: {
-		label: T("common.oauth.backToSignIn", {
+		label: T("oauth.backToSignIn", {
 			defaultValue: "SIGN IN AGAIN",
 		}),
 		href: "/Account/SignIn",
@@ -136,11 +136,11 @@ export const OAuthResult = (T: TFunction): OAuthSurface => ({
 	arms: {
 		expired: {
 			state: "INTERRUPTED",
-			statement: T("common.oauth.errorExpired", {
+			statement: T("oauth.errorExpired", {
 				defaultValue:
 					"The sign-in session expired before the provider returned.",
 			}),
-			cause: T("common.oauth.failure.expired.cause", {
+			cause: T("oauth.failure.expired.cause", {
 				defaultValue:
 					"The state parameter in the callback no longer matches the session that started the sign-in: the window closed, or the attempt was started in a second tab.",
 			}),
@@ -149,7 +149,7 @@ export const OAuthResult = (T: TFunction): OAuthSurface => ({
 
 		provider: {
 			state: "INTERRUPTED",
-			statement: T("common.oauth.errorProvider", {
+			statement: T("oauth.errorProvider", {
 				defaultValue:
 					"The provider returned an error instead of a code.",
 			}),
@@ -162,7 +162,7 @@ export const OAuthResult = (T: TFunction): OAuthSurface => ({
 
 		absent: {
 			state: "INTERRUPTED",
-			statement: T("common.oauth.errorNoToken", {
+			statement: T("oauth.errorNoToken", {
 				defaultValue: "The callback carried no token and no code.",
 			}),
 			cause: T("common.oauth.failure.absent.cause", {
@@ -174,7 +174,7 @@ export const OAuthResult = (T: TFunction): OAuthSurface => ({
 
 		unknown: {
 			state: "INTERRUPTED",
-			statement: T("common.oauth.errorGeneric", {
+			statement: T("oauth.errorGeneric", {
 				defaultValue:
 					"The exchange did not complete, and the provider named no reason.",
 			}),
@@ -187,11 +187,11 @@ export const OAuthResult = (T: TFunction): OAuthSurface => ({
 
 		unusable: {
 			state: "INTERRUPTED",
-			statement: T("common.oauth.errorUnusable", {
+			statement: T("oauth.errorUnusable", {
 				defaultValue:
 					"The callback carried a token, and that token is not a session.",
 			}),
-			cause: T("common.oauth.failure.unusable.cause", {
+			cause: T("oauth.failure.unusable.cause", {
 				defaultValue:
 					"Nothing was written. The token this callback carried has already expired, or it names no account to sign in to - so the page stopped before it stored a session that could not work, and took the credential out of the address.",
 			}),
