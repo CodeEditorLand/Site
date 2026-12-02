@@ -17,7 +17,7 @@
  * contract is a ledger, a matrix and wells:
  *
  *   ledger   the scope: four facts at the head of the main track (records,
- *            columns, vocabulary, as-of), each one read from the board below it
+ *            columns, vocabulary, sources), each one read from the board below it
  *   matrix   the board - a set read across four columns of one state each
  *   wells    the command that re-reads the board, in the shell's foot
  *
@@ -34,6 +34,19 @@
  * a fifth reading of one instrument rather than as a manual page wearing a
  * record. It is the first *manual* route to use it, which is why the page is
  * composed as a shell rather than as a stack of bands.
+ *
+ * ─── THE ARRANGEMENT IS THE ATLAS'S A, AND THE LEAD MEASURE IS THE STRIP ───
+ * `PAGE-ATLAS.md` P05 keeps A's chapter order: scope / board / publication axis /
+ * vocabulary / surfaces / measured facts / method / limits. This page is that
+ * order, and B's compact lead measure is adopted in the one place a reader needs
+ * the current condition: the board band's own index strip prints the four
+ * column counts as destinations immediately above the shelves. So the head
+ * declares the surface's condition and its reading, the scope ledger states the
+ * audit's four facts, the board carries the counts, and the instrument at the
+ * foot states the same four figures with the modules each was counted in - the
+ * only place a count can say where it came from. No fact is printed twice at the
+ * same rank, and no live state is invented: every word here is one a record's
+ * own module states.
  *
  * ─── THE ADVERSE STATES ARE IN THE SAME BAND AS THE BOARD ─────────────────
  * The page's last band is three conditions the board knows it cannot answer:
@@ -71,6 +84,7 @@ import {
 	Measures,
 	Publication,
 	Reading,
+	Sources,
 	Stages,
 	Surfaces,
 	Targets,
@@ -91,17 +105,21 @@ const MetaTitle = "Status | Code Editor Land";
 const MetaDescription =
 	"Every record this site files with a state, under the four columns of the state vocabulary: what is in force, what is on the way, what is retired, and what is claimed but not yet measured.";
 
-/** The column's count, from the same rows the board prints. */
-const CountOf = (Key: string): number =>
-	Board.find((Column) => Column.key === Key)?.rows.length ?? 0;
-
 /** The band's index strip: the four columns, as destinations inside the page. */
 const ColumnLinks = Board.map((Column) => ({
 	label: `${Column.label} ${Padded(Column.rows.length)}`,
 	href: `#board-${Column.key}`,
 }));
 
-/** The facts that scope the audit, in the ledger at the head of the main track. */
+/**
+ * The facts that scope the audit, in the ledger at the head of the main track.
+ *
+ * Four facts, each stated once on the page. `AS OF` is deliberately not one of
+ * them: it is a declaration the head already makes, and a scope that repeated it
+ * would print the same date forty pixels under itself. `SOURCES` is the audit's
+ * provenance extent - how many modules the board's twenty-one rows were read out
+ * of - derived from the rows rather than typed here.
+ */
 const Scope: readonly LedgerRow[] = [
 	{ key: "RECORDS:", value: String(TotalRows), note: "on the board" },
 	{
@@ -114,7 +132,11 @@ const Scope: readonly LedgerRow[] = [
 		value: String(Vocabulary.length),
 		note: "words, closed",
 	},
-	{ key: "AS OF:", value: AsOf, note: "this build" },
+	{
+		key: "SOURCES:",
+		value: String(Sources),
+		note: "modules read",
+	},
 ];
 
 /**
@@ -130,11 +152,11 @@ const Scope: readonly LedgerRow[] = [
  * the rows cannot disagree in either direction.
  *
  * No arm of this line is `UNAVAILABLE`: the four rows are composed here, and the
- * three figures among them are read from the board below (`TotalRows`,
- * `Board.length`, `Vocabulary.length`) at build time. The register counts its own
- * facts, which is a thing this page always knows; the *values* those facts carry
- * are the board's question, and the board answers each column from the module
- * named in its footnote.
+ * four figures among them are read from the board below (`TotalRows`,
+ * `Board.length`, `Vocabulary.length`, `Sources`) at build time. The register
+ * counts its own facts, which is a thing this page always knows; the *values*
+ * those facts carry are the board's question, and the board answers each column
+ * from the module named in its shelf's own foot.
  */
 const ScopeRegister = RegisterOf("SCOPE", Scope);
 
@@ -156,20 +178,16 @@ const States: readonly SurfaceState[] = [
  * one of the three would be a fourth citation of a fact the shelves already
  * carry - and the one it named would be the element records, which are only
  * fifteen of the board's twenty-one rows.
+ *
+ * `VOCABULARY` is not declared here. The eight words are the scope ledger's
+ * third fact and the vocabulary band's whole subject; a declaration that said
+ * `EIGHT WORDS` beside both would be the same fact stated three times in one
+ * page's first screen.
  */
 const Declarations = [
 	{ key: "ROUTE", value: "/STATUS" },
 	{ key: "SOURCE", value: "SOURCE/CONTENT/MORE/STATUS.TS" },
 	{ key: "AS OF", value: AsOf },
-	{ key: "VOCABULARY", value: "EIGHT WORDS" },
-];
-
-/** The head's facts, derived from the board rather than typed. */
-const Facts: readonly LedgerRow[] = [
-	{ key: "IN FORCE:", value: String(CountOf("in-force")) },
-	{ key: "ON THE WAY:", value: String(CountOf("on-the-way")) },
-	{ key: "RETIRED:", value: String(CountOf("retired")) },
-	{ key: "NOT MEASURED:", value: String(CountOf("not-measured")) },
 ];
 
 const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
@@ -185,14 +203,20 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 	>
 		<Trail slot="head" trail={TrailItems} />
 
+		{/* The head states the surface's condition and its declarations, and no
+		    counts. The four column figures are the instrument's, at the foot of
+		    the page, where each one carries the modules it was counted in; and
+		    the board's own index strip states them as destinations before the
+		    shelves. That strip is the compact lead measure - the current
+		    condition, in the place a reader asks for it - so a head ledger
+		    printing the same four numbers would be a second, weaker copy. */}
 		<SurfaceHead
 			slot="head"
 			index="# STATUS_01"
 			title="The state of every record"
-			proposition="Twenty-one records, four columns, and the one word each record states about itself. This page decides no state: it reads the modules that do."
+			proposition="Every record this site files, under the one word each record states about itself. This page decides no state: it reads the modules that do."
 			states={States}
 			declarations={Declarations}
-			rows={Facts}
 		/>
 
 		{/*
@@ -240,7 +264,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 		    reader cannot see is not a vocabulary - and the word in force is the
 		    marked step, so the five read across as a comparison rather than as
 		    five claims. The sentence that decided each word is on the surface's
-		    own head, where the page's facts are. The row itself is the shell's
+		    own head, in its status line. The row itself is the shell's
 		    capacity line at the `word` floor (`ShellRow`): a route and one word is
 		    11rem, and five of them with their four group gaps is 63rem - which is
 		    what this page's track holds, so the five print across at every desktop
@@ -260,8 +284,8 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 
 		<RecordBand band={Bands.Figures}>
 			<RecordInstrument
-				measures={Measures(AsOf)}
-				caption="RECORDS leads because it is the board's own extent; the four columns beside it are the words the board files, WORDS USED counts how many of the eight the board states, and AS OF is the build, not a count."
+				measures={Measures}
+				caption="IN FORCE leads because it is the board's largest shelf; the other three columns follow, WORDS USED counts how many of the eight the board states, and every figure cites the modules its own rows were read out of. The board's extent and its grouping are the scope ledger's, above, and the reading's date is the head's declaration - no figure here repeats them."
 				empty="The board has no rows, so there is nothing to count. That is a state this page cannot reach while the element records exist, and it is stated rather than left as an empty panel."
 			/>
 		</RecordBand>

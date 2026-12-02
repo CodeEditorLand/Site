@@ -330,6 +330,38 @@ const AllRows: readonly BoardRow[] = [
 const RowsOf = (Words: readonly string[]): readonly BoardRow[] =>
 	AllRows.filter((Row) => Words.includes(Row.state));
 
+/** The distinct modules a set of rows was read out of, in the order they print. */
+const SourcesOf = (Rows: readonly BoardRow[]): readonly string[] => [
+	...new Set(
+		Rows.flatMap((Row) => (Row.source === undefined ? [] : [Row.source])),
+	),
+];
+
+/**
+ * Where a column's figure was counted: the modules its own rows were read from.
+ *
+ * Joined with the site's separator, the same way a shelf's foot prints the set
+ * under the rows it covers - so the instrument and the shelf cite one column
+ * with one answer. A column with no rows cites the tree the board read rather
+ * than the word `UNAVAILABLE`: a zero is a measurement - the one thing the
+ * vocabulary's `UNAVAILABLE` is not - and the source of a measurement of nothing
+ * is the place it looked.
+ */
+const ProvenanceOf = (Words: readonly string[]): string => {
+	const Paths = SourcesOf(RowsOf(Words));
+
+	return Paths.length > 0 ? Paths.join(Quad) : "SOURCE/CONTENT/";
+};
+
+/**
+ * How many modules the board's rows were read out of.
+ *
+ * The scope ledger's provenance fact: the audit reads four modules - the element
+ * records, the roadmap, the platform table and the artifact manifest - and this
+ * is the figure derived from the rows rather than typed beside them.
+ */
+export const Sources = SourcesOf(AllRows).length;
+
 /** The four columns, with their rows resolved from the vocabulary. */
 export const Board: readonly BoardColumn[] = [
 	{
@@ -591,89 +623,72 @@ export const Vocabulary: readonly LedgerRow[] = [
 /**
  * The figures the board is read against.
  *
- * Every count is computed from the rows above, so a column that gains a record
- * gains its figure. `WORDS USED` counts the distinct vocabulary words the board's
- * rows state - the difference between a closed vocabulary and a full one - and
- * `AS OF` is the one figure that is not a count at all: it is the day the page
- * rendered.
+ * One measure per column, plus the vocabulary's coverage: the four counts the
+ * board's own shelves print as registers, stated here with the modules each was
+ * counted in. Every figure is computed from the rows above, and every figure's
+ * provenance is derived from the same rows - so a column that gains a record
+ * gains its figure and its citation in one edit.
+ *
+ * `RECORDS`, `COLUMNS` and `AS OF` are deliberately absent. The board's extent
+ * and its grouping are the scope ledger's four facts at the head of the page,
+ * and the date of the reading is the head's own declaration; a panel that
+ * printed them again would be the third statement of a number the page had
+ * already made twice. What the panel adds is the one thing neither can say: how
+ * much of the closed vocabulary the board actually states.
  */
-export const Measures = (AsOf: string): readonly Measure[] => {
-	const Used = new Set(AllRows.map((Row) => Row.state));
+export const Measures: readonly Measure[] = [
+	{
+		label: "IN FORCE",
 
-	return [
-		{
-			label: "RECORDS",
+		value: String(RowsOf(["ACTIVE", "VERIFIED"]).length),
 
-			value: String(AllRows.length),
+		unit: "ACTIVE OR VERIFIED",
 
-			unit: "ON THE BOARD",
+		provenance: ProvenanceOf(["ACTIVE", "VERIFIED"]),
 
-			provenance: "SOURCE/CONTENT/MORE/STATUS.TS",
+		lead: true,
+	},
 
-			lead: true,
-		},
+	{
+		label: "ON THE WAY",
 
-		{
-			label: "IN FORCE",
+		value: String(RowsOf(["PREPARING", "LOADING"]).length),
 
-			value: String(RowsOf(["ACTIVE", "VERIFIED"]).length),
+		unit: "PREPARING OR LOADING",
 
-			unit: "ACTIVE OR VERIFIED",
+		provenance: ProvenanceOf(["PREPARING", "LOADING"]),
+	},
 
-			provenance: "SOURCE/CONTENT/RECORD/*.TS",
-		},
+	{
+		label: "RETIRED",
 
-		{
-			label: "ON THE WAY",
+		value: String(RowsOf(["ARCHIVED"]).length),
 
-			value: String(RowsOf(["PREPARING", "LOADING"]).length),
+		unit: "ARCHIVED",
 
-			unit: "PREPARING OR LOADING",
+		provenance: ProvenanceOf(["ARCHIVED"]),
+	},
 
-			provenance: "SOURCE/CONTENT/HOME/PLATFORM.TS",
-		},
+	{
+		label: "NOT MEASURED",
 
-		{
-			label: "RETIRED",
+		value: String(RowsOf(["UNAVAILABLE"]).length),
 
-			value: String(RowsOf(["ARCHIVED"]).length),
+		unit: "CLAIMED, NOT COUNTED",
 
-			unit: "ARCHIVED",
+		provenance: ProvenanceOf(["UNAVAILABLE"]),
+	},
 
-			provenance: "SOURCE/CONTENT/RECORD/*.TS",
-		},
+	{
+		label: "WORDS USED",
 
-		{
-			label: "NOT MEASURED",
+		value: String(new Set(AllRows.map((Row) => Row.state)).size),
 
-			value: String(RowsOf(["UNAVAILABLE"]).length),
+		unit: "OF EIGHT",
 
-			unit: "CLAIMED, NOT COUNTED",
-
-			provenance: ArtifactSource,
-		},
-
-		{
-			label: "WORDS USED",
-
-			value: `${Used.size}`,
-
-			unit: "OF EIGHT",
-
-			provenance: "SOURCE/COMPONENT/SURFACE/STATE.TS",
-		},
-
-		{
-			label: "AS OF",
-
-			value: AsOf,
-
-			unit: "THIS BUILD",
-
-			provenance: "THE DAY THIS PAGE WAS RENDERED",
-		},
-	];
-};
+		provenance: "SOURCE/COMPONENT/SURFACE/STATE.TS",
+	},
+];
 
 /**
  * Where every state on the board can be checked, in the order a reader would
@@ -774,7 +789,7 @@ export const Bands = {
 		heading: "Every record, under the word it states",
 
 		standfirst:
-			"Twenty-one records, four columns, one vocabulary. A record appears in exactly one column, and that column is the word its own module states: this page has no opinion about any of them.",
+			"Every record under the column that holds its word, and one vocabulary across all four. A record appears in exactly one column, and that column is the word its own module states: this page has no opinion about any of them.",
 
 		// No footnote: the three modules this band reads are cited under the shelf
 		// each one's rows sit in (`StatusBoard`'s `SOURCE:` foot), so a citation

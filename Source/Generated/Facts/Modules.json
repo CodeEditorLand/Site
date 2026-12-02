@@ -3428,14 +3428,14 @@
 			"Kind": "content",
 			"Carries": "Manifest - the release's published artifacts, as data.",
 			"Lines": 159,
-			"Readers": 6,
+			"Readers": 7,
 			"ReadBy": [
 				"Component/Download/Data.ts",
 				"Component/Download/PlatformMatrix.astro",
 				"Component/Download/Type.ts",
+				"Content/More/Compare.ts",
 				"Content/More/Status.ts",
-				"pages/Download.astro",
-				"pages/Status.astro"
+				"pages/Download.astro"
 			],
 			"Reached": true
 		},
@@ -3726,7 +3726,7 @@
 			"Path": "Content/More/Compare.ts",
 			"Kind": "content",
 			"Carries": "Compare - Land against the editor it replaces, in the site's own words.",
-			"Lines": 643,
+			"Lines": 731,
 			"Readers": 3,
 			"ReadBy": [
 				"Content/Index/Rhythm.ts",
@@ -3771,7 +3771,7 @@
 			"Path": "Content/More/Status.ts",
 			"Kind": "content",
 			"Carries": "Status - the status board's data: every record the site files with a state, grouped by the state it states, and the facts the board is read against.",
-			"Lines": 872,
+			"Lines": 887,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/More/StatusBoard.astro",
@@ -5880,7 +5880,7 @@
 			"Path": "pages/Compare.astro",
 			"Kind": "route",
 			"Carries": "Compare - Land against the editor it replaces, in the site's own words.",
-			"Lines": 300,
+			"Lines": 323,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6204,7 +6204,7 @@
 			"Path": "pages/Status.astro",
 			"Kind": "route",
 			"Carries": "Status - the status board.",
-			"Lines": 321,
+			"Lines": 372,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true

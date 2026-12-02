@@ -306,10 +306,11 @@ export const Measurements: readonly MeasureRow[] = [
 /**
  * The one measure that exists, as the table's own row.
  *
- * The band's footnote typed `88%` and `2026-05-23` beside a table that carries
- * both, so the figure and its date lived twice and could drift in one edit. The
- * footnote reads this row now; the sentence around them stays the page's own
- * claim about what the absence means.
+ * The page's stale state prints this row's figure and date - `FIGURE: 88%
+ * WEIGHTED COVERAGE` and `AS OF: 2026-05-23` - rather than typing either, so a
+ * re-measured document moves the state in the same edit that moves the table.
+ * The band's footnote used to print them too, which made three statements of one
+ * number inside one band; it now states the two rules the table cannot.
  */
 const Coverage = Measurements.find((Row) => Row.asOf !== undefined);
 
@@ -346,17 +347,23 @@ export const MeasureColumns: readonly MatrixColumn[] = [
 ];
 
 /**
- * The measured table's caption: the module that composed the set, then the
- * sentence the table already carried.
+ * The measured table's caption: the module that composed the set, then the one
+ * guarantee the table makes about its absences.
  *
  * The rows each carry their own `SOURCE:` column - a blog post, the words `NOT
  * MEASURED` and `NO ARTIFACT`, the manifest - because the four absences have
  * four different reasons. What no column can say is where the table itself was
  * written, so the caption names that module; naming one of the four would
  * attribute the whole set to one of its rows.
+ *
+ * The figure and its date are NOT repeated here. `88%` is the table's own cell
+ * and the band's stale state prints both the figure and the date it was taken;
+ * a caption that restated them was a third statement of one number, and the
+ * phrase that defined it (`weighted coverage across the measured vscode.*
+ * namespaces`) printed twice inside one band.
  */
 export const MeasureSource =
-	"SOURCE: SOURCE/CONTENT/MORE/COMPARE.TS. The one measure that exists is weighted coverage across the measured `vscode.*` namespaces; the four that do not are stated as `UNAVAILABLE` in both compared columns, because this site does not measure other people's software.";
+	"SOURCE: SOURCE/CONTENT/MORE/COMPARE.TS. The one measure that exists is dated; the four that do not are stated as `UNAVAILABLE` in both compared columns, because a figure this site did not measure is not a figure it can print.";
 
 /** How many of the five measures exist: the figure the band prints. */
 export const Measured = Measurements.filter(
@@ -674,7 +681,7 @@ export const Bands = {
 		heading: "Eight aspects, and what each one became",
 
 		standfirst:
-			"The table's two columns are the document's own, in its own words. The ledger under it reads the substitution: what each row changes for a reader, in four words each.",
+			"The matrix compares the two implementations; the ledger under it reads what each substitution changes for a reader, in four words each.",
 
 		footnote: `WHAT CHANGES IS THIS PAGE'S READING${Quad}EVERY LINE IS A CONSEQUENCE OF THE TWO CELLS BESIDE IT, NEVER A NEW CLAIM`,
 
@@ -689,9 +696,19 @@ export const Bands = {
 		heading: "What nobody has measured",
 
 		standfirst:
-			"Four of the five figures a reader wants before switching do not exist on this site, and the fifth is approximate. The table prints that rather than a verdict.",
+			"A comparison page is easiest to lie on when the reader wants a verdict. This table prints the figures a reader wants before switching, and the two states under it explain every cell that is not a number.",
 
-		footnote: `${CoverageFigure} IS WEIGHTED COVERAGE ACROSS THE MEASURED vscode.* NAMESPACES, AS OF ${CoverageDate}${Quad}NO PUBLIC VALIDATION MATRIX EXISTS`,
+		/*
+		 * The footnote states the two rules the table cannot, and nothing the
+		 * table already says. `88%` and its date were typed here beside a table
+		 * whose own row carries the figure and a stale state that prints both -
+		 * three statements of one number inside one band, two of them in the
+		 * same words. The figure's definition is the table's cell; the date is
+		 * the state's `AS OF:`. What is left for the footnote is why the
+		 * alternative's column is empty and what no source on the site
+		 * supplies.
+		 */
+		footnote: `THE ALTERNATIVE'S COLUMN IS UNAVAILABLE THROUGHOUT${Quad}THIS SITE DOES NOT MEASURE OTHER PEOPLE'S SOFTWARE${Quad}NO PUBLIC VALIDATION MATRIX EXISTS`,
 
 		tone: "paper",
 	} satisfies Band,
