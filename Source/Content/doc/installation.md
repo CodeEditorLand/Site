@@ -39,19 +39,23 @@ instead of rendering, see [Troubleshooting](/Doc/troubleshooting).
 
 ## System Requirements 💻
 
-| Requirement      | Minimum       | Notes                                                                                            |
-| ---------------- | ------------- | ------------------------------------------------------------------------------------------------ |
-| Operating system | macOS 12+     | Primary platform. Windows and Linux in progress.                                                 |
-| Rust             | 1.95.0 (MSRV) | Install via [rustup.rs](https://rustup.rs/). Edition 2024.                                       |
-| Node.js          | 24            | Required for VS Code source step. Use `nvm`.                                                     |
-| pnpm             | Latest stable | `npm install -g pnpm`. Used for workspace installs.                                              |
-| Git              | Any recent    | Git LFS required: `git lfs install`.                                                             |
-| Disk space       | ~10 GB        | VS Code source (~2 GB), Rust build cache (~4 GB), Node modules (~2 GB), build artifacts (~1 GB). |
-| RAM              | 8 GB minimum  | 16 GB recommended for parallel Rust compilation.                                                 |
+| Requirement      | Minimum       | Notes                                                                                                       |
+| ---------------- | ------------- | ----------------------------------------------------------------------------------------------------------- |
+| Operating system | macOS 12+     | Primary platform. Windows and Linux in progress.                                                            |
+| Rust             | 1.95.0 (MSRV) | `Cargo.toml` declares `rust-version = "1.95.0"`. Install via [rustup.rs](https://rustup.rs/). Edition 2024. |
+| Node.js          | 24            | Required for VS Code source step. Use `nvm`. The submodule's `.nvmrc` pins `24.22.1`.                       |
+| pnpm             | Latest stable | `npm install -g pnpm`. Used for workspace installs.                                                         |
+| Git              | Any recent    | Git LFS required: `git lfs install`.                                                                        |
+| Disk space       | ~10 GB        | VS Code source (~2 GB), Rust build cache (~4 GB), Node modules (~2 GB), build artifacts (~1 GB).            |
+| RAM              | 8 GB minimum  | 16 GB recommended for parallel Rust compilation.                                                            |
 
-The workspace Rust toolchain is pinned in [`Land/rust-toolchain.toml`](https://github.com/CodeEditorLand/Land/tree/Current/rust-toolchain.toml) and must
-not be upgraded without auditing 51 `[patch.crates-io]` redirects in
-[`Cargo.toml`](https://github.com/CodeEditorLand/Land/tree/Current/Cargo.toml) that are version-sensitive.
+Two Rust numbers matter and they are not the same number. `Cargo.toml` declares
+the minimum supported Rust version (`1.95.0`); [`Land/rust-toolchain.toml`](https://github.com/CodeEditorLand/Land/tree/Current/rust-toolchain.toml)
+pins the channel the workspace is actually built with, which is `nightly`, with
+`rustfmt`, `clippy`, `rust-src`, `rust-analyzer`, `miri` and `llvm-tools`. Inside
+the repository `rustup` honours that file, so installing a `stable` default does
+not change what the build uses. The pin must not be raised without auditing the
+`[patch.crates-io]` redirects in [`Cargo.toml`](https://github.com/CodeEditorLand/Land/tree/Current/Cargo.toml), which are version-sensitive.
 
 ---
 
@@ -87,6 +91,13 @@ Each element is a separate Git repository cloned into `Element/<Name>/` inside
 the [Land](https://github.com/CodeEditorLand/Land) repository root. Clone the main repo first, then each element
 individually on the `Current` branch.
 
+The table below is the clone checklist, not the element catalogue: it lists
+every repository the workspace needs to compile, and [`Cache`](https://github.com/CodeEditorLand/Cache)
+is on it because [`Mountain`](https://github.com/CodeEditorLand/Mountain) declares it as a path
+dependency. The reader-facing element set documented under
+[Project Structure](/Doc/project-structure) is a different list with a different
+job.
+
 ```sh
 git clone https://github.com/CodeEditorLand/Land.git
 cd Land
@@ -97,6 +108,7 @@ cd Land
 | Element                                                | Repository                         | Path in Land repo                                                                                           |
 | ------------------------------------------------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | [Common](https://github.com/CodeEditorLand/Common)     | github.com/CodeEditorLand/Common   | [`Element/Common`](https://github.com/CodeEditorLand/Common/tree/Current)                                   |
+| [Cache](https://github.com/CodeEditorLand/Cache)       | github.com/CodeEditorLand/Cache    | [`Element/Cache`](https://github.com/CodeEditorLand/Cache/tree/Current)                                     |
 | [Echo](https://github.com/CodeEditorLand/Echo)         | github.com/CodeEditorLand/Echo     | [`Element/Echo`](https://github.com/CodeEditorLand/Echo/tree/Current)                                       |
 | [Vine](https://github.com/CodeEditorLand/Vine)         | github.com/CodeEditorLand/Vine     | [`Element/Vine`](https://github.com/CodeEditorLand/Vine/tree/Current)                                       |
 | [Mountain](https://github.com/CodeEditorLand/Mountain) | github.com/CodeEditorLand/Mountain | [`Element/Mountain`](https://github.com/CodeEditorLand/Mountain/tree/Current)                               |
@@ -157,21 +169,49 @@ cd Land
 ./Maintain/Debug/Build.sh --profile debug-mountain
 ```
 
-### Common Build Profiles
+Two scripts own the build, and a profile name is valid only on the script that
+declares it. `Maintain/Debug/Build.sh` accepts the fifteen `debug-*` profiles;
+`Maintain/Release/Build.sh` accepts the `release-*` profiles plus `production`
+and `web-browser`. Passing a release profile to the debug script exits with
+`Unknown profile` rather than building something else.
 
-| Profile                         | Workbench                                              | Feature coverage                                                                                                                                                     | Output type                             |
-| ------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| `debug`                         | Browser                                                | 70-80%                                                                                                                                                               | Dev binary                              |
-| `debug-mountain`                | [Mountain](https://github.com/CodeEditorLand/Mountain) | 80-90%                                                                                                                                                               | Dev binary                              |
-| `debug-electron`                | Electron                                               | 95%+                                                                                                                                                                 | Dev binary                              |
-| `debug-electron-bundled`        | Electron                                               | 95%+                                                                                                                                                                 | Dev binary with Vite/Astro pre-compiled |
-| `debug-electron-unbundled`      | Electron                                               | 95%+                                                                                                                                                                 | Dev binary, dynamic-import path         |
-| `debug-mountain-only`           | [Mountain](https://github.com/CodeEditorLand/Mountain) | No [Cocoon](https://github.com/CodeEditorLand/Cocoon) subprocess                                                                                                     | Dev binary                              |
-| `debug-cocoon-headless`         | None                                                   | [Mountain](https://github.com/CodeEditorLand/Mountain) + [Cocoon](https://github.com/CodeEditorLand/Cocoon), [Wind](https://github.com/CodeEditorLand/Wind) disabled | Dev binary                              |
-| `debug-kernel`                  | None                                                   | Pure [Mountain](https://github.com/CodeEditorLand/Mountain), no built-ins                                                                                            | Dev binary                              |
-| `debug-electron-rest`           | Electron + OXC                                         | 95%+ with faster TS compiler                                                                                                                                         | Dev binary                              |
-| `production-electron-bundled`   | Electron                                               | Optimized release                                                                                                                                                    | Prod binary                             |
-| `production-electron-unbundled` | Electron                                               | Release without bundled assets                                                                                                                                       | Prod binary                             |
+### Debug Profiles - `Maintain/Debug/Build.sh`
+
+| Profile                   | Workbench                                              | Feature coverage                                                                                                                                                     | Output type |
+| ------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `debug`                   | Browser                                                | 70-80%                                                                                                                                                               | Dev binary  |
+| `debug-mountain`          | [Mountain](https://github.com/CodeEditorLand/Mountain) | 80-90%                                                                                                                                                               | Dev binary  |
+| `debug-electron`          | Electron                                               | 95%+                                                                                                                                                                 | Dev binary  |
+| `debug-electron-rest`     | Electron + OXC                                         | 95%+ with faster TS compiler                                                                                                                                         | Dev binary  |
+| `debug-electron-minimal`  | Electron                                               | No built-in extensions                                                                                                                                               | Dev binary  |
+| `debug-mountain-only`     | [Mountain](https://github.com/CodeEditorLand/Mountain) | No [Cocoon](https://github.com/CodeEditorLand/Cocoon) subprocess                                                                                                     | Dev binary  |
+| `debug-cocoon-headless`   | [Mountain](https://github.com/CodeEditorLand/Mountain) | [Mountain](https://github.com/CodeEditorLand/Mountain) + [Cocoon](https://github.com/CodeEditorLand/Cocoon), [Wind](https://github.com/CodeEditorLand/Wind) disabled | Dev binary  |
+| `debug-kernel`            | None                                                   | Pure [Mountain](https://github.com/CodeEditorLand/Mountain), no built-ins                                                                                            | Dev binary  |
+| `debug-electron-compiled` | Electron                                               | Single-binary embedded resources, debug symbols                                                                                                                      | Dev binary  |
+| `debug-mountain-compiled` | [Mountain](https://github.com/CodeEditorLand/Mountain) | Single-binary embedded resources, debug symbols                                                                                                                      | Dev binary  |
+| `debug-electron-bundled`  | Electron                                               | Vite/Astro pre-compiled workbench                                                                                                                                    | Dev binary  |
+| `debug-browser-bundled`   | Browser                                                | Vite/Astro pre-compiled workbench                                                                                                                                    | Dev binary  |
+| `debug-sessions-bundled`  | Sessions                                               | Vite/Astro pre-compiled workbench                                                                                                                                    | Dev binary  |
+| `debug-workbench-bundled` | Base workbench                                         | Vite/Astro pre-compiled workbench                                                                                                                                    | Dev binary  |
+| `debug-bundled-all`       | All four workbenches                                   | Single Rollup pass                                                                                                                                                   | Dev binary  |
+
+### Release Profiles - `Maintain/Release/Build.sh`
+
+| Profile                     | Workbench                                              | Purpose                                                          |
+| --------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------- |
+| `production`                | [Mountain](https://github.com/CodeEditorLand/Mountain) | Default production build                                         |
+| `release`                   | [Mountain](https://github.com/CodeEditorLand/Mountain) | Full release with packaging and signing                          |
+| `release-electron`          | Electron + OXC                                         | Full desktop, gRPC proxy                                         |
+| `release-electron-minimal`  | Electron                                               | `release-electron` without built-in extensions                   |
+| `release-mountain-only`     | [Mountain](https://github.com/CodeEditorLand/Mountain) | No [Cocoon](https://github.com/CodeEditorLand/Cocoon) subprocess |
+| `release-cocoon-headless`   | [Mountain](https://github.com/CodeEditorLand/Mountain) | [Wind](https://github.com/CodeEditorLand/Wind) preload disabled  |
+| `release-kernel`            | None                                                   | Pure [Mountain](https://github.com/CodeEditorLand/Mountain)      |
+| `release-electron-bundled`  | Electron                                               | Vite/Astro pre-compiled workbench                                |
+| `release-browser-bundled`   | Browser                                                | Vite/Astro pre-compiled workbench                                |
+| `release-sessions-bundled`  | Sessions                                               | Vite/Astro pre-compiled workbench                                |
+| `release-workbench-bundled` | Base workbench                                         | Vite/Astro pre-compiled workbench                                |
+| `release-bundled-all`       | All four workbenches                                   | Single Rollup pass                                               |
+| `web-browser`               | Browser                                                | Web deployment without Tauri packaging                           |
 
 The profile flag controls which workbench variant is compiled, which tier flags
 are active, and whether assets are pre-bundled. The `debug-mountain` profile is
@@ -190,9 +230,14 @@ below. On macOS the debug bundle is re-signed as part of the same run.
 # Launch the binary directly
 ./Element/Mountain/Target/debug/Mountain
 
-# Or build and run in one command
-./Maintain/Debug/Build.sh --profile debug-electron-bundled --run
+# Or run through the development launcher, which starts the dev server and
+# hot-reloads the workbench (HotReload/Watch default to true)
+./Maintain/Debug/Run.sh --profile debug-mountain
 ```
+
+`Build.sh` builds; it has no run flag. `Maintain/Debug/Run.sh` is the launcher
+for a development session, and `Maintain/Debug.sh` is a compatibility wrapper
+that forwards to `Maintain/Debug/Build.sh`.
 
 ---
 
@@ -204,25 +249,29 @@ directory tree. Nothing is installed system-wide.
 ```
 Land/
   Element/
-    Mountain/Target/
-      debug-electron/
-        Mountain          # Native Tauri binary
-        Mountain.app/     # macOS .app bundle (signed)
-    Air/Target/
-      debug/
-        Air               # Background daemon binary
-    Cocoon/Compiled/
-      cocoon-bootstrap.js # Extension host entry point
-      bundles/            # Extension host support bundles
-    Output/Target/
-      @codeeditorland/output/  # Bundled VS Code platform package
-    Sky/Target/
-      Static/
-        Bundled/          # Pre-compiled workbench HTML and JS
-        Application/      # Extension assets
-    Wind/Target/
-      Function/Install/   # Compiled Wind service layer
+    Mountain/Target/debug/
+      Mountain              # Native Tauri binary
+      bundle/macos/         # macOS .app bundle (signed), named by the
+                            # resolved product identity
+    Air/Target/debug/
+      Air                   # Background daemon binary
+    Cocoon/Target/
+      Main.js               # Compiled extension host entry point
+      Main.js.map
+    Sky/Target/Static/
+      Application/          # Extension assets
+      Bundled/              # Pre-compiled workbench HTML and JS - only for a
+                            # *-bundled profile
+    Output/Source/          # The @codeeditorland/output compiler sources
+    Wind/Source/            # Effect-TS service layer sources
 ```
+
+Two details of that tree surprise readers. Every `debug-*` profile writes to
+`Element/Mountain/Target/debug/`; the profile name changes which tier flags and
+Sky assets are produced, not the target directory. And the `.app` bundle takes
+the product identity resolved from `.env.Land` (`ProductNameLong` and the
+`ProductFlavor` code), so it is not always literally `Mountain.app` - read the
+name the build printed rather than a name assumed from the repository.
 
 > [!IMPORTANT] Never edit files under any `Target/` directory. These are build
 > outputs. Source lives in `Public/` or `Source/` within each element. Edits to

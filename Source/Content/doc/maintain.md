@@ -36,25 +36,21 @@ modifications to project configuration files.
 
 <img src="/Mermaid/8bc86b64cbb3c6d9.svg" alt="Mermaid diagram" />
 
-## Key Modules
+## Modules
 
-| Path                                                                                                                                           | Description                                                                                                     |
-| :--------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| [`Source/Library.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Library.rs)                                               | Binary entry point; wires together CLI, logging, and error handling                                             |
-| `Source/Build/CLI.rs`                                                                                                                          | `clap`-based CLI with subcommands: debug, release, profile, dev                                                 |
-| [`Source/Build/Definition.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Definition.rs)                             | Build group definitions: which elements to build, in what order                                                 |
-| [`Source/Build/Fn.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Fn.rs)                                             | Core build function dispatch: clean, compile, link, post-process                                                |
-| `Source/Build/Process.rs`                                                                                                                      | Child process spawning with stdout/stderr capture and exit code handling                                        |
-| [`Source/Build/TomlEdit.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/TomlEdit.rs)                                 | Non-lossy TOML editing for `Cargo.toml` version bumps and dependency changes                                    |
-| [`Source/Build/JsonEdit.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/JsonEdit.rs)                                 | JSON5-aware configuration editing for `package.json` and `.json5` files                                         |
-| [`Source/Build/Pascalize.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Pascalize.rs)                               | PascalCase ↔ words conversion utilities for naming convention enforcement                                       |
-| [`Source/Build/GetTauriTargetTriple.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/GetTauriTargetTriple.rs)         | Detects current Rust target triple for [SideCar](https://github.com/CodeEditorLand/SideCar) binary selection    |
-| `Source/Build/EnvironmentResolver.rs`                                                                                                          | Resolves environment variables with fallbacks for build-time configuration                                      |
-| [`Source/Build/Logger.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Logger.rs)                                     | Colored terminal output using the `colored` crate                                                               |
-| [`Source/Build/Error.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Error.rs)                                       | Unified error type for build failures                                                                           |
-| [`Source/Build/Rhai/ConfigLoader.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Rhai/ConfigLoader.rs)               | Loads and parses Rhai build configuration scripts                                                               |
-| [`Source/Build/Rhai/ScriptRunner.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Rhai/ScriptRunner.rs)               | Executes Rhai scripts within the build context with [Land](https://github.com/CodeEditorLand/Land) API bindings |
-| [`Source/Build/Rhai/EnvironmentResolver.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Rhai/EnvironmentResolver.rs) | Exposes environment variable resolution to Rhai scripts                                                         |
+Maintain's source is four top-level modules, each with its own CLI and function
+set:
+
+| Module                   | Role                                                                                                     |
+| :----------------------- | :------------------------------------------------------------------------------------------------------- |
+| `Source/Build/`          | The build pipeline: CLI, group definitions, dispatch, process spawning, TOML/JSON5 editing, Rhai scripts |
+| `Source/Run/`            | The run pipeline: start an element or the editor from a built tree                                       |
+| `Source/Eliminate/`      | The elimination pass: transform and prune generated configuration across elements                        |
+| `Source/Architecture.rs` | Emits the workspace's architecture description                                                           |
+
+`Source/main.rs` dispatches to those four; `Source/Library.rs` is the library
+root. The file-level table - every submodule with its purpose - is
+[Maintain - Deep Dive](/Doc/deep-dive-maintain)'s subject.
 
 ## Data Flow
 

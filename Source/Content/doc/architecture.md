@@ -40,17 +40,18 @@ sidecar for updates and indexing.
 
 ### Rust Components (Native)
 
-| Component    | Crate Type       | Role                                                                                                                                                                                                                                                                                                 |
-| ------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Common**   | Library          | Abstract trait definitions, `ActionEffect` system, DTOs, error types. Foundation layer with zero concrete implementations. All service interfaces (`IFileService`, `IConfigurationService`, etc.) are defined here as async traits.                                                                  |
-| **Echo**     | Library          | Bounded work-stealing task scheduler. Implements priority-based scheduling (`High`/`Normal`/`Low`) with lock-free deques (`crossbeam-deque`). Core execution engine for `Mountain`'s async workloads.                                                                                                |
-| **Mountain** | Binary (`Tauri`) | Primary native application. Implements every trait from `Common`. Hosts the `gRPC` server (`Vine` protocol), manages `AppState`, dispatches `Tauri` commands, orchestrates sidecar lifecycle, owns OS-level capabilities (file system, terminal PTY, clipboard, dialogs).                            |
-| **Mist**     | Library + Binary | Local DNS server for `*.editor.land` resolution. Authoritative DNS for the private zone; resolves all subdomains to `127.0.0.1`. Implements forward allowlisting for controlled external domain access. Used by `Mountain` and `Air` for network isolation.                                          |
-| **Air**      | Binary           | Background daemon. Runs as a persistent sidecar managed by `Mountain`. Handles: update downloads and verification, file indexing and search, cryptographic signing and authentication, background asset downloading, health monitoring, metrics collection. Communicates via `gRPC` on port `50053`. |
-| **Rest**     | Binary + Library | High-performance `TypeScript` compiler built on `OXC` (Oxidation Compiler). Replaces `esbuild`'s `TypeScript` loader with a `Rust`-powered `OXC` pipeline, producing VS Code-compatible output at 2-3x speed improvement. Handles decorators, class field transformations, `JSX`.                    |
-| **Grove**    | Library + Binary | Native `Rust`/`WASM` extension host. Provides a sandboxed environment via `WASMtime` for running `WASM`-compiled VS Code extensions. Shares the same VS Code API surface as `Cocoon`. Supports `gRPC`, IPC, and `WASM` host function transport strategies.                                           |
-| **SideCar**  | Library          | Vendored runtime binary management. Packages exact `Node.js` binaries per target triple (`aarch64`/`x86_64` for `macOS`/`Linux`/`Windows`). Provides download, caching, version resolution, and `Git LFS` management. Consumed at `Mountain` build time.                                             |
-| **Vine**     | Protocol Library | gRPC protocol definitions for all inter-process communication. Defines `Vine.proto` - the service contracts used between `Mountain` (port 50051) and `Cocoon` (port 50052), and between `Mountain` and `Air` (port 50053). Generated stubs are consumed by every element that speaks gRPC.           |
+| Component    | Crate Type       | Role                                                                                                                                                                                                                                                                                                      |
+| ------------ | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Common**   | Library          | Abstract trait definitions, `ActionEffect` system, DTOs, error types. Foundation layer with zero concrete implementations. All service interfaces (`IFileService`, `IConfigurationService`, etc.) are defined here as async traits.                                                                       |
+| **Cache**    | Library          | Process-wide caching primitives. `AssetMemoryMap` maps workbench asset files into memory (`memmap2`) so the webview reads them without a copy; `PathCanon` memoises canonical path resolution (`Moka`). Both caches are optional - a build without them is slower, not incorrect. Consumed by `Mountain`. |
+| **Echo**     | Library          | Bounded work-stealing task scheduler. Implements priority-based scheduling (`High`/`Normal`/`Low`) with lock-free deques (`crossbeam-deque`). Core execution engine for `Mountain`'s async workloads.                                                                                                     |
+| **Mountain** | Binary (`Tauri`) | Primary native application. Implements every trait from `Common`. Hosts the `gRPC` server (`Vine` protocol), manages `AppState`, dispatches `Tauri` commands, orchestrates sidecar lifecycle, owns OS-level capabilities (file system, terminal PTY, clipboard, dialogs).                                 |
+| **Mist**     | Library + Binary | Local DNS server for `*.editor.land` resolution. Authoritative DNS for the private zone; resolves all subdomains to `127.0.0.1`. Implements forward allowlisting for controlled external domain access. Used by `Mountain` and `Air` for network isolation.                                               |
+| **Air**      | Binary           | Background daemon. Runs as a persistent sidecar managed by `Mountain`. Handles: update downloads and verification, file indexing and search, cryptographic signing and authentication, background asset downloading, health monitoring, metrics collection. Communicates via `gRPC` on port `50053`.      |
+| **Rest**     | Binary + Library | High-performance `TypeScript` compiler built on `OXC` (Oxidation Compiler). Replaces `esbuild`'s `TypeScript` loader with a `Rust`-powered `OXC` pipeline, producing VS Code-compatible output at 2-3x speed improvement. Handles decorators, class field transformations, `JSX`.                         |
+| **Grove**    | Library + Binary | Native `Rust`/`WASM` extension host. Provides a sandboxed environment via `WASMtime` for running `WASM`-compiled VS Code extensions. Shares the same VS Code API surface as `Cocoon`. Supports `gRPC`, IPC, and `WASM` host function transport strategies.                                                |
+| **SideCar**  | Library          | Vendored runtime binary management. Packages exact `Node.js` binaries per target triple (`aarch64`/`x86_64` for `macOS`/`Linux`/`Windows`). Provides download, caching, version resolution, and `Git LFS` management. Consumed at `Mountain` build time.                                                  |
+| **Vine**     | Protocol Library | gRPC protocol definitions for all inter-process communication. Defines `Vine.proto` - the service contracts used between `Mountain` (port 50051) and `Cocoon` (port 50052), and between `Mountain` and `Air` (port 50053). Generated stubs are consumed by every element that speaks gRPC.                |
 
 ### TypeScript Components (Web / Node.js)
 
@@ -169,22 +170,16 @@ Services compose into Layer stacks:
 ### Cocoon Bootstrap and Extension Architecture
 
 `Cocoon`'s bootstrap is lean async - plain `async`/`await` functions with no
-`Effect-TS` runtime overhead. Stages run sequentially in this order:
+`Effect-TS` runtime overhead. The stages run sequentially in a fixed order, and
+the order is the architectural constraint: `Cocoon` binds its own gRPC server on
+port 50052 **before** it attempts to connect to `Mountain`, because `Mountain`
+allows 30 seconds for the handshake and that budget must not be spent waiting for
+a port that is still unbound. Extension dependencies are then activated in
+topological order with an `InProgress` set cycle guard, so a circular dependency
+cannot deadlock the host.
 
-1. **Environment** - validate Node version, platform, architecture
-2. **Configuration** - resolve `MOUNTAIN_GRPC_PORT` (50051) and
-   `COCOON_GRPC_PORT` (50052) from env
-3. **RPCServer** - bind Cocoon's own gRPC server on port 50052 **first**, before
-   attempting to connect to `Mountain`. This prevents `Mountain`'s 30-second
-   gRPC connection budget from expiring while `Cocoon`'s port is still unbound.
-4. **ModuleInterceptor** - install the VS Code module shim
-5. **MountainConnection** - connect to `Mountain` gRPC at port 50051 with
-   exponential-backoff retry (3 TCP probes, 5 connection attempts)
-6. **Extensions** - activate all enabled extensions (concurrency 8)
-7. **HealthCheck** - verify all services are operational
-
-Extension dependencies are activated in topological order with an `InProgress`
-Set cycle guard to prevent circular-dependency deadlocks.
+The stage-by-stage sequence, its payloads and its failure modes are
+[Application Startup and Handshake](/Doc/workflow-startup)'s subject.
 
 The `vscode` API shim in `Cocoon/Source/Services/Handler/VscodeAPI/` uses a
 two-track dispatch model:

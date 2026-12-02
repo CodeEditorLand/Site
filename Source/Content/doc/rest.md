@@ -49,12 +49,15 @@ Compiler) toolchain:
 | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
 | [`Source/Binary.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Binary.rs)                               | Binary entry point                   |
 | [`Source/Fn/Build.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Fn/Build.rs)                           | Build pipeline orchestration         |
-| `Source/Fn/Bundle.rs`                                                                                                    | Module bundling                      |
-| `Source/Fn/Transform.rs`                                                                                                 | `TypeScript` transformation pipeline |
-| `Source/Fn/OXC.rs`                                                                                                       | OXC compiler integration             |
-| `Source/Fn/Worker.rs`                                                                                                    | Parallel worker pool                 |
-| `Source/Fn/NLS.rs`                                                                                                       | Natural language search integration  |
+| `Source/Fn/Bundle/`                                                                                                      | Module bundling                      |
+| `Source/Fn/Transform/`                                                                                                   | `TypeScript` transformation pipeline |
+| `Source/Fn/OXC/`                                                                                                         | OXC compiler integration             |
+| `Source/Fn/SWC/`                                                                                                         | SWC transformer path                 |
+| `Source/Fn/Worker/`                                                                                                      | Parallel worker pool                 |
+| `Source/Fn/NLS/`                                                                                                         | Natural language search integration  |
+| `Source/Fn/Binary/`                                                                                                      | Binary-output helpers                |
 | [`Source/Struct/CompilerConfig.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Struct/CompilerConfig.rs) | Compiler configuration types         |
+| [`Source/Struct/SWC.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Struct/SWC.rs)                       | SWC configuration types              |
 | [`Source/Library.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Library.rs)                             | Library root for integration         |
 | [`Source/Main.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Main.rs)                                   | Alternative entry point              |
 

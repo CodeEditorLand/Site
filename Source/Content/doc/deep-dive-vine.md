@@ -70,12 +70,13 @@ and the `Vine` package namespace.
 | File                                                                                     | Location                                                                                                        | Defines                                                                                                                        |
 | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) | [`Element/Mountain/Proto/Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) | Core [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) services        |
-| `Spine.proto`                                                                            | `Element/Mountain/Proto/Spine.proto`                                                                            | Extension host action/response coordination                                                                                    |
+| `Spine.proto` (specified)                                                                | not in the repository yet; `Element/Mountain/Proto/` holds only `Vine.proto`                                    | Extension host action/response coordination, proposed as a separate schema                                                     |
 | [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto)        | [`Element/Air/Proto/Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto)             | [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Air](https://github.com/CodeEditorLand/Air) background daemon services |
 
 The proto files are compiled separately for each consumer. [Mountain](https://github.com/CodeEditorLand/Mountain)'s [`build.rs`](https://github.com/CodeEditorLand/Mountain/tree/Current/build.rs)
-compiles [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) and `Spine.proto` into Rust types. A separate `protoc`
-invocation generates TypeScript stubs committed to Cocoon's source tree.
+compiles [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) into Rust types - it is the only protocol file in the
+repository. A separate `protoc` invocation generates TypeScript stubs committed
+to Cocoon's source tree.
 
 ---
 
@@ -258,8 +259,8 @@ the [Vine](https://github.com/CodeEditorLand/Vine) protocol to [Cocoon](https://
 - **Server streaming** - Mountain streams events (terminal output, diagnostics)
   to Cocoon.
 - **Client streaming** - Cocoon sends batched registration calls at startup.
-- **Bidirectional streaming** - Used by the Spine protocol for real-time
-  extension host coordination.
+- **Bidirectional streaming** - `OpenChannelFromMountain` / `OpenChannelFromCocoon`
+  carry real-time extension host coordination.
 
 ---
 
@@ -272,15 +273,11 @@ fn main() {
     tonic_build::configure()
         .build_server(true)
         .build_client(true)
-        .compile(
-            &["Proto/Vine.proto", "Proto/Spine.proto"],
-            &["Proto"],
-        )
+        .compile(&["Proto/Vine.proto"], &["Proto"])
         .expect("Failed to compile protos");
 
-    // Rerun if any proto file changes
+    // Rerun if the proto file changes
     println!("cargo:rerun-if-changed=Proto/Vine.proto");
-    println!("cargo:rerun-if-changed=Proto/Spine.proto");
 }
 ```
 
@@ -378,23 +375,44 @@ errors; `pnpm run prepublishOnly` catches TypeScript errors in [Cocoon](https://
 
 ## [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto)
 
-[Air](https://github.com/CodeEditorLand/Air) uses a separate proto file with its own `BackgroundServices` gRPC service on
+[Air](https://github.com/CodeEditorLand/Air) uses a separate proto file with its own `AirService` gRPC service on
 port 50053. The structure mirrors Vine but is scoped to background operations:
 
 ```protobuf
-service BackgroundServices {
-    rpc Connect(ConnectRequest) returns (ConnectResponse);
-    rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
-    rpc PerformAction(ActionRequest) returns (ActionResponse);
-    rpc CancelAction(CancelRequest) returns (CancelResponse);
-    rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+service AirService {
+    rpc Authenticate(AuthenticationRequest) returns (AuthenticationResponse);
+
+    rpc CheckForUpdates(UpdateCheckRequest) returns (UpdateCheckResponse);
+    rpc DownloadUpdate(DownloadRequest) returns (DownloadResponse);
+    rpc ApplyUpdate(ApplyUpdateRequest) returns (ApplyUpdateResponse);
+
+    rpc DownloadFile(DownloadRequest) returns (DownloadResponse);
+    rpc DownloadStream(DownloadStreamRequest) returns (stream DownloadStreamResponse);
+
+    rpc IndexFiles(IndexRequest) returns (IndexResponse);
+    rpc SearchFiles(SearchRequest) returns (SearchResponse);
+    rpc GetFileInfo(FileInfoRequest) returns (FileInfoResponse);
+
     rpc GetStatus(StatusRequest) returns (StatusResponse);
+    rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
+    rpc GetMetrics(MetricsRequest) returns (MetricsResponse);
+
+    rpc GetResourceUsage(ResourceUsageRequest) returns (ResourceUsageResponse);
+    rpc SetResourceLimits(ResourceLimitsRequest) returns (ResourceLimitsResponse);
+
+    rpc GetConfiguration(ConfigurationRequest) returns (ConfigurationResponse);
+    rpc UpdateConfiguration(UpdateConfigurationRequest) returns (UpdateConfigurationResponse);
 }
 ```
 
-`PerformAction` uses a discriminated `ActionRequest` where the action type field
-routes to UpdateService, DownloadService, AuthService, or IndexService inside
-[Air](https://github.com/CodeEditorLand/Air).
+There is no `Connect` or `Heartbeat` RPC. The connection back to
+[Mountain](https://github.com/CodeEditorLand/Mountain) is a client-side concern inside Air
+(`Source/Mountain/MountainClient.rs`), not part of the served contract.
+
+Each RPC group maps to one module inside [Air](https://github.com/CodeEditorLand/Air): updates to
+`Source/Updates/`, downloads to `Source/Downloader/`, indexing to
+`Source/Indexing/`, authentication to `Source/Authentication/`, and the status and
+resource calls to `Source/Metrics/` and `Source/HealthCheck/`.
 
 ---
 

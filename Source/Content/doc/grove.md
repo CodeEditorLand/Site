@@ -65,9 +65,10 @@ file access gets exactly the file handles it was granted -- nothing more.
 | [`Source/Transport/WASMTransport.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Transport/WASMTransport.rs) | Direct WASM host function calls        |
 | [`Source/Transport/Strategy.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Transport/Strategy.rs)           | Transport selection strategy trait     |
 | [`Source/Transport/CommonAdapter.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Transport/CommonAdapter.rs) | Shared transport utilities             |
-| `Source/Protocol/SpcineConnection.rs`                                                                                         | Spine protocol client connection       |
-| `Source/Protocol/SpcineActionClient.rs`                                                                                       | Spine action/response client           |
-| `Source/Binary/Main.rs`                                                                                                       | Binary entry point                     |
+| `Source/Protocol/SpineConnection.rs`                                                                                          | Spine protocol client connection       |
+| `Source/Protocol/SpineActionClient/`                                                                                          | Spine action/response client           |
+| `Source/Binary/`                                                                                                              | CLI argument handling                  |
+| [`Source/main.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/main.rs)                                       | Binary entry point                     |
 
 ## How Grove differs from Cocoon
 

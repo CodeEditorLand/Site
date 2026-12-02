@@ -23,7 +23,8 @@ each submodule is managed independently on its own branch.
 
 Before building, ensure you have the following installed:
 
-- **Rust** (1.95.0+, workspace MSRV for all Rust elements) -
+- **Rust** (MSRV `1.95.0`; the workspace pins the `nightly` channel in
+  [`rust-toolchain.toml`](https://github.com/CodeEditorLand/Land/tree/Current/rust-toolchain.toml)) -
   [rustup.rs](https://rustup.rs/)
 - **Node.js** (v24 required for building the Editor submodule) -
   [nodejs.org](https://nodejs.org/)
@@ -41,7 +42,8 @@ nvm use 24
 > [!NOTE]
 > Node 24 is required specifically to compile the VS Code Editor submodule
 > (Step 1). The pinned version is tracked in
-> [`Dependency/Microsoft/Dependency/Editor/.nvmrc`](https://github.com/DependencyCodeEditorLand/Editor/tree/Current/.nvmrc).
+> [`Dependency/Microsoft/Dependency/Editor/.nvmrc`](https://github.com/DependencyCodeEditorLand/Editor/tree/Current/.nvmrc),
+> which currently names `24.22.1`.
 
 ### Rust Toolchain & Targets
 
@@ -50,7 +52,8 @@ targets. The macOS build targets are required for [Mountain](https://github.com/
 and [Air](https://github.com/CodeEditorLand/Air) (background daemon):
 
 ```sh
-# Install Rust (stable)
+# Install Rust (stable) - the repository's own toolchain file overrides the
+# default channel once you are inside the checkout
 rustup install stable
 rustup default stable
 
@@ -64,6 +67,14 @@ rustup target add x86_64-apple-darwin
 rustup target add x86_64-unknown-linux-gnu
 rustup target add aarch64-unknown-linux-gnu
 ```
+
+> [!IMPORTANT]
+> `Land/rust-toolchain.toml` pins the `nightly` channel and the component set
+> (`rustfmt`, `clippy`, `rust-src`, `rust-analyzer`, `miri`, `llvm-tools`).
+> `rustup` reads that file first inside the checkout, so `rustup default stable`
+> only affects commands run outside it. `Cargo.toml` declares the separate
+> floor, `rust-version = "1.95.0"`. Neither number should be raised without
+> auditing the `[patch.crates-io]` redirects in `Cargo.toml`.
 
 > [!TIP]
 > If you are on Apple Silicon (M1/M2/M3/M4), `aarch64-apple-darwin` is the
@@ -182,10 +193,18 @@ cd Land  # back to repository root
 export Trace=all Record=1 Disable=false
 ./Maintain/Debug/Build.sh --profile debug-electron-bundled
 
-# For a production build
+# For a production build - release profiles live on the release script
 export Trace= Record= Disable=
-./Maintain/Debug/Build.sh --profile production-electron-bundled
+./Maintain/Release/Build.sh --profile release-electron-bundled
 ```
+
+> [!IMPORTANT]
+> A profile is valid only on the script that declares it.
+> `Maintain/Debug/Build.sh` accepts the fifteen `debug-*` profiles;
+> `Maintain/Release/Build.sh` accepts `production`, `web-browser` and the
+> `release-*` profiles. The debug script exits with `Unknown profile` when given
+> a release name, so a mistyped profile fails loudly rather than building the
+> default.
 
 **What you should see:** `Build.sh` echoes the resolved tier set, then finishes
 and writes the artifacts under `Element/Mountain/Target/`. On macOS the debug
@@ -199,24 +218,29 @@ optimization levels. See
 [`BuildMatrix.md`](/Doc/build-matrix) for the full matrix
 of environment variables and tier configurations.
 
-| Profile                       | Workbench                                                                                                   | Coverage                                                                                                                                                                                  | Notes                             |
-| :---------------------------- | :---------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------- |
-| `debug`                       | Browser                                                                                                     | 70-80%                                                                                                                                                                                    | Default debug                     |
-| `debug-mountain`              | [Mountain](https://github.com/CodeEditorLand/Mountain)                                                      | 80-90%                                                                                                                                                                                    | Recommended for daily development |
-| `debug-electron`              | Electron                                                                                                    | 95%+                                                                                                                                                                                      | Full feature set                  |
-| `debug-electron-rest`         | Electron + OXC                                                                                              | 95%+                                                                                                                                                                                      | Fastest TypeScript compile        |
-| `debug-electron-minimal`      | Electron                                                                                                    | No built-in extensions                                                                                                                                                                    | Atom J1                           |
-| `debug-mountain-only`         | [Mountain](https://github.com/CodeEditorLand/Mountain)                                                      | No [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) subprocess                                                                                                                        | Atom N3                           |
-| `debug-cocoon-headless`       | [Mountain](https://github.com/CodeEditorLand/Mountain) + [Cocoon](https://github.com/CodeEditorLand/Cocoon) | [`Wind`](https://github.com/CodeEditorLand/Wind) preload disabled                                                                                                                         | Atom N3b                          |
-| `debug-kernel`                | None                                                                                                        | Pure [`Mountain`](https://github.com/CodeEditorLand/Mountain), no built-ins, no [`Cocoon`](https://github.com/CodeEditorLand/Cocoon), no [`Wind`](https://github.com/CodeEditorLand/Wind) | Atom N3c                          |
-| `debug-electron-compiled`     | Electron                                                                                                    | Single-binary embedded resources                                                                                                                                                          | Debug symbols + `Compile=true`    |
-| `debug-mountain-compiled`     | [Mountain](https://github.com/CodeEditorLand/Mountain)                                                      | Single-binary embedded resources                                                                                                                                                          | Debug symbols + `Compile=true`    |
-| `debug-electron-bundled`      | Electron                                                                                                    | Vite/Astro compiled workbench                                                                                                                                                             | Full bundled Electron debug build |
-| `debug-browser-bundled`       | Browser                                                                                                     | Vite/Astro compiled workbench                                                                                                                                                             |                                   |
-| `debug-sessions-bundled`      | Sessions                                                                                                    | Vite/Astro compiled workbench                                                                                                                                                             |                                   |
-| `debug-workbench-bundled`     | Base workbench                                                                                              | Vite/Astro compiled workbench                                                                                                                                                             |                                   |
-| `debug-bundled-all`           | All four                                                                                                    | Single Rollup pass                                                                                                                                                                        |                                   |
-| `production-electron-bundled` | Electron                                                                                                    | Optimized release                                                                                                                                                                         |                                   |
+| Profile                   | Workbench                                                                                                   | Coverage                                                                                                                                                                                  | Notes                             |
+| :------------------------ | :---------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------- |
+| `debug`                   | Browser                                                                                                     | 70-80%                                                                                                                                                                                    | Default debug                     |
+| `debug-mountain`          | [Mountain](https://github.com/CodeEditorLand/Mountain)                                                      | 80-90%                                                                                                                                                                                    | Recommended for daily development |
+| `debug-electron`          | Electron                                                                                                    | 95%+                                                                                                                                                                                      | Full feature set                  |
+| `debug-electron-rest`     | Electron + OXC                                                                                              | 95%+                                                                                                                                                                                      | Fastest TypeScript compile        |
+| `debug-electron-minimal`  | Electron                                                                                                    | No built-in extensions                                                                                                                                                                    | Atom J1                           |
+| `debug-mountain-only`     | [Mountain](https://github.com/CodeEditorLand/Mountain)                                                      | No [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) subprocess                                                                                                                        | Atom N3                           |
+| `debug-cocoon-headless`   | [Mountain](https://github.com/CodeEditorLand/Mountain) + [Cocoon](https://github.com/CodeEditorLand/Cocoon) | [`Wind`](https://github.com/CodeEditorLand/Wind) preload disabled                                                                                                                         | Atom N3b                          |
+| `debug-kernel`            | None                                                                                                        | Pure [`Mountain`](https://github.com/CodeEditorLand/Mountain), no built-ins, no [`Cocoon`](https://github.com/CodeEditorLand/Cocoon), no [`Wind`](https://github.com/CodeEditorLand/Wind) | Atom N3c                          |
+| `debug-electron-compiled` | Electron                                                                                                    | Single-binary embedded resources                                                                                                                                                          | Debug symbols + `Compile=true`    |
+| `debug-mountain-compiled` | [Mountain](https://github.com/CodeEditorLand/Mountain)                                                      | Single-binary embedded resources                                                                                                                                                          | Debug symbols + `Compile=true`    |
+| `debug-electron-bundled`  | Electron                                                                                                    | Vite/Astro compiled workbench                                                                                                                                                             | Full bundled Electron debug build |
+| `debug-browser-bundled`   | Browser                                                                                                     | Vite/Astro compiled workbench                                                                                                                                                             |                                   |
+| `debug-sessions-bundled`  | Sessions                                                                                                    | Vite/Astro compiled workbench                                                                                                                                                             |                                   |
+| `debug-workbench-bundled` | Base workbench                                                                                              | Vite/Astro compiled workbench                                                                                                                                                             |                                   |
+| `debug-bundled-all`       | All four                                                                                                    | Single Rollup pass                                                                                                                                                                        |                                   |
+
+The release script declares the same shape at release quality -
+`release-electron-bundled`, `release-browser-bundled`, `release-sessions-bundled`,
+`release-workbench-bundled`, `release-bundled-all` - plus `production`, `release`
+and `web-browser`. [Installation](/Doc/installation)
+prints both tables in full.
 
 ---
 
@@ -224,7 +248,7 @@ of environment variables and tier configurations.
 
 [Land](https://github.com/CodeEditorLand/Land) uses a tier-gated system of environment variables to control build and
 runtime behavior. All variables are read from `.env.Land*` files in the
-repository root. Copy `.env.Land.example` to `.env.Land` to customize your
+repository root. Copy `.env.Land.Sample` to `.env.Land` to customize your
 local environment.
 
 For a complete reference, see [Configuration](/Doc/configuration).
@@ -255,15 +279,21 @@ cd Land
 ./Element/Mountain/Target/debug/Mountain
 
 # The .app bundle (for Finder launch or codesign verification)
-open Element/Mountain/Target/debug/bundle/macos/Mountain.app
+# The bundle is named by the resolved product identity, so list the directory
+# rather than assuming "Mountain.app"
+ls Element/Mountain/Target/debug/bundle/macos/
+open Element/Mountain/Target/debug/bundle/macos/*.app
 ```
 
-Or use the `Build.sh` script's `--run` flag to launch immediately after
-building:
+Or use the development launcher, which builds nothing and starts a hot-reloading
+session against an existing build:
 
 ```sh
-./Maintain/Debug/Build.sh --profile debug-electron-bundled --run
+./Maintain/Debug/Run.sh --profile debug-mountain
 ```
+
+`Build.sh` has no run flag - it only builds. `Run.sh` accepts `--no-hot-reload`
+and `--no-watch` for a session that should not reload.
 
 For verbose runtime logging, prefix the binary invocation with debug flags:
 
@@ -289,13 +319,18 @@ After a successful build, artifacts are placed in:
 ```
 Land/
 ├── Element/
-│   ├── Mountain/Target/...        # Native Tauri app bundle
-│   ├── Air/Target/...             # Background daemon binary
-│   ├── Output/Target/...          # Bundled JavaScript platform code
-│   ├── Cocoon/Compiled/...        # Built extension host
-│   └── Sky/Target/...             # UI static assets
-└── Maintain/Debug/Build.sh        # Build orchestration script
+│   ├── Mountain/Target/debug/...   # Native Tauri binary and .app bundle
+│   ├── Air/Target/debug/Air        # Background daemon binary
+│   ├── Output/Source/...           # @codeeditorland/output platform bundle sources
+│   ├── Cocoon/Target/Main.js       # Built extension host entry point
+│   └── Sky/Target/Static/...       # UI static assets (Application/, Bundled/)
+└── Maintain/Debug/Build.sh         # Build orchestration script
 ```
+
+Every `debug-*` profile writes to `Target/debug/`; the profile changes the tier
+flags and the Sky assets produced, not the directory name. The `.app` bundle is
+named by the product identity resolved from `.env.Land`, so `Mountain.app` is the
+default and not a guarantee.
 
 ---
 
@@ -455,26 +490,43 @@ cd Element/Mountain
 cargo clean
 
 # Clean TypeScript builds
-cd Element/Sky
+cd ../Sky
 rm -rf .tina .astro Target
 
 # Clean VS Code recompilation
-cd Dependency/Microsoft/Dependency/Editor
+cd ../../Dependency/Microsoft/Dependency/Editor
 git clean -dfx
 rm -rf node_modules out
 
-# Rebuild everything
-cd Land
+# Rebuild everything from the repository root
+cd ../../../..
 ./Maintain/Debug/Build.sh --profile debug-electron-bundled
 ```
+
+> [!WARNING]
+> `git clean -dfx` is not a tidy-up: it deletes every untracked file in the
+> Editor submodule, including patches, scratch scripts and any file you added
+> there by hand. `rm -rf Target` and `cargo clean` discard build output, so the
+> next build pays the full compile cost again. Run this only on a checkout whose
+> Editor submodule you have not modified - and read what `git status` reports
+> before the clean, not after.
+
+The build script also has a generated-artefact clean of its own. Setting
+`Clean=true` makes it wipe the generated trees under `Wind`, `Cocoon`, `Sky` and
+`Mountain` and bump every `.proto` mtime so each `build.rs` re-emits its
+bindings; leaving `Clean` unset skips that step.
 
 ---
 
 ## CI/CD & Automation
 
-The build script is used by CI pipelines. See `Maintain/.GitHub/Workflows/` for
-pre-configured GitHub Actions definitions. All CI builds set environment
-variables via `.env.Land.CI` and use `--profile production-electron-bundled`.
+The repository's GitHub Actions definitions live under `.github/workflows/`
+(`Auto.yml`, `Dependabot.yml`, `GitHub.yml`, `Node.yml`, `NPM.yml`, `Rust.yml`).
+They cover dependency upkeep and per-language checks; they do not invoke
+`Maintain/Debug/Build.sh`, so a green workflow run is not a statement that the
+desktop application builds. Read [CI/CD Pipeline](/Doc/ci-cd-pipeline) for the
+build pipeline itself - the environment-file cascade and the profile-to-file
+mapping.
 
 ---
 

@@ -42,11 +42,11 @@ can silently drift from the schema.
 
 ## Protocol Files
 
-| File                                                                                     | Location                                                                                                        | Defines                                                                                                                      |
-| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) | [`Element/Mountain/Proto/Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) | Core [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) gRPC services |
-| `Spine.proto`                                                                            | `Element/Mountain/Proto/Spine.proto`                                                                            | Extension host coordination protocol                                                                                         |
-| [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto)        | (in-source in [Air](https://github.com/CodeEditorLand/Air) Element)                                             | [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Air](https://github.com/CodeEditorLand/Air) background services      |
+| File                                                                                     | Location                                                                                                          | Defines                                                                                                                      |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) | [`Element/Mountain/Proto/Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto)   | Core [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) gRPC services |
+| `Spine.proto` (specified)                                                                | not in the repository yet - the element's own docs describe it; `Element/Mountain/Proto/` holds only `Vine.proto` | Extension host coordination protocol, proposed as a separate schema                                                          |
+| [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto)        | (in-source in [Air](https://github.com/CodeEditorLand/Air) Element)                                               | [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Air](https://github.com/CodeEditorLand/Air) background services      |
 
 The working proto definitions and gRPC server code currently reside inside
 [Mountain](https://github.com/CodeEditorLand/Mountain)'s own [`Source/Vine/`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/Vine/) directory. The standalone
@@ -62,7 +62,7 @@ stabilises.
 | ---------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) | 50051       | [Cocoon](https://github.com/CodeEditorLand/Cocoon) → [Mountain](https://github.com/CodeEditorLand/Mountain) (`MountainService`) | Core [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) communication: file system, terminal, language features, extension host lifecycle |
 | [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) | 50052       | [Mountain](https://github.com/CodeEditorLand/Mountain) → [Cocoon](https://github.com/CodeEditorLand/Cocoon) (`CocoonService`)   | Core [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) communication: language provider dispatch, notifications, inline completions      |
-| `Spine.proto`                                                                            | 50052       | [Mountain](https://github.com/CodeEditorLand/Mountain) → [Cocoon](https://github.com/CodeEditorLand/Cocoon)                     | Extension host coordination - action/response pattern for command execution                                                                                                                      |
+| `Spine.proto` (specified)                                                                | 50052       | [Mountain](https://github.com/CodeEditorLand/Mountain) → [Cocoon](https://github.com/CodeEditorLand/Cocoon)                     | Extension host coordination - action/response pattern for command execution; today the same job is served by `CocoonService.ProcessMountainRequest`                                              |
 | [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto)        | 50053       | [Mountain](https://github.com/CodeEditorLand/Mountain) → [Air](https://github.com/CodeEditorLand/Air)                           | [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Air](https://github.com/CodeEditorLand/Air) background daemon services                                                                   |
 
 > [!NOTE] `NetworkMountainPort` (default 50051) is [Mountain](https://github.com/CodeEditorLand/Mountain)'s gRPC listen
@@ -118,19 +118,23 @@ RPCs to drive the extension host.
 | `RegisterInlineCompletionItemProvider` | Mountain → Cocoon | Register an inline completion provider              |
 | `ProvideInlineCompletionItems`         | Mountain → Cocoon | Request inline completion items                     |
 
-### Spine Service: [Cocoon](https://github.com/CodeEditorLand/Cocoon) → [Mountain](https://github.com/CodeEditorLand/Mountain)
+### Action/response dispatch: the pattern `Spine.proto` is meant to formalise
 
-The `Spine.proto` defines the extension host coordination protocol:
+There is no `Spine.proto` in the repository. The element's own documentation
+describes it as a specified-but-unwritten schema, and today the same job is done
+by the generic request RPCs on the two services:
 
-| RPC             | Direction         | Purpose                          |
-| --------------- | ----------------- | -------------------------------- |
-| `PerformAction` | Cocoon → Mountain | Execute an ActionEffect natively |
-| `CancelAction`  | Cocoon → Mountain | Cancel an in-flight action       |
-| `StreamActions` | Cocoon → Mountain | Open action streaming channel    |
+| RPC                        | Service           | Direction         | Purpose                                   |
+| -------------------------- | ----------------- | ----------------- | ----------------------------------------- |
+| `ProcessCocoonRequest`     | `MountainService` | Cocoon → Mountain | Execute one request on the native side    |
+| `SendCocoonNotification`   | `MountainService` | Cocoon → Mountain | Fire-and-forget notification              |
+| `ProcessMountainRequest`   | `CocoonService`   | Mountain → Cocoon | Execute one request in the extension host |
+| `SendMountainNotification` | `CocoonService`   | Mountain → Cocoon | Fire-and-forget notification              |
+| `CancelOperation`          | both              | either            | Cancel an in-flight request               |
 
-Streaming (`OpenChannelFromMountain` / `OpenChannelFromCocoon`) replaces the
-older unary path for any caller that needs concurrent dispatch. Unary RPCs are
-preserved for backward compatibility.
+Streaming (`OpenChannelFromMountain` / `OpenChannelFromCocoon`) carries any
+caller that needs concurrent dispatch; the unary RPCs are preserved for the
+one-shot path.
 
 ## Message Types
 
@@ -295,7 +299,7 @@ impl ExtensionHost for VineServiceImpl {
 // Mountain/build.rs
 fn main() {
     tonic_build::configure()
-        .compile(&["Proto/Vine.proto", "Proto/Spine.proto"], &["Proto"])
+        .compile(&["Proto/Vine.proto"], &["Proto"])
         .expect("Failed to compile protos");
 }
 ```
@@ -324,7 +328,7 @@ protoc \
 | Feature                                                                                                                                                                                                                                                               | Status      |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) - [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) gRPC (in [Mountain](https://github.com/CodeEditorLand/Mountain)) | Active      |
-| `Spine.proto` - extension host coordination                                                                                                                                                                                                                           | Specified   |
+| `Spine.proto` - extension host coordination (described in the element docs, not present in the repository)                                                                                                                                                            | Specified   |
 | [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto) - background daemon services                                                                                                                                                        | Active      |
 | Standalone [Vine](https://github.com/CodeEditorLand/Vine) package (published `.proto` files)                                                                                                                                                                          | In progress |
 | Transport agnosticism - WASM host functions for Grove                                                                                                                                                                                                                 | Planned     |

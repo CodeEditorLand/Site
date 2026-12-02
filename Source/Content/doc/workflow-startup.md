@@ -36,10 +36,12 @@ language features - can proceed.
 
     2. **`ExtensionManagement`** - walks extension roots and loads manifests into
        `AppState.Extensions`. If a pre-baked `extensions.manifest.json` exists on
-       disk (written by `Maintain/Build/Manifest/PreBake.ts` during the build's
-       `beforeBundleCommand`), this step completes in under 50 ms. On first boot
-       or when the cache is absent, a parallel `join_all` live scan runs (~1200
-       ms) and caches the result for subsequent launches.
+       disk (written by
+       [`Sky/Source/Function/Build/BakeExtensionManifest.ts`](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/Build/BakeExtensionManifest.ts),
+       which runs from Sky's `prepublishOnly` in Mountain's `beforeBuildCommand`),
+       this step completes in under 50 ms. On first boot or when the cache is
+       absent, a parallel `join_all` live scan runs (~1200 ms) and caches the
+       result for subsequent launches.
 
     3. **`vine::server::Initialize`** - starts the [Vine](https://github.com/CodeEditorLand/Vine) gRPC server (default
        port 50051) and begins listening for connections from [Cocoon](https://github.com/CodeEditorLand/Cocoon).
@@ -164,6 +166,26 @@ the main window.
 the Tokio runtime spins up, then Cocoon's `RPCServer bound on port 50052` line,
 then the handshake, and finally the workbench's first frame. A blank workbench
 means the handshake never completed - see [Troubleshooting](/Doc/troubleshooting).
+
+## Failure modes
+
+The sequence above fails in a small number of places, and each one leaves a
+different trace. Read the boot log in order - Mountain's `[LandFix:Tier]` lines,
+then Cocoon's `RPCServer bound on port 50052`, then the handshake, then the first
+frame - and stop at the first line that never appears.
+
+| Symptom                                        | Where the sequence broke                                                                     | What to check                                                                                                                                |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Blank workbench, no first frame                | Phase 2, stage 5 - `$initialHandshake` never arrived, so Mountain's 30-second budget ran out | Whether `RPCServer bound on port 50052` printed at all. If it did not, Cocoon never bootstrapped.                                            |
+| `RPCServer bound` never prints, port conflict  | Phase 2, stage 3 - another process holds 50052                                               | An orphaned Cocoon from a previous run: `lsof -i :50052`, then kill the PID.                                                                 |
+| Crash during `initExtensionHost`               | Phase 2, handshake response - the payload was incomplete                                     | `dataFolderName` in the initialization data. It is the payload's primary crash source when missing.                                          |
+| Chrome paints, extension contributions missing | Phase 2, stage 6 - activation stream stalled                                                 | The `activatedExtension` events from Cocoon. The workbench does not block paint on activation, so a quiet stream looks like a working shell. |
+| First launch is slow, later launches are not   | Phase 1, step 2 - the pre-baked manifest was absent                                          | Whether `extensions.manifest.json` exists. The live scan costs ~1200 ms; the cache path is under 50 ms.                                      |
+| Cocoon survives Mountain's exit                | Phase 1, step 4 - the child was not tied to the parent                                       | `VSCODE_PARENT_PID` in the spawned environment. Without it the sidecar is not terminated automatically.                                      |
+
+A blank workbench is therefore almost always a handshake problem rather than a
+rendering problem. [Troubleshooting](/Doc/troubleshooting) covers the port and
+environment checks that follow from that.
 
 ---
 

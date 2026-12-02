@@ -39,14 +39,14 @@ Mist is organised into five core modules:
 
 ### Module Map
 
-| Path                                                                                                         | Purpose                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| [`Source/Server.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/Source/Server.rs)                   | UDP and TCP DNS listener, query dispatch                                                                                                  |
-| [`Source/Zone.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/Source/Zone.rs)                       | `editor.land` zone configuration and record generation                                                                                    |
-| [`Source/Resolver.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/Source/Resolver.rs)               | External DNS forwarding for allowlisted domains                                                                                           |
-| [`Source/ForwardSecurity.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/Source/ForwardSecurity.rs) | DNSSEC signing with ECDSA P-256                                                                                                           |
-| [`Source/WebSocket.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/Source/WebSocket.rs)             | WebSocket transport for [`Sky`](https://github.com/CodeEditorLand/Sky)↔[`Cocoon`](https://github.com/CodeEditorLand/Cocoon) communication |
-| `Source/lib.rs`                                                                                              | Library root                                                                                                                              |
+| Path                                                                                                         | Purpose                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`Source/Server.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/Source/Server.rs)                   | UDP and TCP DNS listener, query dispatch                                                                                                    |
+| [`Source/Zone.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/Source/Zone.rs)                       | `editor.land` zone configuration and record generation                                                                                      |
+| [`Source/Resolver.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/Source/Resolver.rs)               | `LandDnsResolver` - DNS client pointed at the local server for consumers                                                                    |
+| [`Source/ForwardSecurity.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/Source/ForwardSecurity.rs) | The forward allowlist - `DefaultForwardAllowlist()` and the refusal path                                                                    |
+| [`Source/WebSocket.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/Source/WebSocket.rs)             | JSON-RPC over WebSocket for the [Sky](https://github.com/CodeEditorLand/Sky)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) direct path |
+| `Source/Library.rs`                                                                                          | Library root: `start(port)`, `dns_port()`, module re-exports                                                                                |
 
 ## Hickory DNS
 
@@ -56,11 +56,14 @@ handling runs on Tokio so no thread is ever blocked waiting for I/O.
 
 | Dependency       | Version | Role                                        |
 | ---------------- | ------- | ------------------------------------------- |
-| `hickory-server` | 0.24    | DNS server and catalog management           |
-| `hickory-proto`  | 0.24    | Wire-protocol encoding and decoding         |
-| `hickory-client` | 0.24    | DNS client for the forwarding resolver path |
-| `ring`           | 0.17    | ECDSA P-256 key generation and signing      |
-| `tokio`          | 1.49    | Async runtime                               |
+| `hickory-server` | 0.26.1  | DNS server and catalog management           |
+| `hickory-proto`  | 0.26.1  | Wire-protocol encoding and decoding         |
+| `hickory-client` | 0.25.2  | DNS client for the forwarding resolver path |
+| `ring`           | 0.17.14 | ECDSA P-256 key generation and signing      |
+| `tokio`          | 1.52.3  | Async runtime                               |
+
+The versions are the workspace's, declared once in the root `Cargo.toml`; the
+element takes them with `workspace = true` and pins nothing of its own.
 
 ## Zone configuration
 
@@ -91,23 +94,26 @@ All `*.editor.land` subdomains resolve to `127.0.0.1`:
 | ------------------ | ----------------------- | ------------------------------- |
 | `*.editor.land`    | `A 127.0.0.1`           | Authoritative answer from zone  |
 | Allowlisted domain | Forward to upstream DNS | Pass-through to system resolver |
-| All other domains  | `NXDOMAIN`              | Refused                         |
+| All other domains  | `REFUSED`               | Refused, not "does not exist"   |
+
+The distinction matters: an unlisted host is refused rather than reported as
+`NXDOMAIN`, because `NXDOMAIN` would claim the name does not exist while the
+truth is that this resolver will not answer for it.
 
 ## Forward allowlist
 
 External queries are forwarded to the upstream resolver only for domains that
-appear in the allowlist. The default set:
+appear in the allowlist. `ForwardSecurity::DefaultForwardAllowlist()` authorizes
+exactly one domain today:
 
-| Domain                         | Purpose                         | Status              |
-| ------------------------------ | ------------------------------- | ------------------- |
-| `marketplace.visualstudio.com` | Extension marketplace downloads | Allowlisted         |
-| `update.editor.land`           | Application update server       | Allowlisted         |
-| `api.posthog.com`              | Telemetry (when enabled)        | Allowlisted         |
-| `www.google-analytics.com`     | Usage analytics (when enabled)  | Allowlisted         |
-| All unlisted domains           | Blocked                         | `NXDOMAIN` response |
+| Domain               | Purpose                   | Status             |
+| -------------------- | ------------------------- | ------------------ |
+| `update.editor.land` | Application update server | Allowlisted        |
+| All unlisted domains | -                         | `REFUSED` response |
 
-The allowlist is loaded from configuration at startup and can be updated at
-runtime without restarting the server.
+The list is a compiled default in `Source/ForwardSecurity.rs`, not a runtime
+setting - adding a domain is a source change and a rebuild, and there is no
+hot-reload path for it.
 
 > [!IMPORTANT] The allowlist is the complete set of external hosts that all
 > extensions can contact. Adding a domain grants network access to every
@@ -130,48 +136,69 @@ accepting queries.
 
 ## WebSocket Transport
 
-[Mist](https://github.com/CodeEditorLand/Mist) includes a [`WebSocket.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/Source/WebSocket.rs) layer that serves `*.editor.land` WebSocket
-endpoints for [Sky](https://github.com/CodeEditorLand/Sky) to [Cocoon](https://github.com/CodeEditorLand/Cocoon) communication. Under this transport, [Sky](https://github.com/CodeEditorLand/Sky)
-communicates with [Cocoon](https://github.com/CodeEditorLand/Cocoon) over a local WebSocket connection routed through [Mist](https://github.com/CodeEditorLand/Mist)'s
-DNS zone rather than through Tauri IPC, reducing per-call overhead from ~5 ms to
-under 1 ms for the high-frequency calls that dominate a session. This transport
-is used when gRPC is unavailable or inappropriate for the communication pattern.
+[Mist](https://github.com/CodeEditorLand/Mist) also carries a local JSON-RPC-over-WebSocket transport,
+`Source/WebSocket.rs`, for a direct [Sky](https://github.com/CodeEditorLand/Sky)→[Cocoon](https://github.com/CodeEditorLand/Cocoon) path. The point is to
+remove the Tauri-invoke + Mountain-gRPC double hop on extension-API traffic,
+which is the large majority of IPC volume in an interactive session - not to
+shave a fixed number of milliseconds off each call.
+
+| Aspect      | Detail                                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Port        | `5051` - `Mist::WebSocket::ServeLocal(5051, secret, registry)`                                                          |
+| Wire format | Text frames carrying `{"id","method","params"}` / `{"id","result"}` / `{"id","error"}`; `id: null` marks a notification |
+| Auth        | Per-spawn 32-byte shared secret, sent as the `X-Land-Secret` upgrade header or a `?secret=<hex>` query parameter        |
+| Handlers    | A `HandlerRegistry` the host populates before serving                                                                   |
+| Binary      | Reserved for a later phase; the current implementation logs and ignores binary frames                                   |
+
+[Mountain](https://github.com/CodeEditorLand/Mountain) creates the registry and the secret in `Binary/Main/Entry.rs` and
+serves the socket alongside the DNS listener.
 
 <img src="/Mermaid/8f7ee38f7b61f2ef.svg" alt="Mermaid diagram" />
 
-## Integration with Mountain and Air
+## Integration with Mountain
 
 [Mountain](https://github.com/CodeEditorLand/Mountain) calls `Mist::start(5380)` during application initialisation and
-receives the bound port as its return value. That port is forwarded to:
+receives the bound port as its return value. That value becomes the `DnsPort`
+managed Tauri state and is exposed to the workbench through a set of DNS
+commands - `dns_resolve`, `dns_health_check`, `dns_get_server_info`,
+`dns_get_zone_info` and `dns_get_forward_allowlist` - so the UI can report what
+the resolver is doing without a second client implementation.
 
-- **[Cocoon](https://github.com/CodeEditorLand/Cocoon)** - spawned with an environment variable that overrides its DNS
-  resolver to `127.0.0.1:{DnsPort}`, preventing the Node.js extension host from
-  reaching arbitrary external hosts.
-- **[Air](https://github.com/CodeEditorLand/Air)** - configures its `LandDnsResolver` so that all outbound HTTP requests
-  from the background daemon pass through the same policy enforcement point.
-- **[SideCar](https://github.com/CodeEditorLand/SideCar)** - uses the resolver when fetching runtime binaries during build
-  setup.
+- **[Air](https://github.com/CodeEditorLand/Air)** configures its `LandDnsResolver` from
+  [Mist](https://github.com/CodeEditorLand/Mist)'s resolvers, so all outbound HTTP requests from the background daemon
+  pass through the same policy enforcement point.
+- **[Cocoon](https://github.com/CodeEditorLand/Cocoon)** and **[SideCar](https://github.com/CodeEditorLand/SideCar)** are the intended consumers of the same
+  resolver. [Mountain](https://github.com/CodeEditorLand/Mountain)'s process management does not currently set a DNS
+  override in either child's environment, so treat the sidecar-side enforcement
+  as wiring that exists on the [Air](https://github.com/CodeEditorLand/Air) path and is still being extended to the
+  other two.
 
 ## Startup Sequence
 
 ```
-1. Mountain spawns Mist binary
-   - Port 5380 is bound (UDP + TCP)
-   - System DNS configuration may be updated to point to loopback
+1. Mountain starts Mist from Binary/Main/Entry.rs
+   - Mist::start(5380); if that errors, Mountain retries with Mist::start(0)
+     and lets portpicker choose an ephemeral port
+   - The bound port is stored in Mountain's DnsPort managed state
 
-2. Mist opens UDP and TCP listeners on port 5380
+2. Mist binds the socket before reporting success
+   - UDP + TCP listeners on 127.0.0.1
+   - start() blocks on the detached task's port report, so it can never
+     advertise a port no server actually owns
+   - A second start() is refused outright rather than racing the first
+
+3. The editor.land zone and DNSSEC keys load
    - Hickory DNS server initialises
-   - editor.land zone is loaded from configuration
-   - DNSSEC signing keys are loaded or generated
+   - DNSSEC signing keys are loaded, or generated on first run
 
-3. DNS resolution begins
+4. DNS resolution begins
    - *.editor.land queries answered authoritatively
-   - Allowlisted domains forwarded to system resolver
-   - All other domains return NXDOMAIN
+   - update.editor.land forwarded to the system resolver
+   - All other domains return REFUSED
 
-4. WebSocket server starts (optional)
-   - Bound to configured WebSocket port
-   - Accepts connections from Sky and Cocoon
+5. The WebSocket transport starts (optional)
+   - Mist::WebSocket::ServeLocal(5051, secret, registry)
+   - Accepts the Sky -> Cocoon direct path
 ```
 
 ## Usage

@@ -33,7 +33,8 @@ concurrently across CPU cores.
 
 | Path                                                                                                                     | Description                                                                 |
 | :----------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------- |
-| [`Source/Library.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Library.rs)                             | Binary entry point; parses CLI arguments and dispatches to compiler         |
+| [`Source/Binary.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Binary.rs)                               | Binary entry point; parses CLI arguments and dispatches to the compiler     |
+| [`Source/Library.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Library.rs)                             | Library root for integration                                                |
 | [`Source/Fn/OXC/Compiler.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Fn/OXC/Compiler.rs)             | Main compilation orchestrator; coordinates parser, transformer, and codegen |
 | [`Source/Fn/OXC/Parser.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Fn/OXC/Parser.rs)                 | Wraps `oxc_parser` with error normalization and source tracking             |
 | [`Source/Fn/OXC/Transformer.rs`](https://github.com/CodeEditorLand/Rest/tree/Current/Source/Fn/OXC/Transformer.rs)       | Applies TypeScript-to-JavaScript AST transformations including decorators   |

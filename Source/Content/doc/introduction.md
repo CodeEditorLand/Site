@@ -27,17 +27,27 @@ identical while replacing the substrate underneath.
 
 ## Start Here 🧭
 
-This page is the concept. The build path is three pages, in this order:
+This page is the concept. The build path is three pages, and the second one
+splits by how you read:
 
-1. **[Installation](/Doc/installation)** - system requirements, the element
-   clone, and the two build steps.
-2. **[Quickstart](/Doc/quickstart)** - the same flow as copyable commands.
+1. **[Installation](/Doc/installation)** - the authoritative environment and
+   checkout prerequisites, the element clone, both build steps, the artifact
+   tree and code signing.
+2. **Build it** - choose one:
+    - **[Getting Started](/Doc/getting-started)** - the guided walkthrough, with
+      the expected result at each step and the recovery for each failure.
+    - **[Quickstart](/Doc/quickstart)** - the same flow as one copyable command
+      sequence, for a reader who already knows the repository.
 3. **[Project Structure](/Doc/project-structure)** - the element layout you
    just built, and the naming rules that govern it.
 
-**What you should see:** by the end of step 2, `Build.sh` has written the binary
-and the `.app` bundle under `Element/Mountain/Target/` and the editor window
-opens. Every page after this one assumes that build exists.
+**What you should see:** by the end of the build page, `Build.sh` has written the
+binary and the `.app` bundle under `Element/Mountain/Target/debug/` and the
+editor window opens. Every page after this one assumes that build exists.
+
+The system those elements form - the process model, the component map, the IPC
+matrix and the data flow - is [Architecture](/Doc/architecture)'s subject. This
+page states only enough of it to make the build path legible.
 
 ---
 
@@ -160,7 +170,12 @@ optional daemon:
 [Mountain](https://github.com/CodeEditorLand/Mountain) starts first, reads environment files, launches [Cocoon](https://github.com/CodeEditorLand/Cocoon) as a child
 process over gRPC, opens the WebView ([Wind](https://github.com/CodeEditorLand/Wind) + [Sky](https://github.com/CodeEditorLand/Sky)), and optionally spawns [Air](https://github.com/CodeEditorLand/Air).
 All IPC between processes uses the [Vine](https://github.com/CodeEditorLand/Vine) protocol - gRPC with protobuf
-serialization defined in `Element/Vine/Vine.proto`.
+serialization defined in `Element/Vine/Proto/Vine.proto`.
+
+That table is the orientation; the authority is
+[Architecture](/Doc/architecture), which owns the full component map, the
+inter-process communication matrix, the tier-gated implementation table and the
+per-operation data-flow diagrams.
 
 ---
 

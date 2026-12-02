@@ -271,13 +271,12 @@ let addr = format!("127.0.0.1:{}", config.network_mountain_port)
 
 Server::builder()
     .add_service(ExtensionHostServer::new(service_impl))
-    .add_service(BackgroundServicesServer::new(background_impl))
     .serve(addr)
     .await?;
 ```
 
 > [!NOTE]
-> `Mountain`'s `Vine` server listens on `50051` by default; `Air`'s `BackgroundServices` server listens on `50053`. The two ports are configured independently.
+> `Mountain`'s `Vine` server listens on `50051` by default; `Air`'s `AirService` server listens on `50053`, in its own process. The two ports are configured independently.
 
 ### Service Handlers 📋
 

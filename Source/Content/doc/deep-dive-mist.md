@@ -33,11 +33,12 @@ restricted forward allowlist for external queries.
 
 | Path                                                                                               | Description                                                                   |
 | :------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
-| `Source/lib.rs`                                                                                    | Public library API: `start(port)`, `dns_port()`, module re-exports            |
-| `Source/server.rs`                                                                                 | Hickory DNS server: UDP/TCP socket binding, catalog wiring, async accept loop |
-| `Source/zone.rs`                                                                                   | `editor.land` zone configuration: SOA, A records, wildcard resolution         |
-| `Source/resolver.rs`                                                                               | `LandDnsResolver` - DNS client pointed at the local server for consumer use   |
-| `Source/forward_security.rs`                                                                       | Forward allowlist: rejects external queries not on the approved list          |
+| `Source/Library.rs`                                                                                | Public library API: `start(port)`, `dns_port()`, module re-exports            |
+| `Source/Server.rs`                                                                                 | Hickory DNS server: UDP/TCP socket binding, catalog wiring, async accept loop |
+| `Source/Zone.rs`                                                                                   | `editor.land` zone configuration: SOA, A records, wildcard resolution         |
+| `Source/Resolver.rs`                                                                               | `LandDnsResolver` - DNS client pointed at the local server for consumer use   |
+| `Source/ForwardSecurity.rs`                                                                        | Forward allowlist: `DefaultForwardAllowlist()` and the `REFUSED` path         |
+| `Source/WebSocket.rs`                                                                              | JSON-RPC over WebSocket for the Sky↔Cocoon direct path (port 5051)            |
 | [`tests/integration.rs`](https://github.com/CodeEditorLand/Mist/tree/Current/tests/integration.rs) | Integration tests: zone resolution, DNSSEC verification, forward blocking     |
 
 ---

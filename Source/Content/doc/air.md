@@ -14,13 +14,13 @@ description:
 
 ## Overview 📋
 
-| Attribute    | Value                                                                                                                                                |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Language     | `Rust` (edition 2024)                                                                                                                                |
-| Crate type   | Binary                                                                                                                                               |
-| IPC          | `gRPC` (`tonic`) on port 50053                                                                                                                       |
-| Dependencies | `tokio`, `tonic`, `prost`, `reqwest`, `ring`, [`Common`](https://github.com/CodeEditorLand/Common), [`Mist`](https://github.com/CodeEditorLand/Mist) |
-| Managed by   | [`Mountain`](https://github.com/CodeEditorLand/Mountain) `ProcessManagement`                                                                         |
+| Attribute    | Value                                                                                                                                                                                                                         |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language     | `Rust` (edition 2024)                                                                                                                                                                                                         |
+| Crate type   | Binary (`Air`) + library (`AirLibrary`, for integration tests)                                                                                                                                                                |
+| IPC          | `gRPC` (`tonic`) on `[::1]:50053`, service `AirService`                                                                                                                                                                       |
+| Dependencies | `tokio`, `tonic`, `tonic-prost`, `prost`, `reqwest`, `ring`, `sha2`, [`Common`](https://github.com/CodeEditorLand/Common), [`Mist`](https://github.com/CodeEditorLand/Mist), [`Vine`](https://github.com/CodeEditorLand/Vine) |
+| Managed by   | [`Mountain`](https://github.com/CodeEditorLand/Mountain) `ProcessManagement`                                                                                                                                                  |
 
 - A persistent `Rust` sidecar process that runs alongside [`Mountain`](https://github.com/CodeEditorLand/Mountain)
 - Handles resource-intensive operations to keep the main editor process responsive
@@ -36,46 +36,31 @@ description:
 
 ---
 
-## Module Map 🗺️
+## Boundary and Ownership 🧱
 
-| Path                                                                                                    | Purpose                                                                                           |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| [`Source/Binary/Binary.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Source/Binary/Binary.rs) | Binary entry point; bootstraps `Tokio` runtime, starts daemon                                     |
-| `Source/Initialize/`                                                                                    | Startup sequence: config loading, `gRPC` binding, state initialization                            |
-| `Source/Vine/`                                                                                          | `gRPC` server implementation using `tonic`; routes incoming calls                                 |
-| `Source/Updates/`                                                                                       | Update lifecycle: check for updates, download, verify signature, apply patches                    |
-| `Source/Downloader/`                                                                                    | Resilient download manager with pause, resume, retry, and progress reporting                      |
-| `Source/Authentication/`                                                                                | Cryptographic signing of binaries, secure token storage                                           |
-| [`Source/HTTP/Client.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Source/HTTP/Client.rs)     | HTTP client configured to use [`Mist`](https://github.com/CodeEditorLand/Mist) local DNS resolver |
-| `Source/HealthCheck/`                                                                                   | Self-monitoring and watchdog for process health                                                   |
-| `Source/Metrics/`                                                                                       | Telemetry collection and reporting to [`Mountain`](https://github.com/CodeEditorLand/Mountain)    |
-| `Source/Logging/`                                                                                       | Structured tracing output via the `tracing` crate                                                 |
-| `Source/Indexing/`                                                                                      | File content indexing for workspace search                                                        |
-| `Source/CLI/`                                                                                           | Command-line argument parsing for daemon startup options                                          |
-| `Source/Resilience/`                                                                                    | Retry logic and circuit breakers for network operations                                           |
-| `Source/Security/`                                                                                      | Signature verification and secure storage utilities                                               |
-| `Source/Configuration/`                                                                                 | Runtime configuration loading with hot-reload support                                             |
-| [`Source/Library.rs`](https://github.com/CodeEditorLand/Air/tree/Current/Source/Library.rs)             | Library root exposing the public API for integration tests                                        |
-| `Source/Daemon/`                                                                                        | Daemon lifecycle management (start, stop, restart)                                                |
+Air owns work that is slow, background or security-sensitive. It does not own the
+window, the workbench or the extension host - those belong to
+[Mountain](https://github.com/CodeEditorLand/Mountain), [Wind](https://github.com/CodeEditorLand/Wind)/[Sky](https://github.com/CodeEditorLand/Sky) and [Cocoon](https://github.com/CodeEditorLand/Cocoon).
 
-### gRPC Service Definition (Vine/Air.proto) 📜
+| Concern                         | Owner                                                                                                                                                                                                   | Where it lives in Air                        |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Update check, download, verify  | Air                                                                                                                                                                                                     | `Source/Updates/`, `Source/Downloader/`      |
+| Binary and payload signing      | Air                                                                                                                                                                                                     | `Source/Authentication/`, `Source/Security/` |
+| Workspace content indexing      | Air                                                                                                                                                                                                     | `Source/Indexing/`                           |
+| Download queue and resume       | Air                                                                                                                                                                                                     | `Source/Downloader/`                         |
+| Resource metrics and health     | Air reports; [Mountain](https://github.com/CodeEditorLand/Mountain) decides                                                                                                                             | `Source/Metrics/`, `Source/HealthCheck/`     |
+| Process spawn, restart, timeout | [Mountain](https://github.com/CodeEditorLand/Mountain)                                                                                                                                                  | not in Air                                   |
+| Window, workbench, extensions   | [Mountain](https://github.com/CodeEditorLand/Mountain), [Wind](https://github.com/CodeEditorLand/Wind)/[Sky](https://github.com/CodeEditorLand/Sky), [Cocoon](https://github.com/CodeEditorLand/Cocoon) | not in Air                                   |
 
-```protobuf
-service BackgroundServices {
-    // Registration and lifecycle
-    rpc Connect(ConnectRequest) returns (ConnectResponse);
-    rpc Disconnect(DisconnectRequest) returns (DisconnectResponse);
-    rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
+The boundary is two-way. Air serves `AirService` on `[::1]:50053` for
+[Mountain](https://github.com/CodeEditorLand/Mountain) to call, and it is also a client: `Source/Mountain/MountainClient.rs`
+holds the connection it uses to send heartbeats and progress events back. That is
+why the crate ships both a binary and a library - `AirLibrary` is what the
+integration tests link against.
 
-    // Task execution
-    rpc PerformAction(ActionRequest) returns (ActionResponse);
-    rpc CancelAction(CancelRequest) returns (CancelResponse);
-
-    // Health
-    rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
-    rpc GetStatus(StatusRequest) returns (StatusResponse);
-}
-```
+The module layout, the full RPC surface, the lifecycle, the configuration schema
+and the current limitations are [Air - Deep Dive](/Doc/deep-dive-air)'s subject.
+This page states the role and the boundary.
 
 ---
 
@@ -144,12 +129,12 @@ Manages sensitive cryptographic operations:
 sequenceDiagram
     participant M as Mountain
     participant A as Air
-    participant V as gRPC server (50053)
-    M->>A: spawn via ProcessManagement
-    Note over M,A: VINE_PORT, MIST_PORT, DATA_DIR, LOG_LEVEL
-    A->>A: parse CLI, initialise tracing, load configuration
-    A->>V: bind BackgroundServices
-    A->>M: Connect (updater, indexer, auth, downloader)
+    participant V as gRPC server ([::1]:50053)
+    M->>A: spawn detached via AirStart
+    Note over M,A: AIR_GRPC_ADDRESS, AIR_GRPC_BIND_ADDRESS, AIR_LOG_DIR
+    A->>A: parse CLI, initialise tracing, load Air.toml
+    A->>V: bind AirService
+    A->>M: MountainClient connects back
     loop every 5 seconds
         M->>A: Heartbeat
         A->>M: Heartbeat + resource usage metrics
@@ -158,26 +143,28 @@ sequenceDiagram
 ```
 
 ```
-1. Mountain spawns Air binary via ProcessManagement
-   - Sets environment: VINE_PORT, MIST_PORT, DATA_DIR, LOG_LEVEL
-   - Watches process health via heartbeat
+1. Mountain spawns Air via Binary/Service/AirStart.rs
+   - Sets AIR_GRPC_ADDRESS and AIR_GRPC_BIND_ADDRESS to [::1]:50053
+   - Sets AIR_LOG_DIR (default /tmp/air-log) and pipes stdout/stderr into
+     Mountain's dev log
+   - Spawns detached: Mountain holds no Child handle, so Air's lifecycle is
+     independent of Mountain's boot path
 
 2. Air Binary::main() executes
    - Parses CLI arguments
    - Initializes tracing/logging
-   - Loads Configuration (with hot-reload)
+   - Loads Air.toml (with hot-reload)
 
-3. Air starts gRPC server on port 50053
-   - Registers BackgroundServices service handlers
+3. Air starts the gRPC server on [::1]:50053
+   - Registers the AirService handlers
    - Begins listening for incoming connections
 
-4. Air sends Connect request to Mountain
-   - Registers available services: [updater, indexer, auth, downloader]
-   - Exchanges version and capability information
+4. Air's MountainClient connects back
+   - Registers available capabilities and exchanges version information
 
 5. Heartbeat monitoring begins
    - Both sides send Heartbeat every 5 seconds
-   - Air includes resource usage metrics in heartbeat
+   - Air includes resource usage metrics in its heartbeat
    - Mountain detects timeout after 3 missed heartbeats
 
 6. Air signals ready for task processing
@@ -188,16 +175,17 @@ sequenceDiagram
 
 ## Configuration ⚙️
 
-[`Air`](https://github.com/CodeEditorLand/Air) reads configuration from environment variables and supports hot-reload via file watching:
+Air reads one file, `Air.toml`, from the platform config directory -
+`<config_dir>/Air/Air.toml` (`~/Library/Application Support/Air/Air.toml` on
+macOS). The schema requires `SchemaVersion` and `profile` and groups the rest
+into sections: `grpc`, `download`, `indexing`, `logging`, `authentication`,
+`performance`, `update`. Any field can be overridden from the environment as
+`AIR_<SECTION>_<FIELD>` - `grpc.bind_address` becomes
+`AIR_GRPC_BIND_ADDRESS`, which is exactly what [Mountain](https://github.com/CodeEditorLand/Mountain) sets when it
+spawns the daemon.
 
-| Variable                   | Default            | Description                                                      |
-| -------------------------- | ------------------ | ---------------------------------------------------------------- |
-| `VINE_PORT`                | `50053`            | `gRPC` server port                                               |
-| `MIST_PORT`                | `5380`             | [`Mist`](https://github.com/CodeEditorLand/Mist) DNS server port |
-| `DATA_DIR`                 | `~/.land/data/air` | Data directory for caches and indexes                            |
-| `LOG_LEVEL`                | `info`             | Tracing log level                                                |
-| `MAX_CONCURRENT_DOWNLOADS` | `3`                | Parallel download limit                                          |
-| `UPDATE_CHECK_INTERVAL`    | `3600`             | Update check interval in seconds                                 |
+The full schema, the defaults and the hot-reload behaviour are on
+[Air - Deep Dive](/Doc/deep-dive-air).
 
 ---
 

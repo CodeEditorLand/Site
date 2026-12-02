@@ -13,8 +13,10 @@ branch. The repository root holds build orchestration scripts, environment file
 templates, and workspace configuration files for Cargo and pnpm.
 
 **Where this sits in the path:** read this page after
-[Installation](/Doc/installation) and [Quickstart](/Doc/quickstart) - it is the
-map of the tree those pages build, and the naming rules that keep it navigable.
+[Installation](/Doc/installation) and whichever build page you followed -
+[Getting Started](/Doc/getting-started) or [Quickstart](/Doc/quickstart). It is
+the map of the tree those pages build, and the naming rules that keep it
+navigable.
 
 ---
 
@@ -23,22 +25,24 @@ map of the tree those pages build, and the naming rules that keep it navigable.
 ```
 Land/
   Element/           # All submodule elements (never git add .)
-  Maintain/          # Build scripts, CI workflows, signing
+  Maintain/          # Build scripts, signing helpers, codegen
     Debug/
-      Build.sh       # Main build entry point (--profile flag)
-      Run.sh         # Launch helper
+      Build.sh       # Debug build entry point (--profile flag)
+      Run.sh         # Development launcher (hot reload)
+    Release/
+      Build.sh       # Release build entry point (--profile flag)
     Script/
       TierEnvironment.sh  # Environment file sourcing cascade
       SignBundle.sh       # Post-build ad-hoc re-signing
-    CI/              # Pipeline workflow definitions
-  Document/          # Project-level documentation
+  Documentation/     # Project-level documentation
+  .github/workflows/ # GitHub Actions definitions
   .env.Land          # Core dev environment (local, gitignored)
   .env.Land.Sample   # Checked-in defaults template
   Cargo.toml         # Rust workspace root (51 patch.crates-io)
   Cargo.lock         # Rust dependency lockfile
   pnpm-workspace.yaml  # pnpm workspace configuration
   turbo.json         # Turborepo global environment declarations
-  rust-toolchain.toml  # Pinned Rust version (1.95.0 / edition 2024)
+  rust-toolchain.toml  # Pinned toolchain channel (nightly) + components
   rustfmt.toml       # Workspace Rust formatting rules
   biome.json         # Biome linter and formatter config
   package.json       # Root npm workspace
@@ -53,6 +57,7 @@ Land/
 | Element                                                    | Path               | Role                                                                                                                                                                                                                                                                                                                              |
 | ---------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **[Common](https://github.com/CodeEditorLand/Common)**     | `Element/Common`   | Abstract core library. All service traits (`IFileService`, `IConfigurationService`), the `ActionEffect` system, DTOs. No concrete implementations.                                                                                                                                                                                |
+| **[Cache](https://github.com/CodeEditorLand/Cache)**       | `Element/Cache`    | Process-wide caching primitives: a memory-mapped asset cache (`AssetMemoryMap`, `memmap2`) and a canonical-path cache (`PathCanon`, `Moka`). Both are optional - disabling them costs speed, not correctness. Consumed by [Mountain](https://github.com/CodeEditorLand/Mountain).                                                 |
 | **[Echo](https://github.com/CodeEditorLand/Echo)**         | `Element/Echo`     | Bounded work-stealing task scheduler. Priority-based (`High`/`Normal`/`Low`) with lock-free deques. Core async execution engine for [Mountain](https://github.com/CodeEditorLand/Mountain).                                                                                                                                       |
 | **[Vine](https://github.com/CodeEditorLand/Vine)**         | `Element/Vine`     | gRPC protocol definitions. Contains `Vine.proto` - the service contract between [Mountain](https://github.com/CodeEditorLand/Mountain) and [Cocoon](https://github.com/CodeEditorLand/Cocoon) (port 50052), [Mountain](https://github.com/CodeEditorLand/Mountain) and [Air](https://github.com/CodeEditorLand/Air) (port 50053). |
 | **[Mountain](https://github.com/CodeEditorLand/Mountain)** | `Element/Mountain` | Primary Tauri application. Implements every trait from [Common](https://github.com/CodeEditorLand/Common). Hosts the gRPC server, manages `AppState`, dispatches Tauri commands, owns OS-level capabilities.                                                                                                                      |
@@ -86,6 +91,7 @@ Land/
 | Element                                                | GitHub repository                          |
 | ------------------------------------------------------ | ------------------------------------------ |
 | [Common](https://github.com/CodeEditorLand/Common)     | https://github.com/CodeEditorLand/Common   |
+| [Cache](https://github.com/CodeEditorLand/Cache)       | https://github.com/CodeEditorLand/Cache    |
 | [Echo](https://github.com/CodeEditorLand/Echo)         | https://github.com/CodeEditorLand/Echo     |
 | [Vine](https://github.com/CodeEditorLand/Vine)         | https://github.com/CodeEditorLand/Vine     |
 | [Mountain](https://github.com/CodeEditorLand/Mountain) | https://github.com/CodeEditorLand/Mountain |
@@ -118,8 +124,14 @@ based on the `--profile` flag. The profile selects one or more workbench variant
 (`TierIPC`, `TierTerminal`, `TierSCM`), and decides whether assets are bundled
 or left as dynamic imports.
 
-Each element has its own `Target/` directory inside its element folder. Build
-scripts never write outside `Element/<Name>/Target/`.
+`Maintain/Debug/Build.sh` declares only the fifteen `debug-*` profiles.
+[`Maintain/Release/Build.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Release/Build.sh)
+is the same orchestration at release quality and declares `production`,
+`web-browser` and the `release-*` profiles. A profile name passed to the wrong
+script exits with `Unknown profile`.
+
+Each element keeps its build output inside its own folder, under `Target/` where
+it has one. Build scripts do not write into another element's tree.
 
 ---
 

@@ -31,26 +31,29 @@ communicates with [Mountain](https://github.com/CodeEditorLand/Mountain), and sh
 
 ## Key Modules
 
-| Path                                                                                                                            | Description                                                                       |
-| :------------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------- |
-| `Source/lib.rs`                                                                                                                 | Library root; exports public API for integration and testing                      |
-| [`Source/main.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/main.rs)                                         | Binary entry point; parses CLI and starts the extension host                      |
-| `Source/Binary/`                                                                                                                | CLI argument handling and standalone vs connected mode selection                  |
-| [`Source/Host/ExtensionHost.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Host/ExtensionHost.rs)             | Main controller: coordinates extension loading, activation, and service provision |
-| [`Source/Host/ExtensionManager.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Host/ExtensionManager.rs)       | Extension discovery, manifest parsing, and loading                                |
-| `Source/Host/Activation.rs`                                                                                                     | Activation event processing (`onLanguage`, `onCommand`, etc.)                     |
-| [`Source/Host/Lifecycle.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Host/Lifecycle.rs)                     | Extension activate/deactivate lifecycle management                                |
-| [`Source/Host/APIBridge.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Host/APIBridge.rs)                     | VS Code API facade implementation for Rust/WASM extensions                        |
-| [`Source/WASM/Runtime.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/WASM/Runtime.rs)                         | WASMtime engine and store management with memory limits                           |
-| [`Source/WASM/ModuleLoader.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/WASM/ModuleLoader.rs)               | WASM module compilation, caching, and instantiation                               |
-| [`Source/WASM/MemoryManager.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/WASM/MemoryManager.rs)             | WASM linear memory allocation and bounds enforcement                              |
-| [`Source/WASM/HostBridge.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/WASM/HostBridge.rs)                   | Host function exports to WASM modules                                             |
-| `Source/WASM/FunctionExport.rs`                                                                                                 | Registered host functions available to extension WASM code                        |
-| [`Source/Transport/Strategy.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Transport/Strategy.rs)             | Transport strategy trait for pluggable communication                              |
-| [`Source/Transport/gRPCTransport.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Transport/gRPCTransport.rs)   | gRPC communication with Mountain via `tonic`                                      |
-| [`Source/Transport/IPCTransport.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Transport/IPCTransport.rs)     | Unix/Windows IPC transport for same-host communication                            |
-| [`Source/Transport/WASMTransport.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Transport/WASMTransport.rs)   | Direct in-process WASM function call transport                                    |
-| [`Source/Protocol/SpineConnection.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Protocol/SpineConnection.rs) | Spine protocol client for extension host coordination                             |
+| Path                                                                                                                            | Description                                                                         |
+| :------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------- |
+| `Source/Library.rs`                                                                                                             | Library root; exports public API for integration and testing                        |
+| [`Source/main.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/main.rs)                                         | Binary entry point; parses CLI and starts the extension host                        |
+| `Source/Binary/`                                                                                                                | CLI argument handling and standalone vs connected mode selection                    |
+| `Source/API/`                                                                                                                   | The VS Code API surface: `Types.rs`, the `VSCode/` namespace providers and `mod.rs` |
+| `Source/Common/`                                                                                                                | Shared `Error.rs` and `Traits.rs` used across the host and transports               |
+| `Source/Services/`                                                                                                              | Service implementations the API surface lifts onto (e.g. `ConfigurationService.rs`) |
+| [`Source/Host/ExtensionHost.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Host/ExtensionHost.rs)             | Main controller: coordinates extension loading, activation, and service provision   |
+| [`Source/Host/ExtensionManager.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Host/ExtensionManager.rs)       | Extension discovery, manifest parsing, and loading                                  |
+| `Source/Host/Activation.rs`                                                                                                     | Activation event processing (`onLanguage`, `onCommand`, etc.)                       |
+| [`Source/Host/Lifecycle.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Host/Lifecycle.rs)                     | Extension activate/deactivate lifecycle management                                  |
+| [`Source/Host/APIBridge.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Host/APIBridge.rs)                     | VS Code API facade implementation for Rust/WASM extensions                          |
+| [`Source/WASM/Runtime.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/WASM/Runtime.rs)                         | WASMtime engine and store management with memory limits                             |
+| [`Source/WASM/ModuleLoader.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/WASM/ModuleLoader.rs)               | WASM module compilation, caching, and instantiation                                 |
+| [`Source/WASM/MemoryManager.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/WASM/MemoryManager.rs)             | WASM linear memory allocation and bounds enforcement                                |
+| [`Source/WASM/HostBridge.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/WASM/HostBridge.rs)                   | Host function exports to WASM modules                                               |
+| `Source/WASM/FunctionExport.rs`                                                                                                 | Registered host functions available to extension WASM code                          |
+| [`Source/Transport/Strategy.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Transport/Strategy.rs)             | Transport strategy trait for pluggable communication                                |
+| [`Source/Transport/gRPCTransport.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Transport/gRPCTransport.rs)   | gRPC communication with Mountain via `tonic`                                        |
+| [`Source/Transport/IPCTransport.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Transport/IPCTransport.rs)     | Unix/Windows IPC transport for same-host communication                              |
+| [`Source/Transport/WASMTransport.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Transport/WASMTransport.rs)   | Direct in-process WASM function call transport                                      |
+| [`Source/Protocol/SpineConnection.rs`](https://github.com/CodeEditorLand/Grove/tree/Current/Source/Protocol/SpineConnection.rs) | Spine protocol client for extension host coordination                               |
 
 ---
 
