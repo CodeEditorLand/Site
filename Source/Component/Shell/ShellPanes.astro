@@ -43,6 +43,13 @@
  * head, its body gets the column). Same heads, same marks, same counts, same
  * drawer - only the axis of the seam changes.
  *
+ * The same arm composes an instrument above its REFERENCE: `/Doc/Rust` puts the
+ * rustdoc frame in the primary pane and what the frame is - its source and its
+ * two gaps - in the secondary, because the reader came for the frame and the
+ * caveats belong under it rather than beside it. `primary` therefore means the
+ * cell that leads, not a rank of importance: in a `stack` the primary is
+ * whatever the reader should meet first.
+ *
  * ─── THE PANE'S OWN ADVERSE ARMS ──────────────────────────────────────────
  * A pane whose instrument has not arrived prints its head and then an absence,
  * not an empty body - which reads as a pane that failed rather than a pane with a
@@ -90,10 +97,10 @@ interface Pane {
 }
 
 interface Props {
-	/** The leading pane - the context, the record, the thing beside the work. */
+	/** The leading pane: the cell the reader meets first (in a `stack`, the top). */
 	primary: Pane;
 
-	/** The trailing pane - the instrument the reader came to operate. */
+	/** The trailing pane: the context beside it, or the reference below it. */
 	secondary: Pane;
 
 	/**

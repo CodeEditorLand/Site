@@ -26,12 +26,23 @@
  * destination, and the stylesheet marks both through
  * `.ShellRail__row[aria-current]`.
  *
+ * ─── THE TAB IS THE DESTINATION'S, NOT THE CALLER'S ───────────────────────
+ * A row that leaves the site opens in a second tab and carries
+ * `noopener noreferrer`; a row inside it stays in the tab the reader has. That
+ * is `Function/Route/External.ts`'s rule, and it is read here from the `href`
+ * itself rather than taken as a prop: a caller cannot forget it, and a row
+ * cannot disagree with its own destination. The `/Doc/Rust` rail is why it
+ * matters - nine crate hosts, each with `↗` in its value cell, and before this
+ * the mark was a promise the anchor did not keep.
+ *
  * Every class the rail published before is unchanged - `.ShellRail__row`, its
  * `--statement` variant and the three cells - so no selector, geometry rule or
  * `State` entry moved.
  *
  * No script and no hydration: a row is structure.
  */
+import { Attributes, TargetOf } from "../../Function/Route/External.js";
+
 interface Props {
 	/** The mark column: `§07`, `03`, `/`, `✓`, `◎`. Optional, the column stays. */
 	mark?: string;
@@ -84,9 +95,17 @@ const ClassName = href
 
 /** The current row's value; a row that is not current prints nothing at all. */
 const Current = current ? kind : undefined;
+
+/**
+ * The tab this row opens in - `{}` for a statement and for a destination that
+ * stays, `target`/`rel` for one that leaves. Spread rather than retyped: `rel`
+ * is the reason `target` is safe, so the two are one value (`External.ts`).
+ */
+const Tab: Record<string, string> =
+	href === undefined ? {} : Attributes(TargetOf(href));
 ---
 
-<Row class={ClassName} href={href} aria-current={Current}>
+<Row class={ClassName} href={href} aria-current={Current} {...Tab}>
 	<span class="ShellRail__row-mark" aria-hidden="true">{mark ?? ""}</span>
 	<span class="ShellRail__row-body">
 		<span class="ShellRail__row-label">{label}</span>

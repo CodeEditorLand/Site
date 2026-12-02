@@ -3,9 +3,9 @@ import { getCollection } from "astro:content";
 
 import DocAppendix from "../Component/Doc/DocAppendix.astro";
 import DocArticle from "../Component/Doc/DocArticle.astro";
-import DocCard from "../Component/Doc/DocCard.astro";
 import DocIndex from "../Component/Doc/DocIndex.astro";
 import DocLayout from "../Component/Doc/DocLayout.astro";
+import PathSet from "../Component/Doc/PathSet.astro";
 import { Header } from "../Component/Layout/Header";
 import RecordArchive from "../Component/Record/RecordArchive.astro";
 import BuildDocIndex from "../Function/Doc/BuildDocIndex";
@@ -17,41 +17,50 @@ import { GetI18n } from "../Library/I18n/Server";
 const T = GetI18n();
 
 /**
- * The documentation index - the page the baseline rendered, rebuilt out of
- * components.
+ * The documentation index - the manual's landing.
  *
- * The order below IS the page, and it is the baseline's, plus the strip and the
- * closing archive:
+ * ─── THE ORDER BELOW IS THE PAGE ──────────────────────────────────────────
  *
  * 1. **The breadcrumb and the header** - `Home / Documentation`, the `h1` and
  *    the one-sentence standfirst. No kicker: the index has no section above it.
- * 2. **The metadata strip** - the five §5 fields plus `PAGES:` and `SECTIONS:`,
- *    the two numbers a reader can check against the grid below. Recovered from
- *    `8b58843c5^` with the rest of the strip (`BuildDocStrip`, `DocStripItem`
- *    and the eight `En/Doc.json` `strip.*` keys all survived the removal).
- * 3. **The three ways in** - a three-across card grid whose cards carry their
- *    own `h2` (`DocCard level={2}`), because they are not filed under a section.
+ * 2. **The metadata strip** - the five §5 fields plus `PAGES:` and `SECTIONS:`.
+ *    It is the page's compact source extent: the layer, the source and the two
+ *    counts, in one line above the chapter that spends them.
+ * 3. **The four reading paths** - `PathSet`: start/build, understand,
+ *    develop/integrate, look a fact up. This is the page's job. The index used to
+ *    open on three large cards - the README, the issue tracker and the rustdoc
+ *    workspace - which are destinations OUTSIDE the manual, and a reader who
+ *    arrived wanting to build something had to scan eighty-one cards filed in ten
+ *    sections to find the installation page. A path is a task, one sentence and
+ *    the pages to walk, in reading order.
  * 4. **The ten sections** - one `DocIndex` each: the section name as its `h2`,
- *    then one card per page in a three-across grid at the wide breakpoint.
- * 5. **The three closing artifacts** - one `DocAppendix` each: the element badge
- *    strip, the four backend workers, the twelve live deployments.
+ *    then one card per page in a grid whose column count is the column's, not the
+ *    window's. This is the full directory, unchanged: every page, its own title,
+ *    its own description, its own position in the chapter.
+ * 5. **The closing artifacts** - one `DocAppendix` each: outside the manual (the
+ *    three ways in, compact), the architecture summary, the four backend workers,
+ *    the twelve live deployments. The three ways in moved here from the masthead
+ *    because the appendix is where every destination the manual links but does
+ *    not contain is printed - and no id, label, note or destination was dropped
+ *    with them. Each is a chapter band at the same grammar as the ten above it
+ *    (`/OUTSIDE␁03␁DESTINATIONS`, then an `h2` at the chapter tier): they are
+ *    chapters of this page, not a footnote to it, and the count each kicker
+ *    prints is the set its own panel holds.
  * 6. **The archive** - `RecordArchive`: one row per section, its size in the
- *    marker column, its anchor as the destination. This is the Record layer's
- *    live end on this surface (`DESIGN.md` §2.4 D9, §4.1): the block was built
- *    for exactly these two indexes and had no importer, and it does not replace
- *    the card grid - `DESIGN.md` §3.2's row ledger does not come back (conflict
- *    X3) - it closes the page with the map the grid spreads over ten sections.
+ *    marker column, its anchor as the destination. It is kept because it states
+ *    something no other block can: the ten sections' extent as ONE object. Each
+ *    chapter's kicker counts its own pages, scattered over ten screens; the
+ *    archive is the manual's distribution in one screen, and every row jumps to
+ *    the grid it counts.
  * 7. **Back to top** - the baseline's last row.
  *
- * Every card is built in `Function/Doc/BuildDocIndex.ts`; this page maps three
- * components over three arrays and decides nothing about content. The card grid
- * is what the baseline showed - `DESIGN.md` §3.2 argues for a row ledger
- * instead, and the fidelity rule for this programme says the render wins over
- * the document; the disagreement is recorded in the task report.
- *
- * The sidebar is the collection's own tree, unchanged: same entries, same
- * `group` nesting, same order, every section closed until the reader opens it -
- * which is what the baseline rail did on this page.
+ * Every card is built in `Function/Doc/BuildDocIndex.ts` and every path in
+ * `Content/Doc/Path.ts`; this page maps components over arrays and decides
+ * nothing about content. The sidebar is the collection's own tree, unchanged:
+ * same entries, same `group` nesting, same order, every section closed until the
+ * reader opens it. `mobile={false}` because the page's own grid IS the
+ * navigation here - the rail's contents register still prints at both measures,
+ * and it is the page's one local category nav.
  */
 const DocEntries = (await getCollection("doc")).sort(
 	(A, B) => A.data.order - B.data.order,
@@ -102,35 +111,35 @@ const MetaDescription = T("meta.docs.description", {
 /**
  * The index's standfirst: what this page is, and how to read it.
  *
- * It used to open `Eighty-one pages in ten sections`, typed - and then it was
- * made to count the collection, which left the sentence printing the same two
- * figures the strip directly under it prints as `PAGES:` and `SECTIONS:`. One
- * fact, one place: the strip owns the extent, and this sentence owns the
- * orientation the strip cannot give - the order the page is filed in, what a
- * card is, and where a page's source is named.
- *
- * It also said "the strip above it prints the layer, the order and the count",
- * which was wrong twice: the strip renders BELOW the standfirst, and no strip
- * prints an order (that field is an article's, `ORDER:`, not the index's). The
- * sentence now names what the strip actually carries.
+ * It states the page's three parts - the paths, the directory, and the
+ * artifacts that close it - because that is the orientation the strip cannot
+ * give. It also says what a card is (one page and its own description) and
+ * where a page's source is named (the article behind it, never the card), which
+ * is the one claim the earlier wording got wrong: the card prints a marker, a
+ * name and a description, and the file a page was set from prints on the page
+ * itself, on the wells' `SOURCE:` row. It prints no figure: the strip under it
+ * owns the extent, and one fact has one place.
  */
 const PageStandfirst = T("common.docs.pageSubtitle", {
 	defaultValue:
-		"Every page the manual carries, in the order the sidebar walks it - from /START to the deep dives. Each card is one page, and each page names the file it was set from; the strip under this sentence prints the layer, the source and the counts.",
+		"The manual's landing: four reading paths by task, then every page the collection carries, filed by section in the order the sidebar walks it, then the artifacts that close it - the ways out, the architecture, the backend services and the live deployments. Each card is one page with its own description, the article behind it names the file its code blocks were set from, and the strip under this sentence prints the layer, the source and the counts.",
 });
 
 /**
  * The index's own contents - the map of this page, for the rail's pinned head.
  *
- * The sections are the grid's own sections, in the order the grid prints them,
- * and the appendices are the three closing artifacts; each entry's anchor is the
- * id the section or the appendix already carries, so a row and its target are the
- * same string. This is the one place the index's rail learns what the page
- * contains, which is why the rail cannot disagree with the page it sits beside.
+ * The entries are the page's own blocks in the order they print: the four paths,
+ * then the sections, then the appendices. Each row's anchor is the id the block
+ * already carries, so a row and its target are the same string - which is why the
+ * rail cannot disagree with the page it sits beside.
  */
 const Contents = {
 	Label: T("article.toc", { ns: "doc", defaultValue: "On this page" }),
 	Items: [
+		...Index.Paths.map((Path) => ({
+			Label: Path.Name,
+			Href: `#${Path.Id}`,
+		})),
 		...Index.Sections.map((Section) => ({
 			Label: Section.Heading,
 			Href: `#${Section.Id}`,
@@ -165,11 +174,7 @@ const BackToTop = T("common.button.backToTop", {
 			crumbs={[{ label: Home, href: "/" }, { label: PageTitle }]}
 			measure={false}
 		>
-			<ul class="doc-features">
-				{Index.Features.map((Card) => (
-					<DocCard card={Card} level={2} />
-				))}
-			</ul>
+			<PathSet paths={Index.Paths} />
 
 			{Index.Sections.map((Section) => (
 				<DocIndex section={Section} />

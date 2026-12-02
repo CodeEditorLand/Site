@@ -59,24 +59,87 @@ export interface DocSection {
 }
 
 /**
+ * One of the index's reading paths, as the page renders it: a task, its
+ * sentence, and the pages it walks in order.
+ *
+ * The authored table is `Content/Doc/Path.ts`; `BuildDocIndex` resolves each
+ * step's collection id into the page's own title and route, so a renamed page
+ * moves the path and never leaves a stale label behind.
+ */
+export interface DocPathStep {
+	/** The step's position on the path, two digits: `01`. */
+	readonly Mark: string;
+
+	/** The page's own `title`. */
+	readonly Label: string;
+
+	/** The page's route. */
+	readonly Href: string;
+
+	/** One clause: why this page is on this path. */
+	readonly Line: string;
+}
+
+/** One reading path: `# PATH_01`, its name, its sentence, its steps. */
+export interface DocPath {
+	/** The anchor id, e.g. `path-start`. */
+	readonly Id: string;
+
+	/** The record marker, printed verbatim: `# PATH_01`. */
+	readonly Mark: string;
+
+	/** The task's name. The path's `h3`. */
+	readonly Name: string;
+
+	/** One sentence: what the path is for. */
+	readonly Note: string;
+
+	/** The pages, in reading order. */
+	readonly Steps: readonly DocPathStep[];
+}
+
+/**
  * One of the three ways in, above the sections. Its `Label` is the card's
  * `h2`: the baseline gave these three cards a level-two heading of their own
  * because they are not filed under a section.
+ *
+ * The shape stays because `DocCard`'s rank-2 arm is a live treatment - the
+ * specimen sheet mounts it (`SpecimenReading`) - while no page's masthead does
+ * any more: the index opens on the four reading paths, and its external
+ * destinations print in the appendix.
  */
 export type DocFeature = DocLink;
 
 /**
- * How an appendix renders its body. The three appendices are three different
- * artifacts - a badge strip, a bulleted list, a two-column tile grid - and the
- * component switches on this rather than on the heading, so a heading is free
- * to change without changing the body.
+ * How an appendix renders its body. The four appendices are four different
+ * artifacts - a badge strip, a list of links with a sentence each, and a
+ * two-column tile grid - and the component switches on this rather than on the
+ * heading, so a heading is free to change without changing the body.
+ *
+ * `outside` shares `backend`'s body: both are a destination, its arrow and one
+ * sentence, printed as a ruled list. Two kinds share one shape because the
+ * shape is the fact (a link and its note), not the subject.
  */
-export type DocAppendixKind = "architecture" | "backend" | "deployments";
+export type DocAppendixKind =
+	"architecture" | "backend" | "deployments" | "outside";
 
 /** One closing artifact of the index, after the sections. */
 export interface DocAppendix {
 	/** Anchor id, slugified from the heading. */
 	Id: string;
+
+	/**
+	 * The chapter's counted opening, printed verbatim by the band:
+	 * `/OUTSIDE␁03␁DESTINATIONS`.
+	 *
+	 * It is composed by `BuildDocIndex` because the count is the artifact's own
+	 * - the rows for three of the four kinds, the badge strip for the
+	 * architecture panel - and a figure the component derived would have to know
+	 * which of the two sets each kind counts. The label is the appendix's `Id`
+	 * upper-cased, so the kicker and the anchor are the same word: a reader who
+	 * follows `#outside` from the rail lands under `/OUTSIDE`.
+	 */
+	Kicker: string;
 
 	/** The artifact's `h2`. */
 	Heading: string;
@@ -99,15 +162,21 @@ export interface DocAppendix {
 	Index?: readonly { readonly label: string; readonly href: string }[];
 }
 
-/** The whole index, as the page receives it: ways in, sections, appendices. */
+/** The whole index, as the page receives it: paths, sections, appendices. */
 export interface DocIndexData {
-	/** The three cards above the sections, in print order. */
-	Features: readonly DocFeature[];
+	/**
+	 * The four reading paths, in print order - the page's opening chapter.
+	 *
+	 * They are the reader's route into the manual: a task, one sentence, and the
+	 * pages to walk. The full directory follows them, filed by section, so a
+	 * reader who has no task in mind can still scan all eighty-one cards.
+	 */
+	Paths: readonly DocPath[];
 
 	/** The ten sections, in `SectionOrder`, empty sections dropped. */
 	Sections: readonly DocSection[];
 
-	/** The three closing artifacts, in print order. */
+	/** The closing artifacts, in print order. */
 	Appendices: readonly DocAppendix[];
 
 	/**

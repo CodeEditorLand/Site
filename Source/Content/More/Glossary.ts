@@ -874,7 +874,7 @@ export const Bands = {
 		standfirst:
 			"Record, form, band, artifact, register: ordinary English words doing a specific job here, and a reader who has just arrived has no way to tell which sense is meant.",
 
-		footnote: `SOURCE: SOURCE/STYLESHEET/SYSTEM/** A TERM WITH NO RULE PRINTS UNAVAILABLE, NEVER A PARAPHRASE`,
+		footnote: `SOURCE: EACH ENTRY'S OWN FILE A TERM WITH NO RULE PRINTS UNAVAILABLE, NEVER A PARAPHRASE`,
 
 		tone: "canvas",
 	} satisfies Band,

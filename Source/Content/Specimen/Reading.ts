@@ -1797,7 +1797,7 @@ export const Improvements: readonly Improvement[] = [
 
 		found: "The three closing artifacts printed their `h2`, their lede and then whatever the build had: an appendix whose rows were not read was a heading and a sentence over a hole, and the architecture panel with no `Index` printed an empty `<ul>` under a lede about the fifteen elements.",
 
-		built: "`DocAppendix.state` with `empty`/`loading` arms under the same heading and lede, and a partial arm for the strip: an architecture panel with no `Index` prints `◎ STATUS: UNAVAILABLE` rather than an empty badge run. The panel's sentence is never dropped, because the subject is still stated when its destinations are not.",
+		built: "`DocAppendix.state` with `empty`/`loading` arms under the same heading and lede, and a partial arm for the strip: an architecture panel with no `Index` prints `◎ STATUS: UNAVAILABLE` rather than an empty badge run. The panel's sentence is never dropped, because the subject is still stated when its destinations are not. It prints as a chapter of the index: the caller authors `Kicker` - a label, the set's count and the noun that count is in - and the band prints it over an `h2` at the chapter tier, so the closing artifacts read at the same rank as the section grids above them.",
 	},
 
 	{

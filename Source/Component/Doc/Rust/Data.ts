@@ -4,8 +4,9 @@
  * The nine crates and their descriptions are the page's own content, kept out of
  * the template so the page is a composition instead of a table. Nothing here is
  * derived: every URL, label and description is the string the page prints, and
- * the order is the order the tiles and the tabs read in (Mountain first, because
- * it is the crate the frame opens on).
+ * the order is the order the rail's rows and the viewer's tabs read in (Mountain
+ * first, because it is the crate the frame opens on). Both read THIS array, so
+ * the index beside the frame and the switcher above it cannot disagree.
  */
 import type { RustCrate } from "./Type.js";
 

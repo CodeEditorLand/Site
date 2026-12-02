@@ -1,37 +1,37 @@
 /**
  * Rust - the API surface's workspace copy.
  *
- * A workspace, not a crate grid: the nine crates are destinations, the frame is
- * the instrument, and what the frame *is* - its source, its as-of, its failure
- * modes - is a drawer the reader opens.
+ * A workspace, not a crate grid: the nine crates are the rail's index, the frame
+ * is the instrument, and what the frame *is* - its source, its as-of, its
+ * failure modes - prints under it as the reference.
  *
  * The crate names, URLs and descriptions are NOT here: they are
- * `Component/Doc/Rust/Data.ts`'s, and the rail and the register both read them.
- * This module carries only the copy the surface would otherwise lack - the two
- * gaps the register cannot state (the rustdoc's as-of is not recorded, and a
- * crate with no published site prints a tombstone rather than a dead link).
+ * `Component/Doc/Rust/Data.ts`'s, and the rail is the one reader of them. This
+ * module carries only the copy the surface would otherwise lack - the frame's
+ * two names, the reference's sentence and source, and the two limits the rail
+ * cannot state (the rustdoc's as-of is not recorded, and a crate whose host is
+ * not published is a statement in the rail rather than a dead link).
  */
 import type { TFunction } from "i18next";
 
-/** The Rust workspace's gaps and its drawer's copy. */
+/** The Rust workspace's two panes, its reference and its gaps. */
 export interface RustSurface {
 	/** The rail's register word and its closing destination. */
 	readonly railLabel: string;
 
 	readonly railFoot: { readonly label: string; readonly href: string };
 
-	/** The two panes' heads. */
-	readonly panes: {
-		readonly index: { readonly mark: string; readonly label: string };
+	/** The instrument's head: the frame the page exists to show. */
+	readonly frame: { readonly mark: string; readonly label: string };
 
-		readonly frame: { readonly mark: string; readonly label: string };
-	};
+	/**
+	 * The reference under the instrument: what the frame is, where that claim can
+	 * be checked, and the count of gaps stated beside it.
+	 */
+	readonly reference: {
+		readonly mark: string;
 
-	/** The drawer. */
-	readonly drawer: {
 		readonly label: string;
-
-		readonly note: string;
 
 		readonly statement: string;
 
@@ -65,28 +65,22 @@ export const RustWorkspace = (T: TFunction): RustSurface => ({
 		href: "/Doc",
 	},
 
-	panes: {
-		index: {
-			mark: "# REGISTER_01",
-			label: T("layout.rust.pane.index", { defaultValue: "REGISTER" }),
-		},
-		frame: {
-			mark: "# FRAME_01",
-			label: T("layout.rust.pane.frame", { defaultValue: "FRAME" }),
-		},
+	frame: {
+		mark: "# FRAME_01",
+		label: T("layout.rust.frame.label", { defaultValue: "FRAME" }),
 	},
 
-	drawer: {
-		label: T("layout.rust.drawer.label", {
+	reference: {
+		mark: "# REFERENCE_01",
+		label: T("layout.rust.reference.label", {
 			defaultValue: "WHAT THE FRAME IS",
 		}),
-		note: T("layout.rust.drawer.note", { defaultValue: "FOLDED" }),
-		statement: T("layout.rust.drawer.statement", {
+		statement: T("layout.rust.reference.statement", {
 			defaultValue:
 				"The frame is generated rustdoc output, served from each crate's own documentation host and framed here unchanged. It is not a summary this site wrote, and not styled by this site.",
 		}),
-		source: T("layout.rust.drawer.source", {
-			defaultValue: "SOURCE: COMPONENT/DOC/RUST/DATA.TS",
+		source: T("layout.rust.reference.source", {
+			defaultValue: "SOURCE: SOURCE/COMPONENT/DOC/RUST/DATA.TS",
 		}),
 	},
 
@@ -110,11 +104,11 @@ export const RustWorkspace = (T: TFunction): RustSurface => ({
 	empty: {
 		statement: T("layout.rust.empty.statement", {
 			defaultValue:
-				"A crate with no published rustdoc site prints a tombstone in the register rather than a link.",
+				"A crate the workspace names whose documentation host is not published prints a statement in the rail, not a dead link.",
 		}),
 		cause: T("layout.rust.empty.cause", {
 			defaultValue:
-				"◎ TARGET GONE, with the crate's name and the host it would have had. A dead link is not a record; the tombstone is.",
+				"A rail row is either a destination or a statement: ShellRailRow renders a span when the row has no href, so an unpublished crate is named where it stands and is not offered as somewhere to go.",
 		}),
 		next: {
 			label: T("layout.rust.empty.next", {

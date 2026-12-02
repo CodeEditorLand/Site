@@ -484,31 +484,36 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 	    over a page that is a ledger, a matrix and a well - which is the page's
 	    own argument, made by being it.
 
-	    The trail, the contents fold and the record sit in the head, where
+	    The trail, the record and the contents fold sit in the head, where
 	    `PageShell` puts a page's own opening; the ten movements are the main
-	    track. No rail: an index of ten movements is a fold, and the movement
-	    rows below are their own navigation. `PageShell--more` is the surface
-	    family's arm. */}
+	    track. The record opens it and the fold follows it, because the page's
+	    one `h1` comes before its table of contents. No rail: an index of ten
+	    movements is a fold, and the movement rows below are their own
+	    navigation. `PageShell--more` is the surface family's arm. */}
 	<PageShell index="# AUDIT_06" label="THE INDEX" class="PageShell--more">
 		<Trail slot="head" trail={TrailItems} />
 
+		<RecordHero slot="head" {...Record} />
+
 		{/* The page's own contents: one register, in the order the page prints
-		    its ten movements. `wide` because this page has no rail at any
-		    width - a table of contents is the document's index, not a
-		    small-screen convenience, and the page about what is in the
-		    document is the last place to hide it. The public index and the
-		    appendix are one list: the appendix begins at row 06, and its first
-		    band opens with a chapter rule so the boundary is printed on the
-		    page rather than implied by a second fold. */}
+		    its ten movements, AFTER the record - a document's title precedes its
+		    table of contents, and a ten-row list above the page's only `h1` is a
+		    heading a reader meets second. `wide` because this page has no rail at
+		    any width - a table of contents is the document's index, not a
+		    small-screen convenience - and `Open` for the same reason: this is the
+		    page whose subject IS the index, so a disclosure that starts closed
+		    would hide the one thing the page is. The public index and the appendix
+		    are one list: the appendix begins at row 06, and its first band opens
+		    with a chapter rule so the boundary is printed on the page rather than
+		    implied by a second fold. */}
 		<Fold
 			slot="head"
 			Items={Movements}
 			Name="ON THIS PAGE"
 			Wide
+			Open
 			Empty="This page prints no movements, so there is nothing to list here. The record below still states what the page is and where its figures are."
 		/>
-
-		<RecordHero slot="head" {...Record} />
 
 		{/* The chapter index. This is the page's table of contents in its proper
 		    form - a printed leader per chapter, the route count at the end of the

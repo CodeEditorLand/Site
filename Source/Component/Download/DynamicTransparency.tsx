@@ -64,7 +64,6 @@ import {
 	TableEmpty,
 	TableHead,
 	TableHeader,
-	TableRegister,
 	TableRow,
 } from "../UI/Table";
 
@@ -455,17 +454,20 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 						 *             type name are not commands
 						 *
 						 * The count is derived from `Variant.length`, so the
-						 * register and the rows cannot disagree. The sentence is
-						 * the one thing only a sentence can say: how to read the
-						 * rows.
+						 * register and the rows cannot disagree. The register is
+						 * passed as DATA, not as a `TableRegister` node: the
+						 * caption prints the one wrapper itself, so this call site
+						 * cannot produce the two flex containers the composed
+						 * caption used to print around one register. The sentence
+						 * is the one thing only a sentence can say - how to read
+						 * the rows - and it prints in the caption's own sentence
+						 * slot, at the caption's ink.
 						 */}
 						<TableCaption
-							register={
-								<TableRegister
-									label="BUILD PROFILES"
-									count={VariantCount}
-								/>
-							}
+							register={{
+								label: "BUILD PROFILES",
+								count: VariantCount,
+							}}
 							facts={[
 								{
 									label: "MATRIX PERMUTATION",

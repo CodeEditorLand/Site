@@ -310,7 +310,7 @@
 				"RecordWell",
 				"RecordStamp"
 			],
-			"Lines": 682,
+			"Lines": 687,
 			"NoIndex": false
 		},
 		{
@@ -340,7 +340,7 @@
 				"RecordLedger",
 				"RecordPlate"
 			],
-			"Lines": 200,
+			"Lines": 205,
 			"NoIndex": false
 		},
 		{
@@ -363,7 +363,7 @@
 			"File": "pages/Doc/Rust.astro",
 			"Title": "Rust API Documentation | Code Editor Land",
 			"Forms": ["RecordLedger", "RecordPlate"],
-			"Lines": 260,
+			"Lines": 284,
 			"NoIndex": false
 		},
 		{

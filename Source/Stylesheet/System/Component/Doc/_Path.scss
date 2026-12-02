@@ -1,0 +1,114 @@
+// PathSet - the documentation index's opening chapter: the four readings the
+// manual offers, by task.
+//
+// Publishes:
+//   .doc-paths          the chapter's own distance from the strip above it
+//   .doc-paths__row     the capacity row the four paths sit on
+//   .doc-path           one path: marker, name, sentence, steps
+//   .doc-path__mark     `# PATH_01`, printed verbatim
+//   .doc-path__name     the task's name, one rank under the chapter's `h2`
+//   .doc-path__note     one sentence: what the path is for
+//   .doc-path__steps    the ordered run of steps
+//   .doc-path__step     one step's cell
+//
+// ─── THE ROW IS THE SHELL'S, THE CELL IS THIS FILE'S ──────────────────────
+// `ShellRow` owns the arithmetic (the ceiling, the floor, the gap) and this
+// partial owns what a path looks like. The only rule it restates is
+// `align-items`: `.PageShell__row` declares `flex-start` in the layout layer,
+// which loads after the component layer, so a bare `.doc-paths__row` would lose
+// the tie and the four paths would each be their own height. Two classes win it
+// outright - and stretching matters here because the cells' top rules then form
+// one line across the row, which is what makes four paths read as one register
+// rather than as four blocks that happen to be near each other.
+//
+// ─── THE STEP'S TIER IS THE PATH'S, NOT THE RAIL'S ────────────────────────
+// A step is a rail row (`ShellRailRow`), so it keeps the row's grid, its mark
+// column, its note and its hover - one row grammar for the site. What it does
+// not keep is the rail's mono-meta label: a rail row is an entry in a list of
+// destinations read as apparatus, and a path step is a page a reader is being
+// sent to. So the label takes the body tier at 500 here, and the clause under it
+// stays a caption in the muted ink.
+@use "../../Mixin" as *;
+
+/* The chapter after the header's strip. The sections below pay their own
+   `--space-chapter`, so this only has to separate the paths from the head. */
+.doc-paths {
+	margin-block-start: var(--space-reading);
+}
+
+.doc-paths__row {
+	align-items: stretch;
+}
+
+/* One path. The top rule is the register's line across the row: four paths, one
+   line, and each cell's rule is the same rule because the row stretches. */
+.doc-path {
+	min-inline-size: 0;
+
+	@include hairline(top);
+
+	padding-block-start: var(--space-reading);
+}
+
+.doc-path__mark {
+	@include mono-meta;
+	@include track(var(--track-row));
+
+	margin: 0;
+
+	color: var(--MuteForeground);
+}
+
+.doc-path__name {
+	margin: var(--space-tight) 0 0;
+
+	font-weight: 500;
+
+	text-wrap: balance;
+
+	color: var(--Foreground);
+}
+
+.doc-path__note {
+	margin: var(--space-tight) 0 0;
+
+	font-size: var(--type-caption);
+	line-height: var(--type-caption-line);
+
+	color: var(--MuteForeground);
+
+	/* The caption measure: a 24rem cell is already narrower than this, and a
+	   cell that grows to the row's whole width keeps the line readable. */
+	max-inline-size: 62ch;
+
+	text-wrap: pretty;
+}
+
+.doc-path__steps {
+	margin: var(--space-reading) 0 0;
+	padding: 0;
+
+	list-style: none;
+}
+
+.doc-path__step {
+	margin: 0;
+}
+
+/* The step's label at the body tier - see the file's head. The mark, the note
+   and the hover stay the rail row's. */
+.doc-path .ShellRail__row-label {
+	font-size: var(--type-body);
+	line-height: var(--type-body-line);
+
+	font-weight: 500;
+
+	color: var(--Foreground);
+}
+
+/* The clause is the row's context, so it keeps the caption ink even while the
+   row is hovered - the destination is the label, never the note
+   (`State/_Card.scss`). */
+.doc-path .ShellRail__row-note {
+	letter-spacing: var(--track-set);
+}

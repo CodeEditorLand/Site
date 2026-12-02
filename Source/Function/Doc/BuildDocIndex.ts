@@ -2,10 +2,15 @@
  * BuildDocIndex - the documentation index's complete data.
  *
  * The index is the wall of cards the baseline rendered, not a map of rows: one
- * card per page, one section per heading, and the three ways in above them.
+ * card per page, one section per heading - and, above them, the four reading
+ * paths that are the reader's route into the manual.
  *
- * Four things this module decides so the page does not have to:
+ * Six things this module decides so the page does not have to:
  *
+ * - **The paths are resolved, not authored twice.** `Content/Doc/Path.ts` owns
+ *   the task names, the sentences and the step ids; this module resolves each id
+ *   into the page's own title and route, and throws on an id the collection does
+ *   not file. A path cannot print a page that no longer exists.
  * - **Order.** Entries arrive already sorted by `order` (the page sorts the
  *   collection once) and are grouped by `section` in `SectionOrder` order. No
  *   card is ever re-sorted here, so a page's position is the position the
@@ -17,10 +22,12 @@
  * - **No kicker and no count.** The baseline's section headings were the
  *   section name alone; the page count was never printed on the index. Adding
  *   one would be inventing a fact the reference does not carry.
- * - **Three appendix bodies, one component.** The closing artifacts differ in
- *   shape - a badge strip, a bulleted list, a tile grid - so each band carries
- *   a `Kind` and `DocAppendix.astro` switches on it. The rows are the same
- *   `DocLink` every card uses.
+ * - **Four appendix bodies, one component.** The closing artifacts differ in
+ *   shape - a badge strip, a ruled list of destinations with a sentence each, a
+ *   tile grid - so each band carries a `Kind` and `DocAppendix.astro` switches on
+ *   it. The rows are the same `DocLink` every card uses. The three external ways
+ *   in are one of those panels now: they were the page's masthead, and they are
+ *   destinations outside the manual, which is what the appendix is for.
  * - **The closing archive is derived, never written.** `BuildArchive` maps the
  *   sections it was just given, so the ten rows, their order and their sizes are
  *   the grid's own - a section that gains a page gains it in the archive in the
@@ -36,12 +43,17 @@ import type { CollectionEntry } from "astro:content";
 
 import type {
 	DocAppendix,
+	DocAppendixKind,
 	DocIndexData,
 	DocLink,
+	DocPath,
 	DocSection,
 	DocTranslate,
 } from "../../Component/Doc/Type.js";
 
+import { DocPaths } from "../../Content/Doc/Path.js";
+
+import { Padded } from "../../Component/Record/RegisterLine.js";
 import type { Archive } from "../../Component/Record/Type.js";
 
 import { SectionOrder, Slugify } from "./BuildDocSidebar.js";
@@ -122,59 +134,195 @@ const Element = [
 ];
 
 /**
- * The three ways in, above the sections. Each card's title is its `h2`, because
- * these three are not filed under a section - they are the masthead.
+ * The four reading paths, resolved against the collection.
+ *
+ * A step is authored as a collection id and one clause (`Content/Doc/Path.ts`);
+ * its label and route are the entry's. The label is the page's full `title`, the
+ * same rule the cards below use - a path is a reading list, and the reader is
+ * choosing a page, not a rail entry.
+ *
+ * An id the collection does not file is an ERROR, not a silent drop: the path
+ * would otherwise print a route nobody authored, and its step count would
+ * disagree with the pages under it. `Content/Record/Process.ts` refuses the same
+ * way for the same reason.
  */
-const BuildFeatures = (T: DocTranslate): DocLink[] => [
-	Row(
-		"start-readme",
+const BuildPaths = (
+	Entries: CollectionEntry<"doc">[],
 
-		T("common.docs.gettingStarted.title", {
-			defaultValue: "Get Started in Minutes",
+	T: DocTranslate,
+): readonly DocPath[] => {
+	const ById = new Map(Entries.map((Entry) => [Entry.id, Entry]));
+
+	return DocPaths(T).map((Path) => ({
+		...Path,
+
+		Steps: Path.Steps.map((Step, Position) => {
+			const Entry = ById.get(Step.Id);
+
+			if (Entry === undefined) {
+				throw new Error(
+					`Function/Doc/BuildDocIndex.ts: ${Path.Mark} names ${Step.Id}, and the collection files no such page.`,
+				);
+			}
+
+			return {
+				Mark: String(Position + 1).padStart(2, "0"),
+
+				Label: Entry.data.title,
+
+				Href: `/Doc/${Entry.id}`,
+
+				Line: Step.Line,
+			};
 		}),
+	}));
+};
 
-		"https://github.com/CodeEditorLand/Land#readme",
+/**
+ * An appendix BEFORE its kicker is composed: the four authored panels.
+ *
+ * The builders author the id, the heading, the sentence, the kind and the rows;
+ * the count in the kicker is the one field they cannot state, because it is a
+ * property of the set they hand over. `Chapter` adds it, and the two types say
+ * so - a panel is not an appendix until its chapter line exists.
+ */
+type AppendixSource = Omit<DocAppendix, "Kicker">;
 
-		T("common.docs.gettingStarted.description", {
-			defaultValue:
-				"The README walks you through installation, first build, and the fifteen-element architecture. No prior Rust or Tauri knowledge required.",
-		}),
+/**
+ * The three ways in, as the appendix's first panel.
+ *
+ * These were the page's masthead - three large cards above the sections - and
+ * they are not about the manual: the README and the issue tracker are on GitHub,
+ * and the rustdoc workspace is its own surface. The index now opens on the four
+ * reading paths, so the ways in print where every other external destination
+ * prints: the appendix, as a compact list of a destination, its arrow and its
+ * sentence. Nothing is dropped - the three ids, labels, notes and destinations
+ * are the ones the cards printed - and the panel comes first in the appendix
+ * because a reader who has finished the paths is the reader leaving the manual.
+ */
+const BuildOutside = (T: DocTranslate): AppendixSource => ({
+	Id: "outside",
 
-		true,
-	),
+	Heading: T("common.docs.outside.heading", {
+		defaultValue: "Outside the manual",
+	}),
 
-	Row(
-		"start-issues",
+	Lede: T("common.docs.outside.intro", {
+		defaultValue:
+			"Three destinations the manual links but does not contain: the workspace README, the issue tracker, and the generated rustdoc workspace.",
+	}),
 
-		T("common.docs.issueTracker.title", {
-			defaultValue: "Report a Bug or Request a Feature",
-		}),
+	Kind: "outside",
 
-		"https://github.com/CodeEditorLand/Land/issues",
+	Rows: [
+		Row(
+			"start-readme",
 
-		T("common.docs.issueTracker.description", {
-			defaultValue:
-				"Open an issue on GitHub. The team monitors daily and labels good-first-issue tasks for new contributors.",
-		}),
+			T("common.docs.gettingStarted.title", {
+				defaultValue: "Get Started in Minutes",
+			}),
 
-		true,
-	),
+			"https://github.com/CodeEditorLand/Land#readme",
 
-	Row(
-		"start-rust",
+			T("common.docs.gettingStarted.description", {
+				defaultValue:
+					"The README walks you through installation, first build, and the fifteen-element architecture. No prior Rust or Tauri knowledge required.",
+			}),
 
-		T("common.docs.rustApi.title", {
-			defaultValue: "Rust API Reference",
-		}),
+			true,
+		),
 
-		"/Doc/Rust",
+		Row(
+			"start-issues",
 
-		T("common.docs.rustApi.description", {
-			defaultValue:
-				"Browse generated rustdoc output for Mountain, Echo, Air, and 7 more Rust crates.",
-		}),
-	),
-];
+			T("common.docs.issueTracker.title", {
+				defaultValue: "Report a Bug or Request a Feature",
+			}),
+
+			"https://github.com/CodeEditorLand/Land/issues",
+
+			T("common.docs.issueTracker.description", {
+				defaultValue:
+					"Open an issue on GitHub. The team monitors daily and labels good-first-issue tasks for new contributors.",
+			}),
+
+			true,
+		),
+
+		Row(
+			"start-rust",
+
+			T("common.docs.rustApi.title", {
+				defaultValue: "Rust API Reference",
+			}),
+
+			"/Doc/Rust",
+
+			T("common.docs.rustApi.description", {
+				defaultValue:
+					"Browse generated rustdoc output for Mountain, Echo, Air, and 7 more Rust crates.",
+			}),
+		),
+	],
+});
+
+/**
+ * The one word each closing chapter counts its own set in, and the key that
+ * word is read from. Copy goes through `T` here as it does everywhere else in
+ * this module.
+ *
+ * `outside` and `deployments` share `DESTINATIONS` because they print the same
+ * kind of thing - somewhere to go - while `architecture` counts its badge strip
+ * (the fifteen elements) and `backend` counts its four services.
+ */
+const AppendixNoun: Record<
+	DocAppendixKind,
+	{ readonly Key: string; readonly Default: string }
+> = {
+	outside: { Key: "appendix.count.destinations", Default: "DESTINATIONS" },
+
+	architecture: { Key: "appendix.count.elements", Default: "ELEMENTS" },
+
+	backend: { Key: "appendix.count.services", Default: "SERVICES" },
+
+	deployments: {
+		Key: "appendix.count.destinations",
+		Default: "DESTINATIONS",
+	},
+};
+
+/**
+ * An appendix as a CHAPTER - the kicker the band prints over its heading.
+ *
+ * The index has fourteen chapters: four reading paths' opening chapter, ten
+ * section grids, and the four artifacts that close it. Thirteen of them opened
+ * on a counted line; the four closing ones opened on a bare `h2` at the body
+ * tier, so the page's last four chapters read as an afterthought to the ten
+ * above them. The band is the same grammar everywhere, and this is the figure
+ * that lets the closing four join it.
+ *
+ * The count is the artifact's OWN set: the rows for three kinds, and the badge
+ * strip for the architecture panel - which prints fifteen elements beside a
+ * single link out, so counting its rows would state `01` over fifteen.
+ */
+const Chapter = (Appendix: AppendixSource, T: DocTranslate): DocAppendix => {
+	const Noun = AppendixNoun[Appendix.Kind];
+
+	const Count =
+		Appendix.Kind === "architecture"
+			? (Appendix.Index?.length ?? 0)
+			: Appendix.Rows.length;
+
+	const Label = Appendix.Id.toUpperCase();
+
+	const Word = T(Noun.Key, { defaultValue: Noun.Default });
+
+	return {
+		...Appendix,
+
+		Kicker: `/${Label}\u2001${Padded(Count)}\u2001${Word}`,
+	};
+};
 
 /**
  * The closing artifacts: the architecture summary, the backend workers and the
@@ -442,7 +590,9 @@ const BuildAppendices = (T: DocTranslate): DocAppendix[] => {
 		),
 	);
 
-	return [
+	const Panels: AppendixSource[] = [
+		BuildOutside(T),
+
 		{
 			Id: "architecture",
 
@@ -513,6 +663,8 @@ const BuildAppendices = (T: DocTranslate): DocAppendix[] => {
 			Rows: Deployment,
 		},
 	];
+
+	return Panels.map((Appendix) => Chapter(Appendix, T));
 };
 
 /**
@@ -520,6 +672,9 @@ const BuildAppendices = (T: DocTranslate): DocAppendix[] => {
  *
  * The marker column carries the section's size and the title is the section's
  * name, so the row reads `12␁PAGES   Elements` and jumps to the grid it counts.
+ * The figure is padded to two digits (`Padded`), the register's own step: the
+ * column then aligns down the list, and the archive prints the number in the
+ * same form as the chapter kicker above it (`/ELEMENTS␁16␁PAGES`).
  * The header's count is composed from the same array - `10 SECTIONS` - so the
  * number at the far end can never disagree with the ten rows under it; the
  * block would derive the length on its own, and the word is what makes a bare
@@ -549,7 +704,7 @@ const BuildArchive = (
 		entries: Sections.map((Section) => ({
 			title: Section.Heading,
 			href: `#${Section.Id}`,
-			marker: `${Section.Rows.length}\u2001${Pages}`,
+			marker: `${Padded(Section.Rows.length)}\u2001${Pages}`,
 		})),
 	};
 };
@@ -587,7 +742,7 @@ const BuildDocIndex = (
 	}));
 
 	return {
-		Features: BuildFeatures(T),
+		Paths: BuildPaths(Entries, T),
 
 		Sections,
 

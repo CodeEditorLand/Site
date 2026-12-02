@@ -8,14 +8,17 @@
  *
  * What this file owns and what it does not:
  *
- * - It renders one tab per crate and one `<iframe>` whose `src` starts on the
+ * - It prints one tab per crate and one `<iframe>` whose `src` starts on the
  *   first crate, so the page is readable before any script runs.
  * - It ships the switching script, because the switching IS this component's
  *   behaviour. The script is the interaction the page had before this shell
  *   existed, unchanged: click a tab, the frame loads that crate, the URL hash
  *   follows, and a hash on load restores the tab.
- * - It does not print the crate list. The list is `RustBand` in `Rust/Data.ts`,
- *   rendered by the same `DocIndex` the documentation index uses.
+ * - It DOES print the crate list, as the tab bar above the frame, and that is
+ *   the one list it may print: the tabs are the frame's own control, not a
+ *   second index of destinations. The page's index is the rail
+ *   (`Component/Shell/ShellRail`), and both read the same `Rust/Data.ts` array,
+ *   so the two cannot disagree about which crates exist or which is first.
  *
  * The active tab is marked by `aria-selected` and by `--active` - attribute and
  * ink, so the state is not colour-only. No inline style, no Tailwind string: the

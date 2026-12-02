@@ -269,15 +269,11 @@ const TableStage = ({ Row }: { Row: Specimen }) => {
 				{...(Row.sticky === true ? { height: "18rem" } : {})}
 			>
 				<TableCaption
-					register={
-						<TableRegister
-							label={Label}
-
-							count={Pad(Data.length)}
-
-							note={`${Columns.length} COLUMNS`}
-						/>
-					}
+					register={{
+						label: Label,
+						count: Pad(Data.length),
+						note: `${Columns.length} COLUMNS`,
+					}}
 				>
 					{Empty
 						? "The head is the schema and it stays: a table that disappeared with its rows would hide the one fact it still knows."

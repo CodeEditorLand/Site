@@ -385,6 +385,23 @@
 // state earns is the FOOT - the figure the table is a slice of - which is a
 // `TableCaption` with a register.
 //
+// ─── THE FOOT HAS A BODY ──────────────────────────────────────────────────
+//
+// The caption is the table's FOOT - the count, the reading sentence and the
+// provenance under the body - and a foot on this site is a BAND, not a note laid
+// on the page. `.record-well__foot` is the precedent, and the material is copied
+// from it rather than invented: a `--Mute` fill, one `--Border` rule above, and
+// every row inside padded at the reading inset. Four loose lines under a white
+// ledger read as text that had fallen out of the table; on the recessed bed,
+// closed by the frame's own rule, the same four parts read as the ledger's last
+// band. No card, no frame of its own - a caption is apparatus, and apparatus on
+// this site is a fill and a rule, not a second surface.
+//
+// The inline padding is the FRAME'S OWN cell inset (`var(--space-reading)`), so
+// the register, the sentence and the facts start on the first column's text
+// rather than at the page's edge. That alignment is why the number is borrowed
+// and not chosen.
+//
 // THE CAPTION'S INK IS ITS PARTS'. The frame used to mute the whole element with
 // a utility (`opacity-70`) and a `text-card-foreground` class, on top of this
 // rule's quiet ink - so a register inside the caption printed at 70 % of the ink
@@ -396,7 +413,11 @@
 // and no blanket wash over the composition.
 
 [data-slot="table-caption"] {
-	padding-block-start: var(--space-tight);
+	@include hairline(top);
+
+	padding: var(--space-tight) var(--space-reading);
+
+	background: var(--Mute);
 
 	color: var(--state-ink-quiet);
 
@@ -407,6 +428,21 @@
 	text-align: start;
 
 	caption-side: bottom;
+}
+
+// The one sentence in the block, and the only part that had no slot. It was a
+// bare text node between the register and the facts, so it could take no class -
+// no ink, no measure - and it printed at the page's ink while everything around
+// it was styled. A sentence is a part like the register and the facts, so it
+// states its own: the caption's quiet ink, at the reading measure.
+.TableCaption__sentence {
+	max-inline-size: var(--Measure);
+
+	margin: 0;
+
+	color: var(--state-ink-quiet);
+
+	text-wrap: pretty;
 }
 
 .TableRegister {

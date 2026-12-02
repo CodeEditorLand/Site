@@ -610,6 +610,30 @@
 			"Routes": ["/Compare", "/Specimen"]
 		},
 		{
+			"Id": "PATH_01",
+			"File": "Content/Doc/Path.ts",
+			"Files": ["Content/Doc/Path.ts"],
+			"Routes": ["/Doc"]
+		},
+		{
+			"Id": "PATH_02",
+			"File": "Content/Doc/Path.ts",
+			"Files": ["Content/Doc/Path.ts"],
+			"Routes": ["/Doc"]
+		},
+		{
+			"Id": "PATH_03",
+			"File": "Content/Doc/Path.ts",
+			"Files": ["Content/Doc/Path.ts"],
+			"Routes": ["/Doc"]
+		},
+		{
+			"Id": "PATH_04",
+			"File": "Content/Doc/Path.ts",
+			"Files": ["Content/Doc/Path.ts"],
+			"Routes": ["/Doc"]
+		},
+		{
 			"Id": "PLATE_01",
 			"File": "pages/404.astro",
 			"Files": ["pages/404.astro"],
@@ -652,7 +676,7 @@
 			"Routes": ["/Motion"]
 		},
 		{
-			"Id": "REGISTER_01",
+			"Id": "REFERENCE_01",
 			"File": "Content/Layout/Rust.ts",
 			"Files": ["Content/Layout/Rust.ts"],
 			"Routes": ["/Doc/Rust"]
@@ -1036,6 +1060,6 @@
 		}
 	],
 	"Totals": {
-		"Records": 47
+		"Records": 51
 	}
 }

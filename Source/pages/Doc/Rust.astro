@@ -2,53 +2,62 @@
 /**
  * The Rust API surface, composed as a WORKSPACE.
  *
- * ─── WHY A WORKSPACE ──────────────────────────────────────────────────────
- * The page was a crate grid over a frame. But a reader here is operating: nine
- * documentation hosts are destinations, the frame is the instrument, and what the
- * frame *is* - generated output, from another host, with no as-of date - is a
- * fact the page never printed. That is a workspace: a rail of destinations, an
- * instrument, and a drawer for the contract.
+ * ─── THE VIEWER IS THE INSTRUMENT ─────────────────────────────────────────
+ * The page exists to show rustdoc. It used to open on a register of nine crates
+ * - a full band of rows above the frame - while the rail printed the same nine
+ * crates, and the viewer's tab bar printed them a third time. Three lists of one
+ * set around one instrument is not a workspace; it is the same index repeated
+ * until the reader has to scroll past the thing they came for.
  *
- * ─── THE INSTRUMENT IS ONE BAND OVER ONE SURFACE ──────────────────────────
- * The register and the frame were two panes, `5fr / 1px / 7fr`. They are not two
- * comparable readings: one is a list of nine rows with a note each, the other is
- * an embedded application that is itself a two-column layout. At a 1280 window
- * the panes' container is 768px, so the 5fr pane gave each of the nine tiles
- * 51px - 19px of text, two and a half characters at 13px - and the 7fr pane gave
- * rustdoc 415px, below its own 701px breakpoint: the frame was rendering
- * rustdoc's phone layout inside the page's frame.
- *
- * So the panes are stacked (`layout="stack"`, the seam rotated across instead of
- * down): the register is a full-width ledger of nine rows - name, `↗`, note at
- * 62ch at 1024 and 78ch at 1280 - and the frame is a full-width surface under a
- * pinned tab rail. The surface is bled to the column, so the frame is 720px at
- * 1024 and 848px at 1280 and 1920: above rustdoc's 701px floor at all three.
+ * So the crates live in ONE place: the rail. It is the stable index - a
+ * destination per crate, its own description under it, in tab order - and it is
+ * pinned, so it stays with the reader while the frame scrolls. The frame is the
+ * page's first instrument, and the tab bar above it is the frame's own control,
+ * not a second list.
  *
  * ─── THE FIVE PARTS ───────────────────────────────────────────────────────
- *   head    the page's own documentation header (breadcrumb, `h1`, standfirst,
- *           the metadata strip) - `DocArticle`'s, unchanged
- *   rail    `CRATES / 09` - the nine hosts, each a destination, in tab order
- *   band    `# REGISTER_01` - the nine rows, each with its name, `↗` and note
- *   surface `# FRAME_01` - the nine tabs over the rustdoc frame, bar pinned
- *   drawer  what the frame is, and the two honest gaps: the rustdoc's as-of is
- *           not recorded, and a crate with no published site prints a tombstone
+ *   head       the page's own documentation header (breadcrumb, `h1`,
+ *              standfirst, the metadata strip) - `DocArticle`'s, unchanged
+ *   rail       `CRATES / 09` - the nine hosts, each a destination with its own
+ *              description, in tab order
+ *   instrument `# FRAME_01` - the rustdoc frame under its pinned tab rail, bled
+ *              to the column so rustdoc gets more than its 701px floor
+ *   reference  `# REFERENCE_01` - what the frame is, its source, and the two
+ *              honest limits: the rustdoc's as-of is not recorded, and a crate
+ *              whose host is not published is a statement in the rail rather
+ *              than a link that goes nowhere
+ *   back       the way into the manual
+ *
+ * ─── WHY THE REFERENCE IS BELOW, NOT IN A DRAWER ──────────────────────────
+ * It was the workspace's drawer: a closed `<details>` at the foot, holding the
+ * contract and the two gaps. A closed fold is the wrong shape for the two facts
+ * a reader needs before trusting the frame - that its as-of date is not
+ * recorded, and that a crate without a site prints a tombstone. Both print
+ * below the instrument now, in the same stack, so the reader meets them by
+ * scrolling the page they are already reading.
+ *
+ * ─── THE RAIL'S WIDTH IS DERIVED ──────────────────────────────────────────
+ * The rail carries a description per crate now, so it takes 16rem rather than
+ * the workspace's 14rem (see `_Rust.scss`, THE RAIL'S WIDTH). The number that
+ * decides it is the frame's: rustdoc's own 701px floor. At the 56rem container
+ * where the workspace opens its two tracks, 16rem of rail leaves the main track
+ * 40rem = 640px, and the instrument's `-Gutter` bleed adds the page's 2 x 40px
+ * back - 720px, above the floor. Below that container the shell's narrow arm
+ * prints the rail above the instrument, which is the stack the frame needs.
  *
  * ─── WHAT SURVIVES ────────────────────────────────────────────────────────
- * The sequence is still the baseline's: breadcrumb, header, strip, crates,
- * viewer, way back. The nine crates are the same nine crates with the same URLs,
- * labels and descriptions, printed by the same `doc-crate` markup - as rows
- * instead of tiles, which is a change of composition and not of content. Nine
- * names, nine arrows, nine notes, nine tabs, and both registers' marks and
- * counts are all still printed.
- *
- * Every crate URL, label and description is in `Component/Doc/Rust/Data.ts` and
- * is the string the page has always printed. The rail reads the same array, so a
- * crate cannot appear in one place and not the other.
+ * The nine crates are the same nine crates with the same URLs, labels and
+ * descriptions; the frame, its tab bar, its sandbox, its keyboard path, its
+ * `LOADING` line and its empty arm are untouched; the contract sentence, its
+ * source and both gap states are the ones the drawer printed. Every crate URL,
+ * label and description is in `Component/Doc/Rust/Data.ts`, and the rail is the
+ * one reader of that array.
  */
 import DocArticle from "../../Component/Doc/DocArticle.astro";
 import { RustCrates } from "../../Component/Doc/Rust/Data";
 import RustViewer from "../../Component/Doc/RustViewer.astro";
 import { Header } from "../../Component/Layout/Header";
+import { Padded } from "../../Component/Record/RegisterLine.js";
 import PageShell from "../../Component/Shell/PageShell.astro";
 import ShellPanes from "../../Component/Shell/ShellPanes.astro";
 import ShellRail from "../../Component/Shell/ShellRail.astro";
@@ -56,6 +65,7 @@ import ShellRow from "../../Component/Shell/ShellRow.astro";
 import ShellState from "../../Component/Shell/ShellState.astro";
 import { RustWorkspace } from "../../Content/Layout/Rust.js";
 import BuildDocStrip from "../../Function/Doc/BuildDocStrip";
+import { TargetOf } from "../../Function/Route/External.js";
 import Base from "../../Layout/Base.astro";
 import { LinkMentions } from "../../Library/CodeMentions";
 import { GetI18n } from "../../Library/I18n/Server";
@@ -76,8 +86,16 @@ const Heading = T("rust.heading", {
 	defaultValue: "Rust API Documentation",
 });
 
+/**
+ * The page's one sentence. It says where the index IS, which the earlier wording
+ * got wrong: the crates moved into the rail, so "select a crate below" pointed at
+ * the tab bar and left the nine-row index beside it unmentioned. It also states
+ * the two destinations the page really offers - the rail opens a crate on its own
+ * host, the tabs above the frame switch which one the frame shows - and leaves
+ * what the frame IS to the reference below, which owns that claim.
+ */
 const Standfirst =
-	"Generated <code>rustdoc</code> output for Land's Rust crates. Select a crate below, or open directly in a new tab.";
+	"Generated <code>rustdoc</code> output for Land's Rust crates. The rail indexes every crate and opens it in its own tab; the tabs above the frame switch which one the frame shows.";
 
 const Home = T("common.breadcrumb.home", { defaultValue: "Home" });
 const Documentation = T("common.docs.pageTitle", {
@@ -85,38 +103,93 @@ const Documentation = T("common.docs.pageTitle", {
 });
 const Crumb = T("rust.crumb", { ns: "doc", defaultValue: "Rust API" });
 
-/** The page's metadata strip - the five documented fields plus the crate count. */
+/**
+ * The page's metadata strip: §5's five documented fields.
+ *
+ * It carries no crate count, because the rail's register already prints one
+ * (`CRATES␁09`) one line to the left and a page does not state one figure twice.
+ * The strip's job is the fields no other block can fill - the layer, the source,
+ * and the two the collection has no data for - not a copy of the index beside it.
+ */
 const PageStrip = BuildDocStrip(
 	{
 		Layer: Crumb,
 		Source: "RUSTDOC",
-		Extras: [
-			{
-				Label: T("strip.crates", {
-					ns: "doc",
-					defaultValue: "CRATES:",
-				}),
-				Value: String(RustCrates.length),
-			},
-		],
 	},
 	T,
 );
 
-/** The workspace copy: the rail's words, the panes' heads, the two gaps. */
+/** The workspace copy: the rail's words, the two panes, the two gaps. */
 const Surface = RustWorkspace(T);
 
 /**
- * The rail's nine rows. The mark is the crate's position in tab order, which is
- * the order the viewer's tabs are in - so the rail and the frame agree about
- * which crate is first without either being told.
+ * The rail's nine rows: the stable index, and the page's only index of crates.
+ *
+ * The mark is the crate's position in tab order - the order the viewer's tabs
+ * are in - so the rail and the frame agree about which crate is first without
+ * either being told. The note is the crate's own description, which the removed
+ * register band used to print: the fact moved into the index that was already
+ * there rather than being dropped with the band.
+ *
+ * The value cell's arrow is derived from the destination, not typed: `↗` means
+ * "this opens in its own tab", and `External.TargetOf` is the site's one answer
+ * to that question. A row that printed `↗` over a same-tab anchor was the mark
+ * lying, which is what the rail did before `ShellRailRow` read the rule.
  */
 const CrateRail = RustCrates.map((Crate, Position) => ({
-	mark: String(Position + 1).padStart(2, "0"),
+	mark: Padded(Position + 1),
 	label: Crate.Label.toUpperCase(),
-	meta: "↗",
+	note: Crate.Description,
+	meta: TargetOf(Crate.Url) === "blank" ? "↗" : "→",
 	href: Crate.Url,
 }));
+
+/**
+ * The two honest gaps, as a set.
+ *
+ * They print as two `ShellState`s on one capacity row, and the reference pane's
+ * head counts them from THIS array - so a third gap moves the figure the pane
+ * prints, and a gap removed takes its number with it. The pane's `02␁GAPS` used
+ * to be typed in the template beside the two states it counted.
+ */
+const Gaps = [
+	{
+		kind: "partial" as const,
+
+		index: "GAP / 01",
+
+		statement: Surface.partial.statement,
+
+		cause: Surface.partial.cause,
+
+		next: Surface.partial.next,
+
+		rows: [
+			{ key: "SOURCE:", value: "RUSTDOC" },
+			{ key: "AS OF:", value: "UNAVAILABLE" },
+			{
+				key: "CRATES:",
+				value: String(RustCrates.length),
+			},
+		],
+
+		note: "SOURCE: THE BUILD RECORDS NO RUSTDOC DATE",
+	},
+
+	{
+		kind: "empty" as const,
+
+		index: "GAP / 02",
+
+		statement: Surface.empty.statement,
+
+		cause: Surface.empty.cause,
+
+		next: Surface.empty.next,
+
+		note: "SOURCE: REGISTER POLICY",
+	},
+];
 ---
 
 <Base
@@ -127,7 +200,11 @@ const CrateRail = RustCrates.map((Crate, Position) => ({
 >
 	<Header client:idle={{ timeout: 2000 }} Mode="functional" slot="Header" />
 
-	<PageShell index="# WORKSPACE_05" label="THE RUST API">
+	<PageShell
+		index="# WORKSPACE_05"
+		label="THE RUST API"
+		class="doc-rust-workspace"
+	>
 		<ShellRail
 			slot="rail"
 			label={Surface.railLabel}
@@ -153,49 +230,17 @@ const CrateRail = RustCrates.map((Crate, Position) => ({
 					layout="stack"
 					class="doc-rust__instrument"
 					primary={{
-						mark: Surface.panes.index.mark,
-						label: Surface.panes.index.label,
-						meta: `${RustCrates.length}\u2001HOSTS`,
-					}}
-					secondary={{
-						mark: Surface.panes.frame.mark,
-						label: Surface.panes.frame.label,
+						mark: Surface.frame.mark,
+						label: Surface.frame.label,
 						meta: "RUSTDOC",
 					}}
-					drawer={{
-						label: Surface.drawer.label,
-						note: Surface.drawer.note,
+					secondary={{
+						mark: Surface.reference.mark,
+						label: Surface.reference.label,
+						meta: `${Padded(Gaps.length)}\u2001GAPS`,
 					}}
 				>
 					<div slot="primary">
-						<ul class="doc-crates">
-							{RustCrates.map((Crate) => (
-								<li class="doc-crates__item">
-									<a
-										class="doc-crate"
-										href={Crate.Url}
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										<span class="doc-crate__label">
-											{Crate.Label}
-										</span>
-										<span
-											class="doc-crate__arrow"
-											aria-hidden="true"
-										>
-											↗
-										</span>
-										<span class="doc-crate__note">
-											{Crate.Description}
-										</span>
-									</a>
-								</li>
-							))}
-						</ul>
-					</div>
-
-					<div slot="secondary">
 						<RustViewer
 							crates={RustCrates}
 							label={T("rust.viewer.label", {
@@ -209,39 +254,18 @@ const CrateRail = RustCrates.map((Crate, Position) => ({
 						/>
 					</div>
 
-					<div slot="drawer">
+					<div slot="secondary">
 						<p class="doc-rust__contract">
-							{Surface.drawer.statement}
+							{Surface.reference.statement}
 						</p>
 						<p class="doc-rust__contract-source">
-							{Surface.drawer.source}
+							{Surface.reference.source}
 						</p>
 
-						<ShellRow tracks={2}>
-							<ShellState
-								kind="partial"
-								index="GAP / 01"
-								statement={Surface.partial.statement}
-								cause={Surface.partial.cause}
-								next={Surface.partial.next}
-								rows={[
-									{ key: "SOURCE:", value: "RUSTDOC" },
-									{ key: "AS OF:", value: "UNAVAILABLE" },
-									{
-										key: "CRATES:",
-										value: String(RustCrates.length),
-									},
-								]}
-								note="SOURCE: THE BUILD RECORDS NO RUSTDOC DATE"
-							/>
-							<ShellState
-								kind="empty"
-								index="GAP / 02"
-								statement={Surface.empty.statement}
-								cause={Surface.empty.cause}
-								next={Surface.empty.next}
-								note="SOURCE: REGISTER POLICY"
-							/>
+						<ShellRow tracks={2} floor="record">
+							{Gaps.map((Gap) => (
+								<ShellState {...Gap} />
+							))}
 						</ShellRow>
 					</div>
 				</ShellPanes>

@@ -1,0 +1,121 @@
+---
+/**
+ * PathSet - the index's opening chapter: the four readings the manual offers,
+ * by task.
+ *
+ * ─── WHAT THIS FILE OWNS ──────────────────────────────────────────────────
+ * The chapter: its kicker, its heading, its sentence, and the arrangement of the
+ * four paths. Not the paths - `Content/Doc/Path.ts` owns the tasks and the step
+ * clauses, `BuildDocIndex` resolves the step ids into real pages - and not the
+ * row grammar, which is `ShellRailRow`'s.
+ *
+ * ─── WHY A ROW AND NOT A CARD GRID ────────────────────────────────────────
+ * The four paths are a set of four artifacts, so they sit on the shell's
+ * capacity row (`ShellRow`): two across while two 18rem records fit, one when
+ * only one does. The old masthead was a container-query grid whose two-column
+ * step needed 76.5rem - more than the index's 49.4rem track ever reaches - so it
+ * was one full-width card per row at every width. A path is a short list, not a
+ * display heading, so the row's own arithmetic is the right measure for it.
+ *
+ * ─── WHY EACH PATH IS A SECTION ───────────────────────────────────────────
+ * A path is a destination a reader may want to name, so it carries an id
+ * (`#path-start`) and a heading of its own, one rank under the chapter's `h2`.
+ * The id is prefixed `path-` because a section is already called `Start`, and
+ * two anchors of one slug would make the page's contents link the wrong block.
+ *
+ * ─── THE STEPS ARE THE RAIL'S ROWS ────────────────────────────────────────
+ * A step is `[mark] [label + clause]` and leads somewhere: exactly the row
+ * `ShellRail` prints, so the leaf is `ShellRailRow` and not a fourth copy of the
+ * anatomy. The mark is the step's position on the path, two digits, decided
+ * here - a step is `01` because it is first, not because the page's `order` is
+ * low, and the two are different facts.
+ *
+ * No script and no hydration: a path is a list of links.
+ */
+import { PathRegister } from "../../Content/Doc/Path.js";
+import { GetI18n } from "../../Library/I18n/Server";
+
+import RecordBand from "../Record/RecordBand.astro";
+import { Padded } from "../Record/RegisterLine.js";
+import ShellRailRow from "../Shell/ShellRailRow.astro";
+import ShellRow from "../Shell/ShellRow.astro";
+
+import type { DocPath } from "./Type.js";
+
+interface Props {
+	/** The four paths, resolved and in print order. */
+	paths: readonly DocPath[];
+}
+
+const { paths } = Astro.props;
+
+const T = GetI18n();
+
+/**
+ * The chapter's kicker: `/PATHS␁04␁READINGS`, counted from the paths it opens.
+ *
+ * The figure is derived, never typed: a fifth path would move it, and the
+ * chapter cannot print a count its own body contradicts. The words are the
+ * chapter's own; the noun follows the count the way every other chapter's kicker
+ * on this page prints it (`/ELEMENTS␁16␁PAGES`).
+ */
+const Readings = T("path.readings", { ns: "doc", defaultValue: "READINGS" });
+
+const Kicker = `/${PathRegister}\u2001${Padded(paths.length)}\u2001${Readings}`;
+
+const Heading = T("path.heading", {
+	ns: "doc",
+	defaultValue: "Paths through the manual",
+});
+
+/**
+ * The sentence states what the four paths are and where the rest of the manual
+ * is, because the page's job is to be the reader's route in: a reader who has no
+ * task in mind still needs to be told the directory is below. One sentence, two
+ * lines - `RecordBand`'s standfirst contract.
+ */
+const Standfirst = T("path.standfirst", {
+	ns: "doc",
+	defaultValue:
+		"Four readings by task - build, understand, develop, look up - with the full directory of every page filed by section below.",
+});
+---
+
+<div class="doc-paths">
+	<RecordBand
+		band={{
+			kicker: Kicker,
+			heading: Heading,
+			standfirst: Standfirst,
+			tone: "bare",
+		}}
+	>
+		<ShellRow tracks={2} floor="record" class="doc-paths__row">
+			{paths.map((Path) => (
+				<section class="doc-path" id={Path.Id} aria-labelledby={`${Path.Id}-name`}>
+					<p class="doc-path__mark" aria-hidden="true">{Path.Mark}</p>
+
+					<h3 class="doc-path__name" id={`${Path.Id}-name`}>
+						{Path.Name}
+					</h3>
+
+					<p class="doc-path__note">{Path.Note}</p>
+
+					<ol class="doc-path__steps">
+						{Path.Steps.map((Step) => (
+							<li class="doc-path__step">
+								<ShellRailRow
+									mark={Step.Mark}
+									label={Step.Label}
+									note={Step.Line}
+									href={Step.Href}
+									kind="page"
+								/>
+							</li>
+						))}
+					</ol>
+				</section>
+			))}
+		</ShellRow>
+	</RecordBand>
+</div>

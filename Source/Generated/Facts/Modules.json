@@ -821,8 +821,8 @@
 		{
 			"Path": "Component/Doc/DocAppendix.astro",
 			"Kind": "component",
-			"Carries": "DocAppendix - one of the three artifacts that close the documentation index.",
-			"Lines": 192,
+			"Carries": "DocAppendix - one of the artifacts that close the documentation index.",
+			"Lines": 229,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenReading.astro",
@@ -849,11 +849,10 @@
 			"Kind": "component",
 			"Carries": "DocCard - one card of the documentation index: a Jelly surface, one native anchor, a heading at the card's rank, and the page's `description` under it.",
 			"Lines": 153,
-			"Readers": 3,
+			"Readers": 2,
 			"ReadBy": [
 				"Component/Doc/DocIndex.astro",
-				"Component/Specimen/SpecimenReading.astro",
-				"pages/Doc.astro"
+				"Component/Specimen/SpecimenReading.astro"
 			],
 			"Reached": true
 		},
@@ -886,7 +885,7 @@
 			"Path": "Component/Doc/DocIndex.astro",
 			"Kind": "component",
 			"Carries": "DocIndex - one chapter of the documentation index: a `RecordBand` at `tone=\"bare\"` wrapping the chapter's card grid, and one `DocCard` per page in the chapter's order.",
-			"Lines": 116,
+			"Lines": 119,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenReading.astro",
@@ -929,6 +928,15 @@
 			"Reached": true
 		},
 		{
+			"Path": "Component/Doc/PathSet.astro",
+			"Kind": "component",
+			"Carries": "PathSet - the index's opening chapter: the four readings the manual offers, by task.",
+			"Lines": 122,
+			"Readers": 1,
+			"ReadBy": ["pages/Doc.astro"],
+			"Reached": true
+		},
+		{
 			"Path": "Component/Doc/ProcessRecords.astro",
 			"Kind": "component",
 			"Carries": "ProcessRecords - the architecture document's record set: the five processes its Process Model names, printed as the records the site files.",
@@ -941,7 +949,7 @@
 			"Path": "Component/Doc/Rust/Data.ts",
 			"Kind": "component",
 			"Carries": "Data - the Rust API surface's crate list.",
-			"Lines": 112,
+			"Lines": 113,
 			"Readers": 1,
 			"ReadBy": ["pages/Doc/Rust.astro"],
 			"Reached": true
@@ -962,7 +970,7 @@
 			"Path": "Component/Doc/RustViewer.astro",
 			"Kind": "component",
 			"Carries": "RustViewer - the rustdoc frame and the crate switcher above it.",
-			"Lines": 263,
+			"Lines": 266,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenReading.astro",
@@ -974,8 +982,8 @@
 			"Path": "Component/Doc/Type.ts",
 			"Kind": "component",
 			"Carries": "Type - the shapes the documentation surfaces render.",
-			"Lines": 187,
-			"Readers": 11,
+			"Lines": 256,
+			"Readers": 13,
 			"ReadBy": [
 				"Component/Doc/DocAppendix.astro",
 				"Component/Doc/DocArticle.astro",
@@ -1025,7 +1033,7 @@
 			"Path": "Component/Download/DynamicTransparency.tsx",
 			"Kind": "component",
 			"Carries": "DynamicTransparency - build transparency section showing SBOM, dependency tree, and build reproducibility information.",
-			"Lines": 608,
+			"Lines": 610,
 			"Readers": 1,
 			"ReadBy": ["pages/Download.astro"],
 			"Reached": true
@@ -2352,14 +2360,14 @@
 			"Kind": "component",
 			"Carries": "RecordBand - the section grammar itself.",
 			"Lines": 180,
-			"Readers": 12,
+			"Readers": 14,
 			"ReadBy": [
+				"Component/Doc/DocAppendix.astro",
 				"Component/Doc/DocIndex.astro",
+				"Component/Doc/PathSet.astro",
 				"Component/Specimen/SpecimenFrame.astro",
 				"Component/Specimen/SpecimenNarrative.astro",
-				"pages/Compare.astro",
-				"pages/Contents.astro",
-				"pages/Glossary.astro"
+				"pages/Compare.astro"
 			],
 			"Reached": true
 		},
@@ -2641,7 +2649,7 @@
 			"Kind": "component",
 			"Carries": "RegisterLine - the one shape a register takes, and the one place its line is composed.",
 			"Lines": 237,
-			"Readers": 51,
+			"Readers": 55,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Blog/BlogIndex.astro",
@@ -2769,7 +2777,7 @@
 			"Path": "Component/Shell/ShellPanes.astro",
 			"Kind": "component",
 			"Carries": "ShellPanes - the workspace's panes: two instruments side by side with the site's hairline between them, and a drawer for what does not fit either.",
-			"Lines": 206,
+			"Lines": 213,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/Specimen/SpecimenFrame.astro",
@@ -2812,9 +2820,12 @@
 			"Path": "Component/Shell/ShellRailRow.astro",
 			"Kind": "component",
 			"Carries": "ShellRailRow - one row of a rail: `[mark] [label + note] [meta]`, as a link or as a statement.",
-			"Lines": 97,
-			"Readers": 1,
-			"ReadBy": ["Component/Shell/ShellRail.astro"],
+			"Lines": 116,
+			"Readers": 2,
+			"ReadBy": [
+				"Component/Doc/PathSet.astro",
+				"Component/Shell/ShellRail.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2822,9 +2833,10 @@
 			"Kind": "component",
 			"Carries": "ShellRow - the capacity row's typed face: the count a set is composed for and the floor one of its artifacts needs, in two words instead of two custom properties.",
 			"Lines": 119,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Blog/BlogIndex.astro",
+				"Component/Doc/PathSet.astro",
 				"Component/Portal/TierSet.astro",
 				"pages/Contact/Sale.astro",
 				"pages/Doc/Rust.astro",
@@ -2933,7 +2945,7 @@
 			"Path": "Component/Specimen/SpecimenDisplay.tsx",
 			"Kind": "component",
 			"Carries": "Exports SpecimenDisplay.",
-			"Lines": 1075,
+			"Lines": 1071,
 			"Readers": 1,
 			"ReadBy": ["pages/Specimen.astro"],
 			"Reached": true
@@ -3068,7 +3080,7 @@
 			"Path": "Component/Specimen/SpecimenReading.astro",
 			"Kind": "component",
 			"Carries": "SpecimenReading - the doc, reading and detail family, printed live.",
-			"Lines": 914,
+			"Lines": 917,
 			"Readers": 1,
 			"ReadBy": ["pages/Specimen.astro"],
 			"Reached": true
@@ -3490,6 +3502,18 @@
 			"Reached": true
 		},
 		{
+			"Path": "Content/Doc/Path.ts",
+			"Kind": "content",
+			"Carries": "Path - the four readings the documentation index offers, by task.",
+			"Lines": 265,
+			"Readers": 2,
+			"ReadBy": [
+				"Component/Doc/PathSet.astro",
+				"Function/Doc/BuildDocIndex.ts"
+			],
+			"Reached": true
+		},
+		{
 			"Path": "Content/Doc/Reading.ts",
 			"Kind": "content",
 			"Carries": "Reading - which of the five reading tasks a manual page is for, and the genuine related close a page can state at its foot.",
@@ -3719,7 +3743,7 @@
 			"Path": "Content/Layout/Rust.ts",
 			"Kind": "content",
 			"Carries": "Rust - the API surface's workspace copy.",
-			"Lines": 127,
+			"Lines": 121,
 			"Readers": 1,
 			"ReadBy": ["pages/Doc/Rust.astro"],
 			"Reached": true
@@ -4838,7 +4862,7 @@
 			"Path": "Function/Doc/BuildDocIndex.ts",
 			"Kind": "function",
 			"Carries": "BuildDocIndex - the documentation index's complete data.",
-			"Lines": 601,
+			"Lines": 756,
 			"Readers": 1,
 			"ReadBy": ["pages/Doc.astro"],
 			"Reached": true
@@ -5045,7 +5069,7 @@
 			"Kind": "function",
 			"Carries": "External - the chrome's destination contract.",
 			"Lines": 60,
-			"Readers": 6,
+			"Readers": 8,
 			"ReadBy": [
 				"Component/Layout/Footer.astro",
 				"Component/Layout/Footer/Data.ts",
@@ -5300,7 +5324,7 @@
 			"Path": "Generated/Facts/Forms.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 254,
+			"Lines": 313,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5309,7 +5333,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6536,
+			"Lines": 6979,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5318,7 +5342,7 @@
 			"Path": "Generated/Facts/Records.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 1042,
+			"Lines": 1244,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5327,7 +5351,7 @@
 			"Path": "Generated/Facts/Routes.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 589,
+			"Lines": 646,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5536,14 +5560,14 @@
 			"Kind": "library",
 			"Carries": "Exports LoadServerNamespace, GetI18n.",
 			"Lines": 257,
-			"Readers": 39,
+			"Readers": 40,
 			"ReadBy": [
 				"Component/Doc/DocIndex.astro",
 				"Component/Doc/DocLayout.astro",
 				"Component/Doc/ElementReference.astro",
+				"Component/Doc/PathSet.astro",
 				"Component/Doc/ProcessRecords.astro",
-				"Component/Home/ArchitectureBand.astro",
-				"Component/Home/FeatureBand.astro"
+				"Component/Home/ArchitectureBand.astro"
 			],
 			"Reached": true
 		},
@@ -6054,7 +6078,7 @@
 			"Path": "pages/Contents.astro",
 			"Kind": "route",
 			"Carries": "Contents - the index.",
-			"Lines": 682,
+			"Lines": 687,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6081,7 +6105,7 @@
 			"Path": "pages/Doc.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 200,
+			"Lines": 205,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6099,7 +6123,7 @@
 			"Path": "pages/Doc/Rust.astro",
 			"Kind": "route",
 			"Carries": "The Rust API surface, composed as a WORKSPACE.",
-			"Lines": 260,
+			"Lines": 284,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6522,14 +6546,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2519,
+		"Files": 2522,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
 		"Elements": 15,
 		"Blocks": 21,
-		"Modules": 549,
-		"Read": 481,
+		"Modules": 551,
+		"Read": 483,
 		"Declared": 20
 	}
 }

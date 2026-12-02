@@ -30,9 +30,10 @@ import { cn } from "./Utility";
  *                values will print - a table that waits is not a table that
  *                found nothing
  *   TableRegister  the line above a table: `# TIERS / 04`
- *   TableCaption   the line under a table. The kit's caption was one sentence;
- *                this one can also carry the table's register, its facts and
- *                its source, because a caption that states three unrelated
+ *   TableCaption   the line under a table, printed as the table's FOOT: one
+ *                register, one reading sentence, the manifest's facts and the
+ *                source. The kit's caption was one sentence; this one carries
+ *                four parts, because a caption that states three unrelated
  *                things as one paragraph is three facts with no reading order.
  *
  * ─── THE EMPTY ROW KEEPS THE HEAD ────────────────────────────────────────
@@ -217,9 +218,17 @@ interface TableCaptionFact {
 interface TableCaptionProps extends React.ComponentProps<"caption"> {
 	/**
 	 * The caption's own register, printed before its sentence: `# TIERS / 04`.
-	 * A caption without a register is the kit's caption, unchanged.
+	 *
+	 * It is the register's DATA, not a rendered element. The caption used to take
+	 * a `TableRegister` node and wrap it in `<div className="TableRegister">`, so
+	 * every caption printed two flex containers around one register, each with its
+	 * own `margin-block-end`. `TableRegister` already renders the `<p
+	 * className="TableRegister">`; the wrapper was the duplicate. The caption now
+	 * prints the register itself, once, from what a register is made of, so a
+	 * caller cannot hand it a second one. A caption without a register is the
+	 * kit's caption, unchanged.
 	 */
-	register?: React.ReactNode;
+	register?: TableRegisterProps;
 
 	/**
 	 * The caption's facts, printed as the record grammar's manifest rows - the
@@ -248,22 +257,29 @@ function TableCaption({
 	children,
 	...props
 }: TableCaptionProps) {
+	/**
+	 * The reading sentence, in a slot of its own.
+	 *
+	 * It used to be a bare text node between the register and the facts, and a
+	 * text node cannot take a class - so it could not take the caption's ink, and
+	 * it printed at the page's ink while every part around it was styled. A
+	 * sentence is a part like the register and the facts, so it has a class.
+	 */
+	const Sentence =
+		children === undefined || children === null ? null : (
+			<p className="TableCaption__sentence">{children}</p>
+		);
+
 	return (
-		<caption
-			data-slot="table-caption"
-			className={cn("mt-4", className)}
-			{...props}
-		>
-			{/* The register is a `TableRegister` element, not a string: a caller
-			    that passed a bare label would print a line with no mark, no rule
-			    and no count, which is the one part of a register that must not
-			    go missing. The wrapper is a `div` because a `<caption>` may hold
-			    flow content and a `span` may not hold the register's `<p>`; the
-			    class is kept so the line's own margin is unchanged. */}
-			{register === undefined ? null : (
-				<div className="TableRegister">{register}</div>
-			)}
-			{children}
+		<caption data-slot="table-caption" className={className} {...props}>
+			{/* ONE REGISTER, ONE WRAPPER. `TableRegister` prints the `<p
+			    className="TableRegister">` itself, and the caption no longer wraps
+			    it in a `div` carrying the same class - two flex containers and two
+			    `margin-block-end`s around one line. The caption's spacing and its
+			    material are `[data-slot="table-caption"]`'s, so the element
+			    carries no utility class of its own. */}
+			{register === undefined ? null : <TableRegister {...register} />}
+			{Sentence}
 			{facts === undefined || facts.length === 0 ? null : (
 				<dl className="record-plate__facts TableCaption__facts">
 					{facts.map((Fact) => (

@@ -1,12 +1,15 @@
 ---
 /**
- * DocAppendix - one of the three artifacts that close the documentation index.
+ * DocAppendix - one of the artifacts that close the documentation index.
  *
- * They share a shape - an `h2`, then one panel holding a sentence and a set of
- * destinations - and differ only in how the destinations print. This file has
- * three branches and switches on `appendix.Kind` rather than on the heading, so
- * a heading is free to change without changing the body:
+ * They share a shape - a chapter band over one panel holding a sentence and a
+ * set of destinations - and differ only in how the destinations print. This file
+ * has four branches and switches on `appendix.Kind` rather than on the heading,
+ * so a heading is free to change without changing the body:
  *
+ * - **`outside`** - the destinations the manual links but does not contain (the
+ *   README, the issue tracker, the rustdoc workspace), as the same ruled list
+ *   the backend panel prints: a label, its arrow and one sentence.
  * - **`architecture`** - the fifteen elements as a badge strip, then one link
  *   out to the organisation. Each badge is an anchor, so the element a reader
  *   taps is the element that opens.
@@ -17,11 +20,31 @@
  * - **`deployments`** - twelve destinations as a two-column tile grid, each tile
  *   a name, its arrow and one line of context.
  *
+ * `outside` and `backend` share one body because they share one shape - a
+ * destination and the sentence that says what it is - and two branches printing
+ * the same list would be two places to keep in step.
+ *
  * Every string is `appendix.Rows` (or `appendix.Index` for the badges) - this
  * file prints data, it does not carry copy.
  *
+ * ─── WHY A BAND AND NOT A BARE `h2` ───────────────────────────────────────
+ * The index has fourteen chapters: the reading paths' opening chapter, the ten
+ * section grids, and these four artifacts. Thirteen of them opened on a counted
+ * kicker over an `h2` at the chapter tier; these four opened on an `h2` that
+ * carried only `font-weight` and tracking, so it inherited the BODY face and
+ * size and the page's last four chapters printed a rank below the ten above
+ * them - a heading that is not the same heading, for no reason a reader could
+ * name. `RecordBand` at `tone="bare"` is the chapter grammar the other ten
+ * mount: no fill, no frame, no inset, so the panel stays the only surface.
+ *
+ * The kicker is composed in `BuildDocIndex` (`Chapter`), because the count it
+ * prints is the artifact's own set - the rows for three kinds, the badge strip
+ * for the architecture panel.
+ *
  * No script and no hydration directive: the appendices are static.
  */
+import RecordBand from "../Record/RecordBand.astro";
+
 import type { DocAppendix } from "./Type.js";
 
 interface Props {
@@ -55,6 +78,12 @@ const {
 
 const Panel = appendix.Kind;
 
+/**
+ * The two kinds that print the same body: a destination, its arrow and one
+ * sentence, as a ruled list. The shape is the fact, so the kinds share it.
+ */
+const IsList = Panel === "backend" || Panel === "outside";
+
 /** The keys a loading panel shows when the page passed none. */
 const LoadingKeys = keys ?? ["DESTINATION", "ROUTE", "NOTE"];
 
@@ -69,9 +98,16 @@ const Badges = appendix.Index ?? [];
 const StripAbsent = state === "rest" && Panel === "architecture" && Badges.length === 0;
 ---
 
-<section class="doc-appendix" id={appendix.Id}>
-	<h2 class="doc-section__heading">{appendix.Heading}</h2>
-	<div class="doc-appendix__panel" data-state={state}>
+<div class="doc-appendix">
+	<RecordBand
+		band={{
+			id: appendix.Id,
+			kicker: appendix.Kicker,
+			heading: appendix.Heading,
+			tone: "bare",
+		}}
+	>
+		<div class="doc-appendix__panel" data-state={state}>
 		<p class="doc-appendix__lede">{appendix.Lede}</p>
 
 		{state === "empty" ? (
@@ -116,7 +152,7 @@ const StripAbsent = state === "rest" && Panel === "architecture" && Badges.lengt
 					)
 				) : null}
 
-		{Panel === "backend" ? (
+		{IsList ? (
 			<ul class="doc-services">
 				{appendix.Rows.map((Row) => (
 					<li class="doc-services__item">
@@ -131,7 +167,7 @@ const StripAbsent = state === "rest" && Panel === "architecture" && Badges.lengt
 								class="doc-appendix__arrow"
 								aria-hidden="true"
 							>
-								↗
+								{Row.Blank ? "↗" : "→"}
 							</span>
 						</a>{" "}
 						<span class="doc-services__note">- {Row.Note}</span>
@@ -187,5 +223,6 @@ const StripAbsent = state === "rest" && Panel === "architecture" && Badges.lengt
 		) : null}
 			</>
 		)}
-	</div>
-</section>
+		</div>
+	</RecordBand>
+</div>
