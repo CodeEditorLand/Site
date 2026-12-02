@@ -438,9 +438,10 @@ const Movements: {
  * grammar, the extent, the declared files and the page's making - which a
  * reader consults after the subjects, not before them.
  *
- * Every movement keeps its own number in the page's order, and every movement
- * is in exactly one list. The split is a reading order, never a deletion, and
- * the two figures are each list's own length.
+ * Every movement is in exactly one list, and each list numbers its own rows
+ * from 01 so a reader meets a contiguous run in the group they are reading.
+ * The split is a reading order, never a deletion, and the two figures are each
+ * list's own length.
  */
 const PublicBands: readonly (keyof typeof BandIds)[] = [
 	"Chapters",
@@ -452,11 +453,17 @@ const PublicBands: readonly (keyof typeof BandIds)[] = [
 
 const PublicMovements = Movements.filter((Movement) =>
 	PublicBands.includes(Movement.Key),
-);
+).map((Movement, Index) => ({
+	...Movement,
+	Index: String(Index + 1).padStart(2, "0"),
+}));
 
 const AppendixMovements = Movements.filter(
 	(Movement) => !PublicBands.includes(Movement.Key),
-);
+).map((Movement, Index) => ({
+	...Movement,
+	Index: String(Index + 1).padStart(2, "0"),
+}));
 
 /** The forms matrix's control: the columns a reader may narrow by. */
 const FormFacets = FormColumns.map((Column, Index) => ({
