@@ -193,7 +193,7 @@ const BOARD_COLUMN_EMPTY: readonly BoardColumn[] = [
 
 /* ─── THE LEXICON'S RUNS ─────────────────────────────────────────────────── */
 
-/** The first real run: fifteen element records, each with its citations. */
+/** The first real run: sixteen element records, each with its citations. */
 const RUN: LexiconRun = LexiconRuns[0]!;
 
 /** A run of one word: the strip must not print for it. */
@@ -610,7 +610,7 @@ const SkinClass = (Entry: Specimen): string => {
 									index="LEXICON_01"
 									label="/THE DOCUMENT'S OWN WORDS"
 									title="The words this document uses"
-									proposition="Fifteen named parts, twenty nouns the grammar gives a job, and five words the site used and does not any more. Every definition cites the file it came from."
+									proposition="Sixteen named parts, twenty nouns the grammar gives a job, and five words the site used and does not any more. Every definition cites the file it came from."
 									rows={Entry.variant === "empty" ? [] : GlossaryFacts}
 									empty="The facts that scope this document have not been read in this build, so the strip states the absence instead of printing an empty frame."
 								/>

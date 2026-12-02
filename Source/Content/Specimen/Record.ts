@@ -707,7 +707,7 @@ export const Rows: readonly Row[] = [
 			),
 
 			stale: NotApplicable(
-				"A plate's age is its manifest's, and the set prints one `SOURCE:` for the field. An as-of per cell would put a date under fifteen pictures that share one capture date.",
+				"A plate's age is its manifest's, and the set prints one `SOURCE:` for the field. An as-of per cell would put a date under sixteen pictures that share one capture date.",
 			),
 
 			disabled: NotApplicable(

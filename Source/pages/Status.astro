@@ -4,7 +4,7 @@
  * and what is claimed but not yet measured.
  *
  * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
- * The site states a status on fifteen element records, two releases, three
+ * The site states a status on sixteen element records, two releases, three
  * platform records and one absent artifact - and a reader could only find them
  * by opening four surfaces and holding the answers in their head. This is the
  * page that answers the question in one reading, and it answers it by *reading*
@@ -163,7 +163,7 @@ const ScopeRegister = RegisterOf("SCOPE", Scope);
 /**
  * The head's states. Two words from the vocabulary and nothing else: the board
  * is `ACTIVE` because the records it reads are, and its evidence is
- * `UNAVAILABLE` because eight of the fifteen manifests are placeholders.
+ * `UNAVAILABLE` because seven of the sixteen manifests are placeholders.
  */
 const States: readonly SurfaceState[] = [
 	{ key: "STATUS", value: "ACTIVE", tone: "specimen" },
@@ -177,7 +177,7 @@ const States: readonly SurfaceState[] = [
  * it reads: each shelf cites its own modules at its foot, so a head that named
  * one of the three would be a fourth citation of a fact the shelves already
  * carry - and the one it named would be the element records, which are only
- * fifteen of the board's twenty-one rows.
+ * sixteen of the board's rows.
  *
  * `VOCABULARY` is not declared here. The eight words are the scope ledger's
  * third fact and the vocabulary band's whole subject; a declaration that said
@@ -300,7 +300,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 				<ShellState
 					kind="partial"
 					index="LIMIT / 01"
-					statement="Every element record states ACTIVE. Eight of the fifteen also carry a manifest in the build, and every one of those manifests is a placeholder with no plate beside it."
+					statement="Every element record states ACTIVE. Seven of the sixteen also carry a manifest in the build, and every one of those manifests is a placeholder with no plate beside it."
 					cause="The record's status is a claim about the code. The evidence is a claim about the capture, and the capture has not been made."
 					next={{ label: "READ THE PLATE SET", href: "/Contents" }}
 					rows={[

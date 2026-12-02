@@ -13,8 +13,11 @@ declare them and the protocols they speak. A name that suggests a dependency is 
 every edge below is either a path or workspace entry in a Cargo or pnpm manifest, or a
 service contract in a `.proto` file.
 
-The tree has sixteen element directories. Fifteen have a dedicated element page, and
-fourteen have a deep dive; Cache has neither, so its row links to Project Structure.
+The tree has sixteen element directories, and the site files a record for every one of
+them. Fifteen have a dedicated page in this manual, and fourteen have a deep dive; Cache
+has neither, so its row below links to Project Structure. Its record is
+[`/Element/cache`](/Element/cache), and its manual row in the architecture band points at
+the crate's own README.
 
 ## How to Read an Edge 🔗
 

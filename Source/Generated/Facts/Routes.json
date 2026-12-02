@@ -326,7 +326,7 @@
 			"File": "pages/Element/[Slug].astro",
 			"Title": "/Element/:Slug",
 			"Forms": ["RecordBand", "RecordLedger", "RecordTrace"],
-			"Lines": 281,
+			"Lines": 291,
 			"NoIndex": false
 		},
 		{

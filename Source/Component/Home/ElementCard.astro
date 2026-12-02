@@ -163,12 +163,16 @@ const PageRank = rank === "page";
 /**
  * The repository the record was read from, as the path inside `Land/`.
  *
- * It is derived from the element's own title rather than stored: the gitlink is
- * `Land/Element/<Name>`, and the record's title is that name in the grammar's
- * upper case. A stored copy would be a second spelling of a path the tree
- * already states once.
+ * The name is taken from the record's own source URL rather than from its title:
+ * the gitlink is `Land/Element/<Name>`, and the title is that name in the
+ * grammar's upper case - which spells `SideCar` as `SIDECAR` and would print a
+ * path no case-sensitive filesystem holds. The last segment of the repository
+ * URL is the directory's real name.
  */
-const Origin = card.Source === undefined ? undefined : `LAND/ELEMENT/${card.Title}`;
+const Repository = card.Source?.split("/").filter(Boolean).pop();
+
+const Origin =
+	Repository === undefined ? undefined : `LAND/ELEMENT/${Repository}`;
 
 /** How the head draws the record's mark: its figure, or the neutral roundel. */
 const Mark: ElementSeal =

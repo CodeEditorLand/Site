@@ -1795,7 +1795,7 @@ export const Improvements: readonly Improvement[] = [
 
 		from: "EMPTY / PARTIAL / LOADING",
 
-		found: "The three closing artifacts printed their `h2`, their lede and then whatever the build had: an appendix whose rows were not read was a heading and a sentence over a hole, and the architecture panel with no `Index` printed an empty `<ul>` under a lede about the fifteen elements.",
+		found: "The three closing artifacts printed their `h2`, their lede and then whatever the build had: an appendix whose rows were not read was a heading and a sentence over a hole, and the architecture panel with no `Index` printed an empty `<ul>` under a lede about the sixteen elements.",
 
 		built: "`DocAppendix.state` with `empty`/`loading` arms under the same heading and lede, and a partial arm for the strip: an architecture panel with no `Index` prints `◎ STATUS: UNAVAILABLE` rather than an empty badge run. The panel's sentence is never dropped, because the subject is still stated when its destinations are not. It prints as a chapter of the index: the caller authors `Kicker` - a label, the set's count and the noun that count is in - and the band prints it over an `h2` at the chapter tier, so the closing artifacts read at the same rank as the section grids above them.",
 	},
@@ -2303,7 +2303,7 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "DOCAPPENDIX",
 
-		when: "The architecture panel: the fifteen elements as a badge strip, then the one link out - every badge an anchor, so the element a reader taps is the element that opens.",
+		when: "The architecture panel: the sixteen elements as a badge strip, then the one link out - every badge an anchor, so the element a reader taps is the element that opens.",
 
 		kind: "appendix",
 

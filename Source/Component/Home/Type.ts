@@ -2,7 +2,7 @@
  * Type - the contracts the homepage's record blocks publish.
  *
  * The homepage prints two card families - the six feature records and the
- * fifteen element records - and both are one record: a head (the marker and the
+ * sixteen element records - and both are one record: a head (the marker and the
  * element's seal), the anatomy every record prints (its containment stamps, its
  * route over the service line, its status and its ledger), and the family's own
  * body under it. Those parts live in three blocks, and this file is what the

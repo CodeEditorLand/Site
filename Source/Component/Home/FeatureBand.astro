@@ -19,18 +19,18 @@
  * page, and this band composes it as a sibling of its observation - the two are
  * adjacent, not nested, because neither owns the other.
  *
- * THE SIX ARE A SELECTION FROM THE FIFTEEN. `Content/Home/Feature.ts` files six
- * of the fifteen element records - Mountain, Cocoon, Wind, Sky, Air, Echo - and
- * the architecture wall two bands below prints all fifteen. That relation is the
+ * THE SIX ARE A SELECTION FROM THE SIXTEEN. `Content/Home/Feature.ts` files six
+ * of the sixteen element records - Mountain, Cocoon, Wind, Sky, Air, Echo - and
+ * the architecture wall two bands below prints all sixteen. That relation is the
  * page's, and it used to be stated only in that module's docstring: the plate
  * defaulted `of` to the six themselves, so the set read as a whole and the reader
- * never learned there were nine more. `of` now defaults to the fifteen
+ * never learned there were ten more. `of` now defaults to the sixteen
  * (`ElementCards`), which is the universe the six are actually drawn from, and
- * the plate prints `# RECORDS / 06` and `SELECTION: 06 OF 15` under the seam.
+ * the plate prints `# RECORDS / 06` and `SELECTION: 06 OF 16` under the seam.
  *
  * The figure is derived from record identity, never from a count: a caller with
  * unrelated records and no `of` is not read as a selection from this page's
- * fifteen, and a set of seven is no longer printed as `07 OF 06`.
+ * sixteen, and a set of seven is no longer printed as `07 OF 06`.
  *
  * ─── THE RUNTIME RAIL IS NOT HERE ─────────────────────────────────────────
  * It is the hero's foot (`RUNTIME PATH`, under the pair), not a band's: it is
@@ -72,9 +72,9 @@ interface Props {
 
 	/**
 	 * The whole set the plate is a selection from, where it is a selection.
-	 * Defaults to the fifteen element records the wall below files, because the
+	 * Defaults to the sixteen element records the wall below files, because the
 	 * page's six are drawn from them - so the homepage's own plate prints
-	 * `SELECTION: 06 OF 15` without the page passing anything. A caller filing
+	 * `SELECTION: 06 OF 16` without the page passing anything. A caller filing
 	 * records of its own passes its own universe, or nothing and prints no
 	 * figure. Used only for the extent figure; the grid never renders a record
 	 * from it.

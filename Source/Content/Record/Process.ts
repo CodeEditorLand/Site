@@ -1,6 +1,6 @@
 /**
  * Process - the five element records the architecture document's Process Model
- * names, drawn from the fifteen the site files.
+ * names, drawn from the sixteen the site files.
  *
  * ─── WHY THIS SET EXISTS ──────────────────────────────────────────────────
  * The architecture page's opening table is the one place the manual says which
@@ -27,7 +27,7 @@ import type { ElementCard, HomeTranslate } from "../Home/Type.js";
 /** The five the process model names, in the order it names them. */
 const Process: readonly string[] = ["Mountain", "Cocoon", "Wind", "Sky", "Air"];
 
-/** The records the page prints, drawn from the fifteen the site files. */
+/** The records the page prints, drawn from the sixteen the site files. */
 export const ProcessRecords = (T: HomeTranslate): readonly ElementCard[] => {
 	const All = ElementCards(T);
 
@@ -50,12 +50,12 @@ export const ProcessRegister = "ELEMENTS";
 /**
  * The sentence above the set.
  *
- * It states the selection's scope - five of the fifteen - and the reason the
+ * It states the selection's scope - five of the sixteen - and the reason the
  * first record leads, in the document's own terms. The subset's figure under the
  * grid states the count; this sentence states why these five.
  */
 export const ProcessNote =
-	"The records the process model names, drawn from the fifteen the site files: the native host that owns the application lifecycle, then the extension host, the two halves of the renderer and the background daemon that run under it.";
+	"The records the process model names, drawn from the sixteen the site files: the native host that owns the application lifecycle, then the extension host, the two halves of the renderer and the background daemon that run under it.";
 
 /**
  * The arm a set of none prints.

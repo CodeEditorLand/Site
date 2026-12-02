@@ -169,7 +169,7 @@ export const DeclaredModules: readonly DeclaredModule[] = [
 		carries:
 			"The specimen host for `Function/Scroll/Code`: a scroll-driven pixel field around a code sample.",
 
-		reason: "The fifteen-element wall replaced the specimen pages that mounted it, so the whole `Scroll/Code` chain now hangs off this one file. Kept as the only caller of that chain.",
+		reason: "The sixteen-element wall replaced the specimen pages that mounted it, so the whole `Scroll/Code` chain now hangs off this one file. Kept as the only caller of that chain.",
 	},
 
 	{

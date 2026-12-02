@@ -6,12 +6,12 @@
  * caption and no figure is invented in markup.
  *
  * ─── WHAT IS IN HERE ──────────────────────────────────────────────────────
- * - **The element plate-set** (`ElementPlateSet`) - fifteen cells, one per
+ * - **The element plate-set** (`ElementPlateSet`) - sixteen cells, one per
  *   element record the architecture wall carries, each printing its own manifest
- *   state. Seven of the fifteen have an `Evidence/<Element>/manifest.yaml` with
- *   `status: placeholder`; the other eight have no manifest at all; **none** of
- *   the fifteen has a capture in the build. The set says that, per cell, instead
- *   of drawing fifteen empty frames.
+ *   state. Seven of the sixteen have an `Evidence/<Element>/manifest.yaml` with
+ *   `status: placeholder`; the other nine have no manifest at all; **none** of
+ *   the sixteen has a capture in the build. The set says that, per cell, instead
+ *   of drawing sixteen empty frames.
  * - **The release plate** (`ReleasePlate`) - the one capture that *is* in the
  *   build (`Public/Evidence/Land/NightGlass-01.png`, `status: verified`), printed
  *   at plate scale with its manifest's own facts. It is evidence of the Land
@@ -140,12 +140,12 @@ const EvidenceOf = (Record: FieldRecord) =>
 	ElementWorking[Record.Id]?.Register.find((Row) => Row.Label === "EVIDENCE");
 
 /**
- * The element plate-set: fifteen cells, each printing what its own manifest says
+ * The element plate-set: sixteen cells, each printing what its own manifest says
  * and the state the plate itself is in.
  *
  * The cell's `subject` is the record's own title and `alt` text - the sentence
  * written for the capture - because a set of plates is read by its subjects and an
- * invented caption per cell would be fifteen inventions. The `note` is the
+ * invented caption per cell would be sixteen inventions. The `note` is the
  * working register's own value and reason (`MANIFEST␁PLACEHOLDER` /
  * `PLATE NOT IN BUILD`, or `UNAVAILABLE` / `NO MANIFEST IN THE BUILD`), so the
  * cell and the element's page cannot disagree about what evidence exists.
@@ -371,7 +371,7 @@ export const ReleasePlateSet: PlateSet = {
 };
 
 /**
- * The element record a manual slug is about, when it is one of the fifteen.
+ * The element record a manual slug is about, when it is one of the sixteen.
  *
  * Two spellings are accepted - `deep-dive-air` (the manual's own page) and `air`
  * (the element's name) - because the manual files its element pages under

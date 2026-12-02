@@ -10,7 +10,7 @@
  * - **`outside`** - the destinations the manual links but does not contain (the
  *   README, the issue tracker, the rustdoc workspace), as the same ruled list
  *   the backend panel prints: a label, its arrow and one sentence.
- * - **`architecture`** - the fifteen elements as a badge strip, then one link
+ * - **`architecture`** - the sixteen elements as a badge strip, then one link
  *   out to the organisation. Each badge is an anchor, so the element a reader
  *   taps is the element that opens.
  * - **`backend`** - four workers, each a link and its own sentence. The sentence
@@ -88,7 +88,7 @@ const IsList = Panel === "backend" || Panel === "outside";
 const LoadingKeys = keys ?? ["DESTINATION", "ROUTE", "NOTE"];
 
 /**
- * The architecture strip's own partial state: the fifteen elements are read
+ * The architecture strip's own partial state: the sixteen elements are read
  * from the record, and a build that read the panel and not its strip prints the
  * sentence and the absence rather than an empty `<ul>` - an empty badge run
  * under a lede about the elements reads as a strip that collapsed.

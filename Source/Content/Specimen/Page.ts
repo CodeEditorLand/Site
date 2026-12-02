@@ -644,7 +644,7 @@ export const Onward = {
 
 			href: "/Glossary",
 
-			note: "Fifteen elements, twenty nouns and five retired words.",
+			note: "Sixteen elements, twenty nouns and five retired words.",
 		},
 
 		{

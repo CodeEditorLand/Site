@@ -1912,7 +1912,7 @@ export interface PlateCell {
 /**
  * RecordPlateSet - many figures of one subject, read as a field.
  *
- * The information type is *evidence as a set*: fifteen element plates, three
+ * The information type is *evidence as a set*: sixteen element plates, three
  * platform plates, the captures one edition would carry. A matrix compares
  * values across columns and an archive files records as rows; a plate-set is
  * pictures, and the only way to compare pictures is to see them side by side at

@@ -42,7 +42,7 @@
  * Two relations in this manual are genuine, are NOT a directory, and are not
  * stated anywhere the reader can see:
  *
- * - **The other reading of the same element record.** Fifteen elements are
+ * - **The other reading of the same element record.** Sixteen elements are
  *   documented twice - an overview in `Elements` and a deep dive in `Deep Dive`
  *   - and the two spellings (`air`, `deep-dive-air`) resolve to one record
  *   (`ElementForSlug`). The two pages sit in different layers, so neither the

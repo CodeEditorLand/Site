@@ -95,6 +95,16 @@ const MetaTitle = `${Record.Title} | Code Editor Land`;
 const MetaDescription = Record.Body.split("\n")[0] ?? Record.Title;
 
 /**
+ * The repository directory, from the record's own source URL.
+ *
+ * The last segment of the repository URL is the directory's real name; the
+ * record's title is that name in the grammar's upper case, which spells
+ * `SideCar` as `SIDECAR` - a path no case-sensitive filesystem holds.
+ */
+const Repository =
+	Record.Source?.split("/").filter(Boolean).pop() ?? Record.Title;
+
+/**
  * The limits, as three facts about the record rather than about the world.
  *
  * The evidence column is NOT reprinted here: the card's register already prints
@@ -122,7 +132,7 @@ const Limits = [
 	{
 		key: "CHECKED AGAINST:",
 
-		value: `LAND/ELEMENT/${Record.Title}`,
+		value: `LAND/ELEMENT/${Repository}`,
 
 		code: true,
 

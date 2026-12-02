@@ -883,7 +883,7 @@ export const Rows: readonly Row[] = [
 
 		file: "COMPONENT/HOME/ELEMENTCARD.ASTRO",
 
-		note: "One of the fifteen element records in the wall: the feature card plus its name row, its role chips, its body and its working register.",
+		note: "One of the sixteen element records in the wall: the feature card plus its name row, its role chips, its body and its working register.",
 
 		cells: {
 			...Leaf(
@@ -901,7 +901,7 @@ export const Rows: readonly Row[] = [
 			),
 
 			dense: B(
-				"`data-depth` carries the card's two arms: `plate` prints the trace under the register, `record` does not - the wall is a page with four annotated entries rather than fifteen equal cards",
+				"`data-depth` carries the card's three arms: `compact` prints the record alone, `dossier` adds the working register, `working` adds the trace under it - the wall is a page with four annotated entries rather than sixteen equal cards",
 			),
 
 			long: B(
@@ -955,13 +955,13 @@ export const Rows: readonly Row[] = [
 
 		file: "COMPONENT/HOME/ARCHITECTUREBAND.ASTRO",
 
-		note: "`# CLASSIFICATION_01`: all fifteen element records as one ragged wall - twelve columns from 58rem of the wall's own measure, two below it, one below 42rem.",
+		note: "`# CLASSIFICATION_01`: all sixteen element records as one ragged wall - twelve columns from 58rem of the wall's own measure, two below it, one below 42rem.",
 
 		cells: {
 			...Printed(
 				"element wall",
 
-				"the fifteen records and their spans are resolved at build time",
+				"the sixteen records and their spans are resolved at build time",
 			),
 
 			empty: B(
@@ -973,7 +973,7 @@ export const Rows: readonly Row[] = [
 			),
 
 			dense: B(
-				"the wall IS the tight arm of the page: fifteen cells with the seam between them",
+				"the wall IS the tight arm of the page: sixteen cells with the seam between them",
 			),
 
 			one: B(
@@ -981,7 +981,7 @@ export const Rows: readonly Row[] = [
 			),
 
 			many: B(
-				"the fifteen are the set; a sixteenth joins the wall without a layout change",
+				"the sixteen are the set; a seventeenth joins the wall without a layout change",
 			),
 
 			long: B(
@@ -1001,7 +1001,7 @@ export const Rows: readonly Row[] = [
 			noplate: X("The wall has no evidence panel."),
 
 			three: B(
-				"three cards make a ragged row of three - the wall does not require fifteen",
+				"three cards make a ragged row of three - the wall does not require sixteen",
 			),
 
 			nine: X(
@@ -5600,7 +5600,7 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "ARCHITECTUREBAND",
 
-		when: "All fifteen element records as one ragged wall: twelve columns from 58rem of the wall's own measure, two below it, the spans making the ragged edge that is the artifact's whole point.",
+		when: "All sixteen element records as one ragged wall: twelve columns from 58rem of the wall's own measure, two below it, the spans making the ragged edge that is the artifact's whole point.",
 
 		kind: "architecture",
 
@@ -5614,7 +5614,7 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "ARCHITECTUREBAND",
 
-		when: "Three element records: the masonry still works, the ragged edge is three spans instead of fifteen, and the band does not require the full set.",
+		when: "Three element records: the masonry still works, the ragged edge is three spans instead of sixteen, and the band does not require the full set.",
 
 		kind: "architecture",
 
@@ -6527,7 +6527,7 @@ export const Groups: readonly { key: Group; label: string; note: string }[] = [
 
 		label: "/THE BANDS",
 
-		note: "The chapters after the opening: the record collection alone, with six records, with a subset of three, with one and with none; the release manifest with two states and with one; the element wall with fifteen and with three; the method band's two densities; and the band head alone - at rest, as a second index of its series, and with its stamp.",
+		note: "The chapters after the opening: the record collection alone, with six records, with a subset of three, with one and with none; the release manifest with two states and with one; the element wall with sixteen and with three; the method band's two densities; and the band head alone - at rest, as a second index of its series, and with its stamp.",
 	},
 
 	{
@@ -6575,7 +6575,7 @@ export const Groups: readonly { key: Group; label: string; note: string }[] = [
 
 		label: "/THE WALL'S OTHER ARMS",
 
-		note: "The architecture wall where its fifteen are not the set: the four records a UI request crosses, read in the order it crosses them under two authored rows; one record at a reading measure; and a set of none stated in the register's grammar. The wall's own fifteen print in `/THE BANDS` at both lengths, so these three rows are the readings an alternate set gets.",
+		note: "The architecture wall where its sixteen are not the set: the four records a UI request crosses, read in the order it crosses them under two authored rows; one record at a reading measure; and a set of none stated in the register's grammar. The wall's own sixteen print in `/THE BANDS` at both lengths, so these three rows are the readings an alternate set gets.",
 	},
 
 	{

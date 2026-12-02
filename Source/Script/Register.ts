@@ -563,7 +563,7 @@ const RouteRows = Files.filter((Relative) => Relative.startsWith("pages/"))
 const Registry = (() => {
 	const File = Read("Function/Route/Registry.ts");
 
-	/* Every `Path: "/…"` line, with the block that follows it up to the next
+	/* Every `Path: "/..."` line, with the block that follows it up to the next
 	   one: `Canonical` and `Kind` are read from the entry's own body rather
 	   than from a second table. */
 	const At = [...File.matchAll(/^\s*Path: "([^"]+)",$/gm)];
@@ -751,15 +751,17 @@ const Totals = {
 			Relative.startsWith("Content/blog/") && Relative.endsWith(".md"),
 	),
 	/**
-	 * The fifteen element records - counted by what they say they are.
+	 * The sixteen element records - counted by what they say they are.
 	 *
 	 * The pattern alone (`Content/Record/<Name>.ts`, minus the type) counted
 	 * `Land.ts` too, and `Land.ts` is the product's own record: its
 	 * `Category` is `"Product"`, not `"Element"`. So the index printed
-	 * `ELEMENTS: 16` on a site whose wall, whose index, whose `/Specimen` and
-	 * whose `/Glossary` all say fifteen - a figure derived from a filename
-	 * pattern that had stopped meaning what the figure meant. The category is
-	 * the record's own declaration, so it is what decides.
+	 * `ELEMENTS: 16` while the wall, the index, `/Specimen` and `/Glossary` all
+	 * said fifteen - a figure derived from a filename pattern that had stopped
+	 * meaning what the figure meant, and a site that could not answer its own
+	 * count. The category is the record's own declaration, so it is what
+	 * decides; `Content/Record/Cache.ts` then made the two agree, and the
+	 * figure below is now the set the pages print.
 	 */
 	Elements: Count(
 		(Relative) =>

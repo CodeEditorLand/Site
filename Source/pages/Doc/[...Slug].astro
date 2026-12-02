@@ -303,14 +303,14 @@ const Notes = [
 
 /**
  * The page's plate: the element's evidence, when the page is about one of the
- * fifteen element records. Fifteen of the manual's documents are; the rest get
+ * sixteen element records. Fifteen of the manual's documents are; the rest get
  * no plate at all, because a page about a build flag has no capture to show and a
  * default plate would be a picture of nothing.
  */
 const PagePlate = ElementPlateForSlug(Entry.id);
 
 /**
- * The element record the page is about, when it is one of the fifteen.
+ * The element record the page is about, when it is one of the sixteen.
  *
  * The same lookup the plate makes, kept as the record rather than as the plate
  * because the page prints two things from it: the plate above the prose, and the
@@ -420,7 +420,7 @@ const Adjuncts: readonly Adjunct[] = [
 				   names. It is mounted here rather than written into the markdown
 				   because the set is a block, and a markdown file cannot mount one -
 				   the same seam `getting-started` uses for its session transcript. The
-				   set is a selection of the fifteen element records, and its own
+				   set is a selection of the sixteen element records, and its own
 				   register states the count; the page prints it after the prose, where
 				   a reader who has just met the process table finds the records it
 				   named. */
@@ -440,7 +440,7 @@ const Adjuncts: readonly Adjunct[] = [
 
 			{
 				/* The element's own working, printed on every page that documents one
-				   of the fifteen - the reference pages and the deep dives alike. It is
+				   of the sixteen - the reference pages and the deep dives alike. It is
 				   the record the page is about, in the record grammar: the six facts
 				   its claim is checked against and the three files the manual names to
 				   check it. A page about a build flag has no record and prints none. */

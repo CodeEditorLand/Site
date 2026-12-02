@@ -154,7 +154,7 @@ export interface DocAppendix {
 	Rows: readonly DocLink[];
 
 	/**
-	 * A strip of short links inside the panel: the fifteen elements, and
+	 * A strip of short links inside the panel: the sixteen elements, and
 	 * nothing else. Lower-case `label`/`href` on purpose - this array is handed
 	 * straight to the badge list, so no mapping layer sits between the data and
 	 * the markup.

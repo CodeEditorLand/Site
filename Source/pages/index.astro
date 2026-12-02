@@ -4,13 +4,13 @@
  *
  *   hero        `# LAND_01`   the two-panel record: the card beside the evidence,
  *                             with the runtime trace and the stack as its foot
- *   #features   `# OBSERVATION_01`      six of the fifteen element records, as one
+ *   #features   `# OBSERVATION_01`      six of the sixteen element records, as one
  *                                       seamed plate, with the specimen observation
  *                                       filed under them
  *   #pricing    `# CONDITIONS_01`       the two release states, as one manifest
  *   #proposition `# PROPOSITION_01`     the premise the wall rests on: one
  *                                       assertion, one paragraph, its provenance
- *   #testimonials `# CLASSIFICATION_01` all fifteen element records, as a wall
+ *   #testimonials `# CLASSIFICATION_01` all sixteen element records, as a wall
  *                                       filed under five territories
  *   #method     `# METHOD_01`           how the claim is checked: the build's
  *                                       trace beside the release's register, and
@@ -39,16 +39,16 @@
  *                                keeper, so the study confirms the opening
  *                                rather than proposing a second one
  *   C12  the seamed collection   the features plate: six cells, a 1px seam of
- *                                the creme field, and `SELECTION: 06 OF 15`
+ *                                the creme field, and `SELECTION: 06 OF 16`
  *                                because the six are drawn from the wall's
- *                                fifteen
+ *                                sixteen
  *   V-II-A  the open proposition  the proposition band: the editorial field's
  *                                one assertion, its measured paragraph and its
  *                                provenance line, placed as the generous turn
  *                                before the wall - the study's own position for
  *                                it, and the page's one unboxed field
- *   C15  the irregular wall      the fifteen at authored spans of four to eight
- *                                columns, four of them at `plate` depth (a
+ *   C15  the irregular wall      the sixteen at authored spans of four to eight
+ *                                columns, four of them at `working` depth (a
  *                                three-step trace under the working register).
  *                                The elements genuinely differ in weight, so the
  *                                wall is irregular by composition and not by
@@ -79,7 +79,7 @@
  * rest / turn / beat - two registers, and never the same rung twice running. The
  * spread is one screen; the proof and the release state open a subject; the
  * premise turns the page into its architecture; the wall packs; the method opens
- * again, because a reader who has just read fifteen records needs air before the
+ * again, because a reader who has just read sixteen records needs air before the
  * mechanism; the action closes. The premise's rule is the page's second chapter
  * boundary - the first is cancelled, because the hero already ends the page.
  *
@@ -230,7 +230,7 @@ const HeroContent = { PrimaryCTA: { Href: "/Download" } };
 		</div>
 	</DynamicHeroSection>
 
-	{/* C12: the six are a seamed plate, and a selection from the wall's fifteen. */}
+	{/* C12: the six are a seamed plate, and a selection from the wall's sixteen. */}
 	<FeatureBand layout="seamed" />
 
 	<RoadmapBand />
@@ -240,7 +240,7 @@ const HeroContent = { PrimaryCTA: { Href: "/Download" } };
 	<PropositionBand />
 
 	{/* C15: the authored wall - dense packing inside each territory, because the
-	    fifteen are a classification rather than a sequence (see the header). */}
+	    sixteen are a classification rather than a sequence (see the header). */}
 	<ArchitectureBand flow="wall" groups={ElementGroups(T)} />
 
 	<WorkingBand />

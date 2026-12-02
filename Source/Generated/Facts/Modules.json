@@ -1564,7 +1564,7 @@
 			"Path": "Component/Home/ElementCard.astro",
 			"Kind": "component",
 			"Carries": "ElementCard - one element record, at one of three depths, at card or page rank.",
-			"Lines": 327,
+			"Lines": 331,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/Doc/ProcessRecords.astro",
@@ -2950,7 +2950,7 @@
 			"Path": "Component/Specimen/SpecimenComposition.astro",
 			"Kind": "component",
 			"Carries": "SpecimenComposition - the home, brand and dynamic composition family, printed live.",
-			"Lines": 701,
+			"Lines": 702,
 			"Readers": 1,
 			"ReadBy": ["pages/Specimen.astro"],
 			"Reached": true
@@ -3826,7 +3826,7 @@
 			"Path": "Content/More/Glossary.ts",
 			"Kind": "content",
 			"Carries": "Glossary - the document's own words, in three runs.",
-			"Lines": 924,
+			"Lines": 928,
 			"Readers": 6,
 			"ReadBy": [
 				"Component/More/Lexicon.astro",
@@ -3858,7 +3858,7 @@
 			"Path": "Content/More/Status.ts",
 			"Kind": "content",
 			"Carries": "Status - the status board's data: every record the site files with a state, grouped by the state it states, and the facts the board is read against.",
-			"Lines": 887,
+			"Lines": 891,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/More/StatusBoard.astro",
@@ -3911,10 +3911,12 @@
 			"Kind": "content",
 			"Carries": "Exports Cache.",
 			"Lines": 77,
-			"Readers": 3,
+			"Readers": 5,
 			"ReadBy": [
 				"Content/Artifact/Plate.ts",
 				"Content/Home/Architecture.ts",
+				"Content/More/Glossary.ts",
+				"Content/More/Status.ts",
 				"Function/OpenGraph/PageMetadata.ts"
 			],
 			"Reached": true
@@ -4079,7 +4081,7 @@
 		{
 			"Path": "Content/Record/Process.ts",
 			"Kind": "content",
-			"Carries": "Process - the five element records the architecture document's Process Model names, drawn from the fifteen the site files.",
+			"Carries": "Process - the five element records the architecture document's Process Model names, drawn from the sixteen the site files.",
 			"Lines": 74,
 			"Readers": 1,
 			"ReadBy": ["Component/Doc/ProcessRecords.astro"],
@@ -5397,7 +5399,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6642,
+			"Lines": 6644,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -6205,7 +6207,7 @@
 			"Path": "pages/Element/[Slug].astro",
 			"Kind": "route",
 			"Carries": "One element, at full record: the dossier.",
-			"Lines": 281,
+			"Lines": 291,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6222,7 +6224,7 @@
 		{
 			"Path": "pages/Glossary.astro",
 			"Kind": "route",
-			"Carries": "Glossary - the document's own words: the fifteen elements, the grammar's nouns, and the five words this site retired.",
+			"Carries": "Glossary - the document's own words: the sixteen elements, the grammar's nouns, and the five words this site retired.",
 			"Lines": 231,
 			"Readers": 0,
 			"ReadBy": [],
@@ -6412,7 +6414,7 @@
 			"Path": "Script/Register.ts",
 			"Kind": "script",
 			"Carries": "Register - the index's generator.",
-			"Lines": 934,
+			"Lines": 936,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": false
@@ -6621,7 +6623,7 @@
 			"Path": "Script/Register.ts",
 			"Kind": "script",
 			"Carries": "Register - the index's generator.",
-			"Lines": 934,
+			"Lines": 936,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": false
