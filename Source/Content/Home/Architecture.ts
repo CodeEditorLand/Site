@@ -447,7 +447,7 @@ export const ElementGroups = (T: HomeTranslate): readonly ElementGroup[] =>
 	}));
 
 /**
- * The fifteen cards, flattened in the wall's reading order.
+ * The sixteen cards, flattened in the wall's reading order.
  *
  * The flat list is what a caller that wants the set without its heads takes -
  * `FeatureBand`'s universe, a lab mount that prints one wall, the specimen's

@@ -239,15 +239,16 @@ const Card = FeatureCards[0]!;
 const Element = Elements[0]!;
 
 /**
- * The one element record at `plate` depth.
+ * The one element record at `working` depth.
  *
- * CMP_28 is the lab's plate arm, and it used to pass whichever record came first
- * in the wall's order - which is a `record` card, so the row printed the depth it
- * said it was not. The plate is a depth, not a position: it is looked up from the
- * data, and the first record stays the fallback for a wall with no plate in it.
+ * CMP_28 is the lab's full-record arm, and it used to pass whichever record came
+ * first in the wall's order - which is a `dossier` card, so the row printed the
+ * depth it said it was not. The depth is a depth, not a position: it is looked
+ * up from the data, and the first record stays the fallback for a wall with no
+ * `working` card in it.
  */
 const ElementPlate =
-	Elements.find((Card) => Card.Depth === "plate") ?? Element;
+	Elements.find((Card) => Card.Depth === "working") ?? Element;
 
 /** A feature record whose name is wider than its cell. */
 const LongCard: CardRecord = {
@@ -509,7 +510,7 @@ const SkinClass = (Entry: Specimen): string => {
 								<ElementCard
 									card={
 										Entry.variant === "record"
-											? { ...Element, Depth: "record" }
+											? { ...Element, Depth: "dossier" }
 											: Entry.variant === "nochips"
 												? { ...Element, Chips: [] }
 												: Entry.variant === "nodestination"

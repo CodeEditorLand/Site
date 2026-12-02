@@ -3,14 +3,14 @@
  * grouped by the state it states, and the facts the board is read against.
  *
  * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
- * The site states a status on fifteen element records, two releases, three
+ * The site states a status on sixteen element records, two releases, three
  * platform records and one absent artifact - and a reader looking for them
  * otherwise opens four surfaces and holds the answers in their head. A manual has
  * one page that answers *what is live, what is coming, what is retired* in one
  * reading, and this is that page.
  *
  * ─── THE ROWS ARE DERIVED, NOT WRITTEN ────────────────────────────────────
- * Nothing below retypes a status. The fifteen rows come from
+ * Nothing below retypes a status. The sixteen rows come from
  * `Content/Record/*.ts`, the three platform rows from `Content/Home/Platform.ts`,
  * and the two release rows from `Content/Home/Roadmap.ts` - the same modules the
  * homepage and the Download page print. A row that disagreed with its record
@@ -50,6 +50,8 @@ import { PlatformCards } from "../Home/Platform.js";
 import { ReleaseCards } from "../Home/Roadmap.js";
 
 import { Air } from "../Record/Air.js";
+
+import { Cache } from "../Record/Cache.js";
 
 import { Cocoon } from "../Record/Cocoon.js";
 
@@ -179,9 +181,11 @@ export interface BoardColumn {
 	readonly rows: readonly BoardRow[];
 }
 
-/** The fifteen element records, in the architecture band's own order. */
+/** The sixteen element records, in the architecture band's own order. */
 const Elements: readonly FieldRecord[] = [
 	Air,
+
+	Cache,
 
 	Cocoon,
 
@@ -703,7 +707,7 @@ export const Reading: Trace = {
 
 			path: "Source/Content/Record/",
 
-			note: "FIFTEEN ELEMENT RECORDS, ONE STATUS EACH",
+			note: "SIXTEEN ELEMENT RECORDS, ONE STATUS EACH",
 		},
 
 		{
@@ -759,7 +763,7 @@ export const Stages: readonly Stage[] = [
 
 		label: "READ",
 
-		line: "Every record module is imported, not copied: the board reads the same fifteen, two and three the rest of the site prints.",
+		line: "Every record module is imported, not copied: the board reads the same sixteen, two and three the rest of the site prints.",
 	},
 
 	{

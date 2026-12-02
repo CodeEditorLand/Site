@@ -5,12 +5,12 @@
  * This project names its parts after weather and landscape: Air, Mist, Vine,
  * Wind, Grove, Mountain. It also uses ordinary English words - record, form,
  * band, ledger, matrix - in senses that are not ordinary, because the site's
- * grammar gives each one a job. A reader arriving from the manual meets fifteen
+ * grammar gives each one a job. A reader arriving from the manual meets sixteen
  * capitalised nouns and twenty-one lower-case ones that look like English and are
  * not, and this page is where either is looked up.
  *
  * ─── THE THREE RUNS ARE THREE KINDS OF WORD ───────────────────────────────
- *   /THE ELEMENTS          the fifteen named parts, defined from the records
+ *   /THE ELEMENTS          the sixteen named parts, defined from the records
  *   /THE DOCUMENT'S WORDS  the grammar's own nouns, defined from its rules
  *   /THE RETIRED WORDS     words this site used and does not any more
  *
@@ -33,6 +33,8 @@
 import EnglishHome from "../../Library/I18n/Locale/En/Home.json";
 
 import { Air } from "../Record/Air.js";
+
+import { Cache } from "../Record/Cache.js";
 
 import { Cocoon } from "../Record/Cocoon.js";
 
@@ -117,9 +119,11 @@ export interface LexiconRun {
 	readonly terms: readonly Term[];
 }
 
-/** The fifteen element records, in the architecture band's order. */
+/** The sixteen element records, in the architecture band's order. */
 const Elements: readonly FieldRecord[] = [
 	Air,
+
+	Cache,
 
 	Cocoon,
 
@@ -179,7 +183,7 @@ const Expansion = (Subtitle: string): string =>
 		.filter((Chip) => Chip.length > 0)
 		.join(" / ");
 
-/** The element run: fifteen words, each defined by its own record. */
+/** The element run: sixteen words, each defined by its own record. */
 const ElementTerms: readonly Term[] = Elements.map((Record) => {
 	const Copy = ElementCopy[Record.Id] ?? { subtitle: "", description: "" };
 

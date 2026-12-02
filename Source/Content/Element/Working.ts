@@ -12,7 +12,7 @@
  * `DEPENDS ON`, `MANUAL` and `EVIDENCE` answer what, on what, reached how, with
  * what, documented where and evidenced how. A key that only some elements could
  * answer would make the register a prose list with gaps; every one of the six is
- * answerable for all fifteen, and the answer is `UNAVAILABLE` when the tree does
+ * answerable for all sixteen, and the answer is `UNAVAILABLE` when the tree does
  * not carry it.
  *
  * THE TRACE IS THE PATH THE CLAIM CAN BE CHECKED ALONG. Three files the

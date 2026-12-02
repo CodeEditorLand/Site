@@ -44,7 +44,7 @@ const Quad = "\u2001";
  *
  * `StatusNote` stays a typed sentence, and the reason is measured rather than
  * assumed: importing `Content/More/Status.ts` for its `TotalRows` and `Board`
- * pulls the fifteen element records and the roadmap into every page that ends
+ * pulls the sixteen element records and the roadmap into every page that ends
  * on a register, and the tree's own reading then reports the release records
  * as reachable from `/404`, `/Compare` and `/Glossary` - a fact about the
  * bundle that would read as a fact about those pages. The board's figures are
@@ -133,7 +133,7 @@ export const NotFoundOnward: readonly OnwardRow[] = [
 
 		href: "/Glossary",
 
-		note: "The fifteen elements, the grammar's own nouns, and five retired words.",
+		note: "The sixteen elements, the grammar's own nouns, and five retired words.",
 	},
 
 	{
@@ -287,7 +287,7 @@ export const CompareOnward = Foot([
 		want: "THE WORD FOR THAT THING",
 		where: "GLOSSARY",
 		href: "/Glossary",
-		note: "The fifteen elements, the grammar's own nouns, and five retired words.",
+		note: "The sixteen elements, the grammar's own nouns, and five retired words.",
 	},
 
 	{

@@ -9,7 +9,7 @@
  *
  * The six are the six the composition printed, in its own order. The other nine
  * elements are not lost: they print in the architecture band two bands below this
- * one, where all fifteen do - and `FeatureBand` hands that fifteen to the plate
+ * one, where all sixteen do - and `FeatureBand` hands that sixteen to the plate
  * as its universe, so the plate states the relation rather than leaving it to
  * this docstring: `# RECORDS / 06` and `SELECTION: 06 OF 15` under the seam.
  */

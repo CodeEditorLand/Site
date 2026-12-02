@@ -5798,7 +5798,7 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "ELEMENTCARD",
 
-		when: "The `plate` depth: the name row, the role chips, the body, the working register and the trace under it - the card that carries a manual page.",
+		when: "The `working` depth: the name row, the role chips, the body, the working register and the trace under it - the card that carries a manual page, and the depth the page about an element prints.",
 
 		kind: "elementcard",
 
@@ -5812,7 +5812,7 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "ELEMENTCARD",
 
-		when: "The `record` depth: the same card without the trace, which is the reading twelve of the fifteen elements get - the four the reader meets first are the `plate` cards.",
+		when: "The `dossier` depth: the same card without the trace, which is the reading twelve of the sixteen elements get - the four the reader meets first are the `working` cards.",
 
 		kind: "elementcard",
 

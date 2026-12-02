@@ -152,9 +152,9 @@ const RelatedBand: BandHead = {
 
 	Kicker: "Related",
 
-	Heading: `The rest of ${Group?.Name ?? "the set"}`,
+	Heading: "Filed beside it",
 
-	Standfirst: `The territory this element is filed under, which is the only relationship the tree states between two Elements: what they are grouped with, not what they import.`,
+	Standfirst: `${Group?.Name ?? "ITS TERRITORY"}\u2001the only relationship the tree states between two Elements: what they are grouped with, not what they import.`,
 };
 
 /** The rail: the page's own parts, and the set's front door. */
@@ -252,7 +252,7 @@ const OnwardCopy = {
 			<RecordLedger rows={Limits} columns={1} />
 		</RecordBand>
 
-		<div class="PageShell__wide" id="related">
+		<div class="PageShell__wide">
 			<ArchitectureBand
 				cards={Related}
 				head={RelatedBand}
