@@ -130,7 +130,7 @@
 	},
 	"platform": {
 		"matrix": {
-			"caption": "INSTALLER, SIGNATURE, CHECKSUM and SIZE are this page's release manifest fields. UNAVAILABLE means no public value has been published."
+			"caption": "ARCH and REQUIREMENTS are this page's target facts - what each target builds for and what it needs. INSTALLER, AVAILABILITY, SIGNATURE, CHECKSUM and SIZE are the release manifest's artifact fields; UNAVAILABLE means no public value has been published."
 		},
 		"field": {
 			"arch": "ARCH:",

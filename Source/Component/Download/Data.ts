@@ -514,7 +514,7 @@ export function PlatformTable(T: Translate): PlatformMatrix {
 
 		caption: T("download:platform.matrix.caption", {
 			defaultValue:
-				"ARCH and REQUIREMENTS are this page's target facts - what each target builds for and what it needs. INSTALLER, AVAILABILITY, SIGNATURE, CHECKSUM and SIZE are the release manifest's artifact fields, read from Content/Artifact/Manifest.ts; UNAVAILABLE means no public value has been published.",
+				"ARCH and REQUIREMENTS are this page's target facts - what each target builds for and what it needs. INSTALLER, AVAILABILITY, SIGNATURE, CHECKSUM and SIZE are the release manifest's artifact fields; UNAVAILABLE means no public value has been published.",
 		}),
 	};
 }
@@ -1158,6 +1158,19 @@ export function Transparency(): TransparencyContent {
 		MatrixPermutation: 16,
 
 		SourceURL: "https://github.com/CodeEditorLand/Land",
+
+		/*
+		 * The Build Variants table's rows and its declared permutation figure
+		 * are written in this file, and its caption says so. The citation is a
+		 * destination, not a copy chip: a repository path on a public page is a
+		 * path the reader cannot open, and the one thing a provenance line owes
+		 * the reader is somewhere to go.
+		 */
+		Source: {
+			Label: "SOURCE: Transparency() in Component/Download/Data.ts",
+
+			Href: ModuleSource,
+		},
 	};
 }
 

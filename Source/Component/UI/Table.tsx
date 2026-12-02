@@ -251,18 +251,26 @@ function TableCaption({
 	return (
 		<caption
 			data-slot="table-caption"
-			className={cn("mt-4 text-card-foreground opacity-70", className)}
+			className={cn("mt-4", className)}
 			{...props}
 		>
+			{/* The register is a `TableRegister` element, not a string: a caller
+			    that passed a bare label would print a line with no mark, no rule
+			    and no count, which is the one part of a register that must not
+			    go missing. The wrapper is a `div` because a `<caption>` may hold
+			    flow content and a `span` may not hold the register's `<p>`; the
+			    class is kept so the line's own margin is unchanged. */}
 			{register === undefined ? null : (
-				<span className="TableRegister">{register}</span>
+				<div className="TableRegister">{register}</div>
 			)}
 			{children}
 			{facts === undefined || facts.length === 0 ? null : (
 				<dl className="record-plate__facts TableCaption__facts">
 					{facts.map((Fact) => (
 						<div className="record-plate__fact" key={Fact.label}>
-							<dt className="record-plate__fact-key">{Fact.label}:</dt>
+							<dt className="record-plate__fact-key">
+								{Fact.label}:
+							</dt>
 							<dd className="record-plate__fact-value">
 								{Fact.value}
 								{Fact.note === undefined ? null : (
@@ -278,7 +286,7 @@ function TableCaption({
 			{source === undefined ? null : (
 				<p className="TableCaption__source">
 					<a
-						className="TableEmpty__Next"
+						className="TableCaption__source-link"
 						href={source.href}
 						target="_blank"
 						rel="noreferrer"

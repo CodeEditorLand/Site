@@ -64,6 +64,7 @@ import {
 	TableEmpty,
 	TableHead,
 	TableHeader,
+	TableRegister,
 	TableRow,
 } from "../UI/Table";
 
@@ -168,9 +169,20 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 		MatrixPermutation,
 
 		SourceURL,
+
+		Source,
 	} = Content;
 
 	const SectionReference = useRef<HTMLDivElement>(null);
+
+	/**
+	 * The register's count, padded the way every register on the site pads it.
+	 *
+	 * Hoisted rather than inlined: the formatter splits an inline `padStart(2,
+	 * "0")` across three lines inside the JSX attribute, and the register's
+	 * figure is a value the caption should read, not a call it should spell out.
+	 */
+	const VariantCount = String(Variant.length).padStart(2, "0");
 
 	useEffect(() => {
 		const Section = SectionReference.current;
@@ -401,13 +413,54 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 					 * reflows instead of forcing the whole table wide.
 					 */}
 					<Table bordered pinFirst>
-						<TableCaption>
-							One row per named build profile.{" "}
-							<RichText Text="`MatrixPermutation`" /> is the
-							manifest's declared figure and is not counted from
-							these rows. Source:{" "}
-							<RichText Text="`Transparency()` in `Component/Download/Data.ts`" />
-							.
+						{/*
+						 * The caption is a REGISTER, not a paragraph with two copy
+						 * chips in it.
+						 *
+						 * Three unrelated facts were run together as one sentence
+						 * - what the rows are, which figure is the manifest's and
+						 * is not counted from them, and where it comes from - and
+						 * the provenance was a mono chip holding a repository path
+						 * a public reader cannot open. The grammar that answers it
+						 * already exists on this site, and this caption was the
+						 * only one in the tree that ignored it:
+						 *
+						 *   register  `TableRegister` names the set and counts it,
+						 *             the same line `SpecimenDisplay` prints
+						 *   facts     the record grammar's manifest row (`PlateFacts`
+						 *             classes, one `<dl>`): a label, a figure and
+						 *             the note that qualifies it
+						 *   source    the mark layer's relation arrow, then the
+						 *             citation as an anchor with a real `href` -
+						 *             never a copy chip, because a path and a
+						 *             type name are not commands
+						 *
+						 * The count is derived from `Variant.length`, so the
+						 * register and the rows cannot disagree. The sentence is
+						 * the one thing only a sentence can say: how to read the
+						 * rows.
+						 */}
+						<TableCaption
+							register={
+								<TableRegister
+									label="BUILD PROFILES"
+									count={VariantCount}
+								/>
+							}
+							facts={[
+								{
+									label: "MATRIX PERMUTATION",
+									value: MatrixPermutation,
+									note: "MatrixPermutation is the manifest's declared figure and is not counted from these rows.",
+								},
+							]}
+							source={
+								Source === undefined
+									? undefined
+									: { label: Source.Label, href: Source.Href }
+							}
+						>
+							One row per named build profile.
 						</TableCaption>
 
 						<TableHeader>

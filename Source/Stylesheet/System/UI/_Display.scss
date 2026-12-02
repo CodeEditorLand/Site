@@ -384,6 +384,16 @@
 // reading: the row is not a special case, so nothing is drawn for it. What the
 // state earns is the FOOT - the figure the table is a slice of - which is a
 // `TableCaption` with a register.
+//
+// THE CAPTION'S INK IS ITS PARTS'. The frame used to mute the whole element with
+// a utility (`opacity-70`) and a `text-card-foreground` class, on top of this
+// rule's quiet ink - so a register inside the caption printed at 70 % of the ink
+// every other register on the site prints at, and a fact's value printed at 70 %
+// of `--Foreground`. A caption that carries a register, facts and a source is a
+// reading register, not one quiet sentence: the sentence takes the quiet ink
+// stated here, the register's label takes `--state-ink`, the fact's value takes
+// `--Foreground`, and the source link takes `--state-ink`. One owner per part,
+// and no blanket wash over the composition.
 
 [data-slot="table-caption"] {
 	padding-block-start: var(--space-tight);
@@ -444,10 +454,16 @@
 // block's classes and are not restated here. What the caption adds is the
 // interval above the list and the note line under a value.
 //
-// The source is the grammar's one next-step line: the same `.TableEmpty__Next`
-// an absence prints, because a caption that names its source is offering a
-// destination in the same voice - never a copy chip, which would hand the
-// reader a path they cannot open.
+// The source is the grammar's one next-step line: the mark layer's relation
+// arrow, then the citation. It is NOT `.TableEmpty__Next`, and the difference is
+// the register: that class carries `track()`, which uppercases - and a citation
+// prints the case its file has. `Transparency()` uppercased into `TRANSPARENCY()`
+// is a spelling the repository does not contain, which is the one thing a
+// provenance line must not do. So the line takes the meta role's face and size
+// and none of the register's casing.
+//
+// It is the one thing in the caption a reader can open, so it takes the action
+// ink; the underline is the global anchor rule's, not restated here.
 .TableCaption__facts {
 	margin-block-start: var(--space-tight);
 }
@@ -460,6 +476,12 @@
 
 .TableCaption__source {
 	margin: var(--space-tight) 0 0;
+}
+
+.TableCaption__source-link {
+	@include mono-meta;
+
+	color: var(--state-ink);
 }
 
 // ─── A TABLE ON PAPER ──────────────────────────────────────────────────────

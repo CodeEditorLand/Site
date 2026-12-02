@@ -5,6 +5,8 @@
 //   .download-requirements__group       one panel: its label and its ledger
 //   .download-requirements__platform    the panel's own h4, under the region's h3
 //   .download-requirements__pair         the minimum/recommended pair, across the grid
+//   .download-requirements__compare      the pair and its source line, one slot
+//   .download-requirements__source       the figures' provenance, a real link
 //   .download-requirements__group--wide the card that is one fact, not one option
 //   .download-requirements__os          the supported-OS strip, full width
 //   .download-requirements__os-label    its heading
@@ -79,6 +81,32 @@ jelly-card.download-requirements__group {
 // rule under its title and its label takes the full ink. This file draws no
 // outline of its own - the treatment lives in the block, so a second card
 // printing the pair cannot mark it differently.
+
+// The comparison and its provenance are one slot. The pair spans the grid; the
+// source line is about both columns, so it cannot take one of the two tracks -
+// it sits under the pair, at the pair's own width, one `--space-tight` below the
+// caption it follows. The wrapper is the grid item and the pair is a flex item
+// inside it, which is why the pair's `grid-column` is inert here and the slot is
+// named once.
+.download-requirements__compare {
+	grid-column: 1 / -1;
+
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-tight);
+
+	min-inline-size: 0;
+}
+
+// The citation prints the case its file has: the meta role's face and size, and
+// none of the register's casing - `track()` would uppercase a path the
+// repository spells otherwise. The underline and its hover are the global
+// anchor rule's; this partial sets the measure and the ink.
+.download-requirements__source {
+	@include mono-meta;
+
+	margin: 0;
+}
 
 // The toolchain is not a third option beside two - it is what both of them need
 // before the source build runs - so its card takes the whole row.

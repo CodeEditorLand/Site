@@ -34,6 +34,9 @@
  */
 import RecordLedger from "../Record/RecordLedger.astro";
 import RecordPair from "../Record/RecordPair.astro";
+import SourceLink from "../Record/SourceLink.astro";
+
+import { ModuleSource } from "./Data.js";
 
 import type { LedgerRow } from "../Record/Type.js";
 
@@ -72,9 +75,14 @@ const [Minimum, Recommended] = panels;
  * The pair's caption: what the reader is comparing, and where the figures come
  * from. It is the one statement made about both panels, so it names the shared
  * keys rather than repeating either column.
+ *
+ * The provenance is NOT in the sentence. `Values from Download/Data.ts` used to
+ * end it - a repository path in prose, which a reader on the public page cannot
+ * open. The path is a `SourceLink` under the pair now: the same line
+ * `RecordFigure` and `RecordPlate` print, with a real `href`, and the sentence
+ * keeps the comparison it is the only carrier of.
  */
-const Caption =
-	"The same three keys in both columns; only the figures differ. Values from Download/Data.ts.";
+const Caption = "The same three keys in both columns; only the figures differ.";
 
 /**
  * The card's Jelly custom properties, the same box the manifest's platform
@@ -87,18 +95,31 @@ const Card =
 
 <div class="download-requirements">
 	{Minimum && Recommended ? (
-		<RecordPair
-			class="download-requirements__pair"
-			pair={{
-				left: { label: Minimum.label },
-				right: { label: Recommended.label, subject: true },
-				caption: Caption,
-				heading: "h4",
-			}}
-		>
-			<RecordLedger slot="left" rows={Minimum.rows} />
-			<RecordLedger slot="right" rows={Recommended.rows} />
-		</RecordPair>
+		<div class="download-requirements__compare">
+			<RecordPair
+				class="download-requirements__pair"
+				pair={{
+					left: { label: Minimum.label },
+					right: { label: Recommended.label, subject: true },
+					caption: Caption,
+					heading: "h4",
+				}}
+			>
+				<RecordLedger slot="left" rows={Minimum.rows} />
+				<RecordLedger slot="right" rows={Recommended.rows} />
+			</RecordPair>
+			{/*
+			 * The figures' provenance, as a destination. A pair's caption is one
+			 * sentence and stays one; the file the values are declared in is a
+			 * source, and a source is the grammar's `→` line - the same mechanic
+			 * `RecordFigure` and `RecordPlate` end their apparatus with.
+			 */}
+			<SourceLink
+				href={ModuleSource}
+				label="SOURCE: Component/Download/Data.ts"
+				class="download-requirements__source"
+			/>
+		</div>
 	) : null}
 
 	<div class="download-requirements__os">
