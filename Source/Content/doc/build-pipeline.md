@@ -5,16 +5,15 @@ order: 10
 description: "The complete build pipeline for the Land code editor, from environment variable resolution through binary artifact production - six stages across Rust, TypeScript, and static asset compilation."
 ---
 
-The complete build pipeline for the **Land** code editor, from environment
-variable resolution through binary artifact production. The pipeline is a
-multi-stage, multi-language process that coordinates `Rust`, `TypeScript`, and
-static asset compilation across 15+ component workspaces.
+One artefact, end to end: the stage that compiles it, the environment variable
+or build profile that redirects it, and the layout it lands in on disk.
 
 ---
 
 ## Pipeline Overview  📋
 
-The **Land** build has six stages:
+The **Land** build has six stages and coordinates `Rust`, `TypeScript`, and
+static assets across 15+ component workspaces:
 
 1. **VS Code platform compile** - produces the compiled JavaScript platform code
 2. **TypeScript build** - `pnpm prepublishOnly` for Wind, Cocoon, Output, Sky,

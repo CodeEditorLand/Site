@@ -7,8 +7,9 @@ order: 0
 description: "Every host-filesystem location the editor reads or writes, mapped to its producing code, with cross-platform resolution and cleanup recipes."
 ---
 
-Every host-filesystem location the editor reads or writes, mapped to its
-producing code, with cross-platform resolution and cleanup recipes.
+Read this for the map: which directory a piece of state lands in, which code
+writes it, and whether it survives an uninstall - then follow the per-OS pages
+for resolution and cleanup.
 
 Applies to: **macOS**, **Linux**, **Windows**.
 

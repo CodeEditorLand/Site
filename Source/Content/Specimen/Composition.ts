@@ -5798,7 +5798,7 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "ELEMENTCARD",
 
-		when: "The `working` depth: the name row, the role chips, the body, the working register and the trace under it - the card that carries a manual page, and the depth the page about an element prints.",
+		when: "The `working` depth: the identity on the record's own plate - the element's tint, the name, the glyph and a 48px seal - then the chips, the body, the working register and the trace under it. The card that carries a manual page, and the depth the page about an element prints at page rank, where the plate takes the page's step.",
 
 		kind: "elementcard",
 
@@ -5812,7 +5812,7 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "ELEMENTCARD",
 
-		when: "The `dossier` depth: the same card without the trace, which is the reading twelve of the sixteen elements get - the four the reader meets first are the `working` cards.",
+		when: "The `dossier` depth: the same plate and the same register without the trace, which is the reading twelve of the sixteen elements get - the four the reader meets first are the `working` cards.",
 
 		kind: "elementcard",
 
@@ -5840,6 +5840,22 @@ export const Specimens: readonly Specimen[] = [
 	{
 		mark: "CMP_31",
 
+		state_name: "THE DIRECTORY DEPTH",
+
+		component: "ELEMENTCARD",
+
+		when: "The `compact` depth: the identity as a line rather than a plate - the marker and the 32px seal, then the name, the glyph and the arrow - with the chips, the anatomy and the paragraph under it and no register. What a directory and a related strip print, because their reader is choosing a record rather than checking one.",
+
+		kind: "elementcard",
+
+		width: "narrow",
+
+		variant: "compact",
+	},
+
+	{
+		mark: "CMP_32",
+
 		state_name: "THE ANATOMY",
 
 		component: "RECORDANATOMY",
@@ -5852,7 +5868,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_32",
+		mark: "CMP_33",
 
 		state_name: "AN EMPTY FRAME",
 
@@ -5867,7 +5883,7 @@ export const Specimens: readonly Specimen[] = [
 
 	/* ── THE MARKS ───────────────────────────────────────────────────────── */
 	{
-		mark: "CMP_33",
+		mark: "CMP_34",
 
 		state_name: "AT 16",
 
@@ -5881,7 +5897,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_34",
+		mark: "CMP_35",
 
 		state_name: "AT 32",
 
@@ -5895,7 +5911,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_35",
+		mark: "CMP_36",
 
 		state_name: "AT 48",
 
@@ -5909,7 +5925,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_36",
+		mark: "CMP_37",
 
 		state_name: "AT 64",
 
@@ -5923,7 +5939,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_37",
+		mark: "CMP_38",
 
 		state_name: "AT 240",
 
@@ -5937,7 +5953,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_38",
+		mark: "CMP_39",
 
 		state_name: "THE NEUTRAL SEAL",
 
@@ -5951,7 +5967,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_39",
+		mark: "CMP_40",
 
 		state_name: "THE FRAME",
 
@@ -5965,7 +5981,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_40",
+		mark: "CMP_41",
 
 		state_name: "ATTESTED",
 
@@ -5979,7 +5995,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_41",
+		mark: "CMP_42",
 
 		state_name: "QUIET",
 
@@ -5993,7 +6009,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_42",
+		mark: "CMP_43",
 
 		state_name: "THE ARROW",
 
@@ -6005,7 +6021,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_43",
+		mark: "CMP_44",
 
 		state_name: "THE GRAMMAR'S INKS",
 
@@ -6019,7 +6035,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_44",
+		mark: "CMP_45",
 
 		state_name: "THE SPECIMEN LABEL",
 
@@ -6034,7 +6050,7 @@ export const Specimens: readonly Specimen[] = [
 
 	/* ── THE FILED RECORD ────────────────────────────────────────────────── */
 	{
-		mark: "CMP_45",
+		mark: "CMP_46",
 
 		state_name: "THE RECORD",
 
@@ -6048,7 +6064,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_46",
+		mark: "CMP_47",
 
 		state_name: "NO ACTION",
 
@@ -6064,7 +6080,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_47",
+		mark: "CMP_48",
 
 		state_name: "PARTIAL",
 
@@ -6080,7 +6096,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_48",
+		mark: "CMP_49",
 
 		state_name: "A BARE MARKER",
 
@@ -6094,7 +6110,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_49",
+		mark: "CMP_50",
 
 		state_name: "SIX PAIRS",
 
@@ -6108,7 +6124,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_50",
+		mark: "CMP_51",
 
 		state_name: "THE RECORD ARM",
 
@@ -6122,7 +6138,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_51",
+		mark: "CMP_52",
 
 		state_name: "THE BUTTON ARM",
 
@@ -6136,7 +6152,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_52",
+		mark: "CMP_53",
 
 		state_name: "A PLATE",
 
@@ -6150,7 +6166,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_53",
+		mark: "CMP_54",
 
 		state_name: "NO PLATE",
 
@@ -6166,7 +6182,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_54",
+		mark: "CMP_55",
 
 		state_name: "PLATE LOADING",
 
@@ -6183,7 +6199,7 @@ export const Specimens: readonly Specimen[] = [
 
 	/* ── THE LAB ─────────────────────────────────────────────────────────── */
 	{
-		mark: "CMP_55",
+		mark: "CMP_56",
 
 		state_name: "A PROTOCOL CHIP",
 
@@ -6195,7 +6211,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_56",
+		mark: "CMP_57",
 
 		state_name: "AN EMPTY CARD",
 
@@ -6211,7 +6227,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_57",
+		mark: "CMP_58",
 
 		state_name: "AN ARTICLE CARD",
 
@@ -6225,7 +6241,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_58",
+		mark: "CMP_59",
 
 		state_name: "A TABLE WITH NO ROWS",
 
@@ -6241,7 +6257,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_59",
+		mark: "CMP_60",
 
 		state_name: "ONE STRING",
 
@@ -6256,7 +6272,7 @@ export const Specimens: readonly Specimen[] = [
 
 	/* ── THE ADVERSE ─────────────────────────────────────────────────────── */
 	{
-		mark: "CMP_60",
+		mark: "CMP_61",
 
 		state_name: "LOADING",
 
@@ -6272,7 +6288,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_61",
+		mark: "CMP_62",
 
 		state_name: "INTERRUPTED",
 
@@ -6288,7 +6304,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_62",
+		mark: "CMP_63",
 
 		state_name: "EMPTY",
 
@@ -6304,7 +6320,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_63",
+		mark: "CMP_64",
 
 		state_name: "THE SECOND FOOTER",
 
@@ -6320,7 +6336,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_64",
+		mark: "CMP_65",
 
 		state_name: "THE SECOND BAR",
 
@@ -6336,7 +6352,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_65",
+		mark: "CMP_66",
 
 		state_name: "THE PRICING SURFACE",
 
@@ -6352,7 +6368,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_66",
+		mark: "CMP_67",
 
 		state_name: "THE COPY PANEL",
 
@@ -6368,7 +6384,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_67",
+		mark: "CMP_68",
 
 		state_name: "NO DESTINATION",
 
@@ -6384,7 +6400,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_68",
+		mark: "CMP_69",
 
 		state_name: "NO DESTINATION",
 
@@ -6400,7 +6416,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_69",
+		mark: "CMP_70",
 
 		state_name: "A WALL IN ORDER",
 
@@ -6416,7 +6432,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_70",
+		mark: "CMP_71",
 
 		state_name: "A WALL OF ONE",
 
@@ -6432,7 +6448,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_71",
+		mark: "CMP_72",
 
 		state_name: "A WALL OF NONE",
 
@@ -6449,7 +6465,7 @@ export const Specimens: readonly Specimen[] = [
 
 	/* ── THE SET'S OTHER ARMS ────────────────────────────────────────────── */
 	{
-		mark: "CMP_72",
+		mark: "CMP_73",
 
 		state_name: "SEPARATED",
 
@@ -6465,7 +6481,7 @@ export const Specimens: readonly Specimen[] = [
 	},
 
 	{
-		mark: "CMP_73",
+		mark: "CMP_74",
 
 		state_name: "LEADING",
 
@@ -6478,6 +6494,55 @@ export const Specimens: readonly Specimen[] = [
 		width: "wide",
 
 		variant: "leading",
+	},
+
+	/* ── THE WALL'S THREE TREATMENTS ─────────────────────────────────────── */
+	{
+		mark: "CMP_75",
+
+		state_name: "THE RANKED WALL",
+
+		component: "ARCHITECTUREBAND",
+
+		when: "The wall inside an argument: each territory's lead record takes the measure and its supports share the row under it, so a reader meets a rank instead of sixteen equal cards. The lead keeps its identity plate and its authored depth - a rank is a decision per record, not a repeating pattern.",
+
+		kind: "architecture",
+
+		width: "wall",
+
+		variant: "editorial",
+	},
+
+	{
+		mark: "CMP_76",
+
+		state_name: "THE LEDGER WALL",
+
+		component: "ARCHITECTUREBAND",
+
+		when: "The directory: every record a full-row entry on the paper ground, its marker above, its name and its role on one baseline, its source row under them. A reader is looking a name up, so no record is wider or taller than its neighbour and no plate spends a hue.",
+
+		kind: "architecture",
+
+		width: "wall",
+
+		variant: "ledger",
+	},
+
+	{
+		mark: "CMP_77",
+
+		state_name: "THE SEAMED FIELD",
+
+		component: "ARCHITECTUREBAND",
+
+		when: "The set read as the fields it is filed in: equal-rank records, seamed with no gutter and one hairline between them, each printing its marker, its name and role, its rule and its destination. A strip of one territory's siblings is the smallest form of the same arrangement.",
+
+		kind: "architecture",
+
+		width: "wall",
+
+		variant: "territories",
 	},
 ];
 
@@ -6591,7 +6656,7 @@ export const Groups: readonly { key: Group; label: string; note: string }[] = [
 
 		label: "/THE SET'S OTHER ARMS",
 
-		note: "The collection in the two compositions the homepage does not print: separated, a run of related records each keeping its own edge, and leading, where one record takes the line because it is the set's subject. The plate, the subset, the plate of one and the absence print in `/THE BANDS`; these two rows are the authored compositions a caller reaches for when its subject is not a divided plate.",
+		note: "The collection in the compositions the homepage does not print: separated, a run of related records each keeping its own edge; leading, where one record takes the line because it is the set's subject; and the element wall's three treatments - ranked (a lead per territory), ledger (a full-row directory) and seamed (the fields read as equal-rank records). The plate, the subset, the plate of one and the absence print in `/THE BANDS`; these rows are the authored compositions a caller reaches for when its subject is not a divided plate.",
 	},
 ];
 

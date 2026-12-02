@@ -10,12 +10,9 @@ description:
 
 <a id="rest-oxc-typescript-compiler️"></a>
 
-[`Rest`](https://github.com/CodeEditorLand/Rest) is a high-performance `TypeScript` compiler built on the OXC (Oxidation
-Compiler) toolchain:
-
-- Replaces `esbuild`'s `TypeScript` loader with a `Rust`-powered OXC pipeline
-- Produces VS Code-compatible output at 2-3x speed improvement
-- Handles decorators, class field transformations, JSX, and type stripping
+The crate is both a standalone compiler and the plugin [`Output`](https://github.com/CodeEditorLand/Output) mounts in its
+build pipeline: this page covers the OXC pipeline, its parallel processing, the CLI for
+a single file or a directory, and the benchmark table behind the speed claim.
 
 ---
 

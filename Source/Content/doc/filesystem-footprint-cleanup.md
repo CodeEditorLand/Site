@@ -9,8 +9,9 @@ description:
     plus the archive pattern used in production cleanups.
 ---
 
-Per-OS commands to wipe every piece of Land / FIDDEE state from a system, plus
-the archive pattern used in production cleanups.
+Each platform section below is a complete wipe for one bundle profile, and each
+one archives before it deletes. The archive pattern at the end records a real
+run, with its sizes and wall-clock time.
 
 ---
 

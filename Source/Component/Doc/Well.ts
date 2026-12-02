@@ -60,6 +60,8 @@
  */
 import { NavLabel } from "../../Function/Doc/Nav.js";
 
+import { WellControl } from "../Record/RecordWell/Control.js";
+
 /** The kinds a fenced block can be, by the language its fence declares. */
 const Kind = new Map<string, string>([
 	// A shell: something a reader runs.
@@ -196,65 +198,21 @@ const Kind = new Map<string, string>([
 	].map((Language) => [Language, "SOURCE"] as const),
 ]);
 
-/** The copy control's glyph - the clipboard `RecordWell` prints, unchanged. */
-const Glyph = `<svg
-	xmlns="http://www.w3.org/2000/svg"
-	width="24"
-	height="24"
-	viewBox="0 0 24 24"
-	fill="none"
-	stroke="currentColor"
-	stroke-width="2"
-	stroke-linecap="round"
-	stroke-linejoin="round"
-	style="color: var(--jelly-label)"
-	aria-hidden="true"
-><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>`;
-
-/** The four `--jelly-*` properties every well's control carries. */
-const Skin =
-	"--jelly-fill: var(--Mute); --jelly-label: var(--Foreground); --jelly-icon-button-radius: 0px; --jelly-ring: var(--Accent);";
-
 /**
- * The bar's copy control, built the way `RecordWell` builds it: the design
- * system's element, wired by `WireWells`, carrying the payload on
- * `data-copy-payload` (see `Library/Document/WireWells` for why that attribute
- * and not `data-copy`).
+ * The bar's copy control is `RecordWell/Control.ts`'s.
  *
- * It is built visible and never carries `hidden`. Visibility is the sheet's
- * business: `System/Record/_Well.scss` keeps `.record-well__copy` at
- * `display: none` until `html[data-clipboard="ready"]` is set, which
- * `Base.astro` does from an `is:inline` script while the page is still parsing -
- * so this control is visible (or not) from the moment it is inserted, and the
- * Jelly build always finds the box it keeps. A control created `hidden` and
- * revealed later upgrades with no box: 0x0 canvas, no physics body, and a hover
- * that never answers.
+ * It used to be built here, a second time: the same `jelly-icon-button`, the
+ * same four `--jelly-*` properties, the same clipboard glyph, the same
+ * `data-copy-payload` attribute. Two hosts printing one object from two
+ * literals is how a well in an article and a well on `/Download` start to
+ * disagree about their own material - and the accessible name was assembled
+ * here from the fence's language while `RecordWell` assembled it from the
+ * caller's label. The element, its skin and its name are stated once now, in
+ * the block's own directory, and this module only decides WHICH words to pass.
+ *
+ * The behaviour was never here: `WireWells` binds the control below, and the
+ * five states and their words are `UI/Copy/Data.ts`'s.
  */
-const Control = (Payload: string, Label: string): HTMLElement => {
-	const Button = document.createElement("jelly-icon-button");
-
-	Button.className = "record-well__copy";
-
-	Button.setAttribute("data-record-well-copy", "");
-
-	Button.setAttribute("data-copy-payload", Payload);
-
-	Button.setAttribute("size", "small");
-
-	Button.setAttribute("shape", "square");
-
-	Button.setAttribute("label", Label);
-
-	Button.setAttribute("aria-label", Label);
-
-	Button.setAttribute("title", Label);
-
-	Button.setAttribute("style", Skin);
-
-	Button.innerHTML = Glyph;
-
-	return Button;
-};
 
 /**
  * A control `CopyCommand` already floated over this block, if it is there: the
@@ -484,13 +442,11 @@ const Wrap = (Block: HTMLPreElement, Ordinal: number, Total: number): void => {
 
 		Bar.append(FloatedButton);
 	} else {
-		Bar.append(
-			Control(
-				Payload,
-
-				`Copy ${KindLabel ?? (Language || "block")} to the clipboard`,
-			),
-		);
+		/* The control's accessible name is built from the same words the bar
+		   prints - the fence's kind when it declares one, else its language,
+		   else the neutral word - so the name and the visible label cannot
+		   describe two different things. */
+		Bar.append(WellControl(Payload, KindLabel ?? (Language || "block")));
 	}
 
 	/*

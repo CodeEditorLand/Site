@@ -3,9 +3,11 @@
 // Publishes:
 //   .home-card                 the Jelly surface every card sits on
 //   .home-record               the record inside it
+//   .home-record__identity     the record's face: the marker row and the name row
+//                              at one of two orientations - a line, or a plate
 //   .home-record__head         the marker row: index and seal
 //   .home-record__index        `# MOUNTAIN_01`
-//   .home-record__seal         the 32px mark's box
+//   .home-record__seal         the mark's box (32px on the line, 48/64 on a plate)
 //   .home-record__figure       the engraved seal inside that box
 //   .home-record__stamps       the containment pair
 //   .home-record__stamp        one `〈TERM〉` line - the pair itself is
@@ -26,7 +28,8 @@
 //   .home-record__link-row     the feature card's link row - one row, two arms
 //   .home-record__link         `MOUNTAIN:` with its arrow, or the title alone
 //   .home-record__arrow        the external-link mark
-//   .home-record__name-row     the element card's name row
+//   .home-record__name-row     the name row, inside the identity at either
+//                              orientation
 //   .home-record__name-link    that row as ONE anchor: name, glyph and arrow
 //   .home-record__name         the element's name
 //   .home-record__glyph        the element's emoji
@@ -35,10 +38,11 @@
 //   .home-record__chip         one chip
 //   .home-record__body         the element's description
 //
-// The head's two rows (`.home-record__head`, `.home-record__index`,
-// `.home-record__seal`, `.home-record__figure`) are printed by
-// `Component/Home/ElementRecordHead.astro` and the surface the whole record sits
-// on by `Component/Home/RecordCard.astro`; this partial owns what they draw.
+// The identity (`.home-record__identity`, `.home-record__head`,
+// `.home-record__index`, `.home-record__seal`, `.home-record__figure` and the
+// name row inside it) is printed by `Component/Home/ElementRecordHead.astro`, and
+// the surface the whole record sits on by `Component/Home/RecordCard.astro`;
+// this partial owns what they draw.
 //
 // One rule shapes every card: each row after the first is separated by a
 // hairline and the same block padding, so the card reads as a ruled record
@@ -116,6 +120,69 @@
 	align-items: flex-start;
 	justify-content: space-between;
 	gap: 0.75rem;
+}
+
+/* ─── THE IDENTITY: A LINE, OR THE RECORD'S PLATE ────────────────────────── */
+
+// The record's face is one element in both orientations - the marker row and the
+// name row - because the two orientations are the same identity at two scales. A
+// second wrapper for the plate would be a second head, and the two would drift.
+//
+// It is the card's first child, so the rule every row group draws after the
+// first never lands above it: the face opens the record.
+.home-record__identity {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+}
+
+// THE LINE. The compact reading: the marker and the seal, then the name with no
+// step between them. That zero is the head's own reset (`.home-record__head + *`
+// below), kept as the orientation's gap so the two arms state their rhythm in
+// one place rather than one inheriting the other's silence.
+.home-record__identity[data-orientation="index"] {
+	gap: 0;
+}
+
+// THE PLATE. The dossier and working readings, and the page that is about an
+// element: the element's own tint behind the record's face, full-bleed inside
+// the card, with the rows given the plate's air.
+//
+// The bleed is the card contract's own inset, negated - the two knobs
+// `.home-card` sets - so a wall that tightens its cards tightens the plate with
+// them and no second padding number is written here. The plate's width is the
+// card's content plus both insets, which is exactly the card's width: it cannot
+// overflow the surface it is painted on.
+.home-record__identity[data-orientation="portrait"] {
+	gap: 0.5rem;
+
+	margin-block-start: calc(-1 * var(--card-padding-block));
+	margin-inline: calc(-1 * var(--card-padding-inline));
+
+	padding-block: var(--card-padding-block);
+	padding-inline: var(--card-padding-inline);
+
+	background: var(--portrait-fill, var(--Card));
+}
+
+// The plate's seal: the box follows the step the head prints, because the box is
+// what holds the drawing - a 48px seal in the 32px box the line declares is a
+// clipped device, and a clipped seal is a mark the reader cannot decode.
+.home-record__identity[data-orientation="portrait"] .home-record__seal {
+	inline-size: var(--mark-size-8);
+	block-size: var(--mark-size-8);
+}
+
+.home-record__identity[data-orientation="portrait"][data-rank="page"]
+	.home-record__seal {
+	inline-size: var(--mark-size-9);
+	block-size: var(--mark-size-9);
+}
+
+// The page's glyph takes the page's step with the name: the record's device is
+// read at the record's scale, not as a footnote beside a headline.
+.home-record__identity[data-rank="page"] .home-record__glyph {
+	font-size: var(--type-display);
 }
 
 .home-record__head + * {

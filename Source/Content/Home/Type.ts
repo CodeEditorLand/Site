@@ -162,15 +162,45 @@ export interface CardRecord {
  * One union because the depths are one family: the card reads this value and
  * adds one block per step, and a fourth step would be a fourth arm of the same
  * decision rather than a fourth component. `Component/Home/ElementCard` reads
- * it as `data-depth`, and the stylesheet keys the one treatment a `working`
- * record takes on it.
+ * it as `data-depth`, and it is also the depth's SCALE: the identity is a line
+ * at `compact` and the record's own plate at `dossier` and `working`, so a
+ * shallower reading is a nearer one rather than a shorter one.
  */
 export type ElementDepth = "compact" | "dossier" | "working";
 
 /**
+ * How the wall composes its records - one composition, three readings.
+ *
+ * The wall answers one question (`what is the set, and how is it filed`) and the
+ * three arms answer it for three readers. They are arms of ONE block because the
+ * head, the card, the span mechanism, the empty arm and the territory filing are
+ * the same in all three; only the placement rule and the record's skin move.
+ *
+ *   editorial    the wall inside an argument. Each territory's lead record takes
+ *                the full measure and its supports share the row under it, so the
+ *                wall has a rank a reader can read. The lead keeps its identity
+ *                plate; the depth is the record's own authored depth, because a
+ *                rank is a decision per record and not a repeating pattern.
+ *   ledger       the directory. Every record is a full-row entry: its marker
+ *                above, its name and its role on one baseline, its source row
+ *                under them, on the paper ground and at natural height. A reader
+ *                is looking a name up, not comparing weights, so no record is
+ *                wider or taller than its neighbour and no plate spends a hue.
+ *   territories  the set read as the fields it is filed in: equal-rank records,
+ *                seamed (no gutter, one hairline between them), each printing its
+ *                marker above, its name and role, the rule, and the record it
+ *                leads to. A strip of one territory's siblings is the smallest
+ *                form of it.
+ *
+ * Absent, the wall prints its keeper: the ragged dense wall with each card's own
+ * authored span - the homepage's reading, unchanged.
+ */
+export type ElementWallTreatment = "editorial" | "ledger" | "territories";
+
+/**
  * One element card of the architecture band.
  *
- * `Seal` says how the card's 36px mark is drawn: `figure` is the element's own
+ * `Seal` says how the card's mark is drawn: `figure` is the element's own
  * engraved seal, `symbol` is the single neutral character the record set uses
  * for the one element it draws as a symbol instead of a figure. `Span` is the
  * card's width in columns of the twelve-column masonry, which is what makes the
@@ -201,25 +231,30 @@ export interface ElementCard extends CardRecord {
 	readonly Span: number;
 
 	/**
-	 * How much of the element's working the card prints.
+	 * How much of the element's working the card prints, and at what scale.
 	 *
 	 * The three depths are one family, not three components: the card is the
 	 * same head, the same name row, the same anatomy and the same body at every
-	 * depth, and each depth adds one block under it.
+	 * depth, and each depth adds one block under it. The depth also sets the
+	 * identity's shape, because a depth is a scale rather than a truncation:
+	 * `compact` prints the head as a line, and the two deeper readings print it
+	 * on the record's own plate.
 	 *
 	 *   compact  the record as a record: identity, role chips, the anatomy and
-	 *            the element's own paragraph. No register, no trace. This is the
-	 *            card a directory prints, and the card a related-element strip
-	 *            prints, where the reader is choosing an element rather than
-	 *            checking one.
+	 *            the element's own paragraph. No register, no trace, and the
+	 *            identity is the marker and the seal over the name row - the
+	 *            head as a line. This is the card a directory prints, and the
+	 *            card a related-element strip prints, where the reader is
+	 *            choosing an element rather than checking one.
 	 *   dossier  compact plus the six-fact working register - form, language,
 	 *            boundary, dependencies, the manual page and the evidence the
-	 *            build holds. The dense reading, and what the wall prints for
-	 *            the twelve elements that are not one of its four plates.
+	 *            build holds - and the identity on the record's own plate. The
+	 *            dense reading, and what the wall prints for the twelve elements
+	 *            that are not one of its four plates.
 	 *   working  dossier plus the three-step trace: the files the element's
 	 *            manual names, in the order it names them. The full record, on
-	 *            the page that is about the element, and on the wall's four
-	 *            annotated entries.
+	 *            the page that is about the element - where the plate takes the
+	 *            page's step - and on the wall's four annotated entries.
 	 */
 	readonly Depth: ElementDepth;
 

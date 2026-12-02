@@ -193,14 +193,14 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 				artifact with two columns: the caption is the statement made
 				about both, and the gutter's relation is the shorter form of it.
 
-				`heading="h3"` because the pair is a section of this band, and
-				the band already owns the page's level-two heading. The matrix
-				and the ledger follow inside the same chapter: they are the
-				instrument the pair introduces, and a chapter boundary between
-				a subject and the table that compares it would be a reader
-				holding two names in their head for no gain.
+				The pair's own `heading` is `h3` because it is a section of this
+				band, and the band already owns the page's level-two heading.
+				The matrix and the ledger follow inside the same chapter: they
+				are the instrument the pair introduces, and a chapter boundary
+				between a subject and the table that compares it would be a
+				reader holding two names in their head for no gain.
 			*/}
-			<RecordPair pair={Subjects} heading="h3" />
+			<RecordPair pair={Subjects} />
 
 			<MatrixControl
 				Target="substitution-matrix"

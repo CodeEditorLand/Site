@@ -368,6 +368,99 @@ export const DocumentRows: readonly LedgerRow[] = [
 	},
 ];
 
+/**
+ * The statement chapter's three subjects.
+ *
+ * The chapter above them says a boundary is a file; these rows say what the
+ * file is about, so a reader meets the vocabulary before the seven rows that use
+ * it. Each row is one clause and the file that states it, in the register's own
+ * grammar - the same grammar as the boundary register's last column, at the
+ * marginal channel's density.
+ *
+ * Three, not four: the editor, the daemon that brokers for it, and the hosted
+ * surfaces that are not it. A fourth subject would be a fourth kind of thing,
+ * and the register already files those as rows of their own.
+ */
+export const StatementRows: readonly LedgerRow[] = [
+	{
+		key: "THE DEVICE:",
+
+		value: "STATE, SECRETS, FILES",
+
+		note: "The editor starts, edits, runs extensions and saves with no network connection and no account. The protocol page is the account of what stays.",
+	},
+
+	{
+		key: "THE AIR DAEMON:",
+
+		value: "OPTIONAL",
+
+		note: "It brokers updates and OAuth. No startup path has a hard dependency on it, so an editor with no daemon is a working editor.",
+	},
+
+	{
+		key: "THE WEBSITE:",
+
+		value: "NOT THE EDITOR'S SURFACE",
+
+		note: "This site and the account it brokers are hosted surfaces with their own policy. The editor's work is not among the things they hold.",
+	},
+];
+
+/**
+ * The statement chapter's source action.
+ *
+ * The study's arrangement ends the marginal channel with the source rather than
+ * with a button: a reader who has just read three definitions should be able to
+ * leave for the document that defines them, and the reason says why the
+ * destination is worth the trip.
+ */
+export const StatementSee = [
+	{
+		route: "/DOC/LOCAL-FIRST-PROTOCOL",
+
+		href: "/Doc/local-first-protocol",
+
+		reason: "The project's own account of what stays on the device, and the document the register's rows are read from.",
+	},
+];
+
+/**
+ * The statement chapter's opening: the page's claim, on the open field.
+ *
+ * The heading is the claim itself, in the band's own `h2` tier - a chapter that
+ * opens on a table tells a reader what is true before it tells them what the
+ * page argues. No standfirst: the explanation is the leading cell of the split
+ * below, beside the three definitions, because a sentence under the heading and
+ * the same sentence beside the register would be the same claim printed twice.
+ *
+ * `flush` because this is the first band in the shell's paper: the shell has
+ * already drawn the rule above it, and a `canvas` band there would draw a second
+ * one over the same boundary. The boundaries band below it moves to `canvas`,
+ * which is the position it now holds.
+ */
+export const Statement = {
+	id: "statement",
+
+	kicker: "/THE BOUNDARY",
+
+	interval: "turn",
+
+	heading: "A boundary is a file, not a promise.",
+
+	tone: "flush",
+} satisfies Band;
+
+/**
+ * The statement's explanation - the leading cell of the chapter's split.
+ *
+ * It states the page's argument in three sentences and hands the vocabulary to
+ * the channel beside it. It prints on the field, not in a card: prose in a white
+ * box is an artifact, and this sentence is the page speaking.
+ */
+export const StatementBody =
+	"The editor keeps its work, its secrets and its files on the device; the Air daemon is optional, telemetry is off unless someone turns it on, and the website and the portal are separate surfaces with their own owner. Nothing here asks a reader to take that on trust: the three subjects the register rests on are defined in the channel beside this sentence, each with the file that states it, and the seven rows below name theirs. Where a boundary is written down, it is a file in this repository, and the file is the thing a reader can check.";
+
 /** One row of the page's rail. Declared here, like every content module's. */
 export interface RailRow {
 	readonly mark?: string;
@@ -382,14 +475,26 @@ export interface RailRow {
 }
 
 /**
- * The rail: the page's four chapters as positions, not the matrix's seven rows.
+ * The rail: the page's five chapters as positions, not the matrix's seven rows.
  *
  * A rail of seven rows above a register of seven would be the same set printed
- * twice. The rail is the page's own contents - four destinations - and each
- * figure is the count of what the chapter files: seven boundaries, two arms,
- * five telemetry rows, four documents.
+ * twice. The rail is the page's own contents - five destinations - and each
+ * figure is the count of what the chapter files: three subjects, seven
+ * boundaries, two arms, five telemetry rows, four documents.
  */
 export const Rail: readonly RailRow[] = [
+	{
+		mark: "/",
+
+		label: "THE BOUNDARY",
+
+		meta: String(StatementRows.length).padStart(2, "0"),
+
+		href: "#statementHeading",
+
+		note: "The claim, and the three subjects it rests on",
+	},
+
 	{
 		mark: "/",
 
@@ -440,13 +545,15 @@ export const Rail: readonly RailRow[] = [
 ];
 
 /**
- * The page's four movements.
+ * The page's five movements.
  *
  * The rungs are `turn`, `break`, `rest` and `beat` - four distinct steps, so no
- * two adjacent bands open at the same distance. The first band is `flush`
+ * two adjacent bands open at the same distance, and the last band returns to
+ * `turn` because the band above it is `beat`. The statement band is `flush`
  * because it is the first band in the shell's paper: the shell has already drawn
  * the rule above it, and a `canvas` band there would draw a second one over the
- * same boundary.
+ * same boundary. The boundaries band below it takes `canvas`, which is the
+ * position it now holds.
  */
 export const Bands = {
 	Boundaries: {
@@ -463,7 +570,7 @@ export const Bands = {
 
 		footnote: `THE LAST COLUMN IS THE CITATION${Quad}A ROW WITHOUT ONE WOULD BE AN ASSERTION, NOT A BOUNDARY${Quad}THE PROTOCOL PAGE NAMES THE PRODUCTION FILE; THE FLAGS LIVE IN ITS POSTHOG OVERLAY`,
 
-		tone: "flush",
+		tone: "canvas",
 	} satisfies Band,
 
 	Account: {

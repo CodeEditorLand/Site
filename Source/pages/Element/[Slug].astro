@@ -13,10 +13,12 @@
  * ─── THE COMPOSITION ──────────────────────────────────────────────────────
  * The record itself is the artifact, mounted at `working` depth and at page rank:
  * the card that prints in a wall prints here as the page's one `h1`, with its
- * six-fact register and its three-file trace. It is the same component, the same
- * head, the same anatomy and the same body - only the depth and the rank change,
- * which is what makes the directory, the wall and this page one family rather
- * than three layouts that resemble each other.
+ * six-fact register and its three-file trace. Its identity is on the record's own
+ * plate - the element's tint, the name, the glyph and the seal at the page's step
+ * - so the artifact opens with a face rather than with a card's first row. It is
+ * the same component, the same head, the same anatomy and the same body - only
+ * the depth and the rank change, which is what makes the directory, the wall and
+ * this page one family rather than three layouts that resemble each other.
  *
  * Under it, two chapters:
  *
@@ -262,11 +264,16 @@ const OnwardCopy = {
 			<RecordLedger rows={Limits} columns={1} />
 		</RecordBand>
 
+		{/* The related strip is the wall's `territories` reading: the siblings a
+		    reader could go on to, as equal-rank seamed records - the one field
+		    of the wall a record page can show, because the territory is the only
+		    relationship the tree itself states. */}
 		<div class="PageShell__wide">
 			<ArchitectureBand
 				cards={Related}
 				head={RelatedBand}
 				depth="compact"
+				treatment="territories"
 				empty={{
 					key: "RELATED:",
 					value: "NONE",

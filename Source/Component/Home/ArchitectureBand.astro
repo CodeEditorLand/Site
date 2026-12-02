@@ -79,16 +79,39 @@
  * The wall is one composition mounted on more than one page, so the three things
  * that belong to a page rather than to the wall are props:
  *
- *   head    the chapter head. Absent, the homepage's own `testimonials` band -
- *           the wall's opening there. The directory passes its own, because a
- *           page whose subject is the whole ecology is not the homepage's
- *           architecture chapter and must not print its title.
- *   depth   the depth every card prints at. Absent, each card's authored depth,
- *           which is the homepage's four annotated entries and twelve registers.
- *           The directory mounts the same sixteen at `compact`.
- *   anchor  a prefix for the territory heads' ids (`#territory-workbench`), for
- *           a page whose rail links the five. Absent, no ids: an anchor nothing
- *           points at is a destination the page does not have.
+ *   head      the chapter head. Absent, the homepage's own `testimonials` band -
+ *             the wall's opening there. The directory passes its own, because a
+ *             page whose subject is the whole ecology is not the homepage's
+ *             architecture chapter and must not print its title.
+ *   depth     the depth every card prints at. Absent, each card's authored depth,
+ *             which is the homepage's four annotated entries and twelve registers.
+ *             The directory mounts the same sixteen at `compact`.
+ *   anchor    a prefix for the territory heads' ids (`#territory-workbench`), for
+ *             a page whose rail links the five. Absent, no ids: an anchor nothing
+ *             points at is a destination the page does not have.
+ *
+ * ─── ONE WALL, THREE TREATMENTS ───────────────────────────────────────────
+ * `treatment` is the fourth prop and it is a reading, not a layout: the same
+ * records, the same heads, the same filing, placed for a different reader. The
+ * three arms and the keeper are written out in `Content/Home/Type.ts`
+ * (`ElementWallTreatment`); what belongs here is the PLACEMENT each one derives.
+ *
+ *   editorial    the lead of each territory takes the measure (twelve tracks, or
+ *                eight when the territory holds two) and the supports share the
+ *                rows under it: a pair at six each, a trio at four, four
+ *                supports as two pairs. The rank is the record's position in
+ *                its territory - the order the content module authored - so it
+ *                is read, never computed from a remainder.
+ *   ledger       every record takes the full row. A directory's rows are equal
+ *                because a reader is looking one up, not comparing weights.
+ *   territories  rows of at most three, equal within a row, and a set whose
+ *                count leaves one over is split in twos instead of printing a
+ *                lone record on a line of its own. That is the arrangement's
+ *                whole rule: an equal rank, never a row that ends in one card.
+ *
+ * The span is passed to the card as `span`; the card's own `Span` is the
+ * keeper's authored width and stays untouched, so a page that asks for no
+ * treatment prints exactly what it printed before.
  *
  * The span each card prints is clamped to 1..12 at the card (`ElementCard`),
  * because the grid can only take twelve and an invalid `span` is dropped by the
@@ -106,6 +129,7 @@ import type {
 	BandHead,
 	ElementCard as ElementCardData,
 	ElementDepth,
+	ElementWallTreatment,
 } from "../../Content/Home/Type.js";
 import type { ElementGroup } from "../../Content/Home/Architecture.js";
 import type { SetEmpty } from "./Type.js";
@@ -172,6 +196,15 @@ interface Props {
 	 * Absent, no ids print - an anchor nothing points at is not a destination.
 	 */
 	anchor?: string;
+
+	/**
+	 * How the wall places its records for the reader it is composed for:
+	 * `editorial` (a ranked wall), `ledger` (a full-row directory) or
+	 * `territories` (equal-rank seamed fields). Absent, the keeper: the ragged
+	 * dense wall whose cards take their own authored spans. The arms are written
+	 * out in `Content/Home/Type.ts` (`ElementWallTreatment`).
+	 */
+	treatment?: ElementWallTreatment;
 }
 
 const T = GetI18n();
@@ -192,11 +225,75 @@ const Empty = Astro.props.empty ?? ElementEmpty;
 
 const Flow = Astro.props.flow ?? "wall";
 
+/** The reading the wall is composed for. Absent, the keeper's ragged wall. */
+const Treatment = Astro.props.treatment;
+
 /** The indices that open a row: a set, so a caller's list is read once. */
 const Breaks = new Set(Astro.props.breakBefore ?? []);
 
 /** A territory's count, in the register grammar's two digits. */
 const CountOf = (Length: number): string => String(Length).padStart(2, "0");
+
+/**
+ * A record's width under one treatment, in the wall's twelve tracks.
+ *
+ * Each arm is the placement its reader needs, and each is derived from the
+ * record's POSITION in its territory - the order the content module authored -
+ * never from a remainder or a repeating pattern:
+ *
+ *   editorial    the lead takes the measure (eight of twelve when the territory
+ *                holds two, twelve when it holds three or more), and the supports
+ *                share the row under it at 12/(n-1) tracks each.
+ *   ledger       every record takes the full row: a directory's rows are equal.
+ *   territories  equal within a row of at most three; a count that leaves one
+ *                over splits into twos rather than printing a lone record.
+ *
+ * A caller that asks for no treatment gets no span from here, so the card keeps
+ * its authored `Span` and the keeper prints exactly as it did.
+ */
+const SpanAt = (Index: number, Length: number): number | undefined => {
+	if (Treatment === undefined) {
+		return undefined;
+	}
+
+	if (Treatment === "ledger") {
+		return 12;
+	}
+
+	if (Treatment === "editorial") {
+		if (Length === 1) {
+			return 12;
+		}
+
+		if (Index === 0) {
+			return Length === 2 ? 8 : 12;
+		}
+
+		// The supports share the rows under the lead: a pair takes half each, a
+		// trio takes a third each, and a set of four supports reads as two pairs
+		// rather than as three thirds and a lone quarter - 3/12 of the wall is
+		// below the record's own 20rem floor, so it is never a width.
+		const Supports = Length - 1;
+
+		return Supports <= 2 ? 6 : Supports === 3 ? 4 : 6;
+	}
+
+	// territories: a row of at most three, equal within the row, and a remainder
+	// of one read as a pair rather than as a full-width lone record.
+	if (Length <= 2) {
+		return 6;
+	}
+
+	if (Length % 3 === 0) {
+		return 4;
+	}
+
+	if (Length % 3 === 1) {
+		return 6;
+	}
+
+	return Index >= Length - 2 ? 6 : 4;
+};
 ---
 
 <Band head={Head} series="CLASSIFICATION" rhythm={Sequence.testimonials}>
@@ -210,13 +307,19 @@ const CountOf = (Length: number): string => String(Length).padStart(2, "0");
 					{Empty.note && <span class="home-element__empty-note">{Empty.note}</span>}
 				</p>
 			) : Groups.length > 0 ? (
-				Groups.map((Group) => (
+				Groups.map((Group, GroupIndex) => (
 					<Fragment>
 						<div
 							class="home-element__group"
 							data-group={Group.Key}
 							id={Anchor === undefined ? undefined : `${Anchor}-${Group.Key}`}
 						>
+							{Treatment === "territories" && (
+								<span class="home-element__group-index">
+									{CountOf(GroupIndex + 1)}
+								</span>
+							)}
+
 							<h3 class="home-element__group-name">{Group.Name}</h3>
 
 							<span class="home-element__group-count">
@@ -231,19 +334,32 @@ const CountOf = (Length: number): string => String(Length).padStart(2, "0");
 							data-flow={Flow}
 							data-count={Group.Cards.length}
 							data-group={Group.Key}
+							data-treatment={Treatment}
 						>
-							{Group.Cards.map((Card) => (
-								<ElementCard card={Card} depth={Depth} />
+							{Group.Cards.map((Card, Index) => (
+								<ElementCard
+									card={Card}
+									depth={Depth}
+									treatment={Treatment}
+									span={SpanAt(Index, Group.Cards.length)}
+								/>
 							))}
 						</div>
 					</Fragment>
 				))
 			) : (
-				<div class="home-element__grid" data-flow={Flow} data-count={Cards.length}>
+				<div
+					class="home-element__grid"
+					data-flow={Flow}
+					data-count={Cards.length}
+					data-treatment={Treatment}
+				>
 					{Cards.map((Card, Index) => (
 						<ElementCard
 							card={Card}
 							depth={Depth}
+							treatment={Treatment}
+							span={SpanAt(Index, Cards.length)}
 							rowStart={Flow === "sequence" && Breaks.has(Index)}
 						/>
 					))}

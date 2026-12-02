@@ -56,6 +56,16 @@ import {
 } from "../../Library/Contact/Purpose.js";
 
 /**
+ * The page rhythm's vocabulary - the six shapes a page makes of its movements.
+ *
+ * Read, never restated: `Component/Record/Rhythm.ts` owns the six names, what
+ * each one is for and the movements it is made of. This registry carries only
+ * the declaration - which rhythm a route reads as - and the guard below refuses
+ * a route that declares none.
+ */
+import { IsRhythm, type PageRhythm } from "../../Component/Record/Rhythm.js";
+
+/**
  * The lab switch: whether this build carries the exploratory surfaces. The
  * decision and the route list live in `Function/Configuration/Lab.mjs`; this
  * file reads the answer once, below, and every derived table inherits it.
@@ -84,6 +94,21 @@ export interface RouteEntry {
 
 	/** The component that prints the page's one `h1`, or `null`. */
 	readonly Heading: string | null;
+
+	/**
+	 * The page rhythm the route reads as (`Component/Record/Rhythm.ts`).
+	 *
+	 * Required on every route that prints a page, and absent on a `dispatch`
+	 * route, which is a rewrite target rather than a reading: a rhythm is a
+	 * sequence of movements, and a trampoline has none.
+	 *
+	 * The declaration is a CHOICE, not a derivation: the registry says which of
+	 * the six shapes the page makes, and the page's own bands say how many
+	 * movements and which rungs it takes to keep it. `Content/Index/Rhythm.ts`
+	 * reads this field back on `/Contents`, so the six rhythms are printed with
+	 * the routes that read them, and the count cannot drift from the set.
+	 */
+	readonly Rhythm?: PageRhythm;
 
 	/** The programme card that owns the page body. */
 	readonly Card: string;
@@ -144,6 +169,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Dynamic/DynamicHeroSection.tsx",
 
 		Card: "2",
+
+		Rhythm: "editorial",
 	},
 
 	{
@@ -160,6 +187,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "3",
+
+		Rhythm: "editorial",
 	},
 
 	// ─── Destinations ─────────────────────────────────────────────────────
@@ -177,6 +206,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Download/DownloadMasthead.astro",
 
 		Card: "4",
+
+		Rhythm: "operational",
 	},
 
 	{
@@ -193,6 +224,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Doc/DocArticle.astro",
 
 		Card: "3",
+
+		Rhythm: "editorial",
 	},
 
 	{
@@ -209,6 +242,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Doc/DocArticle.astro",
 
 		Card: "3",
+
+		Rhythm: "editorial",
 
 		Collection: "Source/Content/doc",
 	},
@@ -227,6 +262,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Doc/DocArticle.astro",
 
 		Card: "3",
+
+		Rhythm: "editorial",
 	},
 
 	{
@@ -243,6 +280,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Blog/BlogIndex.astro",
 
 		Card: "3",
+
+		Rhythm: "editorial",
 	},
 
 	{
@@ -259,6 +298,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Blog/BlogArticle.astro",
 
 		Card: "3",
+
+		Rhythm: "editorial",
 
 		Collection: "Source/Content/blog",
 	},
@@ -277,6 +318,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Surface/SurfaceHead.astro",
 
 		Card: "6",
+
+		Rhythm: "operational",
 	},
 
 	{
@@ -293,6 +336,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Surface/SurfaceHead.astro",
 
 		Card: "6",
+
+		Rhythm: "operational",
 	},
 
 	{
@@ -309,6 +354,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Surface/SurfaceHead.astro",
 
 		Card: "6",
+
+		Rhythm: "operational",
 	},
 
 	// ─── The record: license, contributing, the legal set ─────────────────
@@ -326,6 +373,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Reading/ReadingDocument.astro",
 
 		Card: "5",
+
+		Rhythm: "editorial",
 	},
 
 	{
@@ -342,6 +391,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Reading/ReadingDocument.astro",
 
 		Card: "5",
+
+		Rhythm: "editorial",
 	},
 
 	{
@@ -358,6 +409,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Reading/ReadingDocument.astro",
 
 		Card: "5",
+
+		Rhythm: "editorial",
 	},
 
 	{
@@ -374,6 +427,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Reading/ReadingDocument.astro",
 
 		Card: "5",
+
+		Rhythm: "editorial",
 	},
 
 	{
@@ -390,6 +445,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "reference",
 	},
 
 	{
@@ -406,6 +463,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "reference",
 	},
 
 	{
@@ -422,6 +481,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "evidence",
 	},
 
 	// ─── The project and the workbench ───────────────────────────────────
@@ -444,6 +505,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "editorial",
 	},
 
 	{
@@ -460,6 +523,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "evidence",
 	},
 
 	// ─── The three technical reference surfaces ──────────────────────────
@@ -483,6 +548,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "reference",
 	},
 
 	{
@@ -499,6 +566,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "reference",
 	},
 
 	{
@@ -515,6 +584,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "operational",
 	},
 
 	// ─── The front desk ───────────────────────────────────────────────────
@@ -532,6 +603,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Contact/ContactPage.astro",
 
 		Card: "5",
+
+		Rhythm: "operational",
 
 		Purpose: ContactPurposeAt("/Contact"),
 	},
@@ -551,6 +624,8 @@ const Declared: readonly RouteEntry[] = [
 
 		Card: "5",
 
+		Rhythm: "operational",
+
 		Purpose: ContactPurposeAt("/Contact/Sale"),
 	},
 
@@ -568,6 +643,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Dynamic/DynamicContactForm.tsx",
 
 		Card: "5",
+
+		Rhythm: "operational",
 
 		Purpose: ContactPurposeAt("/Contact/Amend"),
 	},
@@ -587,6 +664,8 @@ const Declared: readonly RouteEntry[] = [
 
 		Card: "5",
 
+		Rhythm: "operational",
+
 		Purpose: ContactPurposeAt("/Contact/Claim"),
 	},
 
@@ -604,6 +683,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Dynamic/DynamicContactForm.tsx",
 
 		Card: "5",
+
+		Rhythm: "operational",
 
 		Purpose: ContactPurposeAt("/Contact/Deals"),
 	},
@@ -623,6 +704,8 @@ const Declared: readonly RouteEntry[] = [
 
 		Card: "5",
 
+		Rhythm: "operational",
+
 		Purpose: ContactPurposeAt("/Contact/Erase"),
 	},
 
@@ -640,6 +723,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Dynamic/DynamicContactForm.tsx",
 
 		Card: "5",
+
+		Rhythm: "operational",
 
 		Purpose: ContactPurposeAt("/Contact/Guard"),
 	},
@@ -659,6 +744,8 @@ const Declared: readonly RouteEntry[] = [
 
 		Card: "5",
 
+		Rhythm: "operational",
+
 		Purpose: ContactPurposeAt("/Contact/Hails"),
 	},
 
@@ -676,6 +763,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Dynamic/DynamicContactForm.tsx",
 
 		Card: "5",
+
+		Rhythm: "operational",
 
 		Purpose: ContactPurposeAt("/Contact/Leave"),
 	},
@@ -695,6 +784,8 @@ const Declared: readonly RouteEntry[] = [
 
 		Card: "5",
 
+		Rhythm: "operational",
+
 		Purpose: ContactPurposeAt("/Contact/Legal"),
 	},
 
@@ -712,6 +803,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Dynamic/DynamicContactForm.tsx",
 
 		Card: "5",
+
+		Rhythm: "operational",
 
 		Purpose: ContactPurposeAt("/Contact/Lodge"),
 	},
@@ -731,6 +824,8 @@ const Declared: readonly RouteEntry[] = [
 
 		Card: "5",
 
+		Rhythm: "operational",
+
 		Purpose: ContactPurposeAt("/Contact/Pause"),
 	},
 
@@ -748,6 +843,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Dynamic/DynamicContactForm.tsx",
 
 		Card: "5",
+
+		Rhythm: "operational",
 
 		Purpose: ContactPurposeAt("/Contact/Query"),
 	},
@@ -767,6 +864,8 @@ const Declared: readonly RouteEntry[] = [
 
 		Card: "5",
 
+		Rhythm: "operational",
+
 		Purpose: ContactPurposeAt("/Contact/Reach"),
 	},
 
@@ -784,6 +883,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Dynamic/DynamicContactForm.tsx",
 
 		Card: "5",
+
+		Rhythm: "operational",
 
 		Purpose: ContactPurposeAt("/Contact/Scout"),
 	},
@@ -803,6 +904,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Surface/SurfaceHead.astro",
 
 		Card: "6",
+
+		Rhythm: "operational",
 	},
 
 	{
@@ -819,6 +922,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Auth/AuthShell.astro",
 
 		Card: "6",
+
+		Rhythm: "operational",
 	},
 
 	{
@@ -835,6 +940,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Auth/AuthShell.astro",
 
 		Card: "6",
+
+		Rhythm: "operational",
 	},
 
 	{
@@ -851,6 +958,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Auth/AuthShell.astro",
 
 		Card: "6",
+
+		Rhythm: "operational",
 	},
 
 	{
@@ -867,6 +976,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Auth/AuthShell.astro",
 
 		Card: "6",
+
+		Rhythm: "operational",
 	},
 
 	{
@@ -883,6 +994,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Auth/AuthShell.astro",
 
 		Card: "6",
+
+		Rhythm: "operational",
 	},
 
 	// ─── The dispatch target ──────────────────────────────────────────────
@@ -918,6 +1031,8 @@ const Declared: readonly RouteEntry[] = [
 
 		Card: "post-baseline",
 
+		Rhythm: "evidence",
+
 		// The printer's specimen: the document's own parts at 1:1, for the owner
 		// and the agents to compose from. Served by `dum Run`, removed from the
 		// production build by `Function/Route/Lab.ts`.
@@ -938,6 +1053,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Surface/SurfaceHead.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "technical",
 
 		// The states gallery: every component of the document against every
 		// condition it is asked, read from the ten family matrices rather than
@@ -961,6 +1078,8 @@ const Declared: readonly RouteEntry[] = [
 
 		Card: "post-baseline",
 
+		Rhythm: "directory",
+
 		// The component reference: one entry per family - what it is for, its
 		// slots, what it is asked, what it may never be, and the row that proves
 		// it - generated from the same family modules the states gallery reads.
@@ -983,6 +1102,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/More/QuietHead.astro",
 
 		Card: "9",
+
+		Rhythm: "reference",
 	},
 
 	{
@@ -999,6 +1120,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "technical",
 	},
 
 	/*
@@ -1031,6 +1154,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "directory",
 	},
 
 	{
@@ -1047,6 +1172,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Home/ElementCard.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "reference",
 	},
 
 	{
@@ -1063,6 +1190,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Record/RecordHero.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "directory",
 	},
 
 	{
@@ -1079,6 +1208,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/More/QuietHead.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "reference",
 	},
 
 	{
@@ -1095,6 +1226,8 @@ const Declared: readonly RouteEntry[] = [
 		Heading: "Component/Surface/SurfaceHead.astro",
 
 		Card: "post-baseline",
+
+		Rhythm: "technical",
 	},
 ];
 
@@ -1168,6 +1301,50 @@ if (Unpurposed.length > 0) {
 		`Route/Registry: ${Unpurposed.length} contact route(s) carry no purpose: ${Unpurposed.join(", ")}. Add them to Library/Contact/Purpose.ts.`,
 	);
 }
+
+/**
+ * The rhythms, and the rule that keeps them complete.
+ *
+ * Every route that prints a page declares one of the six, because a page whose
+ * rhythm is not stated is a page composed by accident - and the site's own
+ * register on `/Contents` would print a set with a page missing from it. A
+ * `dispatch` route is exempt: it is a rewrite target, and a trampoline has no
+ * movements to sequence.
+ *
+ * The names are checked against the vocabulary as well as the type system: no
+ * gate in this tree reads a `.ts` for types, so a name that is not one of the
+ * six would otherwise ship and print as `undefined` on the register.
+ */
+const Unrhythmed = Route.filter(
+	(Entry) => Entry.Kind !== "dispatch" && Entry.Rhythm === undefined,
+).map((Entry) => Entry.Path);
+
+if (Unrhythmed.length > 0) {
+	throw new Error(
+		`Route/Registry: ${Unrhythmed.length} route(s) declare no page rhythm: ${Unrhythmed.join(", ")}. Add \`Rhythm\` from Component/Record/Rhythm.ts to each entry.`,
+	);
+}
+
+const UnknownRhythm = Route.filter(
+	(Entry) => Entry.Rhythm !== undefined && !IsRhythm(Entry.Rhythm),
+).map((Entry) => `${Entry.Path} (${String(Entry.Rhythm)})`);
+
+if (UnknownRhythm.length > 0) {
+	throw new Error(
+		`Route/Registry: ${UnknownRhythm.length} route(s) declare a rhythm outside the six: ${UnknownRhythm.join(", ")}. The vocabulary is Component/Record/Rhythm.ts's \`RhythmNames\`.`,
+	);
+}
+
+/**
+ * The routes that read as one rhythm, in registry order.
+ *
+ * The register on `/Contents` prints the six rhythms with the count of pages
+ * that read each one, and it derives the count from this function rather than
+ * from a number written beside it: a route that changes its rhythm changes the
+ * two counts it left and joined, in the same edit.
+ */
+export const RhythmRoute = (Name: PageRhythm): readonly RouteEntry[] =>
+	Route.filter((Entry) => Entry.Rhythm === Name);
 
 /** Every canonical path, in registry order. */
 export const RoutePath: readonly string[] = Route.map((Entry) => Entry.Path);

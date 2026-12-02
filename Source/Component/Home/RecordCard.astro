@@ -17,12 +17,13 @@
  * second host element - so Jelly initialises once, exactly as it did.
  *
  * ─── WHAT IT DOES NOT OWN ─────────────────────────────────────────────────
- * Not the record. The head and the body are the caller's: `head` is the marker
- * and the seal (`ElementRecordHead`), and the default slot is the anatomy and
- * whatever the family adds under it. The wrapper states the order - a head, then
- * a body - because the record's own rhythm depends on it (`.home-record__head`
- * is the row the first hairline is suppressed after), and because a card that
- * printed its head second would be a record with no top.
+ * Not the record. The head and the body are the caller's: `head` is the record's
+ * identity (`ElementRecordHead` - the marker, the seal and the name row), and the
+ * default slot is the anatomy and whatever the family adds under it. The wrapper
+ * states the order - an identity, then a body - because the record's own rhythm
+ * depends on it (`.home-record__head` is the row the first hairline is suppressed
+ * after), and because a card that printed its identity second would be a record
+ * with no top.
  *
  * ─── THE KNOBS ARE THE CALLER'S ───────────────────────────────────────────
  * `style`, `data-*`, `id` and `aria-*` pass through to the surface untouched, so

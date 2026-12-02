@@ -15,13 +15,21 @@
  * are `Content/Home/Architecture.ts`'s, and the page adds only the chapter that
  * says what the set is and the rail that names the five territories.
  *
- * ─── THE COMPOSITION IS THE ATLAS'S A ─────────────────────────────────────
+ * ─── THE COMPOSITION IS THE ATLAS'S A, READ AS A LEDGER ──────────────────
  * The volume's grouped-ecology study is three movements: a head, five labeled
  * territories, then the records in two or three columns. That is this page, with
  * one join: the territories' heads are the wall's own (`ArchitectureBand` prints
  * one grid per territory and a head that counts its own cards), so the chapter
  * head introduces the set and the five heads file it, rather than a sixth
  * heading restating what the five already say.
+ *
+ * The wall is mounted at `ledger` (`ElementWallTreatment`), not as the
+ * homepage's ranked wall: a directory's reader is looking a name up, so every
+ * record is a full-row entry on the paper ground - its marker above, its name
+ * and its role on one baseline, its source row under them - and no record is
+ * wider or taller than its neighbour. The two readings are one composition; the
+ * homepage's is `editorial` because there the wall is an argument's
+ * classification, and this page's is `ledger` because here it is a lookup.
  *
  * ─── THE DEPTH IS `compact`, AND THAT IS NOT A LOSS ───────────────────────
  * A directory's reader is choosing an Element, not checking one. The six-fact
@@ -31,7 +39,10 @@
  * have one click away. Every card keeps its marker, its seal, its name, its
  * glyph, its role chips, its containment stamps, its route, its status, its four
  * facts and its own paragraph. The register is the only thing the depth drops,
- * and the card's `SOURCE:` line and name row both lead somewhere real.
+ * and the card's `SOURCE:` line and name row both lead somewhere real. The depth
+ * is also the identity's scale: a directory prints the head as a line, where the
+ * wall's dossier records print it on the record's own plate - the same card, read
+ * at the distance its reader came from.
  *
  * ─── ONE BODY FOR THE SET ─────────────────────────────────────────────────
  * The rail names the five territories as in-page positions, not the sixteen
@@ -226,6 +237,7 @@ const OnwardCopy = {
 				head={Ecology}
 				depth="compact"
 				anchor="territory"
+				treatment="ledger"
 			/>
 		</div>
 

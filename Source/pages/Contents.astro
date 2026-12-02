@@ -49,10 +49,13 @@
  * THE TECHNICAL APPENDIX - the document's own apparatus, which a reader consults
  * after the subjects. It opens on a `turn`, so the boundary is a printed chapter
  * rule rather than a heading the reader has to infer:
- * 6. **`/THE INTERVALS`** (four `RecordLedger`s) - the rhythm the bands are set
- *    in: the ladder of distances, the law a new band follows, the arms that pay
- *    them, and the sequence every page that declares one takes. The one band in
- *    the document whose subject is the document's own setting.
+ * 6. **`/THE RHYTHM`** (six `RecordLedger`s) - the setting the bands are read in:
+ *    the ladder of distances, the law a new band follows, the arms that pay them,
+ *    the sequence every page that declares one takes, the six named rhythms those
+ *    sequences make, and the four directions that push one of them further. The
+ *    one band in the document whose subject is the document's own setting - the
+ *    distances are the ladder's, the rhythms are `Component/Record/Rhythm.ts`'s,
+ *    and the count beside each rhythm is read out of the route registry.
  * 7. **`/THE GRAMMAR`** (`RecordLedger`, two columns) - the eight marks. A legend
  *    is facts about one object, so it is a ledger and not a comparison.
  * 8. **`/THE REGISTER`** (`RecordInstrument`) - the document's extent, every figure
@@ -116,9 +119,11 @@ import {
 	RegistryFootnote,
 } from "../Content/Index/Page.js";
 import {
+	EvolutionRows,
 	IntervalArms,
 	IntervalLaw,
 	IntervalRows,
+	RhythmRows,
 	SequenceRows,
 } from "../Content/Index/Rhythm.js";
 import {
@@ -632,6 +637,17 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 				rows={SequenceRows}
 				columns={2}
 				register={RegisterOf("THE SEQUENCES", SequenceRows)}
+			/>
+
+			<RecordLedger
+				rows={RhythmRows}
+				columns={2}
+				register={RegisterOf("THE RHYTHMS", RhythmRows)}
+			/>
+
+			<RecordLedger
+				rows={EvolutionRows}
+				register={RegisterOf("THE DIRECTIONS", EvolutionRows)}
 			/>
 		</RecordBand>
 

@@ -7,7 +7,9 @@ order: 2
 description: "OS-specific resolution for every per-bundle, OS-managed, and temp-directory path Land touches on macOS, Linux, and Windows."
 ---
 
-OS-specific resolution for every per-bundle, OS-managed, and temp-directory path [Land](https://github.com/CodeEditorLand/Land) touches.
+Start with the resolution rule, then take the macOS, Linux or Windows section
+for the exact directory. The cross-OS sections cover user dotfiles, foreign-tool
+directories and in-tree build artefacts.
 
 ---
 

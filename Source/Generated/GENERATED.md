@@ -22,15 +22,15 @@ node Source/Script/Register.ts
 
 ## What the numbers mean
 
-| File           | Answers                                                                             |
-| -------------- | ----------------------------------------------------------------------------------- |
+| File           | Answers                                                                                       |
+| -------------- | --------------------------------------------------------------------------------------------- |
 | `Routes.json`  | which routes the build emits, what each one mounts, and whether the registry agrees |
-| `Forms.json`   | which of the Record blocks is mounted by which route                                |
-| `Modules.json` | what every module outside the bulk trees carries, and who reads it                  |
-| `Records.json` | every record head the tree prints, and the routes a reader can reach it from        |
+| `Forms.json`   | which of the Record blocks is mounted by which route                                        |
+| `Modules.json` | what every module outside the bulk trees carries, and who reads it                            |
+| `Records.json` | every record head the tree prints, and the routes a reader can reach it from                  |
 
-Measured at the last run: **55 routes**, **577 modules**,
-**499 read**, **20 declared with no reader**.
+Measured at the last run: **55 routes**, **579 modules**,
+**501 read**, **20 declared with no reader**.
 
 ## How a fact changes
 

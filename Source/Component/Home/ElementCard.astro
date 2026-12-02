@@ -11,10 +11,11 @@
  *
  * ─── THE PARTS ARE THE RECORD'S ───────────────────────────────────────────
  * The surface is `RecordCard`'s (the Jelly card, this family's class, the
- * `<article>`), the head is `ElementRecordHead`'s (the marker and the seal), and
- * the middle is `RecordAnatomy`'s. The same three blocks print the features band
- * (`Home/FeatureCard`), which is the point: a head or a middle that changed in
- * one family and not the other would be two records that only look alike.
+ * `<article>`), the identity is `ElementRecordHead`'s (the marker, the seal and
+ * the name row), and the middle is `RecordAnatomy`'s. The same three blocks print
+ * the features band (`Home/FeatureCard`), which is the point: a head or a middle
+ * that changed in one family and not the other would be two records that only
+ * look alike.
  *
  * ─── THREE DEPTHS, ONE FAMILY ─────────────────────────────────────────────
  * `depth` says how much of the element's working the card prints, and the three
@@ -22,16 +23,28 @@
  *
  *   compact  identity, chips, anatomy, paragraph. No register. What a reader
  *            choosing an element needs, and what a directory and a
- *            related-element strip print.
+ *            related-element strip print. The identity is the head as a LINE.
  *   dossier  compact plus the six-fact register. The dense reading, and what
  *            the wall prints for the twelve elements that are not its plates.
+ *            The identity is the record's PLATE - the element's own tint behind
+ *            the marker, the name, the glyph and a 48px seal.
  *   working  dossier plus the three-step trace. The full record: the wall's
- *            four annotated entries, and the page that is about the element.
+ *            four annotated entries, and the page that is about the element,
+ *            where the plate takes the page's step (a 64px seal and the page's
+ *            `h1`).
  *
  * The depth is authored content (`Content/Home/Type.ts`), and a caller may
  * override it for the reading it is composing - a directory mounts the same
  * sixteen cards the wall does, at `compact`, without a second card component
  * and without the register the directory's reader did not come for.
+ *
+ * ─── THE DEPTH IS A SCALE, NOT A TRUNCATION ───────────────────────────────
+ * Every depth prints the whole identity, the whole anatomy and the whole
+ * paragraph; the register and the trace are what a shallower reading does not
+ * need, and a card that dropped a fact to fit `compact` would be a shorter
+ * record rather than a nearer one. What changes with the depth is the scale the
+ * record is read at: the line for a directory, the plate for a record the reader
+ * has come for, and the plate plus the working for the page that is about it.
  *
  * ─── TWO RANKS ────────────────────────────────────────────────────────────
  * `rank` is the card's place in the document, not its size:
@@ -53,19 +66,14 @@
  * it is printed (`SpanOf`), because the grid drops an out-of-range span instead
  * of reporting it. Outside a grid - a page-rank card - the property is inert.
  *
- * ─── THE NAME ROW, IN BOTH ITS ARMS ───────────────────────────────────────
- * With a destination, the name row is ONE anchor spanning the name, the glyph
- * and the arrow. It used to be two: the name was a link and the arrow beside it
- * was a second link to the same destination, which is two identical tab stops
- * and two identical accessible names for one place. The glyph stays between them
- * (it is the element's device, drawn `aria-hidden`), so the arrangement is the
- * one the wall always had; only the number of stops changed.
- *
- * Without a destination the row is a statement: the name and the glyph, no arrow
- * (the arrow is the link's own mark) and no anchor (an `<a>` with no `href` is a
- * tab stop that goes nowhere). The glyph then takes the row's end, because there
- * is no mark left for it to sit before. The register's `MANUAL` row is a separate
- * link to a separate page and is untouched by either arm.
+ * ─── THE PLATE IS THE RECORD'S ONE HUE ────────────────────────────────────
+ * The element card's surface is the neutral insert, because a card painted in
+ * the element's tint would say the card IS the element. Its identity plate is
+ * the one place the hue is spent: `JellyCardFill` is the element's semantic fill,
+ * the same colour it wears on the features band, resolved from the record's own
+ * seal rather than from a position in the list. The plate carries it behind the
+ * record's face, which is a claim about the record and not about the surface -
+ * and the compact reading, which has no plate, spends no hue at all.
  *
  * ─── THE TWO DESTINATIONS ARE TWO FACTS ───────────────────────────────────
  * `Href` is where the record leads (the element's page, `/Element/<id>`), and
@@ -75,23 +83,20 @@
  * repository prints under the chips as the record's own provenance - a line, not
  * a second tab stop on the name.
  *
- * An external destination opens in its own tab; an internal one does not. The
- * rule is the href's scheme, not a prop, because which one a record carries is
- * the record's fact and not the caller's choice.
- *
  * The one element the record set draws without a device prints the seal's own
  * FORM instead - the neutral roundel (`Mark/SealNeutral.tsx`), with the grammar's
  * `◎` in its empty field - in the same box as every other element's seal, so the
  * band's markers line up and the wall carries one seal form rather than a
  * roundel beside a glyph in a box. The head takes that as its `symbol` arm.
  */
+import { JellyCardFill } from "../Dynamic/Interface/Card/Jelly";
+
 import type { FieldRecordElement } from "../Brand/FieldRecordSeal";
 
 import RecordLedger from "../Record/RecordLedger.astro";
 import RecordTrace from "../Record/RecordTrace.astro";
 import { RegisterOf } from "../Record/RegisterLine.js";
 
-import Arrow from "./Arrow.astro";
 import ElementRecordHead from "./ElementRecordHead.astro";
 import RecordAnatomy from "./RecordAnatomy.astro";
 import RecordCard from "./RecordCard.astro";
@@ -99,8 +104,13 @@ import RecordCard from "./RecordCard.astro";
 import type {
 	ElementCard as ElementCardData,
 	ElementDepth,
+	ElementWallTreatment,
 } from "../../Content/Home/Type.js";
-import type { ElementSeal } from "./Type.js";
+import type {
+	ElementHeadOrientation,
+	ElementSeal,
+	RecordRank,
+} from "./Type.js";
 
 interface Props {
 	card: ElementCardData;
@@ -118,7 +128,7 @@ interface Props {
 	 * set; `page` is the artifact a page is about, and prints its name as the
 	 * page's one `h1`.
 	 */
-	rank?: "record" | "page";
+	rank?: RecordRank;
 
 	/**
 	 * Whether this card opens a row in the wall's `sequence` reading.
@@ -129,9 +139,37 @@ interface Props {
 	 * opposite instruction.
 	 */
 	rowStart?: boolean;
+
+	/**
+	 * The wall treatment the card is printed under. Absent, the keeper's card:
+	 * the authored span and the depth's own identity shape.
+	 *
+	 * The treatment changes the card's SKIN, not its content: `ledger` and
+	 * `territories` read the identity as a line (no plate, so no hue is spent on
+	 * a record a reader is looking up), and `ledger` prints the role chips on the
+	 * name's baseline so a directory row reads `NAME / ROLE / SOURCE` in one
+	 * glance. Every arm still prints the whole record - the marker, the seal, the
+	 * name, the glyph, the destination, the chips, the source, the anatomy and
+	 * the body - because a treatment is a reading, not a shorter record.
+	 */
+	treatment?: ElementWallTreatment;
+
+	/**
+	 * The card's width in the wall's twelve tracks, when the wall's treatment
+	 * derives it. Absent, the card's own authored `Span`, which is the keeper's
+	 * ragged width.
+	 */
+	span?: number;
 }
 
-const { card, depth = card.Depth, rank = "record", rowStart = false } = Astro.props;
+const {
+	card,
+	depth = card.Depth,
+	rank = "record",
+	rowStart = false,
+	treatment,
+	span,
+} = Astro.props;
 
 /**
  * The card's width in the wall's twelve tracks, as the grid can take it.
@@ -147,18 +185,33 @@ const { card, depth = card.Depth, rank = "record", rowStart = false } = Astro.pr
 const SpanOf = (Value: number): number =>
 	Number.isFinite(Value) ? Math.min(12, Math.max(1, Math.round(Value))) : 6;
 
-const Span = SpanOf(card.Span);
+const Span = SpanOf(span ?? card.Span);
 
 const Seal = card.SealName as FieldRecordElement;
 
-/** The destination the name row opens, when the record has one. */
-const Href = card.Href;
+/** The element's own fill, which the plate wears and the surface does not. */
+const Fill = JellyCardFill(card.SealName);
 
-/** Whether that destination leaves the site, which is the href's own scheme. */
-const External = Href !== undefined && /^https?:/i.test(Href);
-
-/** Whether this card is the artifact its page is about. */
-const PageRank = rank === "page";
+/**
+ * The identity's shape, from the depth and the treatment.
+ *
+ * A directory's reader is scanning names, so the head is a line; a record the
+ * reader has come for gets a face, so the head is a plate. The two are one
+ * block's arms rather than two heads, because the marker, the name and the seal
+ * are the same identity at both scales.
+ *
+ * A wall treatment can override the depth's shape, and `ledger` and
+ * `territories` both do: a full-row entry and an equal-rank field are read by a
+ * name and a role, and the record's plate - the one place its hue is spent -
+ * belongs to the reading that asks a reader to stop at one record. The hue is
+ * not dropped, it is kept for the arm that has a use for it.
+ */
+const Orientation: ElementHeadOrientation =
+	treatment === "ledger" || treatment === "territories"
+		? "index"
+		: depth === "compact"
+			? "index"
+			: "portrait";
 
 /**
  * The repository the record was read from, as the path inside `Land/`.
@@ -220,51 +273,22 @@ const TraceSteps = card.Trace.map((Step) => ({
 <RecordCard
 	kind="element"
 	data-depth={depth}
+	data-treatment={treatment}
+	data-span={Span}
 	data-wall-break={rowStart ? "" : undefined}
-	style={`--masonry-col:${Span}`}
+	style={`--masonry-col:${Span};--portrait-fill:${Fill}`}
 >
 	<Fragment slot="head">
-		<ElementRecordHead index={card.Index} seal={Mark} />
+		<ElementRecordHead
+			index={card.Index}
+			seal={Mark}
+			name={card.Title}
+			glyph={card.Glyph}
+			href={card.Href}
+			rank={rank}
+			orientation={Orientation}
+		/>
 	</Fragment>
-
-	<div class="home-record__name-row">
-		{
-			PageRank ? (
-				<Fragment>
-					<h1 class="home-record__name home-record__name--page">{card.Title}</h1>
-
-					<span class="home-record__glyph" aria-hidden="true">
-						{card.Glyph}
-					</span>
-				</Fragment>
-			) : Href === undefined ? (
-				<Fragment>
-					<span class="home-record__name">{card.Title}</span>
-
-					<span class="home-record__glyph" aria-hidden="true">
-						{card.Glyph}
-					</span>
-				</Fragment>
-			) : (
-				<a
-					class="home-record__name-link"
-					href={Href}
-					target={External ? "_blank" : undefined}
-					rel={External ? "noopener noreferrer" : undefined}
-				>
-					<span class="home-record__name">{card.Title}</span>
-
-					<span class="home-record__glyph" aria-hidden="true">
-						{card.Glyph}
-					</span>
-
-					<span class="home-record__source">
-						<Arrow />
-					</span>
-				</a>
-			)
-		}
-	</div>
 
 	{
 		card.Chips.length > 0 && (

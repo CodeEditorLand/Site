@@ -7,7 +7,7 @@ order: 6
 description: "Potential refactors that would shrink Land's filesystem footprint, simplify cleanup, or unblock versioning."
 ---
 
-Potential refactors that would shrink Land's filesystem footprint, simplify cleanup, or unblock versioning. Each option is feasible because both Land and the bundled VS Code dependency are ours to modify. None are decided plans; all should be costed against the current [Per-Element Write Sites](/Doc/filesystem-footprint-per-element) and [Platform Paths](/Doc/filesystem-footprint-platform-paths) before implementation.
+Eleven candidate directions, sized by effort, impact and risk in the table below. Each option is feasible because both Land and the bundled VS Code dependency are ours to modify. None are decided plans; all should be costed against the current [Per-Element Write Sites](/Doc/filesystem-footprint-per-element) and [Platform Paths](/Doc/filesystem-footprint-platform-paths) before implementation.
 
 ---
 

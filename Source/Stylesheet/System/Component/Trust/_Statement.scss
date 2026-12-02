@@ -1,0 +1,59 @@
+// The Trust page's statement chapter - the page's claim, on the open field.
+//
+// Publishes:
+//   .trust-statement          the chapter's split (the seam is the channel rule)
+//   .trust-statement__body    the explanation, at the standfirst tier
+//   .trust-statement__channel the marginal register and its source action
+//
+// ─── WHY THIS IS NOT A CARD ───────────────────────────────────────────────
+// The chapter states what the page argues before it shows the seven rows that
+// check the argument. Prose in a white box is an artifact, and this sentence is
+// the page speaking - so it prints on the field, at the standfirst's tier, and
+// the only rule in the chapter is the split's own seam. A second rule around
+// the sentence would make the claim look like a record.
+//
+// ─── THE CHANNEL IS THE SEAM ──────────────────────────────────────────────
+// The study the chapter is borrowed from puts a narrow register in a right
+// channel with a left hairline. The site already owns that construction:
+// `ShellSplit` prints two tracks and one 1px seam between them, at the page's
+// own measure. So the channel needs no border of its own - a border here would
+// be a second rule beside the seam, four pixels apart. The channel is a column:
+// the three definitions, then the source action that leaves for the document
+// they are read from.
+//
+// ─── NARROW ───────────────────────────────────────────────────────────────
+// Below the split's threshold the seam rotates to a top rule and the channel
+// drops under the sentence. That is `ShellSplit`'s stack arm, not a second
+// composition: the definitions keep their order, the source action stays last,
+// and nothing is duplicated in the DOM.
+
+@use "../../Mixin" as *;
+
+.trust-statement__body {
+	max-inline-size: 62ch;
+
+	margin: 0;
+
+	font-size: var(--type-sub);
+	line-height: var(--type-sub-line);
+	color: var(--Foreground);
+}
+
+.trust-statement__channel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-group);
+
+	min-inline-size: 0;
+}
+
+// The channel's register is a marginal register, not a page ledger: its keys and
+// values stay on one line each and the note wraps under them, which is the
+// density the boundary register's own rows print at.
+.trust-statement__channel .record-ledger__row {
+	gap: var(--space-tight);
+}
+
+.trust-statement__channel .record-ledger__note {
+	max-inline-size: 34ch;
+}

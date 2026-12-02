@@ -14,10 +14,10 @@ every edge below is either a path or workspace entry in a Cargo or pnpm manifest
 service contract in a `.proto` file.
 
 The tree has sixteen element directories, and the site files a record for every one of
-them. Fifteen have a dedicated page in this manual, and fourteen have a deep dive; Cache
-has neither, so its row below links to Project Structure. Its record is
-[`/Element/cache`](/Element/cache), and its manual row in the architecture band points at
-the crate's own README.
+them. Sixteen have a dedicated page in this manual, and fourteen have a deep dive; Cache and
+Output are the two whose page is filed under the element's own name rather than under a
+deep dive. Cache's record is [`/Element/cache`](/Element/cache), and its manual row in the
+architecture band points at [`/Doc/cache`](/Doc/cache).
 
 ## How to Read an Edge 🔗
 
@@ -99,7 +99,7 @@ work-in-progress WASM extension host; it depends on Common and, optionally, Mist
 | Element | Build system | Role | Page | Deep dive |
 | --- | --- | --- | --- | --- |
 | Air | Rust | Persistent background daemon | [Air](/Doc/air) | [Deep Dive](/Doc/deep-dive-air) |
-| Cache | Rust | Memory-mapped asset cache and canonical-path cache | [Project Structure](/Doc/project-structure) | - |
+| Cache | Rust | Memory-mapped asset cache and canonical-path cache | [Cache](/Doc/cache) | - |
 | Cocoon | pnpm | Node.js extension host sidecar | [Cocoon](/Doc/cocoon) | [Deep Dive](/Doc/deep-dive-cocoon) |
 | Common | Rust + pnpm | Abstract core traits, `ActionEffect`, DTOs | [Common](/Doc/common) | [Deep Dive](/Doc/deep-dive-common) |
 | Echo | Rust + pnpm | Bounded work-stealing task scheduler | [Echo](/Doc/echo) | [Deep Dive](/Doc/deep-dive-echo) |

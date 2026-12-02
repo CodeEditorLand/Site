@@ -10,10 +10,12 @@
  *
  * Two shapes, both narrow on purpose:
  *
- * - `ElementSeal` says how a record's 32px mark is drawn. The head owns the box,
- *   the step and the `aria-hidden`, so a caller states WHICH seal and nothing
- *   about its size - the box is the size, and a caller that passed a step would
- *   be passing a number the box cannot hold.
+ * - `ElementSeal` says how a record's mark is drawn. The head owns the box, the
+ *   step and the `aria-hidden`, so a caller states WHICH seal and nothing about
+ *   its size - the box is the size, and a caller that passed a step would be
+ *   passing a number the box cannot hold. The step follows the head's
+ *   orientation, not the caller: 32px on the indexed head, 48px on a record's
+ *   portrait plate and 64px on a page's.
  * - `RecordAnatomyCard` is a `Pick` of the content layer's own `CardRecord`, not
  *   a second interface. The anatomy prints five of the record's fields and never
  *   reads its marker, its title, its seal or its destination, so the block asks
@@ -58,6 +60,32 @@ export type RecordAnatomyCard = Pick<
  * skin - a typo here is a card with no surface, and the type is what prevents it.
  */
 export type RecordCardKind = "feature" | "element";
+
+/**
+ * The two shapes a record's identity takes, at any depth.
+ *
+ * `index` is the head as a line: the marker on the left and the mark on the
+ * right, with the record's name row under it. It is the compact reading - a
+ * directory of sixteen records, a related strip, a feature cell.
+ *
+ * `portrait` is the same two rows on the record's own identity plate: the
+ * element's semantic tint behind the marker, the name, the glyph and the seal,
+ * with the seal at the plate's step. It is the reading a record gets when the
+ * reader has come for it - the wall's dossier records, and the page that is
+ * about an element. The plate is the one place an element record spends its
+ * hue, because it is the record's face rather than the record's surface.
+ */
+export type ElementHeadOrientation = "index" | "portrait";
+
+/**
+ * The record's place in the document, which is not its size.
+ *
+ * `record` is a card in a set: its name is a link to the record's page, or a
+ * statement when the record names no destination. `page` is the artifact the
+ * page is about: its name is the page's one `h1` and there is no link to
+ * itself, and its plate takes the page's step.
+ */
+export type RecordRank = "record" | "page";
 
 /**
  * The arm a collection prints when it is handed no record.

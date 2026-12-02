@@ -678,12 +678,11 @@ const BuildAppendices = (
 
 				/*
 				 * The badge names an element record, so its destination is the
-				 * page that record has. Fifteen of the sixteen are documented in
-				 * this manual and resolve to `/Doc/<slug>`; `Cache` has no manual
-				 * page - its own row in `element-dependency-map` says so - and
-				 * its record is the element dossier, which is where the manual's
-				 * dependency map sends a reader who wants it. The badge used to
-				 * build `/Doc/<lowercase name>` for all sixteen, so one of the
+				 * page that record has. All sixteen are documented in this
+				 * manual and resolve to `/Doc/<slug>`; the fallback to the
+				 * element dossier is kept for an element whose manual page has
+				 * not landed, because the badge used to build
+				 * `/Doc/<lowercase name>` for every name and one of the
 				 * strip's links answered 404.
 				 */
 				href: Entries.some((Entry) => Entry.id === Name.toLowerCase())

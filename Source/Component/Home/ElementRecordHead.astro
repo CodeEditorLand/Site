@@ -1,43 +1,104 @@
 ---
 /**
- * ElementRecordHead - the first row of every element record on the homepage.
+ * ElementRecordHead - the record's identity: its marker, its mark, and its name.
  *
- * The grammar's head is one row with two parts: the record's marker on the left
- * (`# MOUNTAIN_01`) and the element's 32px seal on the right. Both card families
- * on the page print exactly that row - the six feature records and the sixteen
- * element records - so it is one block rather than two copies that can drift
- * apart. It is the same reason `RecordAnatomy` exists for the middle.
+ * The head used to be one row - the marker on the left, the element's seal on the
+ * right - and the name row beside it was `ElementCard`'s. That split was wrong in
+ * exactly one way: the name, the glyph and the arrow are the same identity the
+ * marker and the seal are, so the card that printed them could not change their
+ * shape, and the two halves of one record's face had two owners. The head now
+ * prints both rows, and every family that mounted the head keeps the same DOM
+ * order - the marker row, then the name row, then whatever the card adds.
+ *
+ * ─── TWO ORIENTATIONS, ONE BODY ───────────────────────────────────────────
+ * `orientation` is the record's identity at one of the two scales the card family
+ * prints, and it is a skin over one markup tree rather than two templates:
+ *
+ *   index     the head as a line. The marker and the 32px seal, then the name
+ *             row - the compact reading, a directory or a related strip.
+ *   portrait  the same two rows on the record's identity plate: the element's
+ *             own tint, full-bleed inside the card, the seal at 48px and the
+ *             rows given the plate's air. The dossier and working readings, and
+ *             the page that is about an element, where the plate takes 64px.
+ *
+ * Both arms print the same children in the same order, so the plate is a
+ * background and a step, never a second composition. That is what keeps the
+ * three depths one family: the compact card and the working record differ in
+ * what the plate holds below it, not in how the record is built.
  *
  * ─── THE BOX OWNS THE SIZE ────────────────────────────────────────────────
- * The seal's box is `--mark-size-7`, the mark set's 32px step (`s`), so the head
- * passes `size="s"` and a caller passes no size at all: a caller's step would be
- * a number the box cannot hold, and the wall would carry two sizes four pixels
- * apart - which is exactly what the mark set's ladder exists to prevent.
+ * The seal's box is a mark-set step, so the head passes the step that matches
+ * the box and a caller passes no size at all: a caller's step would be a number
+ * the box cannot hold, and the wall would carry two sizes four pixels apart -
+ * which is exactly what the mark set's ladder exists to prevent. The step is the
+ * orientation's and the rank's: 32px indexed, 48px on a record's plate, 64px on
+ * a page's.
  *
  * ─── THE SEAL IS DECORATIVE, AND IT IS ONE OR THE OTHER ───────────────────
  * The element's mark is a picture of the element, so the box is `aria-hidden`
- * and the record's identity is spoken by its marker, not by its seal. Which
- * picture is the caller's (`ElementSeal`, `Home/Type.ts`): the element's own
- * engraved figure, or the neutral roundel the one element drawn without a device
- * prints. The head decides neither - it prints the one it is handed, in the one
- * box, with the one class the stylesheet sizes.
+ * and the record's identity is spoken by its marker and its name, not by its
+ * seal. Which picture is the caller's (`ElementSeal`, `Home/Type.ts`): the
+ * element's own engraved figure, or the neutral roundel the one element drawn
+ * without a device prints. The head decides neither - it prints the one it is
+ * handed, in the one box, with the one class the stylesheet sizes.
+ *
+ * ─── THE NAME ROW, IN BOTH ITS ARMS ───────────────────────────────────────
+ * With a destination, the name row is ONE anchor spanning the name, the glyph and
+ * the arrow: one tab stop, one accessible name. Without a destination the row is
+ * a statement - the name and the glyph, no arrow and no anchor, because an `<a>`
+ * with no `href` is a tab stop that goes nowhere. `page` rank prints the name as
+ * the page's one `h1` and drops the link: a page that linked its own heading
+ * would be a tab stop that goes nowhere too.
+ *
+ * A record with no name at all (a feature cell, whose name is its link row in
+ * the anatomy) prints the marker row alone, exactly as it did before this block
+ * owned the second row.
  *
  * No `<script>` and no `client:*`: a head is printed.
  */
 import { FieldRecordSeal } from "../Brand/FieldRecordSeal";
+
 import { SpecimenSeal } from "../UI/SpecimenSeal";
 
-import type { ElementSeal } from "./Type.js";
+import Arrow from "./Arrow.astro";
+
+import type { ElementHeadOrientation, ElementSeal, RecordRank } from "./Type.js";
 
 interface Props {
 	/** The record's marker, printed verbatim: `# MOUNTAIN_01`. */
 	index: string;
 
-	/** How the record's 32px mark is drawn. */
+	/** How the record's mark is drawn. */
 	seal: ElementSeal;
+
+	/**
+	 * The record's name. Absent, the head prints the marker row alone - which is
+	 * the feature cell's shape, because its name is its link row in the anatomy.
+	 */
+	name?: string;
+
+	/** The element's own device, drawn `aria-hidden` beside the name. */
+	glyph?: string;
+
+	/** Where the name row leads, when the record has a destination. */
+	href?: string;
+
+	/** The record's place in the document: a card in a set, or the page itself. */
+	rank?: RecordRank;
+
+	/** The identity's shape: the head as a line, or on the record's plate. */
+	orientation?: ElementHeadOrientation;
 }
 
-const { index, seal } = Astro.props;
+const {
+	index,
+	seal,
+	name,
+	glyph,
+	href,
+	rank = "record",
+	orientation = "index",
+} = Astro.props;
 
 /**
  * The figure's arm, narrowed once so the template prints one decision: absent,
@@ -45,22 +106,83 @@ const { index, seal } = Astro.props;
  * template is a union that can be read two ways.
  */
 const Figure = seal.kind === "figure" ? seal : undefined;
+
+/** The plate's step: a page's record gets the larger of the two. */
+const Step = rank === "page" ? "l" : "m";
+
+/** The seal's box: the line's 32px step, or the plate's own. */
+const SealSize = orientation === "index" ? "s" : Step;
+
+/** Whether the name row opens the page's own record. */
+const PageRank = rank === "page";
+
+/** Whether that destination leaves the site, which is the href's own scheme. */
+const External = href !== undefined && /^https?:/i.test(href);
 ---
 
-<div class="home-record__head">
-	<span class="home-record__index">{index}</span>
+<div class="home-record__identity" data-orientation={orientation} data-rank={rank}>
+	<div class="home-record__head">
+		<span class="home-record__index">{index}</span>
 
-	<span class="home-record__seal" aria-hidden="true">
-		{
-			Figure === undefined ? (
-				<SpecimenSeal className="home-record__figure" />
-			) : (
-				<FieldRecordSeal
-					element={Figure.element}
-					size="s"
-					className="home-record__figure"
-				/>
-			)
-		}
-	</span>
+		<span class="home-record__seal" aria-hidden="true">
+			{
+				Figure === undefined ? (
+					<SpecimenSeal className="home-record__figure" />
+				) : (
+					<FieldRecordSeal
+						element={Figure.element}
+						size={SealSize}
+						className="home-record__figure"
+					/>
+				)
+			}
+		</span>
+	</div>
+
+	{
+		name !== undefined && (
+			<div class="home-record__name-row">
+				{PageRank ? (
+					<Fragment>
+						<h1 class="home-record__name home-record__name--page">{name}</h1>
+
+						{glyph !== undefined && (
+							<span class="home-record__glyph" aria-hidden="true">
+								{glyph}
+							</span>
+						)}
+					</Fragment>
+				) : href === undefined ? (
+					<Fragment>
+						<span class="home-record__name">{name}</span>
+
+						{glyph !== undefined && (
+							<span class="home-record__glyph" aria-hidden="true">
+								{glyph}
+							</span>
+						)}
+					</Fragment>
+				) : (
+					<a
+						class="home-record__name-link"
+						href={href}
+						target={External ? "_blank" : undefined}
+						rel={External ? "noopener noreferrer" : undefined}
+					>
+						<span class="home-record__name">{name}</span>
+
+						{glyph !== undefined && (
+							<span class="home-record__glyph" aria-hidden="true">
+								{glyph}
+							</span>
+						)}
+
+						<span class="home-record__source">
+							<Arrow />
+						</span>
+					</a>
+				)}
+			</div>
+		)
+	}
 </div>

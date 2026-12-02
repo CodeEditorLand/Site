@@ -1,8 +1,10 @@
 /**
  * Rhythm - the document's own vertical system, printed.
  *
- * `/Contents` states the four intervals, the law a new band follows and the
- * sequence of every page that declares one. None of the three is restated here:
+ * `/Contents` states the four intervals, the law a new band follows, the
+ * sequence of every page that declares one, the six rhythms those sequences
+ * make, and the four directions the visual studies push a page in. None of them
+ * is restated here:
  *
  * - the four values are the ladder's, and the arithmetic in each note is the
  *   payment law written out (`Layout/_Interval.scss`);
@@ -10,7 +12,11 @@
  *   (`Band.interval`), in the order the page prints them, so a page that
  *   re-rhythms itself re-rhythms this register in the same commit. Only the
  *   ORDER is stated here, because order is a fact about a page and the bands do
- *   not carry their own position.
+ *   not carry their own position;
+ * - the six rhythms and the four directions are the vocabulary's
+ *   (`Component/Record/Rhythm.ts`), and the rhythm each page reads as is the
+ *   route registry's - so the count beside a rhythm is the registry's own
+ *   filter and the name in a page's row is that page's declaration.
  *
  * A band with no declared rung prints `◎` in its page's sequence rather than a
  * guessed word: the register's job is to make an undeclared band visible, not to
@@ -18,6 +24,22 @@
  * page SAID, and the stylesheet prints what a silent band gets.
  */
 import type { Interval, LedgerRow } from "../../Component/Record/Type.js";
+
+/**
+ * The six rhythms and the four directions are the vocabulary's
+ * (`Component/Record/Rhythm.ts`); the routes that declare a rhythm are the
+ * registry's. Neither is restated here - this register is where the two meet,
+ * so the count beside a rhythm and the routes under it cannot disagree.
+ */
+import {
+	Evolutions,
+	RhythmNames,
+	RhythmOf,
+	type Direction,
+	type PageRhythm,
+} from "../../Component/Record/Rhythm.js";
+
+import { RhythmRoute, RouteByCase } from "../../Function/Route/Registry.js";
 
 import { Sequence as HomeSequence } from "../Home/Band.js";
 
@@ -76,6 +98,17 @@ const RungsOf = (
 	Order: readonly string[],
 ): string => Order.map((Key) => Rung(Rungs[Key])).join(Quad);
 
+/**
+ * The rhythm a page declares, read from the route registry.
+ *
+ * The register's key is the page's name in the grammar's voice (`/CONTENTS`);
+ * the registry's path is the canonical one (`/Contents`), so the lookup ignores
+ * case. A page the registry does not claim prints `◎` rather than a guessed
+ * rhythm - the register's job is to make a missing declaration visible.
+ */
+const RhythmAt = (Route: string): string =>
+	RouteByCase(Route)?.Rhythm?.toUpperCase() ?? "◎";
+
 /** A page's sequence as one register row. */
 const Page = (
 	Route: string,
@@ -87,8 +120,10 @@ const Page = (
 	Note: string,
 ): LedgerRow => ({
 	key: `${Route}:`,
+
 	value: Sequence,
-	note: `${Count} BANDS${Quad}${Note}`,
+
+	note: `${Count} BANDS${Quad}${RhythmAt(Route)}${Quad}${Note}`,
 });
 
 /** The four intervals: value, register, and the split the band pays. */
@@ -428,7 +463,7 @@ const Sequences: readonly LedgerRow[] = [
 
 		value: "◎ ONE ARTIFACT",
 
-		note: `NO BAND SEQUENCE TO STATE${Quad}its rhythm is inside the release record, where the regions sit at the artifact step`,
+		note: `NO BAND SEQUENCE TO STATE${Quad}${RhythmAt("/Download")}${Quad}its rhythm is inside the release record, where the regions sit at the artifact step`,
 	},
 ];
 
@@ -445,3 +480,64 @@ const Sequences: readonly LedgerRow[] = [
 export const SequenceRows: readonly LedgerRow[] = Sequences.filter((Row) =>
 	Served(Row.key.replace(/:$/, "")),
 );
+
+// ─── THE SIX RHYTHMS ──────────────────────────────────────────────────────
+// The shapes the sequences above make, and the four directions that push one of
+// them further. The definitions are the vocabulary's; this file prints them and
+// derives each rhythm's page count from the routes that declare it, so a page
+// that changes its rhythm moves the two counts it left and joined in one edit.
+
+/** One rhythm's movements, as the register prints them: the jobs, in order. */
+const MovementsOf = (Name: PageRhythm): string =>
+	RhythmOf(Name)
+		.steps.map((Step) => Step.movement.toUpperCase())
+		.join("/");
+
+/**
+ * The six rhythms.
+ *
+ * The value is the movement sequence and the note is what a page of that shape
+ * is FOR; the count is the routes that read as this rhythm today, read out of
+ * `Function/Route/Registry.ts` rather than typed beside it. A rhythm no page
+ * reads would print `0 PAGES`, and that is the honest row: a word the document
+ * has stopped using is a word this register should stop claiming.
+ */
+export const RhythmRows: readonly LedgerRow[] = RhythmNames.map((Name) => {
+	const Rhythm = RhythmOf(Name);
+
+	const Pages = RhythmRoute(Name).length;
+
+	return {
+		key: `${Name.toUpperCase()}:`,
+
+		value: MovementsOf(Name),
+
+		note: `${Rhythm.steps.length} MOVEMENTS${Quad}${Pages} PAGES${Quad}${Rhythm.readerDoes}`,
+	};
+});
+
+/** A direction's owners, as the register prints them: the block's own name. */
+const OwnersOf = (One: Direction): string =>
+	One.owner
+		.map((Path) =>
+			(Path.split("/").pop() ?? Path).replace(/\.(astro|tsx|ts)$/, ""),
+		)
+		.join(", ")
+		.toUpperCase();
+
+/**
+ * The four directions the visual studies push a page in.
+ *
+ * `head` is the enhancement as a label and `adds` is the sentence under it; the
+ * value is the blocks that already realize it, and the note's count is the
+ * routes it prints on - all four read from the vocabulary, so a direction whose
+ * owner is unmounted, or whose route no longer exists, is visible here rather
+ * than asserted in prose.
+ */
+export const EvolutionRows: readonly LedgerRow[] = Evolutions.map((One) => ({
+	key: `${One.name.replace(/-/g, " ").toUpperCase()}:`,
+
+	value: One.head,
+
+	note: `${One.adds}${Quad}OWNER: ${OwnersOf(One)}${Quad}ON ${One.readOn.length} PAGES`,
+}));

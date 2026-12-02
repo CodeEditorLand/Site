@@ -11,11 +11,10 @@ description:
 
 <a id="cocoon-extension-host"></a>
 
-[Cocoon](https://github.com/CodeEditorLand/Cocoon) is the `Node.js` extension host sidecar for [`Land`](https://github.com/CodeEditorLand/Land). We run VS Code
-extensions in a supervised `Node.js` process and provide a `vscode` API shim
-via [`Effect-TS`](https://effect.website). That shim translates extension API calls into declarative
-`Effect`s. `Effect`s are either handled in-process or dispatched to [`Mountain`](https://github.com/CodeEditorLand/Mountain)
-via `gRPC` for native execution.
+This page follows one extension call to whichever layer answers it: stock VS
+Code `extHost` source running in `Node.js`, a `Rust`-native handler reached
+through [`Mountain`](https://github.com/CodeEditorLand/Mountain), or a module that `RequireInterceptor` swaps out
+before the extension ever sees it.
 
 ## Overview 📋
 

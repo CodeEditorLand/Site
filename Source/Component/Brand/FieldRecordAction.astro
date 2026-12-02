@@ -1,13 +1,48 @@
 ---
 /**
- * FieldRecordAction - the one action a record card offers, in the two arms a
- * field record uses: a mono route line (`/LABEL`) or a squish jelly button.
+ * FieldRecordAction - the one action a record offers, in the three arms a
+ * field record uses: a mono route line (`/LABEL`), a squish jelly button, or
+ * an honest label that states the destination is not there.
  *
- * The two arms are the same call with different weight: the record arm is a
- * text link that sits inside a ledger and reads as a route, the button arm is
- * the card's single control. Both print the caller's label verbatim - the
- * record arm prefixes `/`, the button arm does not - and both carry the
- * caller's own classes after the block's.
+ * ─── THE FIVE WAYS AN ACTION ATTACHES ─────────────────────────────────────
+ * An action is never a button dropped onto a page. It attaches to the record it
+ * operates on, and the ATTACHMENT decides which owner prints it. The five are
+ * one family read five ways, and this file is the one that decides what a
+ * record's action itself IS:
+ *
+ *   THE PRODUCT ACTION    `ActionRail` + this block: one control and one quiet
+ *                         reference on an opening (`DownloadMasthead`,
+ *                         `RecordHero`), so the page asks one thing and offers
+ *                         one thing to check.
+ *   THE INLINE ACTION     `RecordEntry`: the record's NAME is the link - arrow
+ *                         first, one tab stop - so the action sits inside the
+ *                         row it belongs to and the row is not a card with a
+ *                         button bolted under it.
+ *   THE COMMAND           `RecordWell`: the command is the object, and its copy
+ *                         affordance is the well's own bar, over the one
+ *                         receipt contract (`UI/Copy/Data.ts`).
+ *   THE QUIET REFERENCE   `SourceLink` in an apparatus, `See` in a record's
+ *                         foot: a real destination, the grammar's arrow, no
+ *                         button skin and no second heading.
+ *   THE ABSENCE           `SurfaceAbsent` for a region, this block's no-`href`
+ *                         arm for an action, and `RecordWell`'s `empty` arm for
+ *                         a command: the absence is STATED in the carrier,
+ *                         never worn by a disabled control that pretends to be
+ *                         a control.
+ *
+ * ─── THE TWO ARMS ARE THE SAME CALL WITH DIFFERENT WEIGHT ─────────────────
+ * The record arm is a text link that sits inside a ledger and reads as a route;
+ * the button arm is the card's single control. Both print the caller's label
+ * verbatim - the record arm prefixes `/`, the button arm does not - and both
+ * carry the caller's own classes after the block's.
+ *
+ * ─── AN ACTION WITH NO DESTINATION IS NOT A LINK ──────────────────────────
+ * `href` absent prints the label in the quiet ink with the vocabulary's
+ * fallback mark and the word `UNAVAILABLE`, and it is NOT an anchor. The house
+ * rule is `RecordEntry`'s - "no `href` means no anchor at all, never an empty
+ * one" - because an `<a>` without `href` is still painted in the accent ink and
+ * still underlines on hover: it reads as a live destination that does nothing,
+ * which is a decorative button. An absence is stated, not simulated.
  *
  * The button arm applies the external-target pair (`target` + `rel`, from
  * `FieldRecordAction/Data.ts`), decided by the href itself: a link that leaves
@@ -21,13 +56,27 @@ import { BUTTON_INK, ExternalLink } from "./FieldRecordAction/Data.js";
 
 import type { Props } from "./FieldRecordAction/Data.js";
 
+import Mark from "../Mark/Mark.astro";
+
 const { label, href, variant = "record", className } = Astro.props;
 
 /** The external-target attributes, or nothing at all. */
 const Link = ExternalLink(href);
 ---
 
-{variant === "button" ? (
+{!href ? (
+	<span
+		class:list={[
+			"FieldRecordActionAbsent inline-flex items-center text-field-s font-mono uppercase tracking-wider text-muted-foreground",
+			className,
+		]}
+	>
+		<Mark kind="fallback" />
+		<span>{label}</span>
+		{"\u2001"}
+		<span>UNAVAILABLE</span>
+	</span>
+) : variant === "button" ? (
 	<a
 		href={href}
 		{...Link}

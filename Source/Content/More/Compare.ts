@@ -116,6 +116,12 @@ export const Subjects: Pair = {
 		"Both columns are implementations of one editor. The pair names them at equal rank and the matrix below compares them aspect by aspect; neither column is a verdict.",
 
 	relation: "ONE EDITOR, TWO SUBSTRATES",
+
+	// The pair is the section that opens the band below it, so its two labels
+	// are that section's headings - `h3` under the band's `h2`, never a second
+	// `h2`. The level lives on the pair itself: `RecordPair` reads
+	// `pair.heading`, and a `heading` on the mount would be silently dropped.
+	heading: "h3",
 };
 
 /**

@@ -22,10 +22,11 @@
  * (`Content/doc/deep-dive-<element>.md`, or the bare `output.md` where the manual
  * files the element under its own name) and every note is the file's own role, so
  * a reader can open the file and the manual and find both saying the same thing.
- * `Cache` is the one element with no manual page: its three paths are the crate's
- * own `Source/AssetMemoryMap/Map.rs`, `Source/PathCanon/Canonicalize.rs` and
- * `Source/Library.rs`, read from `Land/Element/Cache/`, and its `MANUAL` row
- * points at that repository's README instead of at a route.
+ * `Cache` is filed under the crate's own name rather than under a deep dive, and
+ * its three paths are the crate's own `Source/AssetMemoryMap/Map.rs`,
+ * `Source/PathCanon/Canonicalize.rs` and `Source/Library.rs`, read from
+ * `Land/Element/Cache/`. Its `MANUAL` row is `/Doc/cache`, the same shape as
+ * every other element's.
  *
  * EVIDENCE IS THE HONEST COLUMN. Seven of the sixteen elements have an
  * `Evidence/<Element>/manifest.yaml` in the build and none of those manifests
@@ -38,8 +39,6 @@
  * The separator is U+2001, the site's only separator. Nothing here is copy: it
  * is a fact table, and a fact table is data.
  */
-
-import { CacheRepo, Link } from "../../Library/Links";
 
 /** One fact of the working: a `:`-less key, an ink value, an optional qualifier. */
 export interface WorkingRow {
@@ -114,24 +113,6 @@ const Manual = (Slug: string): WorkingRow => ({
 });
 
 /**
- * The manual row for an element the site carries no manual page for.
- *
- * `Cache` is the one element whose documentation is its own repository README
- * and not a `/Doc` page, and the register says so rather than pointing at a
- * route that would 404. The row is the same fact - where the element is
- * documented - in the same shape; only the destination differs, and the value
- * prints the path inside the repository so a reader can find it without the
- * link. When a `/Doc/cache` page lands, this call becomes `Manual("CACHE")` and
- * nothing else in the table changes.
- */
-const Repository = (Path: string): WorkingRow => ({
-	Label: "MANUAL",
-	Value: `LAND/ELEMENT/CACHE/${Path.toUpperCase()}`,
-	Code: true,
-	Href: Link(CacheRepo, Path),
-});
-
-/**
  * The sixteen elements, keyed by the record's `Id` - which is also the locale
  * key the band resolves its copy against, so a card and its working cannot be
  * matched to the wrong element by position.
@@ -194,7 +175,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 
 			Row("DEPENDS ON", "NONE", "NO ELEMENT DEPENDENCY"),
 
-			Repository("README.md"),
+			Manual("CACHE"),
 
 			NoManifest,
 		],

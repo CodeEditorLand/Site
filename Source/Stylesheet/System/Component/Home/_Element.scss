@@ -239,7 +239,9 @@
 .home-element {
 	/* The element wall's fill: the neutral insert, because the element's own
 	   hue is carried by its seal, its name and its glyph - a card painted in
-	   the element's tint would say the card is the element. */
+	   the element's tint would say the card is the element. The record's
+	   identity plate is where that hue is spent (`_Record.scss`, THE PLATE):
+	   the face of the record, not the surface it is printed on. */
 	--card-fill: var(--Mute);
 	min-inline-size: 0;
 }
@@ -317,13 +319,126 @@
 // layout is the defect the container query removes.
 
 // The four working records. A `working` record is the one whose evidence is
-// printed in full, and it says so with a 2px rule over its working - the same
-// border-weight mark the pair gives its subject, never an ink inversion and never
-// a colour. The depth is the card's own authored value (`ElementDepth`), so the
-// rule follows the record and not the page it is mounted on.
+// printed in full, and it says so twice: a 2px rule over its working - the same
+// border-weight mark the pair gives its subject, never an ink inversion and
+// never a colour - and the paper ground. The field record's white box on the
+// creme field is the site's strongest material, so the record with the evidence
+// is the one that takes it; the twelve dossier records keep the neutral insert,
+// because the wall is the dossier's appendix and an appendix does not shout.
+// The depth is the card's own authored value (`ElementDepth`), so both marks
+// follow the record and not the page it is mounted on.
+.home-element[data-depth="working"] {
+	--card-fill: var(--Card);
+}
+
 .home-element[data-depth="working"] .home-record__working {
 	padding-block-start: 0.75rem;
 	border-block-start: 2px solid var(--Divider);
+}
+
+/* ─── THE THREE TREATMENTS ─────────────────────────────────────────────── */
+
+// The wall is ONE composition read three ways (`ElementWallTreatment`,
+// `Content/Home/Type.ts`). The band derives each record's width, so the grid
+// needs nothing here; what a treatment owns is the RECORD's skin and the seam
+// between records - the two things a reader feels before reading a word.
+//
+// `editorial` is the wall inside an argument: the lead of each territory takes
+// the measure and its supports share the row under it, so the arm's own work is
+// making the wide lead readable - a paragraph at 80rem is a line no eye can
+// follow, and a six-row register at 80rem is a table with one column. The lead's
+// body takes the site's reading measure and its register takes the band's own
+// two-column reading, which is the arm the register already has at page width
+// and which a full-row card can now afford.
+.home-element[data-treatment="editorial"] .home-record__body {
+	max-inline-size: 68ch;
+}
+
+@container wall (min-width: 58rem) {
+	.home-element[data-treatment="editorial"][data-span="12"]
+		.record-ledger--register {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	// The register's two-column reading alternates its own inset so the second
+	// column is separated by the same hairline the page's ledgers use; the
+	// card's one-column reset (`_Element.scss`, THE WORKING) cancels it, and a
+	// full-row card is the one place the two columns are legible again.
+	.home-element[data-treatment="editorial"][data-span="12"]
+		.record-ledger--register
+		> .record-ledger__row:nth-child(even) {
+		border-inline-start: 1px solid var(--Border);
+		padding-inline-start: var(--space-tight);
+	}
+}
+
+// `ledger` is the directory: every record a full-row entry on the paper ground,
+// its marker above, its name and its role on one baseline, its source row under
+// them. The card is a flex row so the chips can sit at the name's foot without a
+// second wrapper: the identity takes the line, the chips take the end of it, and
+// every other part of the record - the source, the stamps, the route, the
+// status, the facts, the body - wraps to a line of its own at the full measure.
+// Nothing is reordered in the DOM, so the reading order is the keeper's.
+.home-element[data-treatment="ledger"] {
+	--card-fill: var(--Card);
+}
+
+.home-element[data-treatment="ledger"] .home-record {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	column-gap: var(--space-group);
+}
+
+.home-element[data-treatment="ledger"] .home-record > .home-record__identity {
+	flex: 1 1 60%;
+	min-inline-size: 0;
+}
+
+.home-element[data-treatment="ledger"] .home-record > .home-record__chips {
+	flex: 0 0 auto;
+
+	margin-block-start: 0;
+	padding-block-start: 0;
+}
+
+.home-element[data-treatment="ledger"]
+	.home-record
+	> *:not(.home-record__identity):not(.home-record__chips) {
+	flex: 1 0 100%;
+	min-inline-size: 0;
+}
+
+// A directory row's prose is a lookup's sentence, not a chapter: it keeps the
+// reading measure rather than running the width of the record.
+.home-element[data-treatment="ledger"] .home-record__body {
+	max-inline-size: 68ch;
+}
+
+// `territories` is the set read as the fields it is filed in: equal-rank
+// records, seamed - no gutter between them, one hairline on every record's
+// trailing and bottom edge, and the field's own top rule opening the block. A
+// field of records is a ruled table of records, which is why the seam replaces
+// the card's separation rather than sitting beside it.
+.home-element__grid[data-treatment="territories"] {
+	gap: 0;
+
+	border-block-start: 1px solid var(--Border);
+}
+
+.home-element__grid[data-treatment="territories"] .home-element {
+	--card-fill: var(--Card);
+
+	border-inline-end: 1px solid var(--Border);
+	border-block-end: 1px solid var(--Border);
+}
+
+// The territory's ordinal, printed before its name only in this arm: a field
+// that a rail or a reader can count needs the number the wall's order gives it,
+// and the arm that prints one head per field is the arm that has a use for it.
+.home-element__group-index {
+	color: var(--MuteForeground);
+	letter-spacing: var(--track-row);
 }
 
 /* ─── ON PAPER THE WALL IS A COLUMN ─────────────────────────────────────── */

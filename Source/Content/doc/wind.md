@@ -10,15 +10,8 @@ description:
 
 <a id="wind-frontend-service-layer"></a>
 
-[`Wind`](https://github.com/CodeEditorLand/Wind) is the [`Effect-TS`](https://effect.website) service layer for the VS Code
-workbench.
-
-- [`Wind`](https://github.com/CodeEditorLand/Wind) enables the workbench to function inside a `Tauri` WebView.
-- It recreates the essential VS Code renderer environment.
-- It implements core services through [`Effect-TS`](https://effect.website) typed error and dependency
-  injection patterns.
-- It connects the frontend to [`Mountain`](https://github.com/CodeEditorLand/Mountain)'s Rust backend through `Tauri`'s
-  `invoke()` and event system.
+This page is the catalogue: the services `Wind` provides, the `Mountain`
+command each call lands on, and how those services are composed into layers.
 
 ---
 

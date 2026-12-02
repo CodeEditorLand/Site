@@ -239,9 +239,17 @@ const HeroContent = { PrimaryCTA: { Href: "/Download" } };
 	    the provenance of the paragraph under it. */}
 	<PropositionBand />
 
-	{/* C15: the authored wall - dense packing inside each territory, because the
-	    sixteen are a classification rather than a sequence (see the header). */}
-	<ArchitectureBand flow="wall" groups={ElementGroups(T)} />
+	{/* C15: the authored wall, read as a RANKED wall - each territory's lead
+	    record takes the measure and its supports share the rows under it, so
+	    the sixteen arrive as a classification with a rank a reader can see
+	    rather than as sixteen equal cards. Dense packing is kept inside each
+	    territory (the sixteen are a classification, not a sequence), and the
+	    depth is each record's own authored one - the four `working` plates are
+	    four territories' leads, which is the rank the content already stated.
+	    The arm is `ElementWallTreatment`'s `editorial`; the wall's other two
+	    readings print on `/Elements` (ledger) and `/Element/[Slug]`
+	    (territories). */}
+	<ArchitectureBand flow="wall" groups={ElementGroups(T)} treatment="editorial" />
 
 	<WorkingBand />
 

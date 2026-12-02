@@ -40,7 +40,7 @@ import {
 	type Specimen,
 } from "../../Content/Specimen/Composition.js";
 
-import { ElementCards } from "../../Content/Home/Architecture.js";
+import { ElementCards, ElementGroups } from "../../Content/Home/Architecture.js";
 import { BandOf, HomeBands, Sequence } from "../../Content/Home/Band.js";
 import { FeatureCards, FeatureEmpty } from "../../Content/Home/Feature.js";
 import { PlatformCards } from "../../Content/Home/Platform.js";
@@ -205,7 +205,11 @@ const WallArm = (Variant: string | undefined) =>
 							flow: "sequence" as const,
 							breakBefore: [1, 2] as const,
 						}
-					: {};
+					: Variant === "editorial" ||
+						  Variant === "ledger" ||
+						  Variant === "territories"
+						? { groups: ElementGroups(T), treatment: Variant }
+						: {};
 
 /** The first release state alone. */
 const ReleaseOne = ReleaseCards.slice(0, 1);
@@ -509,13 +513,15 @@ const SkinClass = (Entry: Specimen): string => {
 							) : Entry.kind === "elementcard" ? (
 								<ElementCard
 									card={
-										Entry.variant === "record"
-											? { ...Element, Depth: "dossier" }
-											: Entry.variant === "nochips"
-												? { ...Element, Chips: [] }
-												: Entry.variant === "nodestination"
-													? ElementNoDestination
-													: ElementPlate
+										Entry.variant === "compact"
+											? { ...Element, Depth: "compact" }
+											: Entry.variant === "record"
+												? { ...Element, Depth: "dossier" }
+												: Entry.variant === "nochips"
+													? { ...Element, Chips: [] }
+													: Entry.variant === "nodestination"
+														? ElementNoDestination
+														: ElementPlate
 									}
 								/>
 							) : Entry.kind === "releasecard" ? (

@@ -37,6 +37,7 @@
  */
 import { Header } from "../Component/Layout/Header";
 import Onward from "../Component/More/Onward.astro";
+import See from "../Component/Detail/See.astro";
 import RecordBand from "../Component/Record/RecordBand.astro";
 import RecordHero from "../Component/Record/RecordHero.astro";
 import RecordLedger from "../Component/Record/RecordLedger.astro";
@@ -46,6 +47,7 @@ import RecordWell from "../Component/Record/RecordWell.astro";
 import Trail from "../Component/Route/Trail.astro";
 import PageShell from "../Component/Shell/PageShell.astro";
 import ShellRail from "../Component/Shell/ShellRail.astro";
+import Split from "../Component/Shell/Split.astro";
 import Base from "../Layout/Base.astro";
 
 import {
@@ -57,6 +59,10 @@ import {
 	DocumentRows,
 	Rail,
 	Record,
+	Statement,
+	StatementBody,
+	StatementRows,
+	StatementSee,
 	TelemetryRows,
 	TelemetryWell,
 	TrustOnward,
@@ -78,7 +84,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/TRUST" }];
 		index="# READING_13"
 		label="THE BOUNDARIES"
 		measure="full"
-		railLabel="The page's four chapters"
+		railLabel="The page's five chapters"
 	>
 		<Trail slot="head" trail={TrailItems} />
 
@@ -99,6 +105,32 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/TRUST" }];
 			current="location"
 			sticky={false}
 		/>
+
+		{/* The page's claim, on the open field: the statement as the chapter's
+		    own heading, its explanation beside the three definitions the register
+		    rests on. Two tracks and one seam - the seam IS the marginal
+		    channel's left hairline, so the chapter draws no second rule. The
+		    split opens at the page's measure (59rem) because the statement and
+		    the channel are two readings of one subject, not two panes of an
+		    instrument; below it the channel drops under the sentence and keeps
+		    its definitions in the same order. */}
+		<RecordBand band={Statement}>
+			<Split
+				ratio="8/4"
+				threshold="page"
+				class="trust-statement"
+			>
+				<p slot="leading" class="trust-statement__body">
+					{StatementBody}
+				</p>
+
+				<div slot="trailing" class="trust-statement__channel">
+					<RecordLedger rows={StatementRows} columns={1} />
+
+					<See items={StatementSee} label="THE SOURCE" />
+				</div>
+			</Split>
+		</RecordBand>
 
 		{/* The register reads across its columns, so the band takes the whole
 		    track; every band under it stays at the reading measure. */}

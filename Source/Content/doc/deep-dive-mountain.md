@@ -182,39 +182,82 @@ On graceful shutdown:
 
 #### Concrete Process Management
 
+`CocoonManagement` is a module tree rather than one function: the spawn lives in
+`LaunchAndManageCocoonSideCar.rs`, the environment map it hands the child in
+`BuildCocoonEnvironment.rs`, and the bootstrap-script resolution plus the
+missing-bundle pre-flight in `ResolveBootstrapScript.rs`.
+
 ```rust
-pub struct ProcessManager {
-    cocoon_process: Option<Child>,
-    health_check_interval: Duration,
-}
+// Source/ProcessManagement/CocoonManagement/LaunchAndManageCocoonSideCar.rs
+let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
 
-impl ProcessManager {
-    pub async fn launch_cocoon(&mut self) -> Result<(), CommonError> {
-        let command = Command::new("node")
-            .arg("./Target/Cocoon.js")
-            .env("VINE_PORT", self.vine_port.to_string())
-            .spawn()?;
+let ResolvedNodeBinary = NodeResolver::ResolveNodeBinary::Fn(&ApplicationHandle);
 
-        self.cocoon_process = Some(command);
+let mut NodeCommand = Command::new(&ResolvedNodeBinary.Path);
 
-        // Start health monitoring
-        self.start_health_monitoring().await;
+NodeCommand
+    .arg(&ScriptPath) // scripts/cocoon/bootstrap-fork.js
+    .env_clear()
+    .envs(super::BuildCocoonEnvironment::Fn())
+    .stdin(Stdio::piped())
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped());
 
-        Ok(())
-    }
+let mut ChildProcess = NodeCommand.spawn()?;
 
-    async fn start_health_monitoring(&self) {
-        tokio::spawn(async move {
-            loop {
-                tokio::time::sleep(self.health_check_interval).await;
-                if !self.is_cocoon_healthy().await {
-                    self.restart_cocoon().await;
-                }
-            }
-        });
-    }
-}
+let mut state = super::COCOON_STATE.lock().await;
+
+state.ChildProcess = Some(ChildProcess);
+
+state.IsRunning = true;
 ```
+
+`env_clear()` comes first, so the child inherits nothing the map does not name.
+`BuildCocoonEnvironment` builds that map from [Mountain](https://github.com/CodeEditorLand/Mountain)'s own PID and the
+two gRPC ports:
+
+```rust
+// Source/ProcessManagement/CocoonManagement/BuildCocoonEnvironment.rs
+Env.insert("VSCODE_PIPE_LOGGING".into(), "true".into());
+Env.insert("VSCODE_VERBOSE_LOGGING".into(), "true".into());
+Env.insert("VSCODE_PARENT_PID".into(), std::process::id().to_string());
+Env.insert("CocoonSessionId".into(), InitializationData::SessionId().to_string());
+Env.insert("MOUNTAIN_GRPC_PORT".into(), MOUNTAIN_GRPC_PORT.to_string()); // 50051
+Env.insert("COCOON_GRPC_PORT".into(), COCOON_GRPC_PORT.to_string()); // 50052
+```
+
+`COCOON_WS_PORT` and `COCOON_WS_SECRET` join the map only when `TierWebSocket`
+is not `Disabled`. After the map is built, `PATH` and `HOME`, the
+`Product*`/`Tier*`/`Network*` prefixes, the PascalCase allow-list and
+`NODE_ENV`/`TAURI_ENV_DEBUG` are copied in from [Mountain](https://github.com/CodeEditorLand/Mountain)'s own environment.
+
+The health loop is `MonitorCocoonHealthTask`; a failed probe sends a backoff to
+`SpawnRestartHandler`, which respawns the sidecar, and `HardKillCocoon`
+force-terminates the stored `Child` after the graceful `$shutdown` attempt.
+
+[Air](https://github.com/CodeEditorLand/Air) is the other process [Mountain](https://github.com/CodeEditorLand/Mountain) spawns at boot, and it takes a
+different shape - `AirStart.rs` sets three variables and then detaches, draining
+the child's output into [Mountain](https://github.com/CodeEditorLand/Mountain)'s dev log rather than supervising it:
+
+```rust
+// Source/Binary/Service/AirStart.rs
+tokio::process::Command::new(&BinaryPath)
+    .env("AIR_GRPC_ADDRESS", AIR_GRPC_ADDRESS) // "[::1]:50053"
+    .env("AIR_GRPC_BIND_ADDRESS", AIR_GRPC_ADDRESS)
+    .env(
+        "AIR_LOG_DIR",
+        std::env::var("AIR_LOG_DIR").unwrap_or_else(|_| "/tmp/air-log".to_string()),
+    )
+    .stdin(Stdio::null())
+    .stdout(Stdio::piped())
+    .stderr(Stdio::piped())
+    .spawn()?;
+```
+
+The two listeners are independent: [Mountain](https://github.com/CodeEditorLand/Mountain)'s [Vine](https://github.com/CodeEditorLand/Vine) gRPC server binds `50051`
+(`MOUNTAIN_GRPC_PORT`) while [Air](https://github.com/CodeEditorLand/Air) binds `50053` (`AIR_GRPC_ADDRESS`), and
+[Mountain](https://github.com/CodeEditorLand/Mountain) connects to [Air](https://github.com/CodeEditorLand/Air) at `50053` without either port being derived
+from the other.
 
 ---
 
@@ -690,10 +733,10 @@ flowchart LR
 **File and struct naming** follow PascalCase throughout:
 
 ```
-NativeHost/Quit.rs       → pub struct NativeQuit; impl Fn(…)
-NativeHost/Relaunch.rs   → pub struct NativeRelaunch; impl Fn(…)
+NativeHost/Quit.rs       → pub struct NativeQuit; impl Fn(...)
+NativeHost/Relaunch.rs   → pub struct NativeRelaunch; impl Fn(...)
 Encryption/Key.rs        → pub fn Fn() -> Result<[u8;32], String>
-Terminal/LocalPTYCreateProcess.rs → pub struct LocalPTYCreateProcess; …
+Terminal/LocalPTYCreateProcess.rs → pub struct LocalPTYCreateProcess; ...
 ```
 
 **Domain subdirectories** currently in `WindServiceHandlers/`:

@@ -387,10 +387,11 @@ export const ElementForSlug = (Slug: string): FieldRecord | undefined =>
 /**
  * The plate a manual page carries, when the page is about an element.
  *
- * `undefined` for every other page - the manual has 78 documents and 29 of them
- * are about an element (fifteen element pages and fourteen deep dives). Returning
- * `undefined` rather than a default plate is what keeps the shell honest: a page
- * with no plate prints no plate.
+ * `undefined` for every other page - the manual documents the sixteen elements
+ * twice over, as sixteen pages filed under the element's own name and fourteen
+ * deep dives, and every other page is about something that is not an element.
+ * Returning `undefined` rather than a default plate is what keeps the shell
+ * honest: a page with no plate prints no plate.
  */
 export const ElementPlateForSlug = (Slug: string): Plate | undefined => {
 	const Record = ElementForSlug(Slug);

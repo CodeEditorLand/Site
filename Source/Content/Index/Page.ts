@@ -198,25 +198,27 @@ export const Bands = {
 	} satisfies Band,
 
 	/**
-	 * The four distances the document opens its bands at, and the rule a new band
-	 * follows. It is a band like any other because the rhythm is a fact about this
-	 * document, and a fact the document states about itself belongs in its index.
+	 * The four distances the document opens its bands at, the rule a new band
+	 * follows, the sequence every page that declares one takes, and the six named
+	 * rhythms those sequences make. It is a band like any other because the
+	 * rhythm is a fact about this document, and a fact the document states about
+	 * itself belongs in its index.
 	 *
 	 * It opens the technical appendix, so it carries the `turn` that prints the
 	 * appendix's boundary rule: the grouping is a chapter of the page, not a
 	 * second contents list.
 	 */
 	Intervals: {
-		kicker: "/THE INTERVALS",
+		kicker: "/THE RHYTHM",
 
 		interval: "turn",
 
-		heading: "The distances a band can open at, and no fifth",
+		heading: "Four distances, six shapes, and no seventh",
 
 		standfirst:
-			'Every band in this document opens at one of four intervals. They are a ladder at about 1.4 times a rung - the smallest step the eye reads as a different distance - two wide, two tight, which is what lets a page say "wide" twice without saying it at the same volume.',
+			'Every band in this document opens at one of four intervals. They are a ladder at about 1.4 times a rung - the smallest step the eye reads as a different distance - two wide, two tight, which is what lets a page say "wide" twice without saying it at the same volume. The distances make six named shapes, the rhythms below, and every page reads as one of them: a seventh would have to name a seventh reader task, and a page that needs one is a page that has not chosen.',
 
-		footnote: `SOURCE: SOURCE/STYLESHEET/SYSTEM/LAYOUT/_INTERVAL.SCSS${Quad}EVERY SEQUENCE BELOW IS READ FROM THE BANDS ITS PAGE DECLARES, NEVER RESTATED`,
+		footnote: `SOURCE: SOURCE/STYLESHEET/SYSTEM/LAYOUT/_INTERVAL.SCSS${Quad}THE DISTANCES ARE THE LADDER'S, THE SIX RHYTHMS ARE COMPONENT/RECORD/RHYTHM.TS'S${Quad}EVERY SEQUENCE BELOW IS READ FROM THE BANDS ITS PAGE DECLARES, NEVER RESTATED`,
 	} satisfies Band,
 
 	Forms: {

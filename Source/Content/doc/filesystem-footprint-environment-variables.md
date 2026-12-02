@@ -7,7 +7,8 @@ order: 4
 description: "Every env var that shapes a filesystem path, controls log volume, or affects the bundle identifier - grouped by role."
 ---
 
-Every env var that shapes a filesystem path, controls log volume, or affects the bundle identifier - grouped by role. Cross-references the canonical [`EnvironmentVariables.md`](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/EnvironmentVariables.md) registry; this page describes them in filesystem-footprint terms.
+The variable names follow the project's own convention, and the last section
+gives the debug profile that logs the active values at boot. Cross-references the canonical [`EnvironmentVariables.md`](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/EnvironmentVariables.md) registry; this page describes them in filesystem-footprint terms.
 
 ---
 
