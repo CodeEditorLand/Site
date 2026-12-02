@@ -19,6 +19,8 @@
 //   .doc-article__body               the document
 //   .doc-article__body--measure      the reading measure
 //   .doc-pager / __link / __label / __title   prev/next, at the foot of a page
+//   .doc-related                     the related register's placement
+//                                    (the register itself is `More/Onward`'s)
 //
 // Four decisions this file makes so no page has to:
 //
@@ -748,4 +750,26 @@ jelly-card.doc-prose .doc-article__body a {
 	font-weight: 500;
 
 	color: var(--Foreground);
+}
+
+/* ─── THE RELATED REGISTER ──────────────────────────────────────────────── */
+
+/* The page's one sideways move, when it has one: the other spelling of the same
+   element record, or another depth of the same build (`Content/Doc/Reading.ts`
+   owns which). It is `Onward` - the site's closing register - so the block, its
+   rule ink and its row grammar are `More/_Onward.scss`'s and nothing here
+   restates them. This rule places it: the pager's own measure, so the register's
+   rows end on the paper's right edge with the layer and the pager above, and the
+   chapter interval, because a register of destinations is a different subject
+   from the two cards it follows.
+
+   `.onward` opens on its own `--Divider` rule and pads itself, so the distance
+   here is the interval ABOVE that rule and not a second padding: a page with no
+   related reading prints no wrapper at all (`Related` is `null`), so the pager
+   stays the last thing on the seventy-odd pages whose prose already hands over
+   their neighbours. */
+.doc-related {
+	max-inline-size: var(--Paper);
+
+	margin-block-start: var(--space-chapter);
 }

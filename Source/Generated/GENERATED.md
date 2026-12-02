@@ -29,8 +29,8 @@ node Source/Script/Register.ts
 | `Modules.json` | what every module outside the bulk trees carries, and who reads it                  |
 | `Records.json` | every record head the tree prints, and the routes a reader can reach it from        |
 
-Measured at the last run: **45 routes**, **547 modules**,
-**479 read**, **20 declared with no reader**.
+Measured at the last run: **45 routes**, **548 modules**,
+**480 read**, **20 declared with no reader**.
 
 ## How a fact changes
 

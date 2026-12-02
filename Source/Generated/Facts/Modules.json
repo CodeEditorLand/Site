@@ -990,7 +990,7 @@
 			"Path": "Component/Doc/Well.ts",
 			"Kind": "component",
 			"Carries": "Well - turn the document's fenced blocks into the site's own wells.",
-			"Lines": 456,
+			"Lines": 554,
 			"Readers": 1,
 			"ReadBy": ["Component/Doc/DocArticle.astro"],
 			"Reached": true
@@ -2001,14 +2001,14 @@
 			"Kind": "component",
 			"Carries": "Onward - the routing register: what the reader wanted, and where it is.",
 			"Lines": 125,
-			"Readers": 9,
+			"Readers": 10,
 			"ReadBy": [
 				"Component/Specimen/SpecimenSmall.astro",
 				"pages/404.astro",
 				"pages/Compare.astro",
 				"pages/Contents.astro",
-				"pages/Glossary.astro",
-				"pages/Specimen.astro"
+				"pages/Doc/[...Slug].astro",
+				"pages/Glossary.astro"
 			],
 			"Reached": true
 		},
@@ -3490,6 +3490,15 @@
 			"Reached": true
 		},
 		{
+			"Path": "Content/Doc/Reading.ts",
+			"Kind": "content",
+			"Carries": "Reading - which of the five reading tasks a manual page is for, and the genuine related close a page can state at its foot.",
+			"Lines": 411,
+			"Readers": 1,
+			"ReadBy": ["pages/Doc/[...Slug].astro"],
+			"Reached": true
+		},
+		{
 			"Path": "Content/Edge/Copy.ts",
 			"Kind": "content",
 			"Carries": "Edge copy - the words the two page edges print when the world is unkind.",
@@ -3767,14 +3776,14 @@
 			"Kind": "content",
 			"Carries": "Page - the copy the three \"more\" surfaces share: the onward register, and the one sentence each register opens on.",
 			"Lines": 282,
-			"Readers": 7,
+			"Readers": 8,
 			"ReadBy": [
 				"Component/More/Onward.astro",
 				"Component/Specimen/SpecimenSmall.astro",
+				"Content/Doc/Reading.ts",
 				"Content/Index/Page.ts",
 				"pages/404.astro",
-				"pages/Compare.astro",
-				"pages/Glossary.astro"
+				"pages/Compare.astro"
 			],
 			"Reached": true
 		},
@@ -3881,7 +3890,7 @@
 			"Kind": "content",
 			"Carries": "Exports RecordCategory, RecordStatus, StatusTone, FieldRecord.",
 			"Lines": 81,
-			"Readers": 33,
+			"Readers": 34,
 			"ReadBy": [
 				"Component/Brand/Evidence.ts",
 				"Component/Brand/FieldRecord/Type.ts",
@@ -5290,7 +5299,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6517,
+			"Lines": 6526,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -6071,7 +6080,7 @@
 			"Path": "pages/Doc/[...Slug].astro",
 			"Kind": "route",
 			"Carries": "Exports getStaticPaths.",
-			"Lines": 468,
+			"Lines": 547,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6503,14 +6512,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2517,
+		"Files": 2518,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
 		"Elements": 15,
 		"Blocks": 21,
-		"Modules": 547,
-		"Read": 479,
+		"Modules": 548,
+		"Read": 480,
 		"Declared": 20
 	}
 }

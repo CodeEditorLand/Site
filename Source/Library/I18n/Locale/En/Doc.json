@@ -16,6 +16,7 @@
 	"strip.unavailable": "UNAVAILABLE",
 	"strip.order": "ORDER:",
 	"strip.group": "GROUP:",
+	"strip.reading": "READING:",
 	"strip.pages": "PAGES:",
 	"strip.sections": "SECTIONS:",
 	"strip.crates": "CRATES:",

@@ -8,12 +8,14 @@ import ElementReference from "../../Component/Doc/ElementReference.astro";
 import ProcessRecords from "../../Component/Doc/ProcessRecords.astro";
 import MermaidFallback from "../../Component/Dynamic/MermaidFallback.astro";
 import { Header } from "../../Component/Layout/Header";
+import Onward from "../../Component/More/Onward.astro";
 import RecordInset from "../../Component/Record/RecordInset.astro";
 import RecordMargin from "../../Component/Record/RecordMargin.astro";
 import RecordTranscript from "../../Component/Record/RecordTranscript.astro";
 import { PageInset } from "../../Content/Artifact/Inset.js";
 import { ElementPlateForSlug, ElementForSlug } from "../../Content/Artifact/Plate.js";
 import { SetupSession } from "../../Content/Artifact/Session.js";
+import { ReadingOf, RelatedOf } from "../../Content/Doc/Reading.js";
 import BuildDocSidebar, {
 	SectionOrder,
 	Slugify,
@@ -170,11 +172,32 @@ const T = GetI18n();
  */
 const PageSource = `Source/Content/doc/${Entry.id}.md`;
 
+/**
+ * The reading task this page is for, and the word the strip prints for it.
+ *
+ * `Content/Doc/Reading.ts` owns the assignment: the mode is derived from the
+ * manual's own filing (the section, with an override where the section mixes
+ * tasks), and the test is the reader's - does the page leave them with
+ * something to do, to understand, to map, to look up, or to decide. The shell
+ * already prints each mode's anatomy (title, standfirst, local index, plate,
+ * wells, source note); this field is the one thing no page said out loud, and
+ * it is what lets a reader know which of the five reads they are in before they
+ * start scrolling.
+ */
+const Reading = ReadingOf(Entry.id, Entry.data.section);
+
 const PageStrip = BuildDocStrip(
 	{
 		Layer: Entry.data.section,
 		Source: PageSource,
 		Extras: [
+			{
+				Label: T("strip.reading", {
+					ns: "doc",
+					defaultValue: "READING:",
+				}),
+				Value: Reading.Name,
+			},
 			{
 				Label: T("strip.order", { ns: "doc", defaultValue: "ORDER:" }),
 				Value: String(Entry.data.order),
@@ -315,6 +338,45 @@ const PageExtent = PageInset({
 	sections: SectionCount,
 	file: `SOURCE/CONTENT/DOC/${Entry.id.toUpperCase()}.MD`,
 });
+
+/**
+ * The page's genuine related close, when it has one.
+ *
+ * `Content/Doc/Reading.ts` owns both relations and the rule that keeps them
+ * from duplicating the prose: the register lists the reading this page does not
+ * already link to. Two families exist - the other spelling of the same element
+ * record (`air` beside `deep-dive-air`), and the other depths of the build
+ * (`installation`, `getting-started`, `quickstart`) - and both are filed in
+ * different layers, so neither the tree nor `DocLayer` puts them together. Every
+ * other page gets `null` and closes with the layer and the pager, which is the
+ * honest close: a register that listed nothing true would be a second directory.
+ */
+const Related = RelatedOf(
+	Entry.id,
+	ElementRecord,
+	AllEntries.map((Page) => ({ Id: Page.id, Title: Page.data.title })),
+	Entry.body ?? "",
+);
+
+/**
+ * The blocks this page's body carries after the prose - a typed set, not three
+ * conditionals buried in the markup.
+ *
+ * Each kind is a fact about ONE document, not about its reading mode: the
+ * `architecture` page is the document whose subject is the process model, the
+ * `getting-started` page is the one whose subject is the toolchain's own
+ * session, and a page about an element record is one of the twenty-nine that
+ * print that record's working. A mode does not decide them, so they are keyed
+ * by what the page IS.
+ */
+type Adjunct = "process-model" | "session" | "element-record";
+
+const Adjuncts: readonly Adjunct[] = [
+	Entry.id === "architecture" ? ("process-model" as const) : null,
+	Entry.id === "getting-started" ? ("session" as const) : null,
+	ElementRecord !== undefined ? ("element-record" as const) : null,
+].filter((Kind): Kind is Adjunct => Kind !== null);
+
 ---
 
 <Base
@@ -362,14 +424,14 @@ const PageExtent = PageInset({
 				   register states the count; the page prints it after the prose, where
 				   a reader who has just met the process table finds the records it
 				   named. */
-				Entry.id === "architecture" ? <ProcessRecords /> : null
+				Adjuncts.includes("process-model") ? <ProcessRecords /> : null
 			}
 
 			{
 				/* The manual's own session, printed on the one page whose subject is
 				   the toolchain. It is the manual's words, marked as the manual's - not
 				   captured output dressed as a recording. */
-				Entry.id === "getting-started" ? (
+				Adjuncts.includes("session") ? (
 					<div class="doc-article__session">
 						<RecordTranscript transcript={SetupSession} />
 					</div>
@@ -382,7 +444,7 @@ const PageExtent = PageInset({
 				   the record the page is about, in the record grammar: the six facts
 				   its claim is checked against and the three files the manual names to
 				   check it. A page about a build flag has no record and prints none. */
-				ElementRecord ? (
+				Adjuncts.includes("element-record") && ElementRecord ? (
 					<ElementReference
 						record={ElementRecord}
 						page={`/Doc/${Entry.id}`}
@@ -463,5 +525,22 @@ const PageExtent = PageInset({
 				) : null}
 			</nav>
 		)}
+
+		{
+			/* The genuine related close: the reading this page does not already
+			   hand over - the other spelling of an element record, or another
+			   depth of the same build. It prints after the pager because the
+			   pager is the linear move and closes the layer, while this register
+			   is the one sideways move, and the site's closing register is the
+			   last thing on every other page that has one (`/Status`, `/404`,
+			   `/Compare`). `null` on every page whose prose already carries it,
+			   so nothing here reprints a bullet the reader has just scrolled
+			   past. */
+			Related ? (
+				<div class="doc-related">
+					<Onward rows={Related.rows} copy={Related.copy} />
+				</div>
+			) : null
+		}
 	</DocLayout>
 </Base>
