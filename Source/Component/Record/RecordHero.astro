@@ -38,6 +38,38 @@
  * DENSE             none. The artifact gets the screen - that is what makes it
  *                   the artifact.
  *
+ * ─── THE FIVE OPENINGS, ONE GRAMMAR ──────────────────────────────────────
+ * The record is the site's page opening, and a page opens for one of five
+ * reasons. `treatment` names the reason and selects one arm; every arm prints
+ * the same grammar - the `LAND / FIELD RECORD` kicker, the one `h1`, one lede,
+ * one primary action and one quiet reference (`/LABEL`) in a single
+ * `ActionRail` - and the arms differ in what the opening asks, never in what it
+ * knows:
+ *
+ *   editorial     the pitch. Evidence beside the record, the blank interval at
+ *                 full height, a control and a reference. The homepage's keeper
+ *                 pair is this arm's reference; `/About` is its record-opening
+ *                 consumer.
+ *   technical     a reference page. The facts take the ledger's `register`
+ *                 reading (two columns at 1024px) because an opening that
+ *                 orients a reader is a table, and the pair is the record beside
+ *                 the figure or chart the page composes into the slot.
+ *   distribution  a place to act. The rail moves above the facts, so a reader
+ *                 who already knows what they came for acts before reading four
+ *                 rows. The Download masthead is this arm's keeper realization.
+ *   reading       a document. The card is capped at the reading measure and the
+ *                 blank interval falls to its floor, because a document opening
+ *                 is not a full-screen artifact.
+ *   instrument    a comparison. The instrument's own column labels print as a
+ *                 `schema` strip that closes the opening, so the table below is
+ *                 named before it is read - and the labels are the matrix's own,
+ *                 never a hand-drawn header.
+ *
+ * The `kicker` is composed from `LAND / FIELD RECORD` and the arm's word unless
+ * the page names its own, so the five cannot drift apart in the one line a
+ * reader uses to tell them apart. A page that passes no `treatment` renders the
+ * record exactly as it always has.
+ *
  * THE ORDER IS THE GRAMMAR. Mark, claim, route, state, facts - then the blank
  * interval - then the relation, the proposition and the action. The interval
  * separates what the record *is* from what it *asks*, which is what gives the
@@ -91,8 +123,43 @@ const {
 	evidence,
 	seal,
 	action,
+	treatment,
+	kicker,
+	lede,
+	reference,
+	schema,
 	class: Class,
 } = Astro.props;
+
+/** The treatment's word, as the kicker prints it. */
+const Purpose = treatment?.toUpperCase();
+
+/**
+ * The opening's running head. A page that names its own kicker wins; a page that
+ * names only a treatment gets the dossier's base plus the arm's word, so the
+ * five openings cannot drift apart in the one line a reader uses to tell them
+ * apart. No treatment and no kicker: the record prints none, exactly as before.
+ */
+const Kicker = kicker ?? (Purpose === undefined ? undefined : `LAND / FIELD RECORD / ${Purpose}`);
+
+/**
+ * How the record's facts are read. The reference arms (`technical`, `instrument`)
+ * are pages a reader consults rather than reads, so their facts take the ledger's
+ * register reading - two columns at 1024px, key over value - because an opening
+ * that orients a reader is a table, not a list. The other three keep the list.
+ */
+const Facts =
+	treatment === "technical" || treatment === "instrument" ? "register" : "rest";
+
+/**
+ * The distribution arm acts before it explains: a page whose purpose is "get
+ * this" puts the action rail above the facts, because a reader who already knows
+ * what they came for should not have to read four rows to act. The rail's
+ * markup is written twice - once before the facts, once after the blank
+ * interval - and exactly one renders, so the block still prints one action and
+ * one reference.
+ */
+const ActsFirst = treatment === "distribution";
 
 /**
  * The marker without its `#`. `FieldRecordIndex` owns the glyph and prints it
@@ -152,7 +219,7 @@ const HasEvidence = evidence !== undefined || Composed;
 const SEAL = "m";
 ---
 
-<section class:list={["record-hero", Class]}>
+<section class:list={["record-hero", Class]} data-treatment={treatment}>
 	<div
 		class:list={[
 			"record-hero__pair",
@@ -162,6 +229,8 @@ const SEAL = "m";
 		<div class="record-hero__record">
 			<FieldRecordDataCard className="record-hero__card">
 				<div class="record-hero__inset">
+					{Kicker && <p class="record-hero__kicker">{Kicker}</p>}
+
 					<div class="record-hero__mark">
 						<FieldRecordIndex index={Marker} />
 						{seal && (
@@ -177,6 +246,8 @@ const SEAL = "m";
 						<StampText Line={claim} />
 					</h1>
 
+					{lede && <p class="record-hero__lede">{lede}</p>}
+
 					{route && (
 						<p class="record-hero__route">
 							<RouteText Line={route} />
@@ -191,7 +262,26 @@ const SEAL = "m";
 						/>
 					</div>
 
-					<RecordLedger rows={metadata} class="record-hero__facts" />
+					{ActsFirst && (action || reference) && (
+						<ActionRail>
+							{action && (
+								<FieldRecordAction
+									label={action.label}
+									href={action.href}
+									variant={action.variant ?? "button"}
+								/>
+							)}
+							{reference && (
+								<FieldRecordAction
+									label={reference.label}
+									href={reference.href}
+									variant="record"
+								/>
+							)}
+						</ActionRail>
+					)}
+
+					<RecordLedger rows={metadata} density={Facts} class="record-hero__facts" />
 
 					<div class="record-hero__blank" aria-hidden="true"></div>
 
@@ -205,14 +295,42 @@ const SEAL = "m";
 						</p>
 					)}
 
-					{action && (
+					{!ActsFirst && (action || reference) && (
 						<ActionRail>
-							<FieldRecordAction
-								label={action.label}
-								href={action.href}
-								variant={action.variant ?? "button"}
-							/>
+							{action && (
+								<FieldRecordAction
+									label={action.label}
+									href={action.href}
+									variant={action.variant ?? "button"}
+								/>
+							)}
+							{reference && (
+								<FieldRecordAction
+									label={reference.label}
+									href={reference.href}
+									variant="record"
+								/>
+							)}
 						</ActionRail>
+					)}
+
+					{/* The instrument's schema closes the opening: the study's order
+					    is title, scope, actions, then the strip that names the table
+					    below. It sits here rather than above the facts so it cannot
+					    be read as the ledger's own columns. */}
+					{schema && schema.length > 0 && (
+						<p class="record-hero__schema">
+							{schema.map((Label, Position) => (
+								<>
+									{Position > 0 && (
+										<span class="record-hero__schema-sep" aria-hidden="true">
+											&#x2001;
+										</span>
+									)}
+									<span class="record-hero__schema-label">{Label}</span>
+								</>
+							))}
+						</p>
 					)}
 				</div>
 			</FieldRecordDataCard>

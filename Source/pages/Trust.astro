@@ -82,7 +82,14 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/TRUST" }];
 	>
 		<Trail slot="head" trail={TrailItems} />
 
-		<RecordHero slot="head" {...Record} />
+		<RecordHero
+			slot="head"
+			{...Record}
+			treatment="reading"
+			lede="What stays on the device, what crosses, and where the obligations are written."
+			action={{ label: "OPEN THE PRIVACY TERM", href: "/Legal/Privacy" }}
+			reference={{ label: "DOC/LOCAL-FIRST-PROTOCOL", href: "/Doc/local-first-protocol" }}
+		/>
 
 		<ShellRail
 			slot="rail"

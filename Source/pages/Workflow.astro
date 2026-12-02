@@ -96,7 +96,14 @@ const WorkflowCaption = `The ${Measures.length} extents of the call this page ca
 	>
 		<Trail slot="head" trail={TrailItems} />
 
-		<RecordHero slot="head" {...Record} />
+		<RecordHero
+			slot="head"
+			{...Record}
+			treatment="technical"
+			lede="The two paths a call takes across the boundary, the branch that decides between them, and what each one does when it fails."
+			action={{ label: "OPEN THE CONTRACT", href: "/Protocol" }}
+			reference={{ label: "DOC/ARCHITECTURE", href: "/Doc/architecture" }}
+		/>
 
 		<ShellRail
 			slot="rail"

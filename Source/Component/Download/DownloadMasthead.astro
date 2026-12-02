@@ -20,9 +20,24 @@
  *   can be installed today, and the badges say what each claim about the release
  *   is. A badge is not a lifecycle, and a lifecycle does not delete a badge.
  *
+ * ─── THE DISTRIBUTION OPENING ─────────────────────────────────────────────
+ * This masthead is the keeper realization of the opening family's `distribution`
+ * arm (`Record/Type.ts`'s `HeroTreatment`, `RecordHero.astro`'s grammar): the
+ * masthead, the availability sentence, the action rail, then the target marks -
+ * the order the volume's distribution study names. The two destinations follow
+ * the same grammar every other opening prints: ONE primary action (a control)
+ * and ONE quiet reference (`/LABEL`), in a single `ActionRail`, so a reader who
+ * arrives knowing they want to build does not have to scroll to `/INSTALL` to
+ * find out that source builds are the only path.
+ *
  * No client-side script and no hydration directive: the block is static.
  */
+import type { HeroAction, HeroReference } from "../Record/Type.js";
 import type { Mark as MarkData } from "./Type.js";
+
+import FieldRecordAction from "../Brand/FieldRecordAction.astro";
+
+import ActionRail from "../UI/ActionRail.astro";
 
 import Mark from "../Mark/Mark.astro";
 
@@ -47,13 +62,30 @@ interface Props {
 
 	/** Provenance for the word (`SOURCE: /STATUS`). Ignored without `life`. */
 	lifeNote?: string;
+
+	/** The opening's one primary action. Omitted, no rail prints. */
+	action?: HeroAction;
+
+	/** The opening's one quiet reference, printed after the action. */
+	reference?: HeroReference;
+
+	/**
+	 * The opening's running head (`LAND / FIELD RECORD / DISTRIBUTION`).
+	 *
+	 * It is the same line every record opening prints, so the five openings are
+	 * one family at a glance. Optional: a masthead that has not been given a
+	 * purpose prints none, and the keeper's glyph + h1 + sentence is unchanged.
+	 */
+	kicker?: string;
 }
 
-const { title, sentence, marks, life, lifeNote } = Astro.props;
+const { title, sentence, marks, life, lifeNote, action, reference, kicker } =
+	Astro.props;
 ---
 
 <header class="download-masthead">
 	<div class="download-masthead__inner">
+		{kicker && <p class="download-masthead__kicker">{kicker}</p>}
 		<img
 			class="download-masthead__glyph"
 			alt="Land"
@@ -70,6 +102,24 @@ const { title, sentence, marks, life, lifeNote } = Astro.props;
 				note={lifeNote}
 			/>
 		) : null}
+		{(action || reference) && (
+			<ActionRail class="download-masthead__actions">
+				{action && (
+					<FieldRecordAction
+						label={action.label}
+						href={action.href}
+						variant={action.variant ?? "button"}
+					/>
+				)}
+				{reference && (
+					<FieldRecordAction
+						label={reference.label}
+						href={reference.href}
+						variant="record"
+					/>
+				)}
+			</ActionRail>
+		)}
 		<div class="download-masthead__marks">
 			{marks.map((mark) => (
 				<jelly-badge

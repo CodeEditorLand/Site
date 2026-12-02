@@ -493,7 +493,14 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 	<PageShell index="# AUDIT_06" label="THE INDEX" class="PageShell--more">
 		<Trail slot="head" trail={TrailItems} />
 
-		<RecordHero slot="head" {...Record} />
+		<RecordHero
+			slot="head"
+			{...Record}
+			treatment="reading"
+			lede="The dossier's table of contents: what is in here, in what form, and where."
+			action={{ label: "OPEN THE MANUAL", href: "/Doc" }}
+			reference={{ label: "THE STATUS BOARD", href: "/Status" }}
+		/>
 
 		{/* The page's own contents: one register, in the order the page prints
 		    its ten movements, AFTER the record - a document's title precedes its

@@ -11,11 +11,14 @@
 //                   .record-hero__record        the field record panel
 //                   .record-hero__card          the data card's box
 //                   .record-hero__inset         the card's own inset
+//                   .record-hero__kicker        the opening's running head (`LAND / FIELD RECORD / ...`)
 //                   .record-hero__mark          the index, and the seal when there is one
 //                   .record-hero__seal          the artifact's one seal
 //                   .record-hero__claim         the runtime claim - the page's only `h1`
+//                   .record-hero__lede          one measured sentence under the claim
 //                   .record-hero__route         the record's one `/ROUTE:VALUE` line
 //                   .record-hero__status        the state line
+//                   .record-hero__schema        the instrument's column labels, as a strip
 //                   .record-hero__facts         the record's facts, before the interval
 //                   .record-hero__blank         THE BLANK INTERVAL - aria-hidden, 15-25% of the card
 //                   .record-hero__relation      the nameplate at section weight (`LAND:`)
@@ -372,3 +375,76 @@
 .record-hero__tombstone-next {
 	color: var(--MuteForeground);
 }
+
+/* ─── THE OPENING'S GRAMMAR ───────────────────────────────────────────────
+ * The running head, the lede and the instrument's schema strip: the three parts
+ * the five treatments add to the record. They are printed INSIDE the card, in
+ * the record's own voice, because an opening's purpose is a fact about the
+ * record rather than a banner above it.
+ */
+
+// `LAND / FIELD RECORD / TECHNICAL` - the one line that tells the five openings
+// apart. It sits above the marker at the register's weight, so the record's
+// identity still opens the card and the purpose is its running head.
+.record-hero__kicker {
+	@include mono-meta;
+	@include track(var(--track-rule));
+	margin: 0 0 var(--space-reading);
+	color: var(--MuteForeground);
+}
+
+// One measured sentence under the claim. The record's voice is the mono face, so
+// the lede is set at the sub role rather than as a second paragraph of prose -
+// it is a caption to the claim, not an article under it.
+.record-hero__lede {
+	margin: var(--space-reading) 0 0;
+	max-inline-size: var(--MeasureOpening);
+	font-family: var(--FontMono);
+	font-size: var(--type-sub);
+	font-weight: 400;
+	line-height: var(--type-sub-line);
+	letter-spacing: var(--track-name);
+	color: var(--CardForeground);
+	text-wrap: pretty;
+}
+
+// The instrument's schema: the labels of the table the opening introduces, in
+// the table's own order. The labels are ink and the separator is furniture, the
+// same division the register line makes.
+.record-hero__schema {
+	@include mono-meta;
+	@include track(var(--track-rule));
+	margin: var(--space-group) 0 0;
+	color: var(--MuteForeground);
+	overflow-wrap: anywhere;
+}
+
+.record-hero__schema-label {
+	color: var(--CardForeground);
+}
+
+/* ─── THE FIVE ARMS ───────────────────────────────────────────────────────
+ * Only two arms need a rule of their own; the other three are composed in the
+ * markup (`technical` and `instrument` pass the ledger's `register` reading,
+ * `distribution` moves the rail above the facts). A rule here would be a second
+ * owner of a decision the block already made.
+ */
+
+// READING. A document opens at the reading measure, and its card is as tall as
+// its own content: the 80dvh artifact and the full-height blank interval are the
+// EDITORIAL arm's geometry, and a document that claimed a screen would be a
+// poster. The interval keeps its floor - "delete, don't shrink" is still the
+// rule, it is only the ceiling that goes.
+.record-hero[data-treatment="reading"] .record-hero__pair {
+	max-inline-size: var(--Measure);
+	min-block-size: 0;
+}
+
+.record-hero[data-treatment="reading"] .record-hero__blank {
+	min-block-size: var(--space-blank);
+}
+
+// TECHNICAL and INSTRUMENT need no rule of their own: their facts take the
+// ledger's own `register` reading (passed by the block), and the register's
+// two-column arm is the ledger's CSS, not the hero's. A rule here would be a
+// second owner of a decision the ledger already makes.

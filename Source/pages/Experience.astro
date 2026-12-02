@@ -154,7 +154,14 @@ const Rail = [
 	>
 		<Trail slot="head" trail={TrailItems} />
 
-		<RecordHero slot="head" {...Record} />
+		<RecordHero
+			slot="head"
+			{...Record}
+			treatment="technical"
+			lede="What a reader actually sees and does in Land, and what the runtime underneath that surface changes."
+			action={{ label: "BUILD FROM SOURCE", href: "/Download" }}
+			reference={{ label: "THE PROJECT", href: "/About" }}
+		/>
 
 		<ShellRail
 			slot="rail"

@@ -103,7 +103,14 @@ const CoverageCaption = `The ${Measures.length} groups of the matrix's coverage 
 	>
 		<Trail slot="head" trail={TrailItems} />
 
-		<RecordHero slot="head" {...Record} />
+		<RecordHero
+			slot="head"
+			{...Record}
+			treatment="technical"
+			lede="What the host does with an extension on each of its two tracks, what the coverage record measures, and where the documented gaps are."
+			action={{ label: "OPEN THE EXTENSION GUIDE", href: "/Doc/extension-development" }}
+			reference={{ label: "DOC/VSCODE-API-COVERAGE", href: "/Doc/vscode-api-coverage" }}
+		/>
 
 		<ShellRail
 			slot="rail"

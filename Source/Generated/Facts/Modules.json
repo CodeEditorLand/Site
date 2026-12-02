@@ -390,9 +390,10 @@
 			"Kind": "component",
 			"Carries": "FieldRecordAction - the one action a record card offers, in the two arms a field record uses: a mono route line (`/LABEL`) or a squish jelly button.",
 			"Lines": 55,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
 				"Component/Brand/FieldRecord.astro",
+				"Component/Download/DownloadMasthead.astro",
 				"Component/Download/Install.astro",
 				"Component/Portal/TierRecord.astro",
 				"Component/Record/RecordHero.astro",
@@ -1046,7 +1047,7 @@
 			"Path": "Component/Download/DownloadMasthead.astro",
 			"Kind": "component",
 			"Carries": "DownloadMasthead - the page's one level-one heading, the sentence that answers \"can I install this today\", and the eight marks the page has always carried.",
-			"Lines": 104,
+			"Lines": 154,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenComposition.astro",
@@ -2480,7 +2481,7 @@
 			"Path": "Component/Record/RecordHero.astro",
 			"Kind": "component",
 			"Carries": "RecordHero - the site's signature artifact as one block: the field record beside its evidence, one hairline between them, and the record's mandatory blank interval inside the card.",
-			"Lines": 245,
+			"Lines": 363,
 			"Readers": 14,
 			"ReadBy": [
 				"Component/Specimen/SpecimenNarrative.astro",
@@ -2735,8 +2736,8 @@
 			"Path": "Component/Record/Type.ts",
 			"Kind": "component",
 			"Carries": "Type - the data shapes the Record layer's blocks render.",
-			"Lines": 1956,
-			"Readers": 92,
+			"Lines": 2058,
+			"Readers": 93,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Blog/Data.ts",
@@ -5510,7 +5511,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6827,
+			"Lines": 6828,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -6048,7 +6049,7 @@
 			"Path": "pages/About.astro",
 			"Kind": "route",
 			"Carries": "About - the project as an editorial composition: what it says it is, the six principles it is built on, the people and the programme behind it, and the five claims it refuses to...",
-			"Lines": 221,
+			"Lines": 228,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6120,7 +6121,7 @@
 			"Path": "pages/Compare.astro",
 			"Kind": "route",
 			"Carries": "Compare - Land against the editor it replaces, in the site's own words.",
-			"Lines": 349,
+			"Lines": 357,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6129,7 +6130,7 @@
 			"Path": "pages/Compatibility.astro",
 			"Kind": "route",
 			"Carries": "Compatibility - the reading a reader needs before they trust \"extensions run unmodified\": the two tracks an extension can take, the coverage figure with its source and its date,...",
-			"Lines": 177,
+			"Lines": 184,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6273,7 +6274,7 @@
 			"Path": "pages/Contents.astro",
 			"Kind": "route",
 			"Carries": "Contents - the index.",
-			"Lines": 687,
+			"Lines": 694,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6327,7 +6328,7 @@
 			"Path": "pages/Download.astro",
 			"Kind": "route",
 			"Carries": "Download - the installation contract: can I install this today, and if not, what can I do instead? The page is one artifact, opened by the keeper masthead: 1.",
-			"Lines": 311,
+			"Lines": 314,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6345,7 +6346,7 @@
 			"Path": "pages/Elements.astro",
 			"Kind": "route",
 			"Carries": "Elements - the directory: sixteen records, filed under the five territories.",
-			"Lines": 228,
+			"Lines": 235,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6354,7 +6355,7 @@
 			"Path": "pages/Experience.astro",
 			"Kind": "route",
 			"Carries": "Experience - what a reader actually sees and does in Land, and what the runtime underneath that surface changes.",
-			"Lines": 210,
+			"Lines": 217,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6453,7 +6454,7 @@
 			"Path": "pages/Progress.astro",
 			"Kind": "route",
 			"Carries": "Progress - the engineering record: what the project has built, what it has observed, what it has published, and what evidence exists for each.",
-			"Lines": 171,
+			"Lines": 179,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6462,7 +6463,7 @@
 			"Path": "pages/Protocol.astro",
 			"Kind": "route",
 			"Carries": "Protocol - the Vine contract as a lookup register: two services, 124 methods, six envelope messages, and the constants every bind site reads.",
-			"Lines": 171,
+			"Lines": 178,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6507,7 +6508,7 @@
 			"Path": "pages/System.astro",
 			"Kind": "route",
 			"Carries": "System - the boundaries between the sixteen elements, and who owns which capability on the far side of each one.",
-			"Lines": 161,
+			"Lines": 168,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6516,7 +6517,7 @@
 			"Path": "pages/Trust.astro",
 			"Kind": "route",
 			"Carries": "Trust - the boundary reading: what stays on the device, what crosses, and where the obligations are written.",
-			"Lines": 139,
+			"Lines": 146,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6543,7 +6544,7 @@
 			"Path": "pages/Workflow.astro",
 			"Kind": "route",
 			"Carries": "Workflow - the two paths a call takes across the boundary, the branches between them, and what each one does when it fails.",
-			"Lines": 173,
+			"Lines": 180,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true

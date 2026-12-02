@@ -8,6 +8,7 @@
 //   .download-masthead__title     the page's only h1, at display weight
 //   .download-masthead__sentence  the release status in one line
 //   .download-masthead__life      the surface's lifecycle register (`SurfaceLife`)
+//   .download-masthead__actions   the distribution opening's action rail
 //   .download-masthead__marks     the mark strip
 //   .download-masthead__mark      a mark's trailing logo (the status dot is `Mark`'s)
 //
@@ -90,6 +91,26 @@
 	gap: var(--space-tight);
 	inline-size: 100%;
 	margin-block-start: var(--space-reading);
+}
+
+// The distribution opening's action pair, between the answer and the marks. The
+// rail is `UI/_Action.scss`'s and owns its own line, gap and interval; what the
+// masthead owns is that the rail takes a full row of this wrapped header rather
+// than sitting beside the sentence.
+.download-masthead__actions {
+	inline-size: 100%;
+	margin-block-start: 0;
+}
+
+// The opening's running head, above the glyph: the one line the five openings
+// share. It takes a full row of the wrapped header so the keeper's glyph + h1
+// pair still starts its own line.
+.download-masthead__kicker {
+	@include mono-meta;
+	@include track(var(--track-rule));
+	inline-size: 100%;
+	margin: 0 0 var(--space-tight);
+	color: var(--MuteForeground);
 }
 
 // The trailing logo, set on the badge's own baseline. It carries no size of its

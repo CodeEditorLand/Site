@@ -1183,6 +1183,54 @@ export interface HeroAction {
 }
 
 /**
+ * The five page purposes an opening serves.
+ *
+ * The five are ONE family, not five blocks: an opening is the same record read
+ * by the purpose of the page under it, so the purpose decides what the opening
+ * ASKS of the reader - never what it knows. Every arm prints the same grammar
+ * (`LAND / FIELD RECORD` kicker, one `h1`, one lede, one primary action, one
+ * quiet reference), and the arm changes four things only:
+ *
+ *   editorial     the artifact's pitch - evidence beside the record, the blank
+ *                 interval at full height, a primary control and a reference.
+ *                 The homepage's keeper pair is this arm's reference; `/About`
+ *                 is the record-opening page that uses it.
+ *   technical     a reference page - the facts read as a two-column register
+ *                 (an orientation table), a reading destination and its source.
+ *   distribution  a place to act - the action rail moves above the facts, so the
+ *                 reader can act before reading the record. The Download
+ *                 masthead is this arm's keeper realization; a record opening
+ *                 with a distribution purpose composes it here.
+ *   reading       a document - the record capped at the reading measure, the
+ *                 blank interval at its floor, a route into the text and the
+ *                 manual it belongs to.
+ *   instrument    a comparison - the instrument's own schema printed as a strip
+ *                 above the facts, so the table below is named before it is
+ *                 read.
+ *
+ * A page that passes no treatment renders the record exactly as it always has:
+ * the treatment is an enhancement, never a requirement.
+ */
+export type HeroTreatment =
+	"editorial" | "technical" | "distribution" | "reading" | "instrument";
+
+/**
+ * The opening's quiet reference - the second destination beside the action.
+ *
+ * The primary action is what the page asks the reader to DO; the reference is
+ * what the page offers them to CHECK. It prints in the record arm (`/LABEL`),
+ * after the action, in the one `ActionRail`, so a page has one control and one
+ * reference rather than two controls.
+ */
+export interface HeroReference {
+	/** Printed after the `/`, verbatim: `THE MANUAL`, `DOC/ARCHITECTURE`. */
+	readonly label: string;
+
+	/** Where it leads. */
+	readonly href: string;
+}
+
+/**
  * RecordHero - the site's signature artifact as one block: the field record
  * beside its evidence, one hairline between them, and the record's mandatory
  * blank interval inside the card.
@@ -1256,6 +1304,60 @@ export interface Hero {
 
 	/** The artifact's one action. Absent, the record closes on its facts. */
 	action?: HeroAction;
+
+	/**
+	 * The page purpose this opening serves (`HeroTreatment`, above). Absent, the
+	 * record renders exactly as it always has - the treatment is an enhancement,
+	 * never a requirement.
+	 */
+	treatment?: HeroTreatment;
+
+	/**
+	 * The opening's kicker, printed above the marker: `LAND / FIELD RECORD /
+	 * TECHNICAL`.
+	 *
+	 * Absent and a `treatment` is set, the block composes it from the base the
+	 * dossier prints on every opening (`LAND / FIELD RECORD`) and the
+	 * treatment's own word, so the five arms cannot drift apart in their running
+	 * head. Absent both, no kicker prints - a record that has not been given a
+	 * purpose does not claim one.
+	 */
+	kicker?: string;
+
+	/**
+	 * One measured sentence under the claim: what this opening is, in the page's
+	 * own words.
+	 *
+	 * It states the page's purpose, never a figure the block below prints - a
+	 * lede that repeats the facts under it is the facts stated twice, once
+	 * without their source. A page that has nothing to add passes none and the
+	 * record opens on its claim alone.
+	 */
+	lede?: string;
+
+	/**
+	 * The opening's quiet reference, printed after the action in the same rail
+	 * (`HeroReference`, above).
+	 *
+	 * The primary action is what the page asks the reader to do; the reference is
+	 * what it offers them to check. One control and one reference - never two
+	 * controls.
+	 */
+	reference?: HeroReference;
+
+	/**
+	 * The schema of the instrument below: the column labels of the table this
+	 * opening introduces, printed as one strip that closes the opening.
+	 *
+	 * It is the `instrument` arm's one addition, and it is DATA rather than a
+	 * hand-drawn header: the labels are the matrix's own columns, so the strip
+	 * and the table's head cannot disagree. It prints after the action pair -
+	 * the study's order is title, scope, actions, strip - so it names the table
+	 * that follows the opening rather than the facts inside it. Absent, no strip
+	 * prints - a comparison that has not named its columns yet does not invent
+	 * them.
+	 */
+	schema?: readonly string[];
 }
 
 /**

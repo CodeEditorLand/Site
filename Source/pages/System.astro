@@ -90,7 +90,14 @@ const SystemCaption = `The ${Measures.length} extents of the system this page ca
 	>
 		<Trail slot="head" trail={TrailItems} />
 
-		<RecordHero slot="head" {...Record} />
+		<RecordHero
+			slot="head"
+			{...Record}
+			treatment="technical"
+			lede="Every capability is declared once, implemented once, and reached across a seam; this page is the table that says which element owns it."
+			action={{ label: "OPEN THE ELEMENT DIRECTORY", href: "/Elements" }}
+			reference={{ label: "DOC/ARCHITECTURE", href: "/Doc/architecture" }}
+		/>
 
 		<ShellRail
 			slot="rail"

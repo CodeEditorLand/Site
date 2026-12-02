@@ -202,7 +202,14 @@ const OnwardCopy = {
 	>
 		<Trail slot="head" trail={TrailItems} />
 
-		<RecordHero slot="head" {...Record} />
+		<RecordHero
+			slot="head"
+			{...Record}
+			treatment="technical"
+			lede="The roster the wall classifies: every Element, what it is for, where it lives, and which page reads it."
+			action={{ label: "OPEN THE BOUNDARIES", href: "/System" }}
+			reference={{ label: "THE ENGINEERING RECORD", href: "/Progress" }}
+		/>
 
 		<ShellRail
 			slot="rail"

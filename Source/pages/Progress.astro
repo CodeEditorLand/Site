@@ -117,7 +117,15 @@ const ScopeCaption = `The ${MeasureRows.length} kinds of progress this site file
 	>
 		<Trail slot="head" trail={TrailItems} />
 
-		<RecordHero slot="head" {...Record} />
+		<RecordHero
+			slot="head"
+			{...Record}
+			treatment="instrument"
+			lede="What the project has built, what it has observed, what it has published, and what evidence exists for each."
+			schema={Measures(T).map((Measure) => Measure.label)}
+			action={{ label: "THE ELEMENT RECORDS", href: "/Elements" }}
+			reference={{ label: "THE STATUS BOARD", href: "/Status" }}
+		/>
 
 		<ShellRail
 			slot="rail"

@@ -165,7 +165,14 @@ const Rail = [
 	>
 		<Trail slot="head" trail={TrailItems} />
 
-		<RecordHero slot="head" {...Record} />
+		<RecordHero
+			slot="head"
+			{...Record}
+			treatment="editorial"
+			lede="The project as an editorial composition: what it says it is, the principles it is built on, the people behind it, and the claims it refuses to make."
+			action={{ label: "CONTRIBUTE", href: "/Contributing" }}
+			reference={{ label: "THE LICENSE", href: "/License" }}
+		/>
 
 		<ShellRail
 			slot="rail"

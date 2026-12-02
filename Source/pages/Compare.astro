@@ -163,7 +163,15 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 	>
 		<Trail slot="head" trail={TrailItems} />
 
-		<RecordHero slot="head" {...Record} />
+		<RecordHero
+			slot="head"
+			{...Record}
+			treatment="instrument"
+			lede="The same editor on a different substrate, aspect by aspect: the substitutions the project's own document quotes, what carries over, and what nobody has measured."
+			schema={["ASPECT", "LAND", "VS CODE (ELECTRON)"]}
+			action={{ label: "OPEN THE EXTENSION RECORD", href: "/Compatibility" }}
+			reference={{ label: "DOC/COCOON", href: "/Doc/cocoon" }}
+		/>
 
 		<ShellRail
 			slot="rail"

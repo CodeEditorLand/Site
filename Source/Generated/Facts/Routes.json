@@ -37,7 +37,7 @@
 			"File": "pages/About.astro",
 			"Title": "About | Code Editor Land",
 			"Forms": ["RecordHero", "RecordBand", "RecordPair", "RecordLedger"],
-			"Lines": 221,
+			"Lines": 228,
 			"NoIndex": false
 		},
 		{
@@ -115,7 +115,7 @@
 				"RecordTrace",
 				"RecordWell"
 			],
-			"Lines": 349,
+			"Lines": 357,
 			"NoIndex": false
 		},
 		{
@@ -130,7 +130,7 @@
 				"RecordInstrument",
 				"RecordLedger"
 			],
-			"Lines": 177,
+			"Lines": 184,
 			"NoIndex": false
 		},
 		{
@@ -269,7 +269,7 @@
 				"RecordWell",
 				"RecordStamp"
 			],
-			"Lines": 687,
+			"Lines": 694,
 			"NoIndex": false
 		},
 		{
@@ -342,7 +342,7 @@
 				"RecordStamp",
 				"RecordTranscript"
 			],
-			"Lines": 311,
+			"Lines": 314,
 			"NoIndex": false
 		},
 		{
@@ -358,7 +358,7 @@
 			"File": "pages/Elements.astro",
 			"Title": "Elements | Code Editor Land",
 			"Forms": ["RecordHero", "RecordLedger", "RecordTrace"],
-			"Lines": 228,
+			"Lines": 235,
 			"NoIndex": false
 		},
 		{
@@ -374,7 +374,7 @@
 				"RecordLedger",
 				"RecordPlate"
 			],
-			"Lines": 210,
+			"Lines": 217,
 			"NoIndex": false
 		},
 		{
@@ -450,7 +450,7 @@
 				"RecordInstrument",
 				"RecordLedger"
 			],
-			"Lines": 171,
+			"Lines": 179,
 			"NoIndex": false
 		},
 		{
@@ -466,7 +466,7 @@
 				"RecordTrace",
 				"RecordWell"
 			],
-			"Lines": 171,
+			"Lines": 178,
 			"NoIndex": false
 		},
 		{
@@ -544,7 +544,7 @@
 				"RecordLedger",
 				"RecordTrace"
 			],
-			"Lines": 161,
+			"Lines": 168,
 			"NoIndex": false
 		},
 		{
@@ -559,7 +559,7 @@
 				"RecordLedger",
 				"RecordWell"
 			],
-			"Lines": 139,
+			"Lines": 146,
 			"NoIndex": false
 		},
 		{
@@ -599,7 +599,7 @@
 				"RecordFailure",
 				"RecordWell"
 			],
-			"Lines": 173,
+			"Lines": 180,
 			"NoIndex": false
 		}
 	],

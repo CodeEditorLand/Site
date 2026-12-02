@@ -92,7 +92,14 @@ const ContractCaption = `The ${Measures.length} figures this page can count from
 	>
 		<Trail slot="head" trail={TrailItems} />
 
-		<RecordHero slot="head" {...Record} />
+		<RecordHero
+			slot="head"
+			{...Record}
+			treatment="technical"
+			lede="The Vine contract as a lookup register: which method to call, what it carries, and what it answers with."
+			action={{ label: "FOLLOW A CALL", href: "/Workflow" }}
+			reference={{ label: "DOC/DEEP-DIVE-VINE", href: "/Doc/deep-dive-vine" }}
+		/>
 
 		<ShellRail
 			slot="rail"
