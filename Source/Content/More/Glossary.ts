@@ -727,7 +727,7 @@ export const LetterCount = new Set(
 ).size;
 
 /**
- * The rail: the three runs, then the five retired words.
+ * The rail: the three runs, then the five retired words and the limits.
  *
  * A letter index is the navigation a glossary usually has, and this page keeps
  * one - but per run, inside the run, where the letters belong to the words they
@@ -739,6 +739,12 @@ export const LetterCount = new Set(
  * The retired rows are statements rather than destinations - a retired word has
  * an entry, and the entry is where the row goes - so their mark is `◎`, the
  * grammar's mark for a thing that is gone.
+ *
+ * A row carries no count. The run prints its own extent at its head, and the
+ * limits band prints its own two states; a register row that repeated either
+ * would put the same figure twice on one screen - at wide the rail sits beside
+ * the run, at narrow it re-composes directly above it, so "adjacent" is the
+ * only relationship the two ever have.
  */
 export interface RailRow {
 	readonly mark?: string;
@@ -759,8 +765,6 @@ export const RailRows: readonly RailRow[] = [
 
 		label: "ELEMENTS",
 
-		meta: String(ElementTerms.length),
-
 		href: "#run-elements",
 	},
 
@@ -769,8 +773,6 @@ export const RailRows: readonly RailRow[] = [
 
 		label: "DOCUMENT'S WORDS",
 
-		meta: String(GrammarTerms.length),
-
 		href: "#run-words",
 	},
 
@@ -778,8 +780,6 @@ export const RailRows: readonly RailRow[] = [
 		mark: "/",
 
 		label: "RETIRED WORDS",
-
-		meta: String(RetiredTerms.length),
 
 		href: "#run-retired",
 	},
@@ -796,7 +796,6 @@ export const RailRows: readonly RailRow[] = [
 	{
 		mark: "/",
 		label: "THE LIMITS",
-		meta: "02 STATES",
 		href: "#limits",
 	},
 ];
@@ -908,3 +907,17 @@ export const Bands = {
 		tone: "canvas",
 	} satisfies Band,
 } as const;
+
+/**
+ * The page's reading order, and the extent's own sequence.
+ *
+ * The three runs, then the limits band that says what the lexicon does not cover
+ * - stated once, here, because the rail, the band sequence and the interval
+ * register's `/GLOSSARY` row all read it. A page whose rail and whose bands
+ * disagree about the order is a page with two maps.
+ *
+ * Every key is a band above; a key that is not would print `◎` in the register
+ * rather than a guessed rung, so a band removed from `Bands` stays visible as a
+ * hole instead of silently shortening the sequence.
+ */
+export const Order = ["Elements", "Words", "Retired", "Limits"] as const;

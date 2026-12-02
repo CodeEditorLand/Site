@@ -54,51 +54,40 @@ const FormCount = new Set(TypeForms.map((Row) => Row.form)).size;
  * The record this page opens on.
  *
  * `VERIFIED` is the one state in the vocabulary that means "checked against
- * something", and it is literally true here: the figures beside it were measured
- * from the tree on the last run of the register. The specimen tone is the accent
- * authenticating that claim, which is what the accent is for.
+ * something", and it is literally true here: the figures this page prints were
+ * measured from the tree on the last run of the register, and `/THE EXTENT`
+ * prints each one with the file it was counted in. The specimen tone is the
+ * accent authenticating that claim, which is what the accent is for.
+ *
+ * The facts are the page's SCOPE, not its extent. The extent has one owner - the
+ * register band - because a figure belongs beside the file it was counted in,
+ * and an opening that printed the same numbers without their sources was the
+ * extent stated twice, once unaccountable. So the record says what the page
+ * covers and where the audit is; `FIGURES:` is a real destination, not a
+ * sentence, and a reader who wants the numbers can follow it.
  *
  * There is no evidence panel. An index has no picture of itself, and a figure
  * invented to fill the second panel would be the one thing this page argues
  * against - so the artifact is its card alone, at the full measure, exactly as
  * the 404's card would be without its plate.
  */
-export const IndexRecord = (Totals: TotalsFact): Hero => ({
+export const IndexRecord = (): Hero => ({
 	index: "CONTENTS_01",
 	claim: "EVERYTHING ACCOUNTED FOR",
-	route: "/SCOPE:THE WHOLE TREE",
+	route: "/INDEX:THE DOCUMENT",
 	status: { state: "verified", tone: "specimen" },
 	seal: "Land",
 	metadata: [
 		{
-			key: "ROUTES:",
-			value: String(Totals.Routes),
-			note: "addresses the build emits",
+			key: "SCOPE:",
+			value: "THE WHOLE TREE",
+			note: "every route, document, entry, record and module outside the bulk trees",
 		},
 		{
-			key: "DOCUMENTS:",
-			value: String(Totals.Documents),
-			note: "reference articles",
-		},
-		{
-			key: "ENTRIES:",
-			value: String(Totals.Entries),
-			note: "filed blog entries",
-		},
-		{
-			key: "ELEMENTS:",
-			value: String(Totals.Elements),
-			note: "one record each",
-		},
-		{
-			key: "FORMS:",
-			value: String(FormCount),
-			note: `${Totals.Blocks} blocks, ${TypeForms.length} types`,
-		},
-		{
-			key: "MODULES:",
-			value: String(Totals.Read),
-			note: `read, of ${Totals.Modules} outside the bulk trees`,
+			key: "FIGURES:",
+			value: "IN THE EXTENT",
+			links: [{ text: "IN THE EXTENT", href: "#extent" }],
+			note: "each one printed with the file it was counted in",
 		},
 		{
 			key: "LICENSE:",
@@ -107,7 +96,7 @@ export const IndexRecord = (Totals: TotalsFact): Hero => ({
 		},
 	] satisfies readonly LedgerRow[],
 	relation: "LAND:",
-	proposition: "START WITH THE FORMS",
+	proposition: "START WITH THE CHAPTERS",
 });
 
 /**
@@ -164,7 +153,15 @@ export const Marks: readonly LedgerRow[] = [
 	},
 ];
 
-/** The bands, in the order the page reads them. */
+/**
+ * The bands, and each one's declaration: its kicker, its rung and its copy.
+ *
+ * The reading order is `Order` below, not this object's key order. The two are
+ * separate because they answer different questions: this object says what each
+ * band IS, and `Order` says where the page prints it. The interval register reads
+ * both (`Rhythm.ts`), so a band that moved and a band that re-rhythmed are one
+ * edit in two places, never two copies of a sequence.
+ */
 export const Bands = {
 	/**
 	 * The page's own table of contents, as a band. It lives here rather than
@@ -204,11 +201,15 @@ export const Bands = {
 	 * The four distances the document opens its bands at, and the rule a new band
 	 * follows. It is a band like any other because the rhythm is a fact about this
 	 * document, and a fact the document states about itself belongs in its index.
+	 *
+	 * It opens the technical appendix, so it carries the `turn` that prints the
+	 * appendix's boundary rule: the grouping is a chapter of the page, not a
+	 * second contents list.
 	 */
 	Intervals: {
 		kicker: "/THE INTERVALS",
 
-		interval: "beat",
+		interval: "turn",
 
 		heading: "Four distances, and no fifth",
 
@@ -280,10 +281,16 @@ export const Bands = {
 		tone: "canvas",
 	} satisfies Band,
 
+	/**
+	 * The extent, after the grammar. `beat` because it is a sibling subject of the
+	 * appendix, not a continuation of the marks - and `Declared` below takes the
+	 * `rest` that continues the register's accounting, so the reordered appendix
+	 * keeps the law's rule that two adjacent bands never share a rung.
+	 */
 	Register: {
 		kicker: "/THE REGISTER",
 
-		interval: "rest",
+		interval: "beat",
 
 		heading: "What carries the facts, and what reads it",
 
@@ -296,7 +303,7 @@ export const Bands = {
 	Declared: {
 		kicker: "/THE DECLARED",
 
-		interval: "beat",
+		interval: "rest",
 
 		heading: "Files that exist for a reason, and no page reads them",
 
@@ -319,6 +326,38 @@ export const Bands = {
 		tone: "canvas",
 	} satisfies Band,
 } as const;
+
+/**
+ * The page's ten movements, in the order it prints them.
+ *
+ * The public index leads: a reader arriving at the contents wants the document's
+ * map and the routes they can start on before its apparatus. The technical
+ * design-system material follows as an appendix - the rhythm, the grammar, the
+ * extent, the files nothing reads and the page's own making - and `Intervals`
+ * opens it on a `turn`, so the boundary is a printed chapter rule rather than a
+ * heading the reader has to infer.
+ *
+ * This array is the only owner of the order: the fold at the top, the band
+ * numbering and the interval register's `/CONTENTS` row all read it, so the
+ * contents list and the page cannot disagree about what comes next. The rungs in
+ * `Bands` keep the law's one rule - two adjacent bands never share a rung -
+ * which is why `Register` sits at `beat` and `Declared` at `rest` after the
+ * reorder.
+ */
+export const Order = [
+	// The public index: the reader's way into the document.
+	"Chapters",
+	"Forms",
+	"Plates",
+	"Languages",
+	"Routes",
+	// The technical appendix: the document's own apparatus.
+	"Intervals",
+	"Marks",
+	"Register",
+	"Declared",
+	"Record",
+] as const;
 
 /**
  * The forms matrix's columns.

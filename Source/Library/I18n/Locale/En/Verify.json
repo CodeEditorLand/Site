@@ -24,7 +24,7 @@
 		"description": "The address on the account is verified. Signing in is the last step before the workspace opens.",
 		"instruction": "You can now sign in to the account and start using Code Editor Land.",
 		"continue": "Continue to Sign In",
-		"continueButton": "BACK TO LAND"
+		"continueButton": "OPEN THE DASHBOARD"
 	},
 	"title": "Verify your email",
 	"description": "A verification link was sent to",

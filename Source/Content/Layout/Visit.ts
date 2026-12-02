@@ -30,10 +30,9 @@
  * - It states the state (`UNAVAILABLE`), never an apology.
  * - It prints the facts the route actually holds: the path asked for (as the
  *   channel it is read from, because a script that did not run cannot know the
- *   value), that the resolver did not run, that nothing is filed at the address,
- *   the map the dispatch resolves against, and the redirect that follows the
- *   record. A 404 that says "oops" has told the reader how to feel instead of
- *   what is true.
+ *   value), that the dispatch did not run, the map the dispatch resolves
+ *   against, and the redirect that follows the record. A 404 that says "oops"
+ *   has told the reader how to feel instead of what is true.
  * - It offers one way forward - the index, which is the only page that can name
  *   every address the build does emit - and one way back.
  */
@@ -103,9 +102,9 @@ export const VisitRecord = (Extent: VisitExtent): VisitTombstone => ({
 	state: "UNAVAILABLE",
 
 	statement:
-		"The page you asked for, had the build emitted it. This address is the dispatch page, and it resolves the path in your address bar in one frame.",
+		"The page you asked for. This address is the dispatch page: it reads the path in your address bar and replaces it in one frame, so a link that reaches it lands where it named.",
 
-	cause: "Your browser did not run the script that does the resolving, so the dispatch did not happen. The address is well formed; the build emits no route for it and the redirect table carries no entry.",
+	cause: "Your browser did not run the script that does the resolving, so the dispatch did not happen and nothing was sent on. The path you asked for is still in the address bar; this record is what the route can print without reading it.",
 
 	next: { label: "OPEN THE INDEX", href: "/Contents" },
 

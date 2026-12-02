@@ -23,7 +23,10 @@ import { Sequence as HomeSequence } from "../Home/Band.js";
 
 import { Bands as CompareBands } from "../More/Compare.js";
 
-import { Bands as GlossaryBands } from "../More/Glossary.js";
+import {
+	Bands as GlossaryBands,
+	Order as GlossaryOrder,
+} from "../More/Glossary.js";
 
 import { Bands as StatusBands } from "../More/Status.js";
 
@@ -31,7 +34,7 @@ import { Bands as MotionBands } from "../Motion/Page.js";
 
 import { Bands as SpecimenBands } from "../Specimen/Page.js";
 
-import { Bands as IndexBands } from "./Page.js";
+import { Bands as IndexBands, Order as IndexOrder } from "./Page.js";
 
 /**
  * The lab switch. One row below names `/SPECIMEN`, and a production build does
@@ -261,9 +264,11 @@ export const IntervalArms: readonly LedgerRow[] = [
 ];
 
 // ─── THE PAGES' READING ORDERS ────────────────────────────────────────────
-// One array per page, in the order the page prints its bands. This is the only
-// thing the register states rather than reads: a band carries its rung, not its
-// position, and position is a fact about a page.
+// One array per page, in the order the page prints its bands. Position is a fact
+// about a page, so a page that owns its order exports it and this register reads
+// it there: `/Contents` and `/Glossary` do (`Order` in their content modules),
+// because the same array also numbers their contents lists. The rest are stated
+// here because those pages keep no order array.
 
 const HomeOrder = [
 	"features",
@@ -276,30 +281,6 @@ const HomeOrder = [
 
 	"download",
 ] as const;
-
-const IndexOrder = [
-	"Chapters",
-
-	"Marks",
-
-	"Intervals",
-
-	"Forms",
-
-	"Plates",
-
-	"Languages",
-
-	"Routes",
-
-	"Register",
-
-	"Declared",
-
-	"Record",
-] as const;
-
-const GlossaryOrder = ["Words", "Retired", "Limits"] as const;
 
 const StatusOrder = [
 	"Board",
@@ -395,7 +376,7 @@ const Sequences: readonly LedgerRow[] = [
 
 		GlossaryOrder.length,
 
-		"THREE RUNS: THE ELEMENTS, THE GRAMMAR, THE RETIRED WORDS",
+		"THREE RUNS, THEN THE LIMITS",
 	),
 
 	Page(

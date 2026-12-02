@@ -260,7 +260,7 @@
 			"Path": "Component/Auth/Verify.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 227,
+			"Lines": 237,
 			"Readers": 1,
 			"ReadBy": ["pages/Verify.astro"],
 			"Reached": true
@@ -3674,7 +3674,7 @@
 			"Path": "Content/Index/Page.ts",
 			"Kind": "content",
 			"Carries": "Page - the index's copy, and nothing else.",
-			"Lines": 599,
+			"Lines": 638,
 			"Readers": 2,
 			"ReadBy": ["Content/Index/Rhythm.ts", "pages/Contents.astro"],
 			"Reached": true
@@ -3683,7 +3683,7 @@
 			"Path": "Content/Index/Rhythm.ts",
 			"Kind": "content",
 			"Carries": "Rhythm - the document's own vertical system, printed.",
-			"Lines": 467,
+			"Lines": 448,
 			"Readers": 1,
 			"ReadBy": ["pages/Contents.astro"],
 			"Reached": true
@@ -3728,7 +3728,7 @@
 			"Path": "Content/Layout/Verify.ts",
 			"Kind": "content",
 			"Carries": "Verify - the verification route, as an audit.",
-			"Lines": 313,
+			"Lines": 326,
 			"Readers": 1,
 			"ReadBy": ["pages/Verify.astro"],
 			"Reached": true
@@ -3737,7 +3737,7 @@
 			"Path": "Content/Layout/Visit.ts",
 			"Kind": "content",
 			"Carries": "Visit - the tombstone the dispatch trampoline prints when it cannot send the reader on.",
-			"Lines": 138,
+			"Lines": 137,
 			"Readers": 1,
 			"ReadBy": ["pages/Visit.astro"],
 			"Reached": true
@@ -3747,9 +3747,10 @@
 			"Kind": "content",
 			"Carries": "Compare - Land against the editor it replaces, in the site's own words.",
 			"Lines": 731,
-			"Readers": 3,
+			"Readers": 4,
 			"ReadBy": [
 				"Content/Index/Rhythm.ts",
+				"Content/More/Page.ts",
 				"pages/Compare.astro",
 				"pages/Specimen.astro"
 			],
@@ -3759,7 +3760,7 @@
 			"Path": "Content/More/Glossary.ts",
 			"Kind": "content",
 			"Carries": "Glossary - the document's own words, in three runs.",
-			"Lines": 911,
+			"Lines": 924,
 			"Readers": 6,
 			"ReadBy": [
 				"Component/More/Lexicon.astro",
@@ -3775,7 +3776,7 @@
 			"Path": "Content/More/Page.ts",
 			"Kind": "content",
 			"Carries": "Page - the copy the three \"more\" surfaces share: the onward register, and the one sentence each register opens on.",
-			"Lines": 282,
+			"Lines": 309,
 			"Readers": 8,
 			"ReadBy": [
 				"Component/More/Onward.astro",
@@ -5308,7 +5309,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6535,
+			"Lines": 6536,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -6053,7 +6054,7 @@
 			"Path": "pages/Contents.astro",
 			"Kind": "route",
 			"Carries": "Contents - the index.",
-			"Lines": 688,
+			"Lines": 657,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6116,7 +6117,7 @@
 			"Path": "pages/Glossary.astro",
 			"Kind": "route",
 			"Carries": "Glossary - the document's own words: the fifteen elements, the grammar's nouns, and the five words this site retired.",
-			"Lines": 214,
+			"Lines": 220,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6242,7 +6243,7 @@
 			"Path": "pages/Verify.astro",
 			"Kind": "route",
 			"Carries": "Verify - the verification link, composed as an AUDIT.",
-			"Lines": 290,
+			"Lines": 303,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6251,7 +6252,7 @@
 			"Path": "pages/Visit.astro",
 			"Kind": "route",
 			"Carries": "─── Visit - Universal Dispatch Trampoline ────────────────────────────────── This page is not a catch-all.",
-			"Lines": 304,
+			"Lines": 305,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true

@@ -11,44 +11,53 @@
  * a pile of chapters.
  *
  * ─── THE COMPOSITION ──────────────────────────────────────────────────────
- * A record head, then ten movements, and each movement is the form its question
- * asks for - which is the page's own argument, made by being it. The movements
- * are `Bands`' own order and the fold at the top is generated from that object,
- * so this list and the printed contents cannot disagree about how many there
- * are:
+ * A record head, then ten movements in `Order`'s own sequence: the public index
+ * first, the document's apparatus after it as an appendix. The fold at the top
+ * is generated from the same array, so the contents list and the printed page
+ * cannot disagree about what comes next:
  *
  * **The record** (`RecordHero`, the head) - what this page asserts about itself.
- * The claim, the state, the extent as a ledger, and the proposition. No evidence
- * panel: an index has no picture of itself, and a figure invented to fill the
- * second panel is the one thing this page argues against.
+ * The claim, the state, the scope and the proposition. The figures are not here:
+ * they belong to the extent, and `/THE EXTENT` prints each one with the file it
+ * was counted in - an opening that printed them without their sources was the
+ * extent stated twice, once unaccountable. No evidence panel either: an index
+ * has no picture of itself, and a figure invented to fill the second panel is
+ * the one thing this page argues against.
+ *
+ * THE PUBLIC INDEX - the reader's way into the document:
  * 1. **`/THE CHAPTERS`** (`Leader` + `BandFoot`) - the eight divisions of the
  *    document as printed index entries, each with the count of addresses the
  *    build answers in it and the job the reader arrives with hung under the name.
  *    This is the table of contents in the form a table of contents takes; the
  *    archive further down files the addresses, and this files the subjects.
- * 2. **`/THE INTERVALS`** (four `RecordLedger`s) - the rhythm the bands are set
- *    in: the ladder of distances, the law a new band follows, the arms that pay
- *    them, and the sequence every page that declares one takes. The one band in
- *    the document whose subject is the document's own setting.
- * 3. **`/THE GRAMMAR`** (`RecordLedger`, two columns) - the eight marks. A legend
- *    is facts about one object, so it is a ledger and not a comparison.
- * 4. **`/THE FORMS`** (`RecordMatrix`) - every information type, its form, and
+ * 2. **`/THE FORMS`** (`RecordMatrix`) - every information type, its form, and
  *    the measured count of routes that mount each. This is the page's proof: the
  *    tree does not use one shape for everything, and the numbers say so.
- * 5. **`/THE PLATES`** (`RecordStamp` beside `RecordPlateSet`, one composition) -
+ * 3. **`/THE PLATES`** (`RecordStamp` beside `RecordPlateSet`, one composition) -
  *    the mark the index is issued under and the evidence the document does not
  *    have, cell by cell. A stamp authenticates the reading; a plate-set states
  *    what the build carries.
- * 6. **`/THE LANGUAGES`** (`RecordMatrix` + `RecordLedger`) - the five answers a
+ * 4. **`/THE LANGUAGES`** (`RecordMatrix` + `RecordLedger`) - the five answers a
  *    page can give - reading, workspace, audit, plate, and the record that gives
  *    nothing - what each one hands a page, the entries filed under each, and the
  *    declarations each asks for. The ENTRIES column is counted from
  *    `Component/Shell/Language.ts`, so a language that gains a page gains a
  *    figure.
- * 7. **`/THE ROUTES`** (`RecordArchive`) - every address the build emits, filed by
+ * 5. **`/THE ROUTES`** (`RecordArchive`) - every address the build emits, filed by
  *    chapter, with the forms each route mounts in the marker column.
+ *
+ * THE TECHNICAL APPENDIX - the document's own apparatus, which a reader consults
+ * after the subjects. It opens on a `turn`, so the boundary is a printed chapter
+ * rule rather than a heading the reader has to infer:
+ * 6. **`/THE INTERVALS`** (four `RecordLedger`s) - the rhythm the bands are set
+ *    in: the ladder of distances, the law a new band follows, the arms that pay
+ *    them, and the sequence every page that declares one takes. The one band in
+ *    the document whose subject is the document's own setting.
+ * 7. **`/THE GRAMMAR`** (`RecordLedger`, two columns) - the eight marks. A legend
+ *    is facts about one object, so it is a ledger and not a comparison.
  * 8. **`/THE REGISTER`** (`RecordInstrument`) - the document's extent, every figure
- *    with the file it was counted in.
+ *    with the file it was counted in. This is the page's one scope block: the
+ *    source and the extent print together, and nowhere else.
  * 9. **`/THE DECLARED`** (`RecordLedger`) - the modules nothing reads, each with
  *    what it carries and why it exists. "Nothing unaccounted for" is a claim this
  *    band makes checkable.
@@ -62,10 +71,11 @@
  * thing the brief forbids - so the page cannot drift from the tree even when the
  * tree changes, and the record band's last step says why.
  *
- * The copy lives in `Content/Index/Page.ts`; the chapters in
- * `Content/Index/Chapters.ts`; the type-to-form table in
- * `Content/Index/Forms.ts`; the reasons in `Content/Index/Declared.ts`. This file
- * decides order and nothing else.
+ * The copy lives in `Content/Index/Page.ts`, with the reading order (`Order`),
+ * the chapters in `Content/Index/Chapters.ts`, the type-to-form table in
+ * `Content/Index/Forms.ts` and the reasons in `Content/Index/Declared.ts`. This
+ * file composes them in `Order`'s sequence and decides nothing about what the
+ * page says.
  */
 import { Header } from "../Component/Layout/Header";
 import BandFoot from "../Component/Detail/BandFoot.astro";
@@ -100,6 +110,7 @@ import {
 	FormCorner,
 	IndexRecord,
 	Marks,
+	Order,
 	RecordRows,
 	RegisterWell,
 	RegistryFootnote,
@@ -128,7 +139,7 @@ import { Served } from "../Function/Configuration/Lab.mjs";
 /** The date of this reading: the day the page was rendered. */
 const AsOf = new Date().toISOString().slice(0, 10);
 
-const Record = IndexRecord(Totals);
+const Record = IndexRecord();
 
 const MetaTitle = "Contents | Code Editor Land";
 
@@ -377,28 +388,25 @@ const Built = Routes.length;
 const Lab = Registry.Declared.filter((Path) => !Served(Path)).length;
 
 /**
- * The bands' anchors, and the page's own contents.
+ * The bands' anchors.
  *
  * The ids are a table rather than a string at each band, so the fold and the
- * band cannot disagree about where a row goes. The labels come from the bands
- * themselves - the heading is the band's own words, and a contents row that
- * paraphrased it would be a second copy of the page's copy.
- *
- * Every band is an entry in `Bands` now, including the two this page used to
- * write inline (the chapter index and the four languages), because the interval
- * register reads each band's rung from that module. The movements are therefore
- * the module's own order, numbered from the list itself: a band added later
- * cannot leave a gap in the numbers, and no row can point at an anchor nothing
- * prints.
+ * band cannot disagree about where a row goes. The table answers "where does
+ * this band print"; `Order` answers "in what sequence", and the two are separate
+ * because a band's anchor is stable while its position is a composition
+ * decision. Every band is an entry in `Bands` - the chapter index and the
+ * languages were once written inline - because the interval register reads each
+ * band's rung from that module, and a band declared twice is a band that can
+ * disagree with itself.
  */
 const BandIds = {
 	Chapters: "chapters",
-	Marks: "grammar",
-	Intervals: "intervals",
 	Forms: "forms",
 	Plates: "plates",
 	Languages: "languages",
 	Routes: "routes",
+	Intervals: "intervals",
+	Marks: "grammar",
 	Register: "extent",
 	Declared: "declared",
 	Record: "record",
@@ -414,55 +422,22 @@ const MovementMeta: Partial<Record<keyof typeof BandIds, string>> = {
 	Languages: `${Languages.length} LANGUAGES`,
 };
 
-const Movements: {
-	Key: keyof typeof BandIds;
-	Index: string;
-	Label: string;
-	Href: string;
-	Meta?: string;
-}[] = Object.entries(Bands).map(([Key, Entry], Index) => ({
-	Key: Key as keyof typeof BandIds,
-	Index: String(Index + 1).padStart(2, "0"),
-	Label: Entry.heading.toUpperCase(),
-	Href: `#${BandIds[Key as keyof typeof BandIds]}`,
-	Meta: MovementMeta[Key as keyof typeof BandIds],
-}));
-
 /**
- * The page's ten movements, split into the two jobs a contents list does.
+ * The ten movements, in the order the page prints them.
  *
- * The public index is the reader's way into the document: the chapters, the
- * forms an information type takes, what the document has a picture of, the
- * four ways a page composes, and every address the build answers on. The
- * technical appendix is the document's own apparatus - the intervals, the
- * grammar, the extent, the declared files and the page's making - which a
- * reader consults after the subjects, not before them.
- *
- * Every movement is in exactly one list, and each list numbers its own rows
- * from 01 so a reader meets a contiguous run in the group they are reading.
- * The split is a reading order, never a deletion, and the two figures are each
- * list's own length.
+ * One list, read from `Order` in the content module: the fold, the appendix and
+ * the page body are the same sequence, numbered from 01 to 10. The old split
+ * into two folds numbered each group from 01 and printed the appendix's bands
+ * before the public ones, so the list and the page disagreed about the order
+ * both claimed to state. The public index leads; the appendix follows it, and
+ * its first band opens with the chapter rule (`Intervals` is a `turn`).
  */
-const PublicBands: readonly (keyof typeof BandIds)[] = [
-	"Chapters",
-	"Forms",
-	"Plates",
-	"Languages",
-	"Routes",
-];
-
-const PublicMovements = Movements.filter((Movement) =>
-	PublicBands.includes(Movement.Key),
-).map((Movement, Index) => ({
-	...Movement,
+const Movements = Order.map((Key, Index) => ({
+	Key,
 	Index: String(Index + 1).padStart(2, "0"),
-}));
-
-const AppendixMovements = Movements.filter(
-	(Movement) => !PublicBands.includes(Movement.Key),
-).map((Movement, Index) => ({
-	...Movement,
-	Index: String(Index + 1).padStart(2, "0"),
+	Label: Bands[Key].heading.toUpperCase(),
+	Href: `#${BandIds[Key]}`,
+	Meta: MovementMeta[Key],
 }));
 
 /** The forms matrix's control: the columns a reader may narrow by. */
@@ -492,26 +467,20 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 	<PageShell index="# AUDIT_06" label="THE INDEX" class="PageShell--more">
 		<Trail slot="head" trail={TrailItems} />
 
-		{/* The index's own contents, in the two jobs a contents list does.
-		    `wide` because this page has no rail at any width - a table of
-		    contents is the document's index, not a small-screen convenience,
-		    and the page about what is in the document is the last place to
-		    hide it. The public index opens first; the technical appendix
-		    follows it, and neither list repeats the other. */}
+		{/* The page's own contents: one register, in the order the page prints
+		    its ten movements. `wide` because this page has no rail at any
+		    width - a table of contents is the document's index, not a
+		    small-screen convenience, and the page about what is in the
+		    document is the last place to hide it. The public index and the
+		    appendix are one list: the appendix begins at row 06, and its first
+		    band opens with a chapter rule so the boundary is printed on the
+		    page rather than implied by a second fold. */}
 		<Fold
 			slot="head"
-			Items={PublicMovements}
+			Items={Movements}
 			Name="ON THIS PAGE"
 			Wide
-			Empty="This page prints no public movements, so there is nothing to list here. The technical appendix below still names every band the page carries."
-		/>
-
-		<Fold
-			slot="head"
-			Items={AppendixMovements}
-			Name="TECHNICAL APPENDIX"
-			Wide
-			Empty="This page carries no apparatus bands, so there is nothing to list here. The public index above still names every subject the page prints."
+			Empty="This page prints no movements, so there is nothing to list here. The record below still states what the page is and where its figures are."
 		/>
 
 		<RecordHero slot="head" {...Record} />
@@ -522,8 +491,8 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 		    lives in `Content/Index/Page.ts` with every other band's, because the
 		    interval register below reads each band's rung from the same object and a
 		    second copy would be a second place to forget. It opens the movements
-		    because a reader who has just read the record wants the index of subjects
-		    before the legend of marks. */}
+		    because the public index leads: a reader who has just read the record
+		    wants the map of subjects before the design apparatus. */}
 		<RecordBand band={{ ...Bands.Chapters, id: "chapters" }}>
 			<Leader
 				items={ChapterEntries}
@@ -540,38 +509,6 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 				asOf={AsOf}
 				source="SOURCE/CONTENT/INDEX/CHAPTERS.TS"
 			/>
-		</RecordBand>
-
-		{/* The rhythm, printed. Four distances, the law a new band follows, and the
-		    sequence of every page that declares one - read from the bands themselves,
-		    so the register cannot disagree with the pages it describes. This is the
-		    one band in the document whose subject is the document's own setting. */}
-		<RecordBand band={{ ...Bands.Intervals, id: "intervals" }}>
-			<RecordLedger
-				rows={IntervalRows}
-				columns={2}
-				register={RegisterOf("THE LADDER", IntervalRows)}
-			/>
-
-			<RecordLedger
-				rows={IntervalLaw}
-				register={RegisterOf("THE LAW", IntervalLaw)}
-			/>
-
-			<RecordLedger
-				rows={IntervalArms}
-				register={RegisterOf("THE ARMS", IntervalArms)}
-			/>
-
-			<RecordLedger
-				rows={SequenceRows}
-				columns={2}
-				register={RegisterOf("THE SEQUENCES", SequenceRows)}
-			/>
-		</RecordBand>
-
-		<RecordBand band={{ ...Bands.Marks, id: BandIds.Marks }}>
-			<RecordLedger rows={Marks} columns={2} />
 		</RecordBand>
 
 		<RecordBand band={{ ...Bands.Forms, id: BandIds.Forms }}>
@@ -632,6 +569,38 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 			}}
 		>
 			<RecordArchive entries={RouteEntries} index="ROUTES_01" />
+		</RecordBand>
+
+		{/* The rhythm, printed. Four distances, the law a new band follows, and the
+		    sequence of every page that declares one - read from the bands themselves,
+		    so the register cannot disagree with the pages it describes. This is the
+		    one band in the document whose subject is the document's own setting. */}
+		<RecordBand band={{ ...Bands.Intervals, id: "intervals" }}>
+			<RecordLedger
+				rows={IntervalRows}
+				columns={2}
+				register={RegisterOf("THE LADDER", IntervalRows)}
+			/>
+
+			<RecordLedger
+				rows={IntervalLaw}
+				register={RegisterOf("THE LAW", IntervalLaw)}
+			/>
+
+			<RecordLedger
+				rows={IntervalArms}
+				register={RegisterOf("THE ARMS", IntervalArms)}
+			/>
+
+			<RecordLedger
+				rows={SequenceRows}
+				columns={2}
+				register={RegisterOf("THE SEQUENCES", SequenceRows)}
+			/>
+		</RecordBand>
+
+		<RecordBand band={{ ...Bands.Marks, id: BandIds.Marks }}>
+			<RecordLedger rows={Marks} columns={2} />
 		</RecordBand>
 
 		<RecordBand band={{ ...Bands.Register, id: BandIds.Register }}>

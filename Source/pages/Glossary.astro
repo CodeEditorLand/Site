@@ -14,8 +14,10 @@
  * `Language.ts` files this route as `reading`, and the contract is a rail, a
  * measure and a margin:
  *
- *   rail     the three runs, then the five retired words - the two registers a
- *            reader navigates a lexicon by
+ *   rail     the three runs, then the five retired words and the limits - the
+ *            page's one map. A row carries no count: each run prints its own
+ *            extent at its head, so the rail and the run cannot print the same
+ *            figure twice on one screen.
  *   measure  the entries, set as a dictionary: the term in its definition's
  *            margin, the definition on the measure
  *   margin   the apparatus: the note that says where the definitions come from,
@@ -53,7 +55,6 @@ import {
 	Facts,
 	Lexicon as Runs,
 	RailRows,
-	TermCount,
 } from "../Content/More/Glossary.js";
 import { GlossaryOnward } from "../Content/More/Page.js";
 
@@ -168,7 +169,11 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/GLOSSARY" }];
 						href: "/Doc/introduction",
 					}}
 					rows={[
-						{ key: "KNOWN:", value: `${TermCount} TERMS, 3 RUNS` },
+						{
+							key: "COVERED:",
+							value:
+								"THE FIFTEEN PARTS, THE GRAMMAR'S NOUNS, AND THE RETIRED WORDS",
+						},
 						{ key: "UNAVAILABLE:", value: "LAND, FIDDEE" },
 					]}
 					note="SOURCE: SOURCE/CONTENT/DOC/INTRODUCTION.MD"
@@ -176,9 +181,11 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/GLOSSARY" }];
 			</div>
 
 			{/* The band's foot: where a word that is not here is defined, and
-			    where in the document the reader has got to. The figure is the
-			    lexicon's own term count - the same number the head prints - so
-			    the foot cannot disagree with the opening. */}
+			    where in the document the reader has got to. It carries no
+			    figure: the lexicon's extent is the head's, printed once, and
+			    the two states above are the band's own. A foot that repeated
+			    the term count would be the same number in two adjacent
+			    blocks. */}
 			<BandFoot
 				slot="foot"
 				index="02"
@@ -195,7 +202,6 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/GLOSSARY" }];
 						reason: "`LAND` and `FIDDEE` defined in prose, where the document first uses them",
 					},
 				]}
-				figure={{ value: String(TermCount), unit: "TERMS" }}
 				source="SOURCE/CONTENT/MORE/GLOSSARY.TS"
 			/>
 		</RecordBand>

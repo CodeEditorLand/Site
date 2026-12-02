@@ -34,6 +34,9 @@ import type {
 	LedgerRow,
 } from "../../Component/Record/Type.js";
 
+/** The field-record separator: U+2001, never U+00B7. */
+const Quad = "\u2001";
+
 /** One row of the audit matrix: the label, then one cell per column. */
 export interface AuditRow {
 	readonly label: string;
@@ -244,19 +247,29 @@ export const VerifyAudit = (T: TFunction): VerifySurface => ({
 
 	caption: T("layout.verify.caption", {
 		defaultValue:
-			"Read from the route's own state machine. No token, signature or digest is claimed here: the exchange belongs to the provider.",
+			"Read from the route's own state machine: the five conditions a link arrives in, and the word each one prints. No token, signature or digest is claimed here: the exchange belongs to the provider.",
 	}),
 
 	well: {
 		label: T("layout.verify.well.label", { defaultValue: "THE LINK" }),
 		language: "http",
+		/* The right-hand word is the `STATUS:` the card prints, not the row
+		   name the matrix uses. `Auth/Failure.ts` maps a `reason` to an arm
+		   and `Verify.json` words it, so `expired` is `UNAVAILABLE` and every
+		   other reason is `INTERRUPTED` - the well used to print `EXPIRED` and
+		   `FAILED`, two words this route never shows a reader. */
 		lines: [
-			"GET /Verify                    -> PENDING",
-			"GET /Verify?token=<token>      -> VERIFYING",
-			"GET /Verify?reason=expired     -> EXPIRED",
-			"GET /Verify?reason=failed      -> FAILED",
+			"GET /Verify                    -> PREPARING",
+			"GET /Verify?token=<token>      -> LOADING",
+			"GET /Verify?reason=expired     -> UNAVAILABLE",
+			"GET /Verify?reason=<other>     -> INTERRUPTED",
 		],
-		source: "SOURCE: SOURCE/PAGES/VERIFY.ASTRO",
+		/* The page cannot own this contract: it is prerendered, so the query
+		   string never reaches the build. The card reads the URL and
+		   `Failure.ts` decides the arm, so those two modules are the source.
+		   `RecordWell` prints the `SOURCE:` label itself, and this string used
+		   to carry a second one. */
+		source: `SOURCE/COMPONENT/AUTH/EMAILVERIFICATION.TSX${Quad}SOURCE/COMPONENT/AUTH/FAILURE.TS`,
 	},
 
 	adverse: {

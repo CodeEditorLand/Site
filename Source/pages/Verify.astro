@@ -26,7 +26,7 @@
  *           chapter: the five-state matrix, opened by a band that names it as
  *           the reference the card's result was produced from
  *   foot    the well (the command that makes the check repeatable) and the
- *           three ways the check fails, each behind its own disclosure
+ *           three ways the check fails, behind one labelled disclosure
  *
  * ─── WHY THE CARD COMES FIRST ─────────────────────────────────────────────
  * A reader on `/Verify` is asking one question - *is this address confirmed?* -
@@ -171,7 +171,20 @@ const MetaDescription = T("verify:pending.description", {
 			declarations={Declarations}
 			life={SurfaceLives.VERIFY.term}
 			lifeNote={SurfaceLives.VERIFY.source}
-			rows={[{ key: "ALTERNATE:", value: Frame.action.label }]}
+			rows={[
+				{
+					/* The frame's alternate action is a destination, so the row
+					   is one too: a label alone named a way out that nothing
+					   offered. `links` prints the anchor and keeps `value` as
+					   the row's plain reading, the way `/Account` prints its
+					   own alternate. */
+					key: "ALTERNATE:",
+					value: Frame.action.label,
+					links: [
+						{ text: Frame.action.label, href: Frame.action.href },
+					],
+				},
+			]}
 		/>
 
 		<RecordLedger

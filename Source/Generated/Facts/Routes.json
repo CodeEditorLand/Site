@@ -310,7 +310,7 @@
 				"RecordWell",
 				"RecordStamp"
 			],
-			"Lines": 688,
+			"Lines": 657,
 			"NoIndex": false
 		},
 		{
@@ -391,7 +391,7 @@
 			"File": "pages/Glossary.astro",
 			"Title": "Glossary | Code Editor Land",
 			"Forms": ["RecordBand", "RecordLedger", "RecordMargin"],
-			"Lines": 214,
+			"Lines": 220,
 			"NoIndex": false
 		},
 		{
@@ -519,7 +519,7 @@
 				"RecordLedger",
 				"RecordWell"
 			],
-			"Lines": 290,
+			"Lines": 303,
 			"NoIndex": true
 		},
 		{
@@ -527,7 +527,7 @@
 			"File": "pages/Visit.astro",
 			"Title": "/Visit",
 			"Forms": [],
-			"Lines": 304,
+			"Lines": 305,
 			"NoIndex": false
 		}
 	],

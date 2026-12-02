@@ -179,12 +179,13 @@ const Record = VisitRecord({
 	<body>
 		{/*
 			THE MISSING STATE. Without the script this route used to print a blank
-			field and redirect after three seconds. The tombstone says what the
-			address is (nothing), why (the build emits no route and the redirect
-			table carries no entry), what the dispatch resolves against (the map's
-			own counts, read from the table this page embeds), what happens next
-			without a script (the homepage, in three seconds) and where to go (the
-			index, which names every address the build does emit). It is
+			field and redirect after three seconds. The tombstone says what this
+			address is (the dispatch page), why nothing happened (the script did
+			not run, so the path was never read), what the dispatch resolves
+			against (the map's own counts, read from the table this page embeds),
+			what happens next without a script (the homepage, in three seconds)
+			and where to go (the index, which names every address the build does
+			emit). It is
 			`<noscript>`-only: a reader whose script runs never sees it, and pays
 			nothing for it.
 		*/}

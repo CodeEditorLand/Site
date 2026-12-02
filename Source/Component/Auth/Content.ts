@@ -194,7 +194,7 @@ export const VerifyContent = (T: Translate): VerifyContentShape => ({
 			}),
 			ContinueButton: {
 				Text: T("verify:success.continueButton", {
-					defaultValue: "BACK TO LAND",
+					defaultValue: "OPEN THE DASHBOARD",
 				}),
 				Variant: "default",
 				FullWidth: true,

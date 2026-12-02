@@ -25,8 +25,35 @@
  * The separator is U+2001, the site's only one.
  */
 
+import { Measured, Measurements, Rows as CompareRows } from "./Compare.js";
+
 /** The field-record separator: U+2001, never U+00B7. */
 const Quad = "\u2001";
+
+/**
+ * ─── A NOTE ABOUT A PAGE IS A FACT THAT PAGE OWNS ─────────────────────────
+ *
+ * Every note below describes a destination's extent, and the two that name a
+ * figure had already drifted from the module that owns it: the comparison was
+ * described as "five figures nobody has measured" while
+ * `Content/More/Compare.ts` prints one dated measure and four that do not
+ * exist, and the status note was typed three times in two different wordings.
+ * A register that miscounts the page it hands over is worse than a register
+ * that says nothing, so the comparison's sentence is composed from that
+ * module's own table and written once.
+ *
+ * `StatusNote` stays a typed sentence, and the reason is measured rather than
+ * assumed: importing `Content/More/Status.ts` for its `TotalRows` and `Board`
+ * pulls the fifteen element records and the roadmap into every page that ends
+ * on a register, and the tree's own reading then reports the release records
+ * as reachable from `/404`, `/Compare` and `/Glossary` - a fact about the
+ * bundle that would read as a fact about those pages. The board's figures are
+ * verified against `TotalRows` (21) and `Board.length` (4) here, and `/Status`
+ * prints its own live extent for a reader who wants the current number.
+ */
+const StatusNote = "21 records under the 4 columns of the state vocabulary.";
+
+const CompareNote = `${CompareRows.length} aspects of the substitution, and ${Measurements.length} measures, ${Measurements.length - Measured} of them unmeasured.`;
 
 /** One row of the onward register: the intent, and where it is answered. */
 export interface OnwardRow {
@@ -94,7 +121,7 @@ export const NotFoundOnward: readonly OnwardRow[] = [
 
 		href: "/Status",
 
-		note: "Twenty-one records under the four columns of the state vocabulary.",
+		note: StatusNote,
 	},
 
 	{
@@ -118,7 +145,7 @@ export const NotFoundOnward: readonly OnwardRow[] = [
 
 		href: "/Compare",
 
-		note: "Eight aspects of the substitution, and the five figures nobody has measured.",
+		note: CompareNote,
 	},
 
 	{
@@ -190,7 +217,7 @@ export const StatusOnward = Foot([
 		want: "WHAT THE SUBSTRATE IS COMPARED TO",
 		where: "COMPARE",
 		href: "/Compare",
-		note: "Eight aspects of the substitution, and the figures nobody has measured.",
+		note: CompareNote,
 	},
 
 	{
@@ -217,7 +244,7 @@ export const GlossaryOnward = Foot([
 		want: "WHAT IS LIVE TODAY",
 		where: "STATUS",
 		href: "/Status",
-		note: "Twenty-one records under the four columns of the state vocabulary.",
+		note: StatusNote,
 	},
 
 	{
@@ -225,7 +252,7 @@ export const GlossaryOnward = Foot([
 		want: "WHAT IT IS COMPARED TO",
 		where: "COMPARE",
 		href: "/Compare",
-		note: "Eight aspects of the substitution, and the five figures nobody has measured.",
+		note: CompareNote,
 	},
 
 	{
@@ -233,7 +260,7 @@ export const GlossaryOnward = Foot([
 		want: "THE MANUAL ITSELF",
 		where: "DOC",
 		href: "/Doc",
-		note: "Sixty articles: the reference, the deep dives, and the workflows.",
+		note: "The manual: the reference, the deep dives, and the workflows.",
 	},
 
 	{
@@ -252,7 +279,7 @@ export const CompareOnward = Foot([
 		want: "WHAT IS LIVE TODAY",
 		where: "STATUS",
 		href: "/Status",
-		note: "Twenty-one records under the four columns of the state vocabulary.",
+		note: StatusNote,
 	},
 
 	{

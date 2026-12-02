@@ -153,22 +153,32 @@ const Verify = ({
 				<AuthReport
 					State={StateLabel.Verified}
 
+					/* The same three words the live card's success arm prints,
+					   read from the same file (`Verify.json`) rather than typed
+					   here. This arm is the contract for a host that renders
+					   the route on a server, and it had drifted: its own title,
+					   its own sentence, and a button promising the homepage
+					   while going to `/` - beside a card labelling `/Dashboard`
+					   "BACK TO LAND". */
 					Title={T("success.title", {
-						defaultValue: "Email verified!",
+						defaultValue: "Email Verified",
 					})}
 
-					Sentence={
-						"Your email has been successfully verified. You can now sign in to your account and start using Code Editor Land."
-					}
+					Sentence={T("success.description", {
+						defaultValue:
+							"The address on the account is verified. Signing in is the last step before the workspace opens.",
+					})}
 
 					Glyph="check"
 				>
 					<DynamicButton
 						Content={{
-							Text: "Continue to Homepage",
+							Text: T("verify:success.continueButton", {
+								defaultValue: "OPEN THE DASHBOARD",
+							}),
 							Variant: "default",
 							ClassName: "auth-shell__primary",
-							Href: "/",
+							Href: "/Dashboard",
 						}}
 					/>
 				</AuthReport>
