@@ -349,12 +349,13 @@
 			"Title": "/Doc/:Slug",
 			"Forms": [
 				"RecordLedger",
+				"RecordTrace",
 				"RecordMargin",
 				"RecordPlate",
 				"RecordInset",
 				"RecordTranscript"
 			],
-			"Lines": 428,
+			"Lines": 441,
 			"NoIndex": false
 		},
 		{

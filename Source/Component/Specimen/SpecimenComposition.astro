@@ -42,7 +42,7 @@ import {
 
 import { ElementCards } from "../../Content/Home/Architecture.js";
 import { BandOf, HomeBands, Sequence } from "../../Content/Home/Band.js";
-import { FeatureCards } from "../../Content/Home/Feature.js";
+import { FeatureCards, FeatureEmpty } from "../../Content/Home/Feature.js";
 import { PlatformCards } from "../../Content/Home/Platform.js";
 import { ReleaseCards } from "../../Content/Home/Roadmap.js";
 import { GetI18n } from "../../Library/I18n/Server";
@@ -62,8 +62,8 @@ import ArchitectureBand from "../Home/ArchitectureBand.astro";
 import Arrow from "../Home/Arrow.astro";
 import Band from "../Home/Band.astro";
 import ElementCard from "../Home/ElementCard.astro";
-import FeatureBand from "../Home/FeatureBand.astro";
 import FeatureCard from "../Home/FeatureCard.astro";
+import FeatureSet from "../Home/FeatureSet.astro";
 import PlatformBand from "../Home/PlatformBand.astro";
 import PlatformCard from "../Home/PlatformCard.astro";
 import RecordAnatomy from "../Home/RecordAnatomy.astro";
@@ -149,14 +149,38 @@ const FeatureThree: readonly CardRecord[] = FeatureCards.slice(0, 3);
 /** One record, for the plate of one. */
 const FeatureOne: readonly CardRecord[] = FeatureCards.slice(0, 1);
 
-/** The wall's first three records. */
-const ElementThree = ElementCards(T).slice(0, 3);
+/** The fifteen element records, read once for every row that files them. */
+const Elements = ElementCards(T);
 
-/** The wall's first four records, read in order, under two authored rows. */
-const ElementSequence = ElementCards(T).slice(0, 4);
+/** The wall's first three records. */
+const ElementThree = Elements.slice(0, 3);
+
+/**
+ * The four records a UI request crosses, in the order it crosses them.
+ *
+ * `Sky` renders the workbench, `Wind` holds the services it calls, `Mountain`
+ * is the native host behind them, and `Cocoon` is the extension host the
+ * backend speaks to over gRPC. The lab's ordered arm prints a real chain rather
+ * than the wall's first four records, because a sequence that means nothing
+ * cannot show whether the ordered reading keeps its promise - and a row whose
+ * subject is a chain has to cite one.
+ */
+const RequestChain: readonly string[] = ["Sky", "Wind", "Mountain", "Cocoon"];
+
+const ElementSequence = RequestChain.map((Name) => {
+	const Card = Elements.find((Entry) => Entry.SealName === Name);
+
+	if (Card === undefined) {
+		throw new Error(
+			`SpecimenComposition.astro: the request chain names ${Name}, and the element table files no such record.`,
+		);
+	}
+
+	return Card;
+});
 
 /** The wall's first record alone, for the arm that reads at a reading measure. */
-const ElementOne = ElementCards(T).slice(0, 1);
+const ElementOne = Elements.slice(0, 1);
 
 /**
  * The wall's printed arms, as the props each one hands the band.
@@ -212,7 +236,7 @@ const MastheadSentence = T("download:status.sentence", {
 const Card = FeatureCards[0]!;
 
 /** The one element record. */
-const Element = ElementCards(T)[0]!;
+const Element = Elements[0]!;
 
 /**
  * The one element record at `plate` depth.
@@ -223,7 +247,7 @@ const Element = ElementCards(T)[0]!;
  * data, and the first record stays the fallback for a wall with no plate in it.
  */
 const ElementPlate =
-	ElementCards(T).find((Card) => Card.Depth === "plate") ?? Element;
+	Elements.find((Card) => Card.Depth === "plate") ?? Element;
 
 /** A feature record whose name is wider than its cell. */
 const LongCard: CardRecord = {
@@ -430,10 +454,10 @@ const SkinClass = (Entry: Specimen): string => {
 										that opens every one of them.
 									</p>
 								</Band>
-							) : Entry.kind === "featureband" ? (
-								<FeatureBand
+							) : Entry.kind === "featureset" ? (
+								<FeatureSet
 									cards={
-										Entry.variant === "three"
+										Entry.variant === "subset"
 											? FeatureThree
 											: Entry.variant === "one"
 												? FeatureOne
@@ -441,6 +465,15 @@ const SkinClass = (Entry: Specimen): string => {
 													? []
 													: FeatureCards
 									}
+									of={Entry.variant === "empty" ? undefined : FeatureCards}
+									layout={
+										Entry.variant === "separated"
+											? "separated"
+											: Entry.variant === "leading"
+												? "leading"
+												: "seamed"
+									}
+									empty={FeatureEmpty}
 								/>
 							) : Entry.kind === "architecture" ? (
 								<ArchitectureBand {...WallArm(Entry.variant)} />

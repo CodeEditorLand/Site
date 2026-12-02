@@ -920,6 +920,15 @@
 			"Reached": true
 		},
 		{
+			"Path": "Component/Doc/ProcessRecords.astro",
+			"Kind": "component",
+			"Carries": "ProcessRecords - the architecture document's record set: the five processes its Process Model names, printed as the records the site files.",
+			"Lines": 62,
+			"Readers": 1,
+			"ReadBy": ["pages/Doc/[...Slug].astro"],
+			"Reached": true
+		},
+		{
 			"Path": "Component/Doc/Rust/Data.ts",
 			"Kind": "component",
 			"Carries": "Data - the Rust API surface's crate list.",
@@ -1540,8 +1549,9 @@
 			"Kind": "component",
 			"Carries": "ElementCard - one of the fifteen element records in the architecture band.",
 			"Lines": 226,
-			"Readers": 2,
+			"Readers": 3,
 			"ReadBy": [
+				"Component/Doc/ProcessRecords.astro",
 				"Component/Home/ArchitectureBand.astro",
 				"Component/Specimen/SpecimenComposition.astro"
 			],
@@ -1564,9 +1574,8 @@
 			"Kind": "component",
 			"Carries": "FeatureBand - `# OBSERVATION_01`: the six element records that carry the claim, and the specimen observation filed under them.",
 			"Lines": 105,
-			"Readers": 3,
+			"Readers": 2,
 			"ReadBy": [
-				"Component/Specimen/SpecimenComposition.astro",
 				"Test/Component/DynamicFeatures.test.tsx",
 				"pages/index.astro"
 			],
@@ -1589,8 +1598,12 @@
 			"Kind": "component",
 			"Carries": "FeatureSet - a set of element records on the shell's capacity row: the collection, the figure that states its extent, and the arm that states its absence.",
 			"Lines": 263,
-			"Readers": 1,
-			"ReadBy": ["Component/Home/FeatureBand.astro"],
+			"Readers": 3,
+			"ReadBy": [
+				"Component/Doc/ProcessRecords.astro",
+				"Component/Home/FeatureBand.astro",
+				"Component/Specimen/SpecimenComposition.astro"
+			],
 			"Reached": true
 		},
 		{
@@ -2892,7 +2905,7 @@
 			"Path": "Component/Specimen/SpecimenComposition.astro",
 			"Kind": "component",
 			"Carries": "SpecimenComposition - the home, brand and dynamic composition family, printed live.",
-			"Lines": 668,
+			"Lines": 701,
 			"Readers": 1,
 			"ReadBy": ["pages/Specimen.astro"],
 			"Reached": true
@@ -3512,10 +3525,12 @@
 			"Kind": "content",
 			"Carries": "The architecture band: all fifteen elements, one record card each.",
 			"Lines": 308,
-			"Readers": 2,
+			"Readers": 4,
 			"ReadBy": [
+				"Component/Doc/ProcessRecords.astro",
 				"Component/Home/ArchitectureBand.astro",
-				"Component/Specimen/SpecimenComposition.astro"
+				"Component/Specimen/SpecimenComposition.astro",
+				"Content/Record/Process.ts"
 			],
 			"Reached": true
 		},
@@ -3587,7 +3602,7 @@
 			"Kind": "content",
 			"Carries": "The homepage bands, as data.",
 			"Lines": 325,
-			"Readers": 20,
+			"Readers": 21,
 			"ReadBy": [
 				"Component/Home/ArchitectureBand.astro",
 				"Component/Home/Band.astro",
@@ -3956,6 +3971,15 @@
 			"Reached": true
 		},
 		{
+			"Path": "Content/Record/Process.ts",
+			"Kind": "content",
+			"Carries": "Process - the five element records the architecture document's Process Model names, drawn from the fifteen the site files.",
+			"Lines": 74,
+			"Readers": 1,
+			"ReadBy": ["Component/Doc/ProcessRecords.astro"],
+			"Reached": true
+		},
+		{
 			"Path": "Content/Record/Rest.ts",
 			"Kind": "content",
 			"Carries": "Exports Rest.",
@@ -4067,7 +4091,7 @@
 			"Path": "Content/Specimen/Composition.ts",
 			"Kind": "content",
 			"Carries": "Composition - the home, brand and dynamic composition family's state matrix, its inventory verdicts, its specimens, and what the exploration changed.",
-			"Lines": 6556,
+			"Lines": 6600,
 			"Readers": 6,
 			"ReadBy": [
 				"Component/Specimen/SpecimenComposition.astro",
@@ -5254,7 +5278,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6481,
+			"Lines": 6505,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5272,7 +5296,7 @@
 			"Path": "Generated/Facts/Routes.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 583,
+			"Lines": 584,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5481,14 +5505,14 @@
 			"Kind": "library",
 			"Carries": "Exports LoadServerNamespace, GetI18n.",
 			"Lines": 257,
-			"Readers": 37,
+			"Readers": 38,
 			"ReadBy": [
 				"Component/Doc/DocIndex.astro",
 				"Component/Doc/DocLayout.astro",
+				"Component/Doc/ProcessRecords.astro",
 				"Component/Home/ArchitectureBand.astro",
 				"Component/Home/FeatureBand.astro",
-				"Component/Home/PlatformBand.astro",
-				"Component/Home/RoadmapBand.astro"
+				"Component/Home/PlatformBand.astro"
 			],
 			"Reached": true
 		},
@@ -6035,7 +6059,7 @@
 			"Path": "pages/Doc/[...Slug].astro",
 			"Kind": "route",
 			"Carries": "Exports getStaticPaths.",
-			"Lines": 428,
+			"Lines": 441,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6467,14 +6491,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2514,
+		"Files": 2516,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
 		"Elements": 15,
 		"Blocks": 21,
-		"Modules": 544,
-		"Read": 476,
+		"Modules": 546,
+		"Read": 478,
 		"Declared": 20
 	}
 }

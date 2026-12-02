@@ -55,7 +55,7 @@ export const ProcessRegister = "ELEMENTS";
  * grid states the count; this sentence states why these five.
  */
 export const ProcessNote =
-	"Five of the fifteen element records the site files, in the order the process model names them: the native host that owns the application lifecycle, then the extension host, the two halves of the renderer and the background daemon that run under it.";
+	"The records the process model names, drawn from the fifteen the site files: the native host that owns the application lifecycle, then the extension host, the two halves of the renderer and the background daemon that run under it.";
 
 /**
  * The arm a set of none prints.

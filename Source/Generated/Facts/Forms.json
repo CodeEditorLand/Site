@@ -170,8 +170,8 @@
 		},
 		{
 			"Block": "RecordTrace",
-			"Routes": ["/", "/Compare", "/Specimen", "/Status"],
-			"Count": 4
+			"Routes": ["/", "/Compare", "/Doc/:Slug", "/Specimen", "/Status"],
+			"Count": 5
 		},
 		{
 			"Block": "RecordFailure",

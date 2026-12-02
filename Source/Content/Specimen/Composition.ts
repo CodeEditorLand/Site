@@ -6406,7 +6406,7 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "ARCHITECTUREBAND",
 
-		when: "Four records read in the order the caller wrote them: sparse placement, so no card backfills a gap an earlier one left, and two authored row breaks - one record, one record, then a pair. Dense packing would have put the third record in the first row's seven-column hole and left the keyboard walking a path the eye did not.",
+		when: "The four records a UI request crosses - `Sky` renders the workbench, `Wind` holds the services it calls, `Mountain` is the native host behind them and `Cocoon` the extension host - read in that order: sparse placement, so no card backfills a gap an earlier one left, and two authored row breaks - the renderer, the service layer, then the backend pair. Dense packing would have put `Mountain` in the renderer's seven-column hole and left the keyboard walking a path the eye did not.",
 
 		kind: "architecture",
 
@@ -6446,6 +6446,39 @@ export const Specimens: readonly Specimen[] = [
 
 		variant: "none",
 	},
+
+	/* ── THE SET'S OTHER ARMS ────────────────────────────────────────────── */
+	{
+		mark: "CMP_72",
+
+		state_name: "SEPARATED",
+
+		component: "FEATURESET",
+
+		when: "The same six as cards rather than cells: the group step between them and each record keeping its own edge, which is the composition for a run of related records rather than one divided plate. No seam rule can reach it, because the set is not a query container in this arm.",
+
+		kind: "featureset",
+
+		width: "wide",
+
+		variant: "separated",
+	},
+
+	{
+		mark: "CMP_73",
+
+		state_name: "LEADING",
+
+		component: "FEATURESET",
+
+		when: "One record takes the line and the rest support it: `Mountain` is the native host the other five run under, so the lead is the set's own first record and not a promotion the layout made. The lead's floor is the full measure, and the supporting five seam beneath it as one plate.",
+
+		kind: "featureset",
+
+		width: "wide",
+
+		variant: "leading",
+	},
 ];
 
 /* ─── THE GROUPS ─────────────────────────────────────────────────────────── */
@@ -6470,7 +6503,9 @@ const GroupOf = (Row: Specimen): Group => {
 
 	if (At < 68) return "adverse";
 
-	return "wall";
+	if (At < 71) return "wall";
+
+	return "set";
 };
 
 /** The rows in one group, in reading order. */
@@ -6492,7 +6527,7 @@ export const Groups: readonly { key: Group; label: string; note: string }[] = [
 
 		label: "/THE BANDS",
 
-		note: "The chapters after the opening: the proof plate with six records, with three, with one and with none; the release manifest with two states and with one; the element wall with fifteen and with three; the method band's two densities; and the band head alone - at rest, as a second index of its series, and with its stamp.",
+		note: "The chapters after the opening: the record collection alone, with six records, with a subset of three, with one and with none; the release manifest with two states and with one; the element wall with fifteen and with three; the method band's two densities; and the band head alone - at rest, as a second index of its series, and with its stamp.",
 	},
 
 	{
@@ -6540,7 +6575,7 @@ export const Groups: readonly { key: Group; label: string; note: string }[] = [
 
 		label: "/THE WALL'S OTHER ARMS",
 
-		note: "The architecture wall where its fifteen are not the set: four records read in the caller's order with two authored rows, one record at a reading measure, and a set of none stated in the register's grammar. The wall's own fifteen print in `/THE BANDS` at both lengths, so these three rows are the readings an alternate set gets.",
+		note: "The architecture wall where its fifteen are not the set: the four records a UI request crosses, read in the order it crosses them under two authored rows; one record at a reading measure; and a set of none stated in the register's grammar. The wall's own fifteen print in `/THE BANDS` at both lengths, so these three rows are the readings an alternate set gets.",
 	},
 
 	{
@@ -6549,6 +6584,14 @@ export const Groups: readonly { key: Group; label: string; note: string }[] = [
 		label: "/THE ADVERSE",
 
 		note: "The state report's three arms, the four parts that cannot be printed at all - a second footer, a second bar, a pricing surface and a copy panel, each with the reason and the decision the owner is being asked for - and the two card arms with no destination, which is the state a record is in before its element names a repository.",
+	},
+
+	{
+		key: "set",
+
+		label: "/THE SET'S OTHER ARMS",
+
+		note: "The collection in the two compositions the homepage does not print: separated, a run of related records each keeping its own edge, and leading, where one record takes the line because it is the set's subject. The plate, the subset, the plate of one and the absence print in `/THE BANDS`; these two rows are the authored compositions a caller reaches for when its subject is not a divided plate.",
 	},
 ];
 
