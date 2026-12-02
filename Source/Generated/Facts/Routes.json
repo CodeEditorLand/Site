@@ -443,7 +443,7 @@
 			"File": "pages/Portal.astro",
 			"Title": "Editor Portal | Code Editor Land",
 			"Forms": ["RecordMatrix", "RecordLedger", "RecordWell"],
-			"Lines": 332,
+			"Lines": 369,
 			"NoIndex": false
 		},
 		{

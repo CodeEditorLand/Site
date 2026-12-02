@@ -14,11 +14,15 @@
  *          `Component/Portal/TierRecord.astro`: this page names the movement,
  *          anchors it and hands it the table, and no longer carries a tier's
  *          anatomy in its own template
- *   three  the same four tiers as an AUDIT (`# AUDIT_03`): the ledger of what
- *          each tier means in the rail, the comparison of the facts all four
- *          state in the matrix, and the connection token in the well. The page
- *          has been filed `audit` in `Shell/Language.ts` since the register was
- *          written; this is the shell that filing promised
+ *   three  the same four tiers as an AUDIT (`# AUDIT_03`), in the shell's own
+ *          three tracks: the ledger of what the audit is of and read across in
+ *          the rail, the comparison of the facts all four state in the matrix,
+ *          and the connection reference - the four entry routes the ENTER
+ *          buttons already implement - in the wells track, disclosed under one
+ *          counted summary rather than printed at the comparison's weight. The
+ *          page has been filed `audit` in `Shell/Language.ts` since the register
+ *          was written; this is the shell that filing promised, and all three
+ *          of its tracks now print
  *   four   the credit strip, the page's only centred block
  *
  * The two bands a rebuild added here (`CodeEditorLand Portal Roadmap`, `What
@@ -68,6 +72,7 @@ import RecordWell from "../Component/Record/RecordWell.astro";
 import { RegisterOf } from "../Component/Record/RegisterLine.js";
 import PageShell from "../Component/Shell/PageShell.astro";
 import SurfaceHead from "../Component/Surface/SurfaceHead.astro";
+import Fold from "../Component/UI/Fold/Fold.astro";
 import { SurfaceLives } from "../Content/Surface/Life.js";
 import { PortalPage } from "../Content/Surface/Portal.js";
 import Base from "../Layout/Base.astro";
@@ -267,14 +272,29 @@ const Facts = Page.metadata.map((Row) => ({
 	 adds to the bands rather than replacing them: the four outlines above are
 	 still the page's subject, and this is the check a reader runs on them.
 
-	 Each track has one reading task. The ledger SCOPES the audit - what it is
-	 of and what it reads across - because the four bands above already print
-	 each tier's marker, plan, protocol and state, and a ledger that listed them
-	 again would be a third display of one set. The matrix compares only the
-	 facts all four state, and its caption says which facts it refused to
-	 compare and why. The well prints the connection token the four ENTER
-	 buttons already implement, which is what makes the check repeatable. No
-	 tier is claimed live: every state reads `PREPARING`. -->
+	 Each track has one reading task, and they are the shell's own three. The
+	 ledger SCOPES the audit in the rail - what it is of and what it is read
+	 across - because the four bands above already print each tier's marker,
+	 plan, protocol and state, and a ledger that listed them again would be a
+	 third display of one set. The matrix compares only the facts all four
+	 state, and its caption says which facts it refused to compare and why.
+	 The WELLS track is the connection reference: the four entry routes the
+	 ENTER buttons already implement, which is what makes the check repeatable.
+	 It is DISCLOSED rather than repeated - one summary that counts the routes,
+	 with the well behind it - because the bands' actions and the matrix's
+	 ENTRY column already name the four destinations, and the reference printed
+	 at the comparison's weight would be a third display of the same four.
+
+	 The fold opens at first paint, and that is a rule rather than a mood: the
+	 well's copy control is a Jelly host, and the site's own rule is that a
+	 Jelly host must never upgrade inside a hidden box (`RecordWell`'s header,
+	 `jelly-react-interop`) - a host built at 0x0 has no physics body and stays
+	 inert under the pointer. `Open` also stands the reveal down (`Fold--still`)
+	 so a fold that was never closed does not animate on load, and paper opens
+	 every disclosure anyway. The reader can close it; the count stays.
+
+	 No tier is claimed live: every state reads `PREPARING`, once in the bands
+	 and once in the matrix's STATE column - not a third time here. -->
 	<PageShell
 		index="# AUDIT_03"
 		label="THE FOUR CONNECTION TIERS"
@@ -294,12 +314,29 @@ const Facts = Page.metadata.map((Row) => ({
 			caption={Page.audit.caption}
 		/>
 
-		<RecordWell
-			label={Page.audit.well.label}
-			language={Page.audit.well.language}
-			lines={Page.audit.well.lines}
-			source={Page.audit.well.source}
-		/>
+		{/* The reference, in the track the language keeps for it. The summary
+		    carries the figure the body holds, so a closed fold still says how
+		    much is behind it, and the well keeps its own label, its lines and
+		    its provenance inside. `Empty` is required by the disclosure and can
+		    never print while the well is handed in - it states the one case the
+		    page can imagine, which is the four tiers arriving with no route. */}
+		<Fold
+			slot="foot"
+			Name="THE ENTRY ROUTES"
+			Count={Page.audit.well.lines.length}
+			Wide
+			Open
+			Empty="No entry route is filed: the four tiers above carry no destination, so there is no reference to disclose."
+		>
+			<Fragment slot="Body">
+				<RecordWell
+					label={Page.audit.well.label}
+					language={Page.audit.well.language}
+					lines={Page.audit.well.lines}
+					source={Page.audit.well.source}
+				/>
+			</Fragment>
+		</Fold>
 	</PageShell>
 
 	<!-- Movement four: the credits. The page's only centred block. -->

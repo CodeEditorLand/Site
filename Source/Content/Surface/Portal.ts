@@ -279,7 +279,11 @@ export interface PortalAudit {
 	/** The four tiers, read across those columns. */
 	readonly rows: readonly MatrixRow[];
 
-	/** The comparison's provenance, and what it deliberately does not compare. */
+	/**
+	 * The comparison's provenance: which facts it refused as columns and why,
+	 * and how to read the `ENTRY` column. It does not restate the scope (the
+	 * ledger's two rows) or the state (the `STATE` column's own words).
+	 */
 	readonly caption: string;
 
 	/** The connection token: the route parameter that reaches each tier. */
@@ -345,12 +349,27 @@ const AuditColumns: readonly MatrixColumn[] = [
  *   missing row is exactly the fabricated support this page must not print.
  *   The set's SIZE is comparable and is what the column states.
  *
+ * ─── THE CAPTION STATES ONLY WHAT NEITHER TRACK CAN ───────────────────────
+ * A table's caption is its provenance, and the caption used to restate two
+ * things the audit already prints: what the comparison is of (the scope
+ * ledger's `OF:` and `READ:` rows) and that every state reads `PREPARING` (the
+ * matrix's own `STATE` column, four squares and four words). Both are gone.
+ * What is left is the one thing a reader cannot get from either track - which
+ * facts were REFUSED as columns and why - and the qualification the `ENTRY`
+ * column needs to be read correctly: the label names an action, the reference
+ * names the destination, and a destination is not a live connection. A caption
+ * that repeats a column is a second copy of the column; a caption that repeats
+ * the scope is a second copy of the ledger.
+ *
  * ─── THE WELL IS THE TOKEN, AND IT IS REAL ────────────────────────────────
  * Every tier's action already carries its destination
  * (`/Account/SignIn?connection=<tier>`), so the well prints the contract those
  * four buttons implement rather than a command invented for the audit. That is
  * what makes the check repeatable: a reader can reach any tier by its own
- * parameter, and `STATUS: PREPARING` still says no connection is live.
+ * parameter, and `STATUS: PREPARING` still says no connection is live. The page
+ * DISCLOSES it - one counted summary in the shell's wells track, the well
+ * behind it - rather than printing it at the comparison's weight, because the
+ * four actions already name the destinations.
  */
 const Audit = (Tiers: readonly PortalTier[]): PortalAudit => ({
 	scopeLabel: "SCOPE",
@@ -381,7 +400,7 @@ const Audit = (Tiers: readonly PortalTier[]): PortalAudit => ({
 	})),
 
 	caption:
-		"Four tiers read across the facts all four state. The badge each record prints is not one of these columns - ONLINE, OAUTH 2.0, LOCAL-FIRST and PLANNED answer different questions - and no feature name is compared, because each tier names its own set and a missing row is not a missing capability. Every state reads PREPARING: an entry link reaches the sign-in route, not a live connection.",
+		"Two facts are not columns: the badge each record prints - ONLINE, OAUTH 2.0, LOCAL-FIRST and PLANNED answer different questions - and any feature name, because each tier names its own set and a missing row is not a missing capability. ENTRY names the action the record already offers, and THE ENTRY ROUTES states the destination behind it: a route reaches the sign-in step, never a live connection.",
 
 	well: {
 		label: "THE CONNECTION TOKEN",

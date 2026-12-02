@@ -4316,7 +4316,7 @@
 			"Path": "Content/Surface/Portal.ts",
 			"Kind": "content",
 			"Carries": "Portal - the portal page's content table.",
-			"Lines": 901,
+			"Lines": 920,
 			"Readers": 6,
 			"ReadBy": [
 				"Component/Portal/TierFields.astro",
@@ -6143,7 +6143,7 @@
 			"Path": "pages/Portal.astro",
 			"Kind": "route",
 			"Carries": "Portal - the authentication gateway, in the baseline's three movements.",
-			"Lines": 332,
+			"Lines": 369,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
