@@ -55,15 +55,12 @@ const RevisedAt = Ledger.find((Row) => Row.key === "Last Updated:")?.value;
 		<ReadingDocument
 			kicker="/LEGAL"
 			heading="Privacy Policy"
+			headingID="privacy-policy"
 			standfirst="How we collect, use, and protect your personal data in connection with our website, editor, and related services."
 			rows={ComposeFacts(Ledger)}
 			ledgerSurface="standard"
 			ledgerColumns={2}
 			bodyClass="LegalCard">
-			<p class="reading-document__title" id="privacy-policy"
-				>PRIVACY POLICY</p
-			>
-
 			{/* The two dates are the ledger's own rows above, at the facts strip's
 			    scale. This paragraph printed the same two facts a second time at
 			    the prose tier, so one screen stated its revision scope twice. */}
@@ -908,9 +905,13 @@ const RevisedAt = Ledger.find((Row) => Row.key === "Last Updated:")?.value;
 						reason: "the request route for erasure, when this policy's retention no longer applies",
 					},
 				]}
-				figure={{ value: "18", unit: "CLAUSES" }}
+				{/* The count is the clause table's own length, not a figure typed
+				    beside it: `Index` is the list the rail prints and the rail
+				    cannot outlive it. The source is that module, because it is
+				    where the number is read - the page only renders it. */}
+				figure={{ value: String(Index.length), unit: "CLAUSES" }}
 				asOf={RevisedAt}
-				source="SOURCE/PAGES/LEGAL/PRIVACY.ASTRO"
+				source="SOURCE/LIBRARY/DOCUMENT/PRIVACY/DATA.TS"
 			/>
 		</ReadingDocument>
 		</PageShell>

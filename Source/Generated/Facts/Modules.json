@@ -269,7 +269,7 @@
 			"Path": "Component/Blog/BlogArticle.astro",
 			"Kind": "component",
 			"Carries": "BlogArticle - the reading surface an article is read on.",
-			"Lines": 315,
+			"Lines": 324,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenApparatus.astro",
@@ -2231,7 +2231,7 @@
 			"Path": "Component/Reading/ReadingDocument.astro",
 			"Kind": "component",
 			"Carries": "ReadingDocument - the reading surface: the facts that date and scope a document, an index into it, and one measure to read it on.",
-			"Lines": 248,
+			"Lines": 258,
 			"Readers": 5,
 			"ReadBy": [
 				"Component/Specimen/SpecimenReading.astro",
@@ -5523,7 +5523,7 @@
 			"Path": "Library/Document/Term/Data.ts",
 			"Kind": "library",
 			"Carries": "Term - the Terms of Service page's own rows.",
-			"Lines": 152,
+			"Lines": 153,
 			"Readers": 1,
 			"ReadBy": ["pages/Legal/Term.astro"],
 			"Reached": true
@@ -5925,7 +5925,7 @@
 			"Path": "pages/Blog/[Slug].astro",
 			"Kind": "route",
 			"Carries": "One article, on the reading surface.",
-			"Lines": 168,
+			"Lines": 173,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6087,7 +6087,7 @@
 			"Path": "pages/Contributing.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 555,
+			"Lines": 572,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6159,7 +6159,7 @@
 			"Path": "pages/Legal/Privacy.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 923,
+			"Lines": 924,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6177,7 +6177,7 @@
 			"Path": "pages/License.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 459,
+			"Lines": 474,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true

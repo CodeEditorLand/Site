@@ -10,8 +10,9 @@
  *   dates from the page's frontmatter constants, the scope and the license from
  *   the Introduction and Intellectual Property clauses. A row whose value the
  *   page does not carry is absent, not invented.
- * - Every index row is one `h3` of the document, in document order, with the
- *   id that heading already carried. The slugs are the ones the page's own
+ * - Every index row is one `h2` of the document - the clause heading the
+ *   reading surface renders - in document order, with the id that heading
+ *   already carried. The slugs are the ones the page's own
  *   table of contents already linked, so an inbound `#governing-law` keeps
  *   working. The number is the clause's position and nothing else - the
  *   document is not renumbered, it is numbered.

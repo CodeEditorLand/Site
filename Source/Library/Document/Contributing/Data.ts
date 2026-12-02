@@ -79,11 +79,11 @@ export const Process: readonly ProcessRow[] = [
 	{
 		index: "1",
 
-		titleKey: "common.contributing.step1.title",
+		titleKey: "contributing.step1.title",
 
 		title: "Fork and Clone",
 
-		lineKey: "common.contributing.step1.description",
+		lineKey: "contributing.step1.description",
 
 		line: "Fork the Land repository on GitHub and clone it locally with submodules:",
 
@@ -94,11 +94,11 @@ export const Process: readonly ProcessRow[] = [
 	{
 		index: "2",
 
-		titleKey: "common.contributing.step2.title",
+		titleKey: "contributing.step2.title",
 
 		title: "Set Up the Environment",
 
-		lineKey: "common.contributing.step2.description",
+		lineKey: "contributing.step2.description",
 
 		line: "Install Rust nightly and Node.js 24. Then compile the VS Code Editor submodule first (see Installation guide), then run:",
 
@@ -109,11 +109,11 @@ export const Process: readonly ProcessRow[] = [
 	{
 		index: "3",
 
-		titleKey: "common.contributing.step3.title",
+		titleKey: "contributing.step3.title",
 
 		title: "Make Your Changes",
 
-		lineKey: "common.contributing.step3.description",
+		lineKey: "contributing.step3.description",
 
 		line: "Create a branch, make your changes, and follow the PascalCase naming convention used throughout the project.",
 	},
@@ -121,11 +121,11 @@ export const Process: readonly ProcessRow[] = [
 	{
 		index: "4",
 
-		titleKey: "common.contributing.step4.title",
+		titleKey: "contributing.step4.title",
 
 		title: "Submit a Pull Request",
 
-		lineKey: "common.contributing.step4.description",
+		lineKey: "contributing.step4.description",
 
 		line: "Push your branch and open a pull request against the Current branch.\n\nDescribe what changed and why. One sentence is enough.",
 	},

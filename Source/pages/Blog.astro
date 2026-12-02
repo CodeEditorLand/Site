@@ -3,8 +3,8 @@
  * The blog index: what exists, newest first.
  *
  * The page is a breadcrumb, a centred header carrying the page's one `h1` and
- * one line under it, a full-bleed plate of the archive's extent, the archive
- * itself, and the way back to the top. The archive leads with the newest
+ * one line under it, the archive itself, a full-bleed colophon of the archive's
+ * extent, and the way back to the top. The archive leads with the newest
  * article at the full measure and lays the other seven out on a capacity line
  * that prints two tracks where two cards fit and one where they do not - see
  * `Component/Blog/BlogIndex.astro` for the composition and
@@ -57,7 +57,7 @@ const EmptyTitle = T("empty.title", {
 const EmptySubtitle = T("empty.subtitle", {
 	ns: "blog",
 	defaultValue:
-		"The collection is empty: no article has been published to Source/Content/blog, so the plate above prints a tombstone instead of four zeroes. Nothing failed and nothing is hidden - the archive has not started. /DOC carries the manual that is written.",
+		"The collection is empty: no article has been published to Source/Content/blog, so the colophon below prints a tombstone instead of four zeroes. Nothing failed and nothing is hidden - the archive has not started. /DOC carries the manual that is written.",
 });
 
 /** The unit the schema's `readTime` number is printed with. */
@@ -133,7 +133,7 @@ const Trail = [{ label: Home, href: "/" }, { label: PageTitle }];
 		backHref="#top"
 		register={RegisterOf("BLOG", Rows, { unit: "ENTRIES" })}
 		plateMeasures={PlateMeasures}
-		plateCaption="The archive's extent, counted from the collection: the distinct topics the entries carry, the dates they span, and the reading time they add up to. The register above the rows owns the entry count; a figure this page could not count would print UNAVAILABLE, never a zero."
+		plateCaption="The archive's extent, counted from the collection: the distinct topics the entries carry, the dates they span, and the reading time they add up to. The register in this colophon owns the entry count; a figure this page could not count would print UNAVAILABLE, never a zero."
 		plateSource="Source/Content/blog/*.md"
 	/>
 </Base>

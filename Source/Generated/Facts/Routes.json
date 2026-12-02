@@ -90,7 +90,7 @@
 				"RecordMargin",
 				"RecordInset"
 			],
-			"Lines": 168,
+			"Lines": 173,
 			"NoIndex": false
 		},
 		{
@@ -318,7 +318,7 @@
 			"File": "pages/Contributing.astro",
 			"Title": "Contributing | Code Editor Land",
 			"Forms": ["RecordLedger", "RecordWell"],
-			"Lines": 555,
+			"Lines": 572,
 			"NoIndex": false
 		},
 		{
@@ -399,7 +399,7 @@
 			"File": "pages/Legal/Privacy.astro",
 			"Title": "Privacy Policy | Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 923,
+			"Lines": 924,
 			"NoIndex": false
 		},
 		{
@@ -415,7 +415,7 @@
 			"File": "pages/License.astro",
 			"Title": "License | Code Editor Land",
 			"Forms": ["RecordLedger", "RecordWell"],
-			"Lines": 459,
+			"Lines": 474,
 			"NoIndex": false
 		},
 		{

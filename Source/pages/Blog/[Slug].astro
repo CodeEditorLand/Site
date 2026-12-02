@@ -64,6 +64,10 @@ const MetaTitle = `${Entry.data.title} | Code Editor Land`;
 const MetaDescription = Entry.data.summary;
 
 const TocLabel = T("article.toc", { ns: "blog", defaultValue: "On this page" });
+const MarginLabel = T("article.apparatus", {
+	ns: "blog",
+	defaultValue: "Article apparatus",
+});
 const MinRead = T("card.minRead", { ns: "blog", defaultValue: "min read" });
 const Home = T("common.breadcrumb.home", { defaultValue: "Home" });
 const PageTitle = T("page.title", { ns: "blog", defaultValue: "Blog" });
@@ -159,6 +163,7 @@ const Trail = [
 		aside={Aside}
 		registerEmpty={RegisterEmpty}
 		related={Related}
+		marginLabel={MarginLabel}
 	>
 		<Content />
 	</BlogArticle>

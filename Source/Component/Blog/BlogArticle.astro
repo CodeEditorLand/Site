@@ -148,6 +148,14 @@ interface Props {
 	 * would answer "what else is there" before the reader has read this one.
 	 */
 	related?: BlogRelated | null;
+
+	/**
+	 * The margin landmark's accessible name. The margin holds five things -
+	 * summary, register, insets, notes and the folded aside - so a label that
+	 * named two of them ("summary and notes") described the block's first
+	 * version rather than what a reader's screen reader announces.
+	 */
+	marginLabel: string;
 }
 
 const {
@@ -168,6 +176,7 @@ const {
 	aside,
 	registerEmpty,
 	related,
+	marginLabel,
 } = Astro.props;
 
 /**
@@ -259,7 +268,7 @@ const Meta = [
 
 		<aside
 			class="blog-article__margin"
-			aria-label="Margin: summary and notes"
+			aria-label={marginLabel}
 		>
 			{/*
 			 * The summary and the register are one pinned unit: the register is

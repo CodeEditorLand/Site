@@ -119,11 +119,11 @@ const Support = LinkFor("support");
 
 		<ReadingDocument
 			kicker="/CONTRIBUTING"
-			heading={T("common.contributing.pageTitle", {
+			heading={T("contributing.pageTitle", {
 				defaultValue: "Contributing",
 			})}
 			standfirstHtml={LinkMentions(
-				T("common.contributing.pageSubtitle", {
+				T("contributing.pageSubtitle", {
 					defaultValue:
 						"Land is CC0 and built in public.\n\nA change is a branch, a test and one sentence about why. The guide names the files, the toolchain and the branch convention; the four ways in are code, documentation, testing and design.",
 				}),
@@ -145,7 +145,7 @@ const Support = LinkFor("support");
 				 * register names has to be a part a reader can see the name of.
 				 */}
 				<TrustClause number="01" id="quick-links">
-					{T("common.contributing.quickLinks.heading", {
+					{T("contributing.quickLinks.heading", {
 						defaultValue: "Quick Links",
 					})}
 				</TrustClause>
@@ -161,13 +161,13 @@ const Support = LinkFor("support");
 								class="text-card-foreground mb-2 type-sub font-medium"
 								id="contributing-guide"
 							>
-								{T("common.contributing.guide.title", {
+								{T("contributing.guide.title", {
 									defaultValue: "Contributing Guide",
 								})}
 								<span class="InlineSeparator">→</span>
 							</h3>
 							<p class="whitespace-pre-line text-card-foreground">
-								{T("common.contributing.guide.description", {
+								{T("contributing.guide.description", {
 									defaultValue:
 										"Read CONTRIBUTING.md on GitHub for the full setup walkthrough: environment, branch conventions, and how to submit changes.",
 								})}
@@ -186,12 +186,19 @@ const Support = LinkFor("support");
 								class="text-card-foreground mb-2 type-sub font-medium"
 								id="good-first-issues"
 							>
-								{T("common.contributing.goodFirstIssues.title", {
+								{T("contributing.goodFirstIssues.title", {
 									defaultValue: "Good First Issues",
 								})}
 								<span class="InlineSeparator">→</span>
 							</h3>
 							<p class="whitespace-pre-line text-card-foreground">
+								{/*
+								 * Deliberately still `common.`-prefixed. The locale
+								 * key carries a second sentence the page does not
+								 * print ("The team triages and labels these
+								 * weekly"), so resolving it would add a claim this
+								 * page has never made. The default is the copy.
+								 */}
 								{T(
 									"common.contributing.goodFirstIssues.description",
 									{
@@ -208,7 +215,7 @@ const Support = LinkFor("support");
 			<!-- How to Contribute -->
 			<section class="reading-document__part" data-interval="rest">
 				<TrustClause number="02" id="how-to-contribute">
-					{T("common.contributing.howToContribute.heading", {
+					{T("contributing.howToContribute.heading", {
 						defaultValue: "How to Contribute",
 					})}
 				</TrustClause>
@@ -245,14 +252,14 @@ const Support = LinkFor("support");
 			<!-- Elements Architecture -->
 			<section class="reading-document__part" data-interval="beat">
 				<TrustClause number="03" id="fifteen-elements-one-editor">
-					{T("common.contributing.elements.heading", {
+					{T("contributing.elements.heading", {
 						defaultValue: "Fifteen Elements, One Editor",
 					})}
 				</TrustClause>
 				<p
 					class="mb-6 whitespace-pre-line text-muted-foreground"
 					set:html={LinkMentions(
-						T("common.contributing.elements.description", {
+						T("contributing.elements.description", {
 							defaultValue:
 								"Land is built from fifteen modular Elements, each a standalone Rust crate or TypeScript package. Each element can be developed, tested, and published independently without touching the others.",
 						}),
@@ -300,7 +307,7 @@ const Support = LinkFor("support");
 				<p
 					class="mt-4 whitespace-pre-line text-muted-foreground"
 					set:html={LinkMentions(
-						T("common.contributing.elements.docs", {
+						T("contributing.elements.docs", {
 							defaultValue:
 								"Every Element has its own README with architecture details. Find them in Land/Element/",
 						}),
@@ -311,7 +318,7 @@ const Support = LinkFor("support");
 			<!-- Ways to Contribute -->
 			<section class="reading-document__part" data-interval="rest">
 				<TrustClause number="04" id="ways-to-contribute">
-					{T("common.contributing.ways.heading", {
+					{T("contributing.ways.heading", {
 						defaultValue: "Ways to Contribute",
 					})}
 				</TrustClause>
@@ -321,7 +328,7 @@ const Support = LinkFor("support");
 							class="text-card-foreground mb-2 font-medium"
 							id="code"
 						>
-							{T("common.contributing.ways.code.title", {
+							{T("contributing.ways.code.title", {
 								defaultValue: "Code",
 							})}
 							&#x2001;&#x1F4BB;
@@ -329,7 +336,7 @@ const Support = LinkFor("support");
 						<p
 							class="whitespace-pre-line text-card-foreground"
 							set:html={LinkMentions(
-								T("common.contributing.ways.code.description", {
+								T("contributing.ways.code.description", {
 									defaultValue:
 										"Fix bugs, implement features, or improve performance in Rust or TypeScript.",
 								}),
@@ -341,7 +348,7 @@ const Support = LinkFor("support");
 							class="text-card-foreground mb-2 font-medium"
 							id="documentation"
 						>
-							{T("common.contributing.ways.documentation.title", {
+							{T("contributing.ways.documentation.title", {
 								defaultValue: "Documentation",
 							})}
 							&#x2001;&#x1F4D6;
@@ -350,7 +357,7 @@ const Support = LinkFor("support");
 							class="whitespace-pre-line text-card-foreground"
 							set:html={LinkMentions(
 								T(
-									"common.contributing.ways.documentation.description",
+									"contributing.ways.documentation.description",
 									{
 										defaultValue:
 											"Improve guides, add examples, or translate existing content into other languages.",
@@ -364,7 +371,7 @@ const Support = LinkFor("support");
 							class="text-card-foreground mb-2 font-medium"
 							id="testing"
 						>
-							{T("common.contributing.ways.testing.title", {
+							{T("contributing.ways.testing.title", {
 								defaultValue: "Testing",
 							})}
 							&#x2001;&#x1F9EA;
@@ -373,7 +380,7 @@ const Support = LinkFor("support");
 							class="whitespace-pre-line text-card-foreground"
 							set:html={LinkMentions(
 								T(
-									"common.contributing.ways.testing.description",
+									"contributing.ways.testing.description",
 									{
 										defaultValue:
 											"Write tests, reproduce reported bugs, or help triage open issues.",
@@ -387,7 +394,7 @@ const Support = LinkFor("support");
 							class="text-card-foreground mb-2 font-medium"
 							id="design"
 						>
-							{T("common.contributing.ways.design.title", {
+							{T("contributing.ways.design.title", {
 								defaultValue: "Design",
 							})}
 							&#x2001;&#x1F3A8;
@@ -396,7 +403,7 @@ const Support = LinkFor("support");
 							class="whitespace-pre-line text-card-foreground"
 							set:html={LinkMentions(
 								T(
-									"common.contributing.ways.design.description",
+									"contributing.ways.design.description",
 									{
 										defaultValue:
 											"Contribute UI and UX improvements, icons, or visual design work for the editor or website.",
@@ -411,7 +418,7 @@ const Support = LinkFor("support");
 			<!-- Funding -->
 			<section class="reading-document__part" data-interval="beat">
 				<TrustClause number="05" id="funding">
-					{T("common.contributing.funding.heading", {
+					{T("contributing.funding.heading", {
 						defaultValue: "Funding",
 					})}
 				</TrustClause>
@@ -444,6 +451,14 @@ const Support = LinkFor("support");
 							NLnet<span class="InlineSeparator">&#x1F3E0;</span>
 						</a>
 					</div>
+					{/*
+					 * Deliberately still `common.`-prefixed. The locale key is
+					 * a FRAGMENT of the older composed funding sentence
+					 * (`nlnetIntro` + `nlnetFundName` + `nlnetEstablishedBy` +
+					 * `nlnetSuffix`); resolving it here would print "Code
+					 * Editor Land has been funded through the" and stop. The
+					 * page prints the whole sentence as its default.
+					 */}
 					<p
 						class="mb-4 whitespace-pre-line text-card-foreground"
 						set:html={LinkMentions(
@@ -456,7 +471,7 @@ const Support = LinkFor("support");
 					<p
 						class="whitespace-pre-line text-card-foreground"
 						set:html={LinkMentions(
-							T("common.contributing.funding.playformInfo", {
+							T("contributing.funding.playformInfo", {
 								defaultValue:
 									"The project is operated by PlayForm, a company based in Sofia, Bulgaria.\n\nPlayForm acts as the open-source steward for Code Editor Land under the NGI0 Commons Fund grant.",
 							}),
@@ -468,7 +483,7 @@ const Support = LinkFor("support");
 			<!-- Code of Conduct -->
 			<section class="reading-document__part" data-interval="rest">
 				<TrustClause number="06" id="code-of-conduct">
-					{T("common.contributing.conduct.heading", {
+					{T("contributing.conduct.heading", {
 						defaultValue: "Code of Conduct",
 					})}
 				</TrustClause>
@@ -484,7 +499,7 @@ const Support = LinkFor("support");
 					<p
 						class="mt-2 text-card-foreground"
 						set:html={LinkMentions(
-							T("common.contributing.conduct.description", {
+							T("contributing.conduct.description", {
 								defaultValue:
 									"All participants in the Land community are expected to be respectful and constructive.\n\nRead the full Code of Conduct on GitHub.",
 							}),
@@ -526,8 +541,10 @@ const Support = LinkFor("support");
 						reason: "technical support, when the build or the editor is what is broken",
 					},
 				]}
-				figure={{ value: "06", unit: "PARTS" }}
-				source="SOURCE/PAGES/CONTRIBUTING.ASTRO"
+				{/* The count is the part table's own length - `Index` is the list
+				    the rail prints - and the source is the module that holds it. */}
+				figure={{ value: String(Index.length), unit: "PARTS" }}
+				source="SOURCE/LIBRARY/DOCUMENT/CONTRIBUTING/DATA.TS"
 			/>
 		</ReadingDocument>
 		</PageShell>
@@ -535,7 +552,7 @@ const Support = LinkFor("support");
 		<!-- Back to top -->
 		<div class="trust-page__close">
 			<a href="#top" class="StaccatoButton text-primary hover:underline">
-				{T("common.button.backToTop", {
+				{T("button.backToTop", {
 					defaultValue: "Back to top",
 				})}
 				<span class="InlineSeparator">↑</span>

@@ -113,29 +113,31 @@ legal effect of CC0 on those rights.
  Affirmer's heirs and successors, fully intending that such Waiver shall
  not be subject to revocation, rescission, cancellation, termination, or
  any other legal or equitable action to disrupt the quiet enjoyment of
- the Work by the public as contemplated by Affirmer's express .
+ the Work by the public as contemplated by Affirmer's express Statement
+ of Purpose.
 
 3. Public License Fallback. Should any part of the Waiver for any reason
  be judged legally invalid or ineffective under applicable law, then the
  Waiver shall be preserved to the maximum extent permitted taking into
- account Affirmer's express . In addition, to the extent the Waiver is
- so judged Affirmer hereby grants to each affected person a royalty-free,
- non transferable, non sublicensable, non exclusive, irrevocable and
- unconditional license to exercise Affirmer's Copyright and Related
- Rights in the Work (i) in all territories worldwide, (ii) for the
- maximum duration provided by applicable law or treaty (including future
- time extensions), (iii) in any current or future medium and for any
- number of copies, and (iv) for any purpose whatsoever, including
- without limitation commercial, advertising or promotional purposes (the
- "License"). The License shall be deemed effective as of the date CC0
- was applied by Affirmer to the Work. Should any part of the License for
- any reason be judged legally invalid or ineffective under applicable
- law, such partial invalidity or ineffectiveness shall not invalidate
- the remainder of the License, and in such Affirmer hereby affirms that
- he or she will not (i) exercise any of his or her remaining Copyright
- and Related Rights in the Work or (ii) assert any associated claims and
- causes of action with respect to the Work, in either case contrary to
- Affirmer's express .
+ account Affirmer's express Statement of Purpose. In addition, to the
+ extent the Waiver is so judged Affirmer hereby grants to each affected
+ person a royalty-free, non transferable, non sublicensable, non
+ exclusive, irrevocable and unconditional license to exercise Affirmer's
+ Copyright and Related Rights in the Work (i) in all territories
+ worldwide, (ii) for the maximum duration provided by applicable law or
+ treaty (including future time extensions), (iii) in any current or
+ future medium and for any number of copies, and (iv) for any purpose
+ whatsoever, including without limitation commercial, advertising or
+ promotional purposes (the "License"). The License shall be deemed
+ effective as of the date CC0 was applied by Affirmer to the Work. Should
+ any part of the License for any reason be judged legally invalid or
+ ineffective under applicable law, such partial invalidity or
+ ineffectiveness shall not invalidate the remainder of the License, and
+ in such case Affirmer hereby affirms that he or she will not (i)
+ exercise any of his or her remaining Copyright and Related Rights in the
+ Work or (ii) assert any associated claims and causes of action with
+ respect to the Work, in either case contrary to Affirmer's express
+ Statement of Purpose.
 
 4. Limitations and Disclaimers.
 
@@ -228,10 +230,21 @@ const Lines = CC0LicenseText.split("\n");
 
 			<section class="reading-document__part" data-interval="rest">
 				<TrustClause number="02" id="full-license-text">Full License Text</TrustClause>
+				{/*
+				 * The text is READ, not typed: `wrap` is the well's own
+				 * declaration for exactly that (pre-wrap with a hanging indent,
+				 * every character still printed), so a 78-column legal line does
+				 * not make a reader scroll sideways to find the end of a
+				 * sentence. The source is the repository's own LICENSE file,
+				 * which is where this text is kept; the page is its copy.
+				 */}
 				<RecordWell
 					label="Creative Commons Legal Code"
 					language="text"
 					lines={Lines}
+					wrap={true}
+					source="Land/LICENSE"
+					note="The full CC0 1.0 legal code, verbatim, from the project's own LICENSE file."
 				/>
 			</section>
 
@@ -390,8 +403,10 @@ const Lines = CC0LicenseText.split("\n");
 						reason: "a licensing question, raised with the maintainer",
 					},
 				]}
-				figure={{ value: "06", unit: "CLAUSES" }}
-				source="SOURCE/PAGES/LICENSE.ASTRO"
+				{/* The count is the licence's own clause table, not a figure typed
+				    beside it; the source is the module that holds that table. */}
+				figure={{ value: String(Index.length), unit: "CLAUSES" }}
+				source="SOURCE/LIBRARY/DOCUMENT/LICENSE/DATA.TS"
 			/>
 		</ReadingDocument>
 				</PageShell>

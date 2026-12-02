@@ -58,6 +58,15 @@ interface Props {
 	/** The page's single `h1`. */
 	heading: string;
 
+	/**
+	 * The id the document's title already carried, where an older inbound
+	 * anchor points at it. A legal document is cited by its route and, before
+	 * the reading surface, by a paragraph that repeated the title to hold
+	 * `#privacy-policy`. The title is the `h1` now, so the anchor moves onto
+	 * it and the page stops printing its own name twice at one size.
+	 */
+	headingID?: string;
+
 	/** One sentence under the `h1` - what this document is, in its own words. */
 	standfirst?: string;
 
@@ -139,6 +148,7 @@ interface Props {
 const {
 	kicker,
 	heading,
+	headingID,
 	standfirst,
 	standfirstHtml,
 	rows,
@@ -172,7 +182,7 @@ const IndexLabel = indexLabel ?? "Contents";
 >
 	<header class="reading-document__head">
 		<p class="reading-document__kicker">{kicker}</p>
-		<h1 class="reading-document__heading">{heading}</h1>
+		<h1 class="reading-document__heading" id={headingID}>{heading}</h1>
 		{standfirstHtml ? (
 			<p class="reading-document__standfirst" set:html={standfirstHtml} />
 		) : standfirst ? (

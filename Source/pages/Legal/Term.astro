@@ -59,14 +59,12 @@ const RevisedAt = Ledger.find((Row) => Row.key === "Last Updated:")?.value;
 		<ReadingDocument
 			kicker="/LEGAL"
 			heading="Terms of Service"
+			headingID="terms-of-service"
 			standfirst="Governing your use of our open-source code editor and related services."
 			rows={ComposeFacts(Ledger)}
 			ledgerSurface="standard"
 			ledgerColumns={2}
 			bodyClass="LegalCard">
-			<p class="reading-document__title" id="terms-of-service"
-				>TERMS OF SERVICE</p
-			>
 
 			{/* The effective and revised dates are the ledger's two rows above, at
 			    the facts strip's own scale. They were printed a second time here as
@@ -958,9 +956,11 @@ const RevisedAt = Ledger.find((Row) => Row.key === "Last Updated:")?.value;
 						reason: "a question about these terms, raised with the maintainer",
 					},
 				]}
-				figure={{ value: "26", unit: "CLAUSES" }}
+				{/* The count is the clause table's own length; the source is the
+				    module that holds it, not the page that renders it. */}
+				figure={{ value: String(Index.length), unit: "CLAUSES" }}
 				asOf={RevisedAt}
-				source="SOURCE/PAGES/LEGAL/TERM.ASTRO"
+				source="SOURCE/LIBRARY/DOCUMENT/TERM/DATA.TS"
 			/>
 		</ReadingDocument>
 		</PageShell>

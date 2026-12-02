@@ -129,7 +129,7 @@
 		},
 		"step2": {
 			"title": "Set Up the Environment",
-			"description": "Install Rust 1.95.0+, Node.js, and pnpm. Then run:"
+			"description": "Install Rust nightly and Node.js 24. Then compile the VS Code Editor submodule first (see Installation guide), then run:"
 		},
 		"step3": {
 			"title": "Make Your Changes",
