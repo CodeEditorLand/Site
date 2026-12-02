@@ -5,7 +5,6 @@ order: 1
 description:
     "Which of the manual's three build paths fits your situation - the supported
     distribution, what each path assumes, and where each one goes next."
-navTitle: "Choosing a Build Path"
 ---
 
 There is no public installer. Building from source is the only supported way to run

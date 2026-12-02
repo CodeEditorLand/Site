@@ -235,9 +235,26 @@
 			}
 		}
 	},
+	"proposition": {
+		"name": "The Premise",
+		"statement": "An editor should be something you can read, rebuild and make your own.",
+		"prose": "Land is not one program but a set of Elements, each a repository of its own: a native host, two extension hosts, the contracts they share, the services that run beside the window, and the chain that builds and ships the result. The wall below files all fifteen, and every record names the repository it lives in.",
+		"source": {
+			"label": "SOURCE",
+			"value": "LAND/ELEMENT/.GITMODULES",
+			"note": "Sixteen submodules declare the set; fifteen of them have a record in the wall below."
+		}
+	},
 	"architecture": {
 		"title": "Under the Hood",
 		"subtitle": "Each element replaces one piece of the Electron stack. All inspectable in source.",
+		"group": {
+			"workbench": "The editor the reader opens",
+			"extension": "Where an extension runs",
+			"contract": "What every element agrees on",
+			"background": "What runs beside the window",
+			"delivery": "What builds it and ships it"
+		},
 		"air": {
 			"subtitle": "Background Services\u2001Downloader\u2001Workspace Indexer",
 			"description": "Persistent Rust daemon.\u2001Updates, downloads, signing, and health checks outside the main window.\nStaged updates with automatic rollback.\u2001Warm file index across sessions.\nReplaces restart-to-update and cold-start indexing.\u2001Active."

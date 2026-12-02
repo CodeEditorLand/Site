@@ -72,8 +72,12 @@
 // container query the page has to enter before its rule exists at all. The
 // reveal is the one that can, because `details[open] > :not(summary)` matches a
 // disclosure that carries `open` at parse time - and on a page that is the doc
-// rail's folded head, which stands the reveal down (`Fold--still`), so a page's
-// content never animates on load. Every other rule is a `transition`, and a
+// rail's folded head, which stands the reveal down (`Fold--still`), so no
+// production page's content animates on load. The specimen lab is the one place
+// a disclosure carries `open` at parse time without that class -
+// `SpecimenFrame`'s drawer arm and `SpecimenNarrative`'s open rows - and there
+// the reveal is an arm being demonstrated on a sheet, not a page being loaded.
+// Every other rule is a `transition`, and a
 // transition cannot fire at first paint either - the element is created with the
 // computed value it will keep, so there is no change for an interval to run
 // between. "Motion must not decorate static content" and "do not animate

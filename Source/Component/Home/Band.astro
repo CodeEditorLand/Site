@@ -52,6 +52,7 @@ import { HeadingIDOf, IntervalOf } from "../Record/Band.js";
 import type { IntervalAlias } from "../Record/Band.js";
 
 import StampRun from "./StampRun.astro";
+import RegisterLine from "./RegisterLine.astro";
 
 /**
  * The page's four intervals, plus the two register names they replaced.
@@ -130,17 +131,7 @@ const RunOf = (Line: StampLine): readonly StampSpan[] => {
 >
 	<div class="home-band__inner">
 		<div class="home-band__head">
-			<p class="home-band__kicker">
-				{series && (
-					<span class="home-band__marker">{`# ${series}_${index}`}</span>
-				)}
-				{series && (
-					<span class="home-band__route" aria-hidden="true">
-						/
-					</span>
-				)}
-				<span class="home-band__name">{head.Kicker}</span>
-			</p>
+			<RegisterLine series={series} index={index} name={head.Kicker} />
 
 			<h2 class="home-band__heading" id={HeadingID}>
 				{head.Heading}

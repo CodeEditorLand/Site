@@ -26,6 +26,10 @@ import {
 	DialogTitle,
 } from "../Dialog";
 
+import { useCopyReceipt } from "../Copy/Copy";
+
+import { CopyCopy, ControlInterval } from "../Copy/Data";
+
 import { FilterEntries } from "./Match";
 
 import type { PaletteEntry, PaletteRegister, PaletteScope } from "./Type";
@@ -143,8 +147,6 @@ const Palette = ({ Register, OnNavigate }: PaletteProps) => {
 
 	const [Scope, SetScope] = React.useState<PaletteScope>("all");
 
-	const [Copied, SetCopied] = React.useState(false);
-
 	const [Modifier, SetModifier] = React.useState("⌘K");
 
 	// A mirror of `Open` for the document-level key listener, which must not be
@@ -154,8 +156,6 @@ const Palette = ({ Register, OnNavigate }: PaletteProps) => {
 	React.useEffect(() => {
 		OpenRef.current = Open;
 	}, [Open]);
-
-	const CopyTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	const TriggerRef = React.useRef<HTMLButtonElement | null>(null);
 
@@ -245,14 +245,6 @@ const Palette = ({ Register, OnNavigate }: PaletteProps) => {
 		return () => window.removeEventListener("palette:open", OnOpen);
 	}, [OpenWith]);
 
-	React.useEffect(
-		() => () => {
-			if (CopyTimer.current) clearTimeout(CopyTimer.current);
-		},
-
-		[],
-	);
-
 	// ── the whole index, matched once ──────────────────────────────────────
 	//
 	// Every register is filtered before the scope is applied, because the
@@ -308,17 +300,39 @@ const Palette = ({ Register, OnNavigate }: PaletteProps) => {
 		Doc.reduce((Total, Group) => Total + Group.Pages.length, 0) +
 		Actions.length;
 
-	const Copy = () => {
-		const Address = window.location.href;
+	/**
+	 * The address row's receipt.
+	 *
+	 * `COPY ADDRESS` is a copy affordance like every other one on the site, so
+	 * its states are `UI/Copy`'s and not a local boolean: the hook asks for the
+	 * payload at press time, writes it, and classifies the refusal. The row used
+	 * to set its own `Copied` flag after an empty `catch`, so a browser that
+	 * refused the write - or a document with no clipboard at all - printed
+	 * `COPIED` anyway, which is the one thing a receipt must not do.
+	 *
+	 * `ControlInterval` is the hold this control always had (1800 ms): a palette
+	 * row is a command pressed in passing, not the evidence of what the
+	 * clipboard holds - the address is in the browser's own bar.
+	 */
+	const AddressPayload = React.useCallback(
+		() => ({ Text: window.location.href, Meta: "" }),
 
-		void navigator.clipboard?.writeText(Address).catch(() => {});
+		[],
+	);
 
-		SetCopied(true);
+	const AddressCopy = useCopyReceipt(AddressPayload, {
+		Hold: ControlInterval,
+	});
 
-		if (CopyTimer.current) clearTimeout(CopyTimer.current);
+	/** The receipt's mark and its two cells, in the grammar's separator. */
+	const AddressWords = CopyCopy[AddressCopy.State];
 
-		CopyTimer.current = setTimeout(() => SetCopied(false), 1800);
-	};
+	const AddressMeta =
+		AddressCopy.State === "idle"
+			? undefined
+			: [AddressWords.Label, AddressWords.Meta]
+					.filter(Boolean)
+					.join("\u2001");
 
 	const Go = OnNavigate ?? Navigate;
 
@@ -485,10 +499,10 @@ const Palette = ({ Register, OnNavigate }: PaletteProps) => {
 
 											value={`${Entry.Id} ${Entry.Label}`}
 
-											mark="→"
-											meta={Copied ? "COPIED" : undefined}
+											mark={AddressWords.Mark}
+											meta={AddressMeta}
 
-											onSelect={Copy}
+											onSelect={AddressCopy.Copy}
 										>
 											{Entry.Label}
 										</CommandItem>

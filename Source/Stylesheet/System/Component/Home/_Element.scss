@@ -169,6 +169,73 @@
 	color: var(--MuteForeground);
 }
 
+/* ─── THE TERRITORY HEAD ───────────────────────────────────────────────── */
+
+// One line: the territory's name, its count, and the sentence that says what the
+// group is for. It is lighter than a band head on purpose - the band's marker
+// line and `h2` are the band's own boundary, and five heads at that weight
+// inside one band would read as five bands.
+//
+// The rule above it is `--Border` (the 8% hairline that separates two rows), not
+// `--Divider` (the 20% boundary ink): a territory is a division of the wall, not
+// a chapter of the page, and the page's chapter rules belong to the interval
+// ladder.
+.home-element__group {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 0.75rem;
+
+	margin-block-start: var(--space-group);
+	padding-block-start: var(--space-tight);
+
+	border-block-start: 1px solid var(--Border);
+
+	font-family: var(--FontMono);
+	font-size: var(--type-meta);
+	line-height: var(--type-meta-line);
+	text-transform: uppercase;
+	letter-spacing: var(--track-rule);
+}
+
+// The first territory follows the band head, which already paid the group step
+// below itself: a second one would separate the wall from its own heading.
+.home-element__wall > .home-element__group:first-child {
+	margin-block-start: 0;
+}
+
+.home-element__group-name {
+	margin: 0;
+
+	font: inherit;
+	font-weight: 500;
+
+	color: var(--Foreground);
+}
+
+.home-element__group-count {
+	color: var(--MuteForeground);
+	letter-spacing: var(--track-row);
+}
+
+// The sentence takes the row's end: the name and its count are the label, and
+// the note is what the label means. It is pushed to the right only at the wall's
+// two-column measure - below it the note wraps under the label at the label's
+// left edge, because a right-aligned sentence on its own line is a caption
+// pretending to be a column.
+.home-element__group-note {
+	margin: 0;
+	max-inline-size: 46ch;
+
+	color: var(--MuteForeground);
+}
+
+@container wall (min-width: 42rem) {
+	.home-element__group-note {
+		margin-inline-start: auto;
+	}
+}
+
 .home-element {
 	/* The element wall's fill: the neutral insert, because the element's own
 	   hue is carried by its seal, its name and its glyph - a card painted in

@@ -1,0 +1,157 @@
+// Proposition - the premise band's one open field.
+//
+// Publishes:
+//   .home-proposition              the band's own hook (the shell and its air are
+//                                  `.home-band`'s and the interval ladder's)
+//   .home-proposition__field       the 7/5 pair: assertion, then prose
+//   .home-proposition__statement   the `h2`: the assertion, at the L tier
+//   .home-proposition__mark        the hanging `↳`
+//   .home-proposition__words       the sentence, so the mark cannot be wrapped
+//   .home-proposition__prose       the measured paragraph
+//   .home-proposition__apparatus   the provenance group under the prose
+//   .home-proposition__source      `SOURCE: LAND/ELEMENT/.GITMODULES`
+//   .home-proposition__source-key  the key, in the quiet ink
+//   .home-proposition__source-value the path, in the record's ink
+//   .home-proposition__note        the sentence under the source
+//
+// ─── THE FIELD IS THE BAND HEAD'S PAIR, WITH A SENTENCE IN IT ─────────────
+// The page's five record bands open on a 7/5 pair - the claim in the wider left
+// column, the sentence that qualifies it on the right, separated by the measure
+// rather than by air. This band keeps the pair and changes the subject: the left
+// column is a sentence at the L tier instead of a heading, and the right column
+// carries a paragraph and its provenance instead of a standfirst. The measure is
+// the same because the reading is the same - one thing asserted, one thing said
+// about it - and a second grid would be a second way of saying so.
+//
+// ─── THE ASSERTION IS L, AND THAT IS THE WHOLE HIERARCHY ──────────────────
+// `--type-section` is the L tier, the same role a band heading and a functional
+// `h1` take (`_Token.scss`, THE ELEMENT LADDER). The identity forbids a size
+// between L and XL, so an assertion that is neither a title nor a section head
+// is distinguished by its measure, its hanging mark and the air above it - never
+// by a tier of its own. The hero's claim stays the page's only XL.
+//
+// ─── THE MARK HANGS, IT DOES NOT INDENT ───────────────────────────────────
+// `MarkRelation` (`Mark/_Punctuation.scss`) prints the `↳` and its own gap. It
+// sits in a flex row with the sentence so a wrapped line starts at the
+// sentence's left edge and not under the mark - the hanging mark the detail
+// layer already gives a proposition (`Detail/_Hang.scss`). The mark is
+// `aria-hidden` in the component: a screen reader hears the assertion, which is
+// the whole of it.
+//
+// ─── NO FILL, NO SECOND SURFACE ───────────────────────────────────────────
+// The band paints nothing. The page's white information box is the features
+// plate's seam and the platform manifest's plate; an open field is the absence
+// of a box, which is why this band exists at all between a manifest and a wall.
+@use "../../Mixin" as *;
+
+.home-proposition__field {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	row-gap: var(--space-group);
+	margin-block-start: var(--space-group);
+}
+
+.home-proposition__statement {
+	display: flex;
+	align-items: baseline;
+	gap: 0.4em;
+
+	margin: 0;
+
+	/* the L tier, and the measure follows the type: `ch` resolves against this
+	   element's own font size, so the sentence keeps its line length at every
+	   width the ladder gives it. */
+	max-inline-size: 26ch;
+
+	font-family: var(--FontMono);
+	font-size: var(--type-section);
+	line-height: var(--type-section-line);
+	font-weight: 400;
+	letter-spacing: var(--track-join);
+	color: var(--Foreground);
+	text-wrap: balance;
+}
+
+.home-proposition__mark {
+	flex: 0 0 auto;
+	color: var(--Mark);
+}
+
+.home-proposition__words {
+	display: block;
+	min-inline-size: 0;
+}
+
+.home-proposition__body {
+	display: grid;
+	row-gap: var(--space-group);
+}
+
+.home-proposition__prose {
+	margin: 0;
+	max-inline-size: var(--MeasureOpening);
+	font-size: var(--type-sub);
+	line-height: 1.5;
+	color: var(--MuteForeground);
+	text-wrap: pretty;
+}
+
+// The provenance is one group, not three paragraphs: the source line and the
+// sentence under it are the same fact (what was read, and what it says), so they
+// sit at the tight step while the prose above them keeps the group step.
+.home-proposition__apparatus {
+	display: grid;
+	row-gap: 0.375rem;
+	max-inline-size: var(--MeasureOpening);
+}
+
+.home-proposition__source {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.4em;
+
+	margin: 0;
+
+	font-family: var(--FontMono);
+	font-size: var(--type-meta);
+	line-height: var(--type-meta-line);
+	text-transform: uppercase;
+	letter-spacing: var(--track-row);
+}
+
+.home-proposition__source-key {
+	color: var(--MuteForeground);
+}
+
+.home-proposition__source-value {
+	color: var(--Foreground);
+}
+
+.home-proposition__note {
+	margin: 0;
+
+	font-family: var(--FontMono);
+	font-size: var(--type-meta);
+	line-height: 1.4;
+
+	color: var(--MuteForeground);
+}
+
+// The pair, at the measure the page's bands open their heads at.
+@include bp(1024px) {
+	.home-proposition__field {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		column-gap: clamp(2rem, 4vw, 4rem);
+		row-gap: 0;
+		align-items: start;
+	}
+
+	.home-proposition__statement {
+		grid-column: 1;
+	}
+
+	.home-proposition__body {
+		grid-column: 2;
+	}
+}

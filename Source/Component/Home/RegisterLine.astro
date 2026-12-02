@@ -1,0 +1,52 @@
+---
+/**
+ * RegisterLine - the `# SERIES_01␁/␁NAME` line that opens a record.
+ *
+ * ─── ONE OWNER FOR THE MARKER LINE ────────────────────────────────────────
+ * The line was written inside `Band.astro`, and the proposition band prints the
+ * same line with a different name. Two copies would be two places for the
+ * grammar's parts - the `#`, the series and its index, the `/` route mark, the
+ * name - to drift: a page that lost the route mark or spaced the series
+ * differently would look like a different kind of record. So the line is this
+ * block, `Band` prints it as its head's first row, and any band whose opening is
+ * not a record head (the proposition's assertion is its own `h2`) prints it too.
+ *
+ * ─── THE RULE IS THE LINE'S OWN ───────────────────────────────────────────
+ * The rule that runs from the name to the right margin is drawn by the class's
+ * `::after` (`Home/_Band.scss`, `.home-band__kicker::after`), not by this file:
+ * it is a printed form's field rule, and it belongs to the stylesheet that owns
+ * the line's typography. This block prints the parts and the one gap between
+ * them; the mark layer owns the glyphs.
+ *
+ * A band handed no `series` keeps its bare name, so a shell that was given no
+ * marker degrades to the baseline's eyebrow rather than inventing one. The
+ * `index` defaults to `01` because that is what every band on a one-band-per-
+ * series page is, and a page that files two bands of one series passes the
+ * second's number explicitly (`Band.astro` states the same rule for its prop).
+ */
+interface Props {
+	/** `OBSERVATION`, `PROPOSITION`, `CLASSIFICATION` - printed as `# <SERIES>_<INDEX>`. */
+	series?: string;
+
+	/** The band's index in its series, zero-padded by the caller. Absent, `01`. */
+	index?: string;
+
+	/** The part's name after the route mark: `Features`, `The Premise`. */
+	name: string;
+
+	/** Extra classes from the page. */
+	class?: string;
+}
+
+const { series, index = "01", name, class: Class } = Astro.props;
+---
+
+<p class:list={["home-band__kicker", Class]}>
+	{series && <span class="home-band__marker">{`# ${series}_${index}`}</span>}
+	{series && (
+		<span class="home-band__route" aria-hidden="true">
+			/
+		</span>
+	)}
+	<span class="home-band__name">{name}</span>
+</p>

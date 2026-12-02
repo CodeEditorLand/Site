@@ -23,6 +23,21 @@
  * never from its contents, which is the one condition `inline-size` containment
  * requires.
  *
+ * ─── THE TERRITORIES ARE ONE GRID EACH ────────────────────────────────────
+ * `groups` files the wall under the five territories `Content/Home/Architecture.ts`
+ * declares - the workbench, the extension hosts, the contracts, the background
+ * and the delivery chain - and each territory is printed as its own head and its
+ * own twelve-track grid. That is what keeps the dense placement honest: a grid
+ * is a formatting context, so dense packing can never carry a record out of its
+ * territory and into a gap an earlier territory left. The head spans the
+ * wrapper's measure (it is a sibling of the grid, not a cell in it), and the
+ * count it prints is the territory's own card count, so a record added to a
+ * group moves the figure with it.
+ *
+ * A wall handed no groups prints one flat grid - the lab's wall, the specimen's
+ * matrix, a page filing a set of its own - and behaves exactly as it did before
+ * the territories existed. `groups` is read only when the wall has cards.
+ *
  * ─── THE TWO PLACEMENTS ───────────────────────────────────────────────────
  * `flow` is authored at development time, never a picker and never a guess:
  *
@@ -41,8 +56,8 @@
  * reading only, because the wall's dense arm places cards to fill gaps and a
  * break is the opposite instruction.
  *
- * The fifteen the homepage prints already fill every row exactly (each pair sums
- * to twelve), so dense packing never reorders them and the keyboard path is the
+ * The fifteen the homepage prints fill their territory rows exactly, so dense
+ * packing never reorders them inside a group and the keyboard path is the
  * authored one. Dense is kept because it is the keeper's own treatment, not
  * because the fifteen need it.
  *
@@ -64,11 +79,15 @@
  * browser rather than reported - a card that silently printed one track wide
  * instead of failing loudly is the defect this closes.
  */
-import { ElementCards, ElementEmpty } from "../../Content/Home/Architecture.js";
+import {
+	ElementCards,
+	ElementEmpty,
+} from "../../Content/Home/Architecture.js";
 import { BandOf, HomeBands, Sequence } from "../../Content/Home/Band.js";
 import { GetI18n } from "../../Library/I18n/Server";
 
 import type { ElementCard as ElementCardData } from "../../Content/Home/Type.js";
+import type { ElementGroup } from "../../Content/Home/Architecture.js";
 import type { SetEmpty } from "./Type.js";
 
 import Band from "./Band.astro";
@@ -80,8 +99,18 @@ interface Props {
 	 * caller that wants the homepage's wall passes nothing. A shorter set is
 	 * still a wall: the spans are the cards' own, so three records make a ragged
 	 * row of three rather than a grid with twelve empty cells.
+	 *
+	 * Ignored when `groups` is given, because a group already carries its cards.
 	 */
 	cards?: readonly ElementCardData[];
+
+	/**
+	 * The territories the wall files its records under. Absent, the wall prints
+	 * one flat grid - the lab's wall, a page filing a set of its own. Present,
+	 * each territory prints its head and its own grid, and the cards come from
+	 * the groups rather than from `cards`.
+	 */
+	groups?: readonly ElementGroup[];
 
 	/**
 	 * How the wall places its cards. See the header: `wall` is the keeper's
@@ -108,7 +137,11 @@ const T = GetI18n();
 
 const Head = BandOf(HomeBands(T), "testimonials");
 
-const Cards = Astro.props.cards ?? ElementCards(T);
+const Groups = Astro.props.groups ?? [];
+
+const Cards =
+	Astro.props.cards ??
+	(Groups.length > 0 ? Groups.flatMap((Group) => Group.Cards) : ElementCards(T));
 
 const Empty = Astro.props.empty ?? ElementEmpty;
 
@@ -116,6 +149,9 @@ const Flow = Astro.props.flow ?? "wall";
 
 /** The indices that open a row: a set, so a caller's list is read once. */
 const Breaks = new Set(Astro.props.breakBefore ?? []);
+
+/** A territory's count, in the register grammar's two digits. */
+const CountOf = (Length: number): string => String(Length).padStart(2, "0");
 ---
 
 <Band head={Head} series="CLASSIFICATION" rhythm={Sequence.testimonials}>
@@ -128,6 +164,31 @@ const Breaks = new Set(Astro.props.breakBefore ?? []);
 					<span class="home-element__empty-value">{Empty.value}</span>
 					{Empty.note && <span class="home-element__empty-note">{Empty.note}</span>}
 				</p>
+			) : Groups.length > 0 ? (
+				Groups.map((Group) => (
+					<Fragment>
+						<div class="home-element__group" data-group={Group.Key}>
+							<h3 class="home-element__group-name">{Group.Name}</h3>
+
+							<span class="home-element__group-count">
+								{CountOf(Group.Cards.length)}
+							</span>
+
+							<p class="home-element__group-note">{Group.Note}</p>
+						</div>
+
+						<div
+							class="home-element__grid"
+							data-flow={Flow}
+							data-count={Group.Cards.length}
+							data-group={Group.Key}
+						>
+							{Group.Cards.map((Card) => (
+								<ElementCard card={Card} />
+							))}
+						</div>
+					</Fragment>
+				))
 			) : (
 				<div class="home-element__grid" data-flow={Flow} data-count={Cards.length}>
 					{Cards.map((Card, Index) => (

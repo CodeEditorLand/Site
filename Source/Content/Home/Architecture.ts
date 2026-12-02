@@ -1,5 +1,6 @@
 /**
- * The architecture band: all fifteen elements, one record card each.
+ * The architecture band: all fifteen elements, one record card each, filed under
+ * the five territories they belong to.
  *
  * The band prints every element the product is made of - not a selection - and
  * each card is the element's own `Content/Record/*.ts` entry plus the three
@@ -8,10 +9,29 @@
  * as their only separator; the description is the element's own paragraph,
  * printed whole.
  *
+ * ─── THE TERRITORIES ARE THE WALL'S STRUCTURE ─────────────────────────────
+ * A flat wall of fifteen records is a classification a reader has to perform:
+ * fifteen cards, each with a role chip, and no statement of how they group. The
+ * five territories below are the grouping the tree itself makes - the workbench
+ * a reader opens, the two hosts an extension runs in, the contracts every
+ * element shares, the services that run beside the window, and the chain that
+ * builds and ships the result - and each is printed with its name, its count and
+ * one line saying what the group is for. Every record keeps its own card, its
+ * own role chips and its own repository link; grouping adds the shape above the
+ * cards and removes nothing.
+ *
+ * The sixteenth directory under `Land/Element/` (`Cache`) has no record in this
+ * tree, and the wall does not print it: the site publishes fifteen records, and
+ * a card the manual, the plate-set and the guide cannot answer for would be a
+ * destination without a page (`Library/Document/Contributing/Data.ts` states
+ * the same decision beside the guide's element index). When the sixteenth joins
+ * the band, it joins one of these territories.
+ *
  * `Span` is the card's width in columns of the twelve-column masonry. The five
- * widths (4, 5, 6, 7, 8) are the baseline's own distribution in its own order,
- * which is what makes the band a staggered wall with ragged edges rather than an
- * even grid of equal tiles.
+ * widths (4, 5, 6, 7, 8) are the baseline's own set; the assignment follows the
+ * territory's editorial rank - the record a reader meets first in a group takes
+ * the wide span - and each territory's spans fill its rows exactly, so a group
+ * is a small ragged wall rather than an even grid of equal tiles.
  */
 import EnglishHome from "../../Library/I18n/Locale/En/Home.json";
 
@@ -160,41 +180,124 @@ const English = (
 	return Rows[Key] ?? { subtitle: "", description: "" };
 };
 
-/** One row of the table: the record, its width, and the order it prints in. */
-const Order: readonly {
-	readonly Record: FieldRecord;
+/**
+ * One territory of the wall: its name, the line that says what the group is
+ * for, and the records it files with their widths.
+ *
+ * `Key` is the data attribute the stylesheet and a lab mount read; `Name` is
+ * printed in the group's head beside its count; `Note` is the one sentence that
+ * says what the five records below it have in common. The name is not a locale
+ * key because it is the set's own filing word - the same class of string as a
+ * band's series marker - while the note is copy and travels through the
+ * resolver like every other sentence on this page.
+ */
+interface Territory {
+	readonly Key: string;
 
-	readonly Span: number;
-}[] = [
-	{ Record: Air, Span: 5 },
+	readonly Name: string;
 
-	{ Record: Cocoon, Span: 7 },
+	readonly Note: string;
 
-	{ Record: Common, Span: 7 },
+	readonly Members: readonly {
+		readonly Record: FieldRecord;
 
-	{ Record: Echo, Span: 5 },
+		readonly Span: number;
+	}[];
+}
 
-	{ Record: Grove, Span: 8 },
+/**
+ * The five territories, in the order a reader meets the system.
+ *
+ * The order is the runtime's own, not the alphabet's: the workbench a reader
+ * opens first, the two hosts that run their extensions, the contracts the two
+ * sides agree on, the services that run beside the window, and the chain that
+ * builds the result. Within a territory the lead record takes the wide span and
+ * its supports fill the row, so a group's first row is a full twelve tracks.
+ *
+ * `Mountain` opens the workbench because it is the native host the rest of the
+ * editor calls into; `Wind` closes it at eight of twelve, which is the seam the
+ * next territory's head opens on rather than a row this file failed to fill.
+ */
+const Territories: readonly Territory[] = [
+	{
+		Key: "workbench",
 
-	{ Record: Maintain, Span: 4 },
+		Name: "WORKBENCH",
 
-	{ Record: Mist, Span: 6 },
+		Note: "The editor the reader opens",
 
-	{ Record: Mountain, Span: 6 },
+		Members: [
+			{ Record: Mountain, Span: 7 },
 
-	{ Record: Output, Span: 8 },
+			{ Record: Sky, Span: 5 },
 
-	{ Record: Rest, Span: 4 },
+			{ Record: Wind, Span: 8 },
+		],
+	},
 
-	{ Record: SideCar, Span: 7 },
+	{
+		Key: "extension",
 
-	{ Record: Sky, Span: 5 },
+		Name: "EXTENSION HOSTS",
 
-	{ Record: Vine, Span: 4 },
+		Note: "Where an extension runs",
 
-	{ Record: Wind, Span: 8 },
+		Members: [
+			{ Record: Cocoon, Span: 7 },
 
-	{ Record: Worker, Span: 8 },
+			{ Record: Grove, Span: 5 },
+		],
+	},
+
+	{
+		Key: "contract",
+
+		Name: "CONTRACTS",
+
+		Note: "What every element agrees on",
+
+		Members: [
+			{ Record: Common, Span: 7 },
+
+			{ Record: Vine, Span: 5 },
+		],
+	},
+
+	{
+		Key: "background",
+
+		Name: "BACKGROUND",
+
+		Note: "What runs beside the window",
+
+		Members: [
+			{ Record: Air, Span: 6 },
+
+			{ Record: Echo, Span: 6 },
+
+			{ Record: Mist, Span: 6 },
+
+			{ Record: Worker, Span: 6 },
+		],
+	},
+
+	{
+		Key: "delivery",
+
+		Name: "DELIVERY",
+
+		Note: "What builds it and ships it",
+
+		Members: [
+			{ Record: Maintain, Span: 6 },
+
+			{ Record: Rest, Span: 6 },
+
+			{ Record: Output, Span: 8 },
+
+			{ Record: SideCar, Span: 4 },
+		],
+	},
 ];
 
 /** `"/CHANNEL:AIR"` as its key and its value. */
@@ -280,9 +383,48 @@ const CardOf =
 		};
 	};
 
-/** The fifteen cards, in the baseline's order and at the baseline's widths. */
+/** One territory as the band prints it: its head, and its cards already resolved. */
+export interface ElementGroup {
+	readonly Key: string;
+
+	readonly Name: string;
+
+	readonly Note: string;
+
+	readonly Cards: readonly ElementCard[];
+}
+
+/**
+ * The five territories, each with its cards resolved.
+ *
+ * The band prints one grid per territory, so a territory - not a card list with
+ * a heading pushed between the rows - is the unit the wall composes. The count a
+ * group head prints is `Cards.length` rather than a number written beside the
+ * table, so a record added to a territory moves the figure with it.
+ */
+export const ElementGroups = (T: HomeTranslate): readonly ElementGroup[] =>
+	Territories.map((Group) => ({
+		Key: Group.Key,
+
+		Name: Group.Name,
+
+		Note: T(`home:architecture.group.${Group.Key}`, {
+			defaultValue: Group.Note,
+		}),
+
+		Cards: Group.Members.map(CardOf(T)),
+	}));
+
+/**
+ * The fifteen cards, flattened in the wall's reading order.
+ *
+ * The flat list is what a caller that wants the set without its heads takes -
+ * `FeatureBand`'s universe, a lab mount that prints one wall, the specimen's
+ * matrix - and it is derived from the territories rather than kept beside them,
+ * so the two orders cannot disagree.
+ */
 export const ElementCards = (T: HomeTranslate): readonly ElementCard[] =>
-	Order.map(CardOf(T));
+	ElementGroups(T).flatMap((Group) => Group.Cards);
 
 /**
  * The arm the wall prints when it is handed no record.
@@ -294,7 +436,8 @@ export const ElementCards = (T: HomeTranslate): readonly ElementCard[] =>
  * set; a wall assembled on another page states its own absence in that page's
  * voice.
  *
- * The homepage never prints it - its fifteen are `Order`'s, not a caller's - but
+ * The homepage never prints it - its fifteen are the territories' own, not a
+ * caller's - but
  * the wall accepts an alternate set, and an alternate set of none is a state the
  * band has to be able to state rather than draw as an empty grid.
  */

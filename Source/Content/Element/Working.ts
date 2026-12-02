@@ -108,11 +108,14 @@ const Manual = (Slug: string): WorkingRow => ({
 });
 
 /**
- * The fifteen elements, in the architecture band's order.
+ * The fifteen elements, keyed by the record's `Id` - which is also the locale
+ * key the band resolves its copy against, so a card and its working cannot be
+ * matched to the wrong element by position.
  *
- * Keyed by the record's `Id`, which is also the locale key the band resolves its
- * copy against, so a card and its working cannot be matched to the wrong
- * element by position.
+ * The order of this table is not the band's order and does not need to be: the
+ * wall files its records under five territories (`Content/Home/Architecture.ts`)
+ * and reads this table by key, never by walking it, so a territory can be
+ * reordered without touching a single fact here.
  */
 export const ElementWorking: Readonly<Record<string, Working>> = {
 	air: {

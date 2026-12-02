@@ -1,15 +1,21 @@
 /**
- * The five bands below the hero's openings, in the order the page prints them.
+ * The six bands below the hero's opening, in the order the page prints them.
  *
- * The order is the composition's - features, roadmap, architecture, method,
- * download - and it is data rather than markup so the page cannot drift from it
- * by editing one section and not the others.
+ * The order is the composition's - features, roadmap, proposition, architecture,
+ * method, download - and it is data rather than markup so the page cannot drift
+ * from it by editing one section and not the others.
  *
  * The method band's heading and two standfirsts (the roadmap's and the method's)
  * are written as literals instead of being read from the locale files, and the
  * roadmap's stamp is a two-line mono block whose terms are printed in three
  * different inks. None is a sentence a locale owns: one is a fixed display
  * string, two state a measured condition, and the stamp is a record.
+ *
+ * The proposition band is not in this table, and that is not an omission: it has
+ * no band head - its assertion IS its `h2` - so there is no `BandHead` for it to
+ * read. Its copy is `Content/Home/Proposition.ts`'s, and its rung is in
+ * `Sequence` below, which is where a page's rhythm is stated whether or not the
+ * band reads a head from here.
  */
 import type { BandHead, HomeTranslate, StampLine } from "./Type.js";
 
@@ -17,23 +23,30 @@ import type { BandHead, HomeTranslate, StampLine } from "./Type.js";
  * The page's interval sequence, in reading order, by band id.
  *
  * The homepage is the page that taught this document its rhythm, so its sequence
- * is the reference the four-rung ladder was drawn from: wide, wide, tight, wide,
- * tight - which on a ladder with two rungs per register is turn, break, rest,
- * turn, beat. It lives here with the bands' openings rather than in the five
- * components, for the reason the openings live here: a page's sequence is one
- * fact, and five literals in five files is five places for it to drift.
+ * is the reference the four-rung ladder was drawn from. It used to be five
+ * bands - wide, wide, tight, wide, tight - and the proposition band added the
+ * chapter between the release state and the wall: the page turns into its
+ * architecture there, which is why that rung is a second `turn` and not a
+ * `break`. On the ladder's names the six are turn / break / turn / rest / turn /
+ * beat: three chapters, two of them drawing their boundary rule (the features
+ * band's rule is cancelled - the hero already ends the page, and the
+ * cancellation is stated at the ladder itself,
+ * `Layout/_Interval.scss`, `.hero-band + .home-band[data-interval="turn"]`) and
+ * never the same rung twice running.
  *
- * `turn` is the widest interval and the one a chapter prints its rule for; on
- * this page the first band's rule is cancelled - the hero already ends the page,
- * and the cancellation is stated at the ladder itself
- * (`Layout/_Interval.scss`, `.hero-band + .home-band[data-interval="turn"]`) -
- * and the method band's is drawn, which is why the wall's band - the longest in
- * the document - is a `rest`: air is what a 4,300px band does not need.
+ * It lives here with the bands' openings rather than in the six components, for
+ * the reason the openings live here: a page's sequence is one fact, and six
+ * literals in six files is six places for it to drift. The wall's band is a
+ * `rest` - air is what a 4,300px band does not need - and the method band's rule
+ * is drawn, because the page has to open again after the appendix before it can
+ * claim to have checked anything.
  */
 export const Sequence = {
 	features: "turn",
 
 	pricing: "break",
+
+	proposition: "turn",
 
 	testimonials: "rest",
 

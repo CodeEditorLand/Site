@@ -1,0 +1,128 @@
+---
+/**
+ * PropositionBand - `# PROPOSITION_01`: the premise the wall below rests on.
+ *
+ * ─── GRAMMAR ──────────────────────────────────────────────────────────────
+ * INFORMATION TYPE  premise: the one assertion a page's structure rests on, and
+ *                   the sentence that says what the structure is. Not a claim
+ *                   (the hero makes that, with a seal and a state), not a
+ *                   section (a section files records under a heading), and not
+ *                   a quotation (nothing is attributed to a person).
+ * RANK              chapter - a `turn` on the page's interval ladder. It is the
+ *                   page changing subject from what is released to what the
+ *                   thing is made of, so it draws its boundary rule.
+ * SLOT CONTRACT     none. The band is its own copy, resolved from
+ *                   `Content/Home/Proposition.ts`; a caller passes a class and
+ *                   nothing else.
+ * MAY HOLD          one assertion, one paragraph of measured prose, one
+ *                   provenance line under them.
+ * MAY NOT HOLD      a record, a figure, a set, a destination, a second
+ *                   assertion. A band with two premises has none.
+ * WIDE              the assertion takes the left column of the page's own 7/5
+ *                   head pair and the prose reads beside it in the right one,
+ *                   with the provenance under the prose. It is the band head's
+ *                   arrangement with a different subject: the left column is a
+ *                   sentence at the L tier rather than a heading, and the right
+ *                   column carries a paragraph and its source rather than a
+ *                   standfirst.
+ * NARROW            the assertion, then the prose under it, one measure, in
+ *                   source order. The field does not become two columns of two
+ *                   words each.
+ * DENSE             none. This band is the page's one open field: it is the air
+ *                   between a manifest and a wall of fifteen, and packing it
+ *                   would make it a third record band.
+ *
+ * ─── WHY THE ASSERTION IS THE `h2` ────────────────────────────────────────
+ * Every other band on the page opens with a record head - a marker line, a
+ * heading, a sentence qualifying it - and this band's marker line names the
+ * part (`# PROPOSITION_01 / THE PREMISE`) while the assertion below IS the
+ * heading. That is the whole difference between filing a subject and stating a
+ * premise: a band head introduces records, and this has no records to
+ * introduce. So the `h2` is the sentence, at the L tier (`--type-section`),
+ * one step under the hero's claim and one over nothing - the identity forbids a
+ * size between the tiers, and the air, the measure and the hanging mark are
+ * what make the sentence read as an assertion rather than as a section title.
+ *
+ * ─── THE ADVERSE STATE ────────────────────────────────────────────────────
+ * A premise with no assertion is not a band. When the resolved statement is
+ * empty the section is not printed at all, rather than printed as a marker line
+ * over blank paper - the page then runs from the release state straight into the
+ * wall, which is the composition the page had before this band existed and is
+ * still a true page. The prose and the provenance are subordinate to the
+ * assertion: they qualify it, and neither is printed without it.
+ *
+ * No script and no hydration: a premise is printed.
+ */
+import { PropositionFor } from "../../Content/Home/Proposition.js";
+import { Sequence } from "../../Content/Home/Band.js";
+import { GetI18n } from "../../Library/I18n/Server";
+import { HeadingIDOf, IntervalOf } from "../Record/Band.js";
+
+import RegisterLine from "./RegisterLine.astro";
+
+interface Props {
+	/** Extra classes from the page. */
+	class?: string;
+}
+
+const { class: Class } = Astro.props;
+
+const T = GetI18n();
+
+const Copy = PropositionFor(T);
+
+/** The section id the page's own contents register can name. */
+const ID = "proposition";
+
+const HeadingID = HeadingIDOf(ID);
+
+/**
+ * The band's rung, from the page's one sequence.
+ *
+ * The rung is not a literal here: `Content/Home/Band.ts`'s `Sequence` is the
+ * page's statement about where the reader rests, and a band that declared its
+ * own interval could disagree with the page it is printed on. `IntervalOf` is
+ * the ladder's own resolution (`Component/Record/Band.ts`), the same call
+ * `Band.astro` makes for every other band.
+ */
+const Rhythm = IntervalOf(Sequence.proposition);
+---
+
+{
+	Copy.Statement.length > 0 && (
+		<section
+			id={ID}
+			aria-labelledby={HeadingID}
+			class:list={["home-band", "home-proposition", Class]}
+			data-interval={Rhythm}
+		>
+			<div class="home-band__inner">
+				<RegisterLine series={Copy.Series} index={Copy.Index} name={Copy.Name} />
+
+				<div class="home-proposition__field">
+					<h2 class="home-proposition__statement" id={HeadingID}>
+						<span class="home-proposition__mark" aria-hidden="true">
+							<span class="MarkRelation" />
+						</span>
+
+						<span class="home-proposition__words">{Copy.Statement}</span>
+					</h2>
+
+					<div class="home-proposition__body">
+						<p class="home-proposition__prose">{Copy.Prose}</p>
+
+						<div class="home-proposition__apparatus">
+							<p class="home-proposition__source">
+								<span class="home-proposition__source-key">{Copy.SourceKey}:</span>
+
+								<span class="home-proposition__source-value">{Copy.SourceValue}</span>
+							</p>
+
+							<p class="home-proposition__note">{Copy.Note}</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	)
+}

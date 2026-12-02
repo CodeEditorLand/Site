@@ -1,11 +1,10 @@
 ---
 title: "Element Dependency Map"
 section: "Elements"
-order: 11
+order: 15
 description:
     "The verified build and runtime relationships between the element directories -
     which element declares which, and which process talks to which."
-navTitle: "Element Dependency Map"
 ---
 
 [Project Structure](/Doc/project-structure) maps the Element directory by role. This page
@@ -88,9 +87,9 @@ an optional replacement, and a build that does not install it still builds.
 Mist resolves every `*.editor.land` query to `127.0.0.1` and is authoritative for the
 private zone; it is the name-resolution layer, not a message bus. Air is a persistent
 daemon that Mountain spawns and manages. Maintain is build orchestration and has no runtime
-edge. SideCar vendors the Node.js runtime Cocoon runs on. Worker is a service worker inside
-the webview. Grove is the work-in-progress WASM extension host; it depends on Common and,
-optionally, Mist.
+edge. SideCar manages the Node.js runtime binaries bundled into the app. Worker is the
+service worker implementation for asset caching and offline support. Grove is the
+work-in-progress WASM extension host; it depends on Common and, optionally, Mist.
 
 ## The Sixteen, and Where Each Is Documented 📚
 
