@@ -124,6 +124,18 @@ jelly-card .RichTextCopyButton {
 	color: var(--Foreground);
 }
 
+/* A refused write changes the chip's ink and nothing else. The chip is 1.1em
+   and has no room for the reason, so the ink carries the state and the
+   accessible name carries the words (`CopyCopy` in `UI/Copy/Data`); the
+   `aria-invalid` attribute is the same one the well's control sets, so every
+   copy affordance on the site reports a refusal the same way. The resting 50%
+   opacity is released while the refusal stands: a failure is not a quiet
+   state, and a dimmed control is a control the eye skips. */
+.RichTextCopyButton[aria-invalid="true"] {
+	color: var(--DestructFore);
+	opacity: 1;
+}
+
 /* Fallback: the pill before the custom element upgrades.
    ─────────────────────────────────────────────────────────────────────────
    Every call site hands the badge its ink pair as the two custom properties the

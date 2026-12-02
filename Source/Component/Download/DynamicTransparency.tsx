@@ -39,7 +39,6 @@
  */
 import {
 	Code,
-	Copy,
 	Cpu,
 	Eye,
 	EyeOff,
@@ -69,6 +68,8 @@ import {
 } from "../UI/Table";
 
 import type Property from "../Dynamic/Interface/Property/Transparency.js";
+
+import { StrategyRecord } from "./StrategyRecord";
 
 const TransparencyIconRegistry: Record<string, LucideIcon> = {
 	Shield: Shield,
@@ -138,42 +139,6 @@ const TierTone: Record<string, BadgeTone> = {
 	Release: "grpc",
 
 	Build: "ipc",
-};
-
-// A row of feature marks cycles the spine palette so it reads as a set of
-// distinct marks rather than the same outline repeated.
-const FeatureToneCycle: BadgeTone[] = [
-	"tcp",
-
-	"ipc",
-
-	"grpc",
-
-	"wasm",
-
-	"rust",
-
-	"tauri",
-
-	"effect",
-
-	"electron",
-
-	"accent",
-
-	"quiet",
-];
-
-const FeatureTone: Record<string, BadgeTone> = {
-	"Hot Reload": "tcp",
-
-	"Instant Preview": "ipc",
-
-	"Development Server": "grpc",
-
-	"Bundle-free": "wasm",
-
-	"No Bundling": "wasm",
 };
 
 const VariantStatusColor: Record<string, string> = {
@@ -507,84 +472,40 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 					<p className="mb-8 text-foreground opacity-70">
 						Four deployment modes from development to production.
 					</p>
-					<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-						{Strategy.map((Item) => {
-							const Icon = GetIcon(Item.Icon);
 
-							return (
-								<div
-									key={Item.Identifier}
-									className="TransparencyCard StaccatoCard StaccatoBorderShimmer flat flex flex-col space-y-4 bg-card p-6"
-								>
-									<div className="flex items-start justify-between">
-										<CardHeading className="font-mono text-sm font-medium text-card-foreground">
-											{Item.Name}
-										</CardHeading>
-										{Icon && (
-											<div
-												className="flat ml-4 flex h-10 w-10 shrink-0 items-center justify-center bg-secondary"
-												aria-hidden="true"
-											>
-												<Icon
-													className="StaccatoIcon text-secondary-fg h-5 w-5"
-													aria-hidden="true"
-												/>
-											</div>
-										)}
-									</div>
-									<div className="StaccatoBreath text-card-foreground opacity-70">
-										<RichText Text={Item.Description} />
-									</div>
-									<div className="flat flex items-baseline bg-secondary px-3 py-2">
-										<code className="text-secondary-fg font-mono">
-											{Item.Command}
-										</code>
-										<button
-											type="button"
-											onClick={async () => {
-												try {
-													await navigator.clipboard.writeText(
-														Item.Command,
-													);
-												} catch {
-													// clipboard unavailable
-												}
-											}}
-											aria-label={`Copy command: ${Item.Name}`}
-											title={`Copy command: ${Item.Name}`}
-											className="flat RichTextCopyButton ml-2 inline-flex h-[1.1em] w-[1.1em] shrink-0 items-center justify-center opacity-50 transition-opacity hover:opacity-100"
-										>
-											<Copy
-												className="h-[0.65em] w-[0.65em]"
-												aria-hidden="true"
-											/>
-										</button>
-									</div>
-									<div className="flex flex-wrap gap-2">
-										{Item.Feature.map(
-											(FeatureName, Index) => (
-												<Badge
-													key={Index}
-													tone={
-														FeatureTone[
-															FeatureName
-														] ??
-														FeatureToneCycle[
-															Index %
-																FeatureToneCycle.length
-														]
-													}
-													className="StaccatoBadge"
-												>
-													{FeatureName}
-												</Badge>
-											),
-										)}
-									</div>
-								</div>
-							);
-						})}
+					{/*
+					 * Four records in one capacity row. `.PageShell__row` decides how
+					 * many fit from the box it is handed - `data-tracks` is the
+					 * ceiling, `data-floor` the width one record needs - so the set
+					 * is two across when there is room and one across in a narrow
+					 * pane. The viewport query this replaces (`md:grid-cols-2`)
+					 * forced two columns at 768px whatever the track could hold.
+					 *
+					 * The marker is the instruction's own order: development
+					 * first, the browser deployment last, which is the order a
+					 * reader moves through them. It is a position, not a rank.
+					 */}
+					<div
+						className="PageShell__row StrategySet"
+						data-tracks="2"
+						data-floor="card"
+					>
+						{Strategy.map((Item, Index) => (
+							<StrategyRecord
+								key={Item.Identifier}
+								strategy={Item}
+								index={String(Index + 1).padStart(2, "0")}
+								icon={GetIcon(Item.Icon)}
+								heading={CardHeading}
+							/>
+						))}
 					</div>
+
+					<p className="StrategySet__note">
+						Each command is the repository's own build script, named
+						by the path its source line prints; the paths are
+						relative to the repository root.
+					</p>
 				</div>
 
 				{/* Source Verification */}

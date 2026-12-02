@@ -2,7 +2,11 @@
 
 import * as lucide from "lucide-react";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { useCopyReceipt } from "./Copy/Copy";
+
+import { CopyCopy } from "./Copy/Data";
 
 // ─── Term dictionary ──────────────────────────────────────────────────────────
 
@@ -292,28 +296,55 @@ const ParseInline = (Text: string, ShowTerms: boolean): Segment[] => {
 
 // ─── Copy button ─────────────────────────────────────────────────────────────
 
+/**
+ * The inline copy chip, on the site's one clipboard contract.
+ *
+ * ─── WHAT THIS USED TO BE ──────────────────────────────────────────────────
+ * It wrote the clipboard inside a `try` and set `Copied` inside the `try`; the
+ * `catch` was empty. A browser that refused the write - no permission, an
+ * insecure context, a policy - therefore produced a button that did nothing and
+ * said nothing, and a reader pressed it again. That is the same false-silence
+ * the well's control had before `WireWells` grew a refusal arm.
+ *
+ * ─── WHAT IT IS NOW ────────────────────────────────────────────────────────
+ * `useCopyReceipt` decides the state and `CopyCopy` supplies the words, so the
+ * chip, the well's receipt and the matrix's export report a refusal the same
+ * way: `denied` for a permission that will not come back this session, `error`
+ * for a write that might clear, `empty` for no payload. A chip has no room for
+ * the meta cell, so the reason rides the accessible name and `title` - and
+ * `aria-invalid` marks the refusal for the motion layer, exactly as the well's
+ * control does.
+ *
+ * The mark keeps its box: the icon swaps, nothing reflows, and the chip does
+ * not disappear under the pointer that pressed it.
+ */
 const CopyInlineButton = ({ Code }: { Code: string }) => {
-	const [Copied, SetCopied] = useState(false);
+	const Payload = useCallback(() => ({ Text: Code, Meta: "" }), [Code]);
 
-	const HandleCopy = async () => {
-		try {
-			await navigator.clipboard.writeText(Code);
-			SetCopied(true);
-			setTimeout(() => SetCopied(false), 1800);
-		} catch {
-			// clipboard unavailable
-		}
-	};
+	const { State, Copy } = useCopyReceipt(Payload);
+
+	const Words = CopyCopy[State];
+
+	const Refused =
+		State === "denied" || State === "error" || State === "empty";
+
+	/** At rest the chip says what it does; a state says what happened. */
+	const Label = State === "idle" ? "Copy to clipboard" : Words.Label;
+
+	const Title =
+		State === "idle" || !Words.Meta ? Label : `${Label}: ${Words.Meta}`;
 
 	return (
 		<button
 			type="button"
-			onClick={HandleCopy}
-			aria-label={Copied ? "Copied" : "Copy to clipboard"}
-			title={Copied ? "Copied" : "Copy to clipboard"}
+			onClick={Refused ? undefined : Copy}
+			data-state={State}
+			aria-invalid={Refused ? true : undefined}
+			aria-label={Title}
+			title={Title}
 			className="RichTextCopyButton flat ml-1 inline-flex h-[1.1em] w-[1.1em] shrink-0 items-center justify-center opacity-50 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--Ring)]"
 		>
-			{Copied ? (
+			{State === "copied" ? (
 				<lucide.Check
 					className="h-[0.65em] w-[0.65em] text-green-600"
 					aria-hidden="true"

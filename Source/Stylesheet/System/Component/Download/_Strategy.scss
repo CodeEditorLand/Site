@@ -1,0 +1,180 @@
+// StrategyRecord - one deployment strategy of the Download page's disclosure.
+//
+// The record is the island's (`Component/Download/StrategyRecord.tsx`); this
+// sheet owns what a React renderer cannot: the head's three parts at the record
+// grammar's own weights, the card's internal interval, and the set's note.
+//
+// ─── GRAMMAR ─────────────────────────────────────────────────────────────
+// INFORMATION TYPE  one strategy: its marker, its name, what it does, the
+//                   command that runs it and the marks it claims.
+// RANK              leaf, inside the `/TRANSPARENCY` region's body.
+// MAY HOLD          a description, one command well, one row of feature marks.
+// MAY NOT HOLD      a second well, a table, or its own chapter head - the
+//                   region publishes the `h3` that introduces the set.
+//
+// Publishes:
+//   .StrategyRecord               the card (a `TransparencyCard`, kept for the
+//                                 Staccato material and the page's own border)
+//   .StrategyRecord__head         the marker row: index left, seal right
+//   .StrategyRecord__index        `# 01`
+//   .StrategyRecord__seal         the strategy's 32px mark box
+//   .StrategyRecord__icon         the lucide mark inside that box
+//   .StrategyRecord__name         the strategy's name, at the S heading
+//   .StrategyRecord__description  what it does, in the card's body ink
+//   .StrategyRecord__well         the command well (`Record/_Well.scss`'s frame)
+//   .StrategyRecord__copy         the receipt in the well's bar
+//   .StrategyRecord__features     the `FEATURES:` key and its row
+//   .StrategyRecord__features-key `FEATURES:`
+//   .StrategyRecord__feature-row  the marks, wrapped
+//   .StrategySet__note            the set's one qualifier, under the row
+//
+// ─── THE HEAD IS THE RECORD HEAD ──────────────────────────────────────────
+// The three parts are `Home/_Record.scss`'s: the marker is `mono-meta` at the
+// rule register in the card's foreground, the seal box is the mark ladder's
+// 32px step (`--mark-size-7`) and not a hand-typed 40px, and the name is the
+// S heading at 500. A record's head is the same row wherever the record is
+// printed; a second set of weights would be a second grammar.
+//
+// ─── THE WELL IS THE EXISTING WELL ────────────────────────────────────────
+// No rule here draws the command. `.record-well`'s frame, bar, `--Mute` body
+// and provenance foot are `Record/_Well.scss`'s, reused by class, so the
+// island's well and every static well on the site cannot drift apart. This
+// sheet places it and nothing else.
+//
+// ─── THE INTERVAL IS THE READING STEP ─────────────────────────────────────
+// The card's parts are 16px apart (`--space-reading`), the distance from a
+// paragraph to the next paragraph of the same subject. The card's own padding
+// (`p-6`) is the page's existing material and stays where it was.
+
+@use "../../Mixin" as *;
+
+.StrategyRecord {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-reading);
+
+	min-inline-size: 0;
+}
+
+// ─── The head ───────────────────────────────────────────────────────────────
+
+.StrategyRecord__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--space-tight);
+}
+
+.StrategyRecord__index {
+	@include mono-meta;
+	@include track(var(--track-rule));
+
+	font-size: var(--type-meta);
+	font-weight: 500;
+
+	color: var(--CardForeground);
+}
+
+// The mark ladder's 32px step (`s`), never a number: a 40px box would be a size
+// the set does not have, and the four records would carry a step of their own.
+.StrategyRecord__seal {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+
+	inline-size: var(--mark-size-7);
+	block-size: var(--mark-size-7);
+
+	background: var(--Secondary);
+	color: var(--SecondaryForeground);
+}
+
+.StrategyRecord__icon {
+	inline-size: var(--mark-size-5);
+	block-size: var(--mark-size-5);
+}
+
+// ─── The name and what it does ──────────────────────────────────────────────
+// The name is the S heading - 18px at 500 - not the 14px label it printed
+// before. A record's name is a heading, and the ladder's own test is that a
+// heading is larger than the body it introduces: 14px over a 16px description
+// is the demotion the ladder exists to undo. The homepage's record name is the
+// same step (`Home/_Record.scss`), because a record's name is the same name
+// wherever the record is printed.
+//
+// The description's opacity is `StaccatoBreath`'s and this sheet states none.
+// The card used to carry `opacity-70` beside the breath, and the breath won:
+// `System/Utility` loads before `System/Component/Index`, so at equal
+// specificity the later `StaccatoBreath` rule decided the value. Writing 0.7
+// here would not restore the old rendering, it would kill the breath - which is
+// the material this record is required to keep.
+
+.StrategyRecord__name {
+	margin: 0;
+
+	font-family: var(--FontMono);
+	font-size: var(--type-heading);
+	font-weight: 500;
+	line-height: var(--type-heading-line);
+
+	color: var(--CardForeground);
+}
+
+.StrategyRecord__description {
+	margin: 0;
+
+	font-size: var(--type-body);
+	line-height: var(--type-body-line);
+
+	color: var(--CardForeground);
+}
+
+// ─── The command ────────────────────────────────────────────────────────────
+// `Record/_Well.scss` draws the frame, the bar, the body and the source line.
+// The only thing this block adds is the receipt's place in the bar: it keeps
+// its own width, so a long command does not squeeze the control.
+
+.StrategyRecord__well {
+	min-inline-size: 0;
+}
+
+.StrategyRecord__copy {
+	flex: 0 0 auto;
+}
+
+// ─── The features ───────────────────────────────────────────────────────────
+
+.StrategyRecord__features {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-tight);
+}
+
+.StrategyRecord__features-key {
+	@include mono-meta;
+
+	margin: 0;
+}
+
+.StrategyRecord__feature-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-tight);
+}
+
+// ─── The set's qualifier ────────────────────────────────────────────────────
+// One sentence for all four, not four copies of it: what the commands assume is
+// a property of the set, and a note repeated under every record would be the
+// same fact printed four times.
+
+.StrategySet__note {
+	max-inline-size: var(--MeasureOpening);
+	margin: var(--space-reading) 0 0;
+
+	font-size: var(--type-caption);
+	line-height: var(--type-caption-line);
+
+	color: var(--MuteForeground);
+	text-wrap: pretty;
+}

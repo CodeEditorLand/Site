@@ -1,7 +1,7 @@
 // ─── Copy command blocks ─────────────────────────────────────────────────────
 // Wires <jelly-icon-button data-copy> buttons (each sitting next to a <pre> in
 // a flex row) to copy the pre's text. Mirrors RichText.tsx CopyInlineButton:
-// navigator.clipboard.writeText, "Copied" check feedback for 1800ms, and a
+// navigator.clipboard.writeText, a check-mark confirmation for 1800ms, and a
 // label / aria-label / title swap. The slotted icon is swapped in the light
 // DOM; --jelly-label inherits from the host's inline style so the icon color
 // tracks the button surface.
@@ -12,6 +12,21 @@
 // without touching the pre's own overflow-x: auto. The module self-initializes
 // on DOMContentLoaded, so ONE side-effect import anywhere (Base.astro) covers
 // every page.
+//
+// ─── THE REFUSAL IS THE SAME CONTRACT AS THE RECEIPT'S ─────────────────────
+// A refused write used to `return` from an empty `catch`: the reader pressed a
+// control that answered nothing, and the page's doc and blog code blocks were
+// the only copy affordances on the site that could fail in silence. The words
+// now come from `UI/Copy/Data`'s five-state vocabulary - the same table the
+// React receipt prints and `WireWells` reads - so `denied` (a permission that
+// will not come back this session) and `interrupted` (a write that might clear)
+// are worded once for every renderer. `aria-invalid` carries the refusal to the
+// motion layer, exactly as the well's control does.
+//
+// The HOLD stays this control's own 1800ms: a code block's button is an icon
+// the reader presses in passing, and the receipt row's 8000ms belongs to a row
+// that is the evidence of what the clipboard holds.
+import { CopyCopy } from "../../Component/UI/Copy/Data.js";
 
 const CheckMark = `<svg
 	xmlns="http://www.w3.org/2000/svg"
@@ -43,24 +58,52 @@ const CopyIcon = `<svg
 
 function AttachCopyHandler(Button: HTMLElement, Pre: HTMLElement): void {
 	Button.addEventListener("click", async () => {
-		try {
-			await navigator.clipboard.writeText(Pre.textContent?.trim() ?? "");
-		} catch {
-			// clipboard unavailable
-			return;
-		}
-
 		const Label = Button.getAttribute("aria-label") ?? "Copy to clipboard";
 
 		const Icon = Button.innerHTML;
 
+		try {
+			await navigator.clipboard.writeText(Pre.textContent?.trim() ?? "");
+		} catch (Reason) {
+			/* A refused write is a fact the control can state, and the two
+			   causes are different facts - see `CopyCopy`. */
+			const Denied =
+				Reason instanceof Error && Reason.name === "NotAllowedError";
+
+			const Words = Denied ? CopyCopy.denied : CopyCopy.error;
+
+			/* Both refusal arms carry their reason in `Meta`; the control's
+			   name is the word and the reason together. */
+			const Word = `${Words.Label}: ${Words.Meta}`;
+
+			Button.setAttribute("label", Word);
+
+			Button.setAttribute("aria-label", Word);
+
+			Button.setAttribute("title", Word);
+
+			Button.setAttribute("aria-invalid", "true");
+
+			setTimeout(() => {
+				Button.removeAttribute("aria-invalid");
+
+				Button.setAttribute("label", Label);
+
+				Button.setAttribute("aria-label", Label);
+
+				Button.setAttribute("title", Label);
+			}, 1800);
+
+			return;
+		}
+
 		Button.innerHTML = CheckMark;
 
-		Button.setAttribute("label", "Copied");
+		Button.setAttribute("label", CopyCopy.copied.Label);
 
-		Button.setAttribute("aria-label", "Copied");
+		Button.setAttribute("aria-label", CopyCopy.copied.Label);
 
-		Button.setAttribute("title", "Copied");
+		Button.setAttribute("title", CopyCopy.copied.Label);
 
 		setTimeout(() => {
 			Button.innerHTML = Icon;

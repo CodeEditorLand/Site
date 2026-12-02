@@ -38,17 +38,38 @@
  * and returns to its own label on the same hold.
  */
 
-/** How long the confirmation stays before the control returns to its own label. */
+import { CopyCopy } from "../../Component/UI/Copy/Data.js";
+
+/**
+ * How long the confirmation stays before the control returns to its own label.
+ */
 const Hold = 1800;
 
-/** The word the control reads while the clipboard holds the payload. */
-const Feedback = "Copied";
+/**
+ * The words, from the one table every copy renderer reads.
+ *
+ * `Component/UI/Copy/Data.ts` owns the five states - the React receipt prints
+ * them in a row, the sitewide code-block wirer says them in a Jelly label, and
+ * this module says them here. A refusal worded twice would be two answers to
+ * what the clipboard did, which is the one thing a receipt exists to prevent.
+ */
+const Feedback = CopyCopy.copied.Label;
 
-/** The permission is not coming back this session - the reader cannot retry. */
-const Denied = "Copy denied";
+/**
+ * The word a refused write reads.
+ *
+ * `NotAllowedError` is the permission, and it is not coming back this session;
+ * anything else may clear. Both carry the vocabulary's reason, because a label
+ * that says only "denied" leaves the reader without the fact that explains it.
+ */
+function RefusalWord(Reason: string): string {
+	const Words =
+		Reason === "NotAllowedError" ? CopyCopy.denied : CopyCopy.error;
 
-/** The write failed for some other reason - it might clear. */
-const Failed = "Copy failed";
+	/* Both arms carry their reason in `Meta`: a label that says only the state
+	   leaves the reader without the fact that explains it. */
+	return `${Words.Label}: ${Words.Meta}`;
+}
 
 /** One word, written to the three attributes the host reads its name from. */
 function Say(Button: HTMLElement, Word: string): void {
@@ -116,7 +137,7 @@ function Bind(
 			   attribute the site's refused fields carry. */
 			const Refusal = Failure instanceof Error ? Failure.name : "";
 
-			Say(Button, Refusal === "NotAllowedError" ? Denied : Failed);
+			Say(Button, RefusalWord(Refusal));
 
 			Button.setAttribute("aria-invalid", "true");
 

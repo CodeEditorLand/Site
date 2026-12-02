@@ -31,6 +31,15 @@
  * `denied` and `error` are different facts and they get different next steps.
  * Collapsing them into "copy failed" would be the one thing the brief forbids:
  * a state that does not tell the reader what to do.
+ *
+ * ─── ONE TABLE, THREE RENDERERS ────────────────────────────────────────────
+ *
+ * This table is read by the React receipt (`Copy/Copy.tsx`), by `WireWells`
+ * (the static `RecordWell` control on `/Verify` and through the docs), and by
+ * `Function/Utility/CopyCommand` (the sitewide `data-copy` buttons and every
+ * Shiki code block). The three present it differently - a row, a Jelly label, a
+ * 1.1em chip - but they classify a failure here, so the same refusal cannot be
+ * worded three ways or, worse, reported as a success by one of them.
  */
 
 export type CopyState = "idle" | "copied" | "denied" | "error" | "empty";
