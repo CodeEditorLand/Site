@@ -84,3 +84,41 @@ export const SubjectOf = (Token: string): string => {
 
 	return typeof Subject === "string" ? Subject : "";
 };
+
+/**
+ * The expiry the token claims, in epoch milliseconds, or `undefined`.
+ *
+ * A claim, not a fact: the signature is not checked here and cannot be. It is
+ * read for the one use an unverified claim is safe for - see `LifetimeOf`.
+ */
+export const ExpiryOf = (Token: string): number | undefined => {
+	const Claims = ClaimsOf(Token);
+
+	const Expiry = Claims?.["exp"];
+
+	return typeof Expiry === "number" && Number.isFinite(Expiry)
+		? Expiry * 1000
+		: undefined;
+};
+
+/**
+ * How long this browser may hold `Token`: its own claimed life, never more than
+ * `Default`.
+ *
+ * The claim is unverified, so it is used only in the direction that cannot
+ * hurt: it may SHORTEN the browser's copy, never extend it. A token that says
+ * it expires in an hour does not get a seven-day cookie; one that claims a year
+ * does not outlive the site's own window; an opaque token - whose life this page
+ * cannot read, and which the worker issues and validates - gets `Default`, and
+ * the worker's own answer decides.
+ *
+ * Nothing here upgrades the token: a shorter window is a smaller claim about
+ * the credential, never a larger one.
+ */
+export const LifetimeOf = (Token: string, Default: number): number => {
+	const Expiry = ExpiryOf(Token);
+
+	if (Expiry === undefined) return Default;
+
+	return Math.max(0, Math.min(Expiry - Date.now(), Default));
+};

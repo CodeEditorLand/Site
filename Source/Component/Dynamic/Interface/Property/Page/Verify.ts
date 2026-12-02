@@ -1,5 +1,7 @@
 import type Interface from "../../Content/Page/Verify.js";
 
+import type { Answer } from "../../../../../Library/API/Outcome.js";
+
 export default interface Property {
 	Content: Interface;
 

@@ -28,8 +28,9 @@ import { WriteWorkerSession } from "../../Library/Session/Write";
  * full.
  *
  * The return destination is `Library/Session/Destination`'s too. The check it
- * performs - a path on this origin, `//host` refused - is the same one the
- * worker applies to `?next=`, and it was typed here and missing in `Auth/Gate`.
+ * performs - the candidate parsed against this origin, `//host` and `/\host`
+ * refused, the answer a normalized local path - is the same contract the worker
+ * applies to `?next=`, and it was typed here and missing in `Auth/Gate`.
  */
 const Handler = () => {
 	const { isLoading, isAuthenticated, error, getAccessTokenSilently, user } =

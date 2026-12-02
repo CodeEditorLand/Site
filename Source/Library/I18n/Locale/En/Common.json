@@ -212,7 +212,7 @@
 		}
 	},
 	"oauth": {
-		"completing": "The provider has returned you here. The code in the query string is being exchanged for a session.",
+		"completing": "The provider has returned you here. This page is reading what it sent - a code for the exchange, or a credential to hand over.",
 		"failed": "Sign-In Interrupted",
 		"errorGeneric": "The exchange did not complete, and the provider named no reason.",
 		"errorExpired": "The sign-in session expired before the provider returned.",
@@ -227,24 +227,31 @@
 				"cause": "The identity provider refused the request before it reached Land: a cancelled consent screen, a disabled connection, or a tenant rule."
 			},
 			"absent": {
-				"cause": "The address reached this page without the query string the exchange reads, so there was nothing to exchange."
+				"cause": "The address reached this page without the query string the exchange reads, so there was nothing to exchange. This page removes the credential from the address as soon as it has read it, so a reload of this address has nothing left to exchange either."
 			},
 			"unknown": {
 				"cause": "The callback was read and produced neither a session nor an error parameter. The account is not the fault: the attempt can be repeated."
 			},
 			"unusable": {
-				"cause": "Nothing was written. The token in the address has already expired, or it names no account to sign in to - so the page stopped before it stored a session that could not work."
+				"cause": "Nothing was written. The token this callback carried has already expired, or it names no account to sign in to - so the page stopped before it stored a session that could not work, and took the credential out of the address."
 			}
 		},
 		"backToSignIn": "SIGN IN AGAIN",
 		"goToDashboard": "OPEN THE DASHBOARD",
 		"pending": {
-			"known": "The session was handed to this browser and to the worker that guards the dashboard.",
+			"known": "The credential was handed to this browser and to the worker that guards the dashboard.",
 			"cause": "The worker has not acknowledged the write. It may still land, and the action below opens the dashboard either way."
 		},
+		"unavailable": {
+			"known": "The credential was written to this browser's cookie and storage row. No worker controls this page, so nothing acknowledged it.",
+			"cause": "The worker's cache is written only by a controlling worker, and this page has none. The browser's own copy is what the dashboard will read."
+		},
 		"success": {
-			"title": "Session Written",
-			"redirect": "The session lasts seven days. The dashboard is one action away."
+			"title": "Credential Received",
+			"redirect": "The credential is in this browser's session cookie and storage row, and the worker that guards the dashboard acknowledged its own copy.",
+			"expiryKey": "HELD FOR:",
+			"expiryWindow": "7 DAYS",
+			"validity": "VALIDITY: THE API'S ANSWER"
 		}
 	},
 	"dashboard": {

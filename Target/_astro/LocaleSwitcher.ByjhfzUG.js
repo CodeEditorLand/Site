@@ -1,0 +1,1 @@
+import{t}from"./LocaleSwitcher.CFPjRUJc.js";export{t as LocaleSwitcher,t as default};

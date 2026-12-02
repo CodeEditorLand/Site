@@ -52,7 +52,34 @@
  * Nothing here throws. A browser that refuses a cookie, a storage write or the
  * message is a browser that still has to render the page, so every step is
  * guarded and the result is reported rather than raised.
+ *
+ * ─── WHAT A RECEIPT PROVES, AND WHAT IT DOES NOT ────────────────────────────
+ * `written` is the worker's acknowledgement that ITS OWN row was stored - a
+ * Cache Storage entry (`CACHE_AUTH`), written by `ServiceWorker.ts`. That is a
+ * local storage fact. It is not authentication:
+ *
+ *   - nothing here verifies a signature, and nothing here asks a server;
+ *   - the worker's navigation gate is a browser rule, not backend
+ *     authorization;
+ *   - the API's verdict on the token is asked later, at an endpoint that is
+ *     not in this checkout.
+ *
+ * So a surface may print `written` as "the hand-off landed", never as "you are
+ * signed in". The only session this site can call authenticated is the identity
+ * provider's, and that one belongs to the SPA SDK's own store on the Auth0
+ * routes (`Component/Auth/Callback.tsx`), not to this module.
+ *
+ * ─── THE COOKIE'S OWN BOUNDARY ──────────────────────────────────────────────
+ * `session` is written by script, so it cannot be `HttpOnly` and nothing here
+ * claims it is; it is `SameSite=Strict` and `Secure` wherever the document is
+ * https (never on the dev server, which would fail closed). Its lifetime is the
+ * shorter of the site's window and the credential's own claimed expiry
+ * (`Read.LifetimeOf`) - an unverified claim may shorten this copy, never extend
+ * it. A reader who wants a token no script can read is asking for the
+ * provider's cookie or for a server that sets one, and neither is this module.
  */
+
+import { LifetimeOf } from "./Read";
 
 /** The site's own session: seven days, the window `Account.json` states. */
 export const SessionLifetime = 7 * 24 * 60 * 60 * 1000;
@@ -127,10 +154,19 @@ const PostWorker = (
 
 /** Write the `session` cookie and the `session_token` storage row. */
 const WriteBrowser = (Token: string, Lifetime: number): void => {
+	// `Secure` on https, and not on the dev server: a `Secure` cookie is
+	// refused over `http://localhost`, so setting it unconditionally would make
+	// every local sign-in fail closed. `HttpOnly` is not available to script -
+	// this file IS the script - so nothing here claims it.
+	const Secure =
+		typeof location !== "undefined" && location.protocol === "https:"
+			? "; Secure"
+			: "";
+
 	try {
 		document.cookie = `session=${Token}; path=/; max-age=${Math.round(
 			Lifetime / 1000,
-		)}; SameSite=Strict`;
+		)}; SameSite=Strict${Secure}`;
 	} catch {
 		// Cookie API not available - the storage row and the worker still carry it.
 	}
@@ -155,9 +191,14 @@ export const WriteSession = async (
 
 	Lifetime = SessionLifetime,
 ): Promise<SessionReceipt> => {
-	WriteBrowser(Token, Lifetime);
+	// The browser's copy may be shorter than the site's window, never longer:
+	// `LifetimeOf` clamps it to the credential's own claimed expiry, and an
+	// opaque token - whose life this page cannot read - keeps `Lifetime`.
+	const Life = LifetimeOf(Token, Lifetime);
 
-	return await PostWorker(Token, UserIdentifier, Lifetime);
+	WriteBrowser(Token, Life);
+
+	return await PostWorker(Token, UserIdentifier, Life);
 };
 
 /**
@@ -173,4 +214,5 @@ export const WriteWorkerSession = async (
 	UserIdentifier = "",
 
 	Lifetime = ProviderLifetime,
-): Promise<SessionReceipt> => await PostWorker(Token, UserIdentifier, Lifetime);
+): Promise<SessionReceipt> =>
+	await PostWorker(Token, UserIdentifier, LifetimeOf(Token, Lifetime));

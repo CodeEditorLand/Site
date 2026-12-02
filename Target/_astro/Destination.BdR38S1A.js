@@ -1,1 +1,0 @@
-var t="auth0_return_to",s=(t,s)=>t&&t.startsWith("/")&&!t.startsWith("//")?t:s,e=s=>{try{sessionStorage.setItem(t,s)}catch{}},r=e=>{try{const r=sessionStorage.getItem(t);return sessionStorage.removeItem(t),s(r,e)}catch{return e}};export{s as n,r,e as t};

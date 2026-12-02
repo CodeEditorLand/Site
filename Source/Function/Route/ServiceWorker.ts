@@ -121,6 +121,81 @@ const DynamicRoute: Array<{ Pattern: RegExp; Base: string }> = [
 	{ Pattern: /^\/Doc\/.+/, Base: "/Doc" },
 ];
 
+// ─── Destination contract ───
+// The same rule as `Library/Session/Destination.ts`, typed here because this
+// bundle is ONE classic script: `Integration.ts` transforms this source with
+// esbuild and writes `Worker.js`, so there is no module graph to import from.
+// The two bodies are the same algorithm; a change there is a change here.
+//
+// A prefix test is not the rule. The browser navigates by PARSING the
+// candidate, and the parser disagrees with `startsWith("/")` in three ways:
+//
+//   `/\host`      a backslash is a separator in a special-scheme URL, so this
+//                 is `//host` - another origin, and it passes the prefix test.
+//   `/.//host`    a dot segment folds away and leaves a pathname starting with
+//   `/..//host`   two slashes, which the next `location` assignment reads as a
+//                 host.
+//   `%2e%2e`      an encoded dot is a dot segment to the parser.
+//
+// So the candidate is resolved against this worker's own origin - scheme, host
+// and port are all in `origin`, so one comparison covers the three - the
+// pathname it leaves must start with exactly one slash, and the emitted
+// `pathname + search + hash` is re-parsed to prove it is still this origin when
+// a caller uses it.
+
+/** The path this origin serves as its root - the last trusted fallback. */
+const RootDestination = "/";
+
+/** The normalized local path `Candidate` names, or `null` when it is not one. */
+const LocalDestination = (
+	Candidate: string | null | undefined,
+): string | null => {
+	const Origin = self.location.origin;
+
+	if (typeof Candidate !== "string" || Candidate.length === 0) return null;
+
+	// A destination starts at this origin's root: a relative reference and an
+	// absolute URL are refused by one sentence, before the parser sees them.
+	if (!Candidate.startsWith("/")) return null;
+
+	let Parsed: URL;
+
+	try {
+		Parsed = new URL(Candidate, Origin);
+	} catch {
+		// Malformed: the parser refused it, and so does this.
+		return null;
+	}
+
+	if (Parsed.origin !== Origin) return null;
+
+	if (!Parsed.pathname.startsWith("/") || Parsed.pathname.startsWith("//")) {
+		return null;
+	}
+
+	const Path = `${Parsed.pathname}${Parsed.search}${Parsed.hash}`;
+
+	try {
+		const Again = new URL(Path, Origin);
+
+		return Again.origin === Origin && Again.pathname === Parsed.pathname
+			? Path
+			: null;
+	} catch {
+		return null;
+	}
+};
+
+/** A path on this origin, or `Fallback` when that is one, or the site root. */
+const SafeDestination = (
+	Candidate: string | null | undefined,
+
+	Fallback: string,
+): string =>
+	LocalDestination(Candidate) ??
+	LocalDestination(Fallback) ??
+	RootDestination;
+
 // Workers API URL prefixes - requests to these paths are pre-processed
 // to inject the SW-managed auth token before forwarding to the network.
 // NOTE: full domain injection of bearer token is handled in pre-processing.
@@ -154,6 +229,12 @@ const ApiPrefix: string[] = [
 // /auth-state. The UserId is stored separately at /auth-user-id for key
 // derivation. Outbound API requests are HMAC-signed with X-Signature header.
 // Legacy plain JSON payloads are read transparently and re-encrypted on write.
+//
+// The key is PBKDF2 over `origin + UserId` (`DeriveKey`), and both are readable
+// by any script this origin serves. So the encryption is what keeps a token out
+// of a plain cache dump - it is not a boundary against script, and nothing in
+// this worker may present it as one. The boundary is the origin, and the
+// verdict on whether the token is a valid session is the API's.
 
 interface AuthState {
 	Token: string;
@@ -454,7 +535,7 @@ const IsApiRequest = (URL: URL): boolean => {
 		return ApiPrefix.some((Prefix) => URL.pathname.startsWith(Prefix));
 	}
 
-	// Cross-origin Workers URLs (e.g. https://auth.workers.dev/…)
+	// Cross-origin Workers URLs (e.g. https://auth.workers.dev/...)
 	// Pre-process if the host looks like a workers.dev deployment
 	return URL.hostname.endsWith(".workers.dev");
 };
@@ -821,10 +902,11 @@ self.addEventListener("fetch", (Event: FetchEvent) => {
 				) {
 					const Next = _URL.searchParams.get("next");
 
-					const Target =
-						Next && Next.startsWith("/") && !Next.startsWith("//")
-							? Next
-							: "/Dashboard";
+					// `Library/Session/Destination.ts`'s rule, in this bundle's
+					// copy: the query is parsed against this origin, and a
+					// candidate that resolves anywhere else - `//host`,
+					// `/\host`, `/.//host` - falls back to `/Dashboard`.
+					const Target = SafeDestination(Next, "/Dashboard");
 
 					__DEV__ &&
 						Log(
@@ -1017,17 +1099,22 @@ self.addEventListener("fetch", (Event: FetchEvent) => {
 
 self.addEventListener("message", (Event: ExtendableMessageEvent) => {
 	if (Event.origin !== self.location.origin && Event.origin !== BASE_REMOTE) {
-		__DEV__ &&
-			WarnLog(
-				`Message from untrusted origin: ${Event.origin}`,
-
-				Event.data,
-			);
+		// The origin and nothing else: a message from an origin this worker
+		// does not serve may carry a token, and a refused message is not a
+		// reason to print a credential.
+		__DEV__ && WarnLog(`Message from untrusted origin: ${Event.origin}`);
 
 		return;
 	}
 
-	__DEV__ && Log("Message from client:", Event.data?.Type ?? Event.data);
+	// The type, never the payload: `Auth:Write` carries the session token, and
+	// a log line is not a place to put one.
+	__DEV__ &&
+		Log(
+			"Message from client:",
+
+			typeof Event.data?.Type === "string" ? Event.data.Type : "untyped",
+		);
 
 	const Data = Event.data as {
 		Type: string;
@@ -1065,9 +1152,25 @@ self.addEventListener("message", (Event: ExtendableMessageEvent) => {
 				Token: Data.Token,
 				ExpiresAt: Data.ExpiresAt,
 				UserId: Data.UserId,
-			}).then(() => {
-				Event.source?.postMessage({ Type: "Auth:Written" });
-			}),
+			})
+				.then(() => {
+					// `Auth:Written` says one thing: this worker's own
+					// CACHE_AUTH row was stored. It is a storage
+					// acknowledgement, not authentication - no server has
+					// judged this token, and the page that reads it may not
+					// print it as a session.
+					Event.source?.postMessage({ Type: "Auth:Written" });
+				})
+				.catch((_Error: unknown) => {
+					// The row did not land, and nothing is posted: `Auth:Written`
+					// is the only receipt `Library/Session/Write` reads, so a
+					// client that heard anything else would have to be taught
+					// what it meant - that is the receipt protocol's next
+					// change, not this one. The page's window closes on
+					// `unconfirmed` ("it may still land"), which is the honest
+					// answer for a client that was told nothing.
+					__DEV__ && ErrorLog("Auth:Write failed.", _Error);
+				}),
 		);
 
 		return;

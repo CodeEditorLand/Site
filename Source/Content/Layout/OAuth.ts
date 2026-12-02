@@ -193,7 +193,7 @@ export const OAuthResult = (T: TFunction): OAuthSurface => ({
 			}),
 			cause: T("common.oauth.failure.unusable.cause", {
 				defaultValue:
-					"Nothing was written. The token in the address has already expired, or it names no account to sign in to - so the page stopped before it stored a session that could not work.",
+					"Nothing was written. The token this callback carried has already expired, or it names no account to sign in to - so the page stopped before it stored a session that could not work, and took the credential out of the address.",
 			}),
 			note: "TOKEN: UNUSABLE",
 		},

@@ -448,7 +448,12 @@ function WithRetry<T>(
 			return WithRetry(Function, Retries - 1);
 		}
 
-		return { success: false, error: Error.message };
+		/* The `fetch` itself rejected, so no response was ever read: there is
+		   no status and no body behind this `error`, and `unreachable` says
+		   so. Without it this arm is indistinguishable from a worker that
+		   answered `success: false`, and every caller above would have to
+		   guess which one it got. */
+		return { success: false, error: Error.message, unreachable: true };
 	});
 }
 

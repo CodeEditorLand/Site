@@ -12,7 +12,7 @@
 			"sentence": "Sign in to your Land workspace.",
 			"action": "Create an account",
 			"checkingStatus": "STATUS: LOADING",
-			"signedInStatus": "STATUS: ACTIVE",
+			"signedInStatus": "STATUS: READY",
 			"signedInSentence": "You are signed in. This page continues to your dashboard.",
 			"failedStatus": "STATUS: INTERRUPTED",
 			"redirectingStatus": "STATUS: LOADING",

@@ -43,9 +43,12 @@
 	},
 	"errorGeneric": "The check did not complete: the provider returned no answer for this token. Requesting a new link is the next step.",
 	"resendFailed": "The resend did not go out: the provider rejected the request. The existing link still works until it expires.",
+	"resendUnavailable": "The resend did not complete: no answer came back, so nothing is known about a new link. The link already in the inbox still works until it expires.",
+	"resendUnwired": "A resend is not available on this page: no resend handler is wired, so no request is made.",
+	"retryButton": "TRY THE CHECK AGAIN",
 	"emailLabel": "Email",
 	"emailPlaceholder": "Enter your email address",
-	"resendSuccess": "Verification email resent.",
+	"resendSuccess": "A new link was requested for the address on the account. The field above is the address you are waiting on; the request itself carries no address.",
 	"resendCooldown": "Resend in {{seconds}}s",
 	"resend": {
 		"success": "Verification email sent successfully."

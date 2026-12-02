@@ -414,9 +414,10 @@ const PageMetadata: Record<string, PageMeta> = {
 	},
 
 	"OAuth/Success": {
-		Title: "Authentication Successful | Code Editor Land",
+		Title: "Sign-In Result | Code Editor Land",
 
-		Description: "Your Code Editor Land sign-in completed.",
+		Description:
+			"What the identity provider returned for this sign-in attempt, and what this page did with it.",
 
 		Section: "Account",
 

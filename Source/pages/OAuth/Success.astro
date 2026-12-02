@@ -37,26 +37,54 @@ const T = GetI18n();
    credential routes now open the same way. */
 const Frame = AuthFrameFor("oauthSuccess", T);
 
+/* The route's own words, and they name the result rather than predicting it:
+   this page is a callback's receipt, and it is reached by a failed exchange as
+   often as a successful one. "Authentication Successful" was a claim printed in
+   the tab before the browser had read the query - the arms below are the claim,
+   and they are the only place it is made. */
 const MetaTitle = T("meta.oauth.success", {
-	defaultValue: "Authentication Successful - Code Editor Land",
+	defaultValue: "Sign-In Result - Code Editor Land",
 });
 const MetaDescription = T("meta.oauth.successDescription", {
-	defaultValue: "You have been authenticated successfully.",
+	defaultValue:
+		"What the identity provider returned for this sign-in attempt, and what this page did with it.",
 });
 
 /* The live arms' words. Each one is a state of the record, not a toast: the
-   loading arm says what is being read, the success arm says what was written
-   and for how long, and the failure arms are the register below. */
+   loading arm says what is being read, the written arm says what this page
+   could write and what it could not check, and the failure arms are the
+   register below.
+
+   The written arm is NOT `ACTIVE`. `Surface/State.ts` reserves the two
+   attested words - `ACTIVE`, `VERIFIED` - for a state that was CHECKED, and
+   nothing here checked a session: a token was read, a cookie and a storage row
+   were written, and the worker acknowledged its own cache row. That is a
+   receipt, so the arm states `READY` - reported, filled, and not a claim that
+   the credential is valid. */
 const CompletingText = T("common.oauth.completing", {
 	defaultValue:
-		"The provider has returned you here. The code in the query string is being exchanged for a session.",
+		"The provider has returned you here. This page is reading what it sent - a code for the exchange, or a credential to hand over.",
 });
 const SuccessTitle = T("common.oauth.success.title", {
-	defaultValue: "Session Written",
+	defaultValue: "Credential Received",
 });
-const SuccessRedirect = T("common.oauth.success.redirect", {
+const SuccessHeld = T("common.oauth.success.redirect", {
 	defaultValue:
-		"The session lasts seven days. The dashboard is one action away.",
+		"The credential is in this browser's session cookie and storage row, and the worker that guards the dashboard acknowledged its own copy.",
+});
+const SuccessValidity = T("common.oauth.success.validity", {
+	defaultValue: "VALIDITY: THE API'S ANSWER",
+});
+/* The receipt's first row, in two parts: the register key, and the build's own
+   figure for the window the site writes. The script replaces the value with the
+   window this credential actually got - the shorter of this and the token's own
+   claimed expiry - and leaves the key alone, so the row reads the same whether
+   the script ran or not. */
+const ExpiryKey = T("common.oauth.success.expiryKey", {
+	defaultValue: "HELD FOR:",
+});
+const ExpiryWindow = T("common.oauth.success.expiryWindow", {
+	defaultValue: "7 DAYS",
 });
 const GoToDashboardText = T("common.oauth.goToDashboard", {
 	defaultValue: "OPEN THE DASHBOARD",
@@ -77,21 +105,24 @@ const FailureCodes: readonly OAuthFailureCode[] = [
 ];
 
 /* The states' words, from `State.ts`'s table through `Row()`: LOADING while the
-   callback is read, ACTIVE once the session is written, PREPARING while the
-   worker has not answered, INTERRUPTED when the exchange failed.
+   callback is read, READY once the hand-off was acknowledged, PREPARING while
+   the worker has not answered, UNAVAILABLE when there is no worker to answer,
+   INTERRUPTED when the exchange failed.
    `SignedInStatus` is `Account.json`'s own
    `auth.oauthSuccess.signedInStatus`, so the word a reader sees here is the one
-   the locale file already carried. */
+   the locale file carries - and it is `READY`, not `ACTIVE`: the page reports a
+   receipt, and the attested words belong to a state that was checked. */
 const LoadingWords = [Row("STATUS", "LOADING")];
 const SignedInWords = [
 	Row(
 		"STATUS",
 		T("account:auth.oauthSuccess.signedInStatus", {
-			defaultValue: "STATUS: ACTIVE",
+			defaultValue: "STATUS: READY",
 		}),
 	),
 ];
 const PendingWords = [Row("STATUS", "PREPARING")];
+const UnavailableWords = [Row("STATUS", "UNAVAILABLE")];
 const ErrorWords = [Row("STATUS", "INTERRUPTED")];
 
 /* The receipt arm's two sentences. A session handed to the worker that has not
@@ -105,11 +136,24 @@ const ErrorWords = [Row("STATUS", "INTERRUPTED")];
    actually knows. */
 const PendingKnown = T("common.oauth.pending.known", {
 	defaultValue:
-		"The session was handed to this browser and to the worker that guards the dashboard.",
+		"The credential was handed to this browser and to the worker that guards the dashboard.",
 });
 const PendingCause = T("common.oauth.pending.cause", {
 	defaultValue:
 		"The worker has not acknowledged the write. It may still land, and the action below opens the dashboard either way.",
+});
+
+/* The no-worker arm. `Write.ts` answers `unavailable` when nothing controls the
+   page, which is a different fact from an unanswered write: there is no guard
+   to confirm anything, so the browser's own copy is the whole of what the page
+   could hand over. */
+const UnavailableKnown = T("common.oauth.unavailable.known", {
+	defaultValue:
+		"The credential was written to this browser's cookie and storage row. No worker controls this page, so nothing acknowledged it.",
+});
+const UnavailableCause = T("common.oauth.unavailable.cause", {
+	defaultValue:
+		"The worker's cache is written only by a controlling worker, and this page has none. The browser's own copy is what the dashboard will read.",
 });
 ---
 
@@ -125,11 +169,17 @@ const PendingCause = T("common.oauth.pending.cause", {
 	/>
 
 	<!--
-		Four mutually exclusive states, toggled by the inline script below and
+		Five mutually exclusive states, toggled by the inline script below and
 		by `Auth/Callback` through these ids. The card is the shell's - the
 		baseline's one centred `max-w-md` panel, square, on the creme field - and
 		each state carries its word through `SurfaceState`, so the state is a
 		state of the record and not a spinner that happens to be on screen.
+
+		The receipt has three endings, not two: `written` (the worker stored its
+		copy), `unconfirmed` (posted, no answer), and `unavailable` (no worker
+		controls the page, so there was nothing to answer). The last two were one
+		arm, and the sentence it printed - "the worker has not acknowledged the
+		write" - described a worker that, in the third case, does not exist.
 	-->
 	<PageShell index="# PLATE_03" label="THE EXCHANGE">
 		<AuthShell Label="Sign-in result" Frame={Frame}>
@@ -185,7 +235,26 @@ const PendingCause = T("common.oauth.pending.cause", {
 
 				<h3 class="type-heading">{SuccessTitle}</h3>
 
-				<p class="text-card-foreground">{SuccessRedirect}</p>
+				<p class="text-card-foreground">{SuccessHeld}</p>
+
+				{/*
+					THE RECEIPT'S TWO ROWS. What the page did, and what it did
+					not do - the second row is the one the old arm left out.
+					`HELD FOR:` is the window this credential actually got
+					(`Read.LifetimeOf`: the shorter of the site's seven days and
+					the token's own claimed expiry), so the script fills the
+					value from the same number it handed to
+					`Write.WriteSession`; the build prints the site's window, so
+					the row is honest with the script off.
+					`VALIDITY:` is not a hedge - nothing on this route asks a
+					server, and the API is where a session is judged.
+				*/}
+				<p class="type-meta">
+					{ExpiryKey}{" "}
+					<span id="SessionExpiry">{ExpiryWindow}</span>
+				</p>
+
+				<p class="type-meta">{SuccessValidity}</p>
 
 				<a
 					href="/Dashboard"
@@ -199,15 +268,15 @@ const PendingCause = T("common.oauth.pending.cause", {
 			</div>
 
 			{/*
-				THE RECEIPT ARM. The session is handed to the browser and to the
-				worker that guards `/Dashboard`; the worker acknowledges with
-				`Auth:Written`, and until it does the page does not know that the
-				next navigation will be allowed. So the honest ending for an
-				unanswered hand-off is `partial` - KNOWN: the session is in this
-				browser, UNAVAILABLE: the guard has not confirmed it - with the
-				same action the success arm offers, because the way out is
-				identical. It is printed at build time and revealed by the script
-				like every other arm.
+				THE RECEIPT ARM. The credential is handed to the browser and to
+				the worker that guards `/Dashboard`; the worker acknowledges
+				with `Auth:Written`, and until it does the page does not know
+				that the next navigation will be allowed. So the honest ending
+				for an unanswered hand-off is `partial` - KNOWN: the browser
+				copy was attempted, UNAVAILABLE: the guard has not confirmed it -
+				with the same action the success arm offers, because the way out
+				is identical. It is printed at build time and revealed by the
+				script like every other arm.
 			*/}
 			<div id="PendingState" class="hidden p-8">
 				<SurfaceState states={PendingWords} />
@@ -221,6 +290,35 @@ const PendingCause = T("common.oauth.pending.cause", {
 					rows={[
 						{ key: "ATTEMPTED:", value: "COOKIE, STORAGE, WORKER" },
 						{ key: "RECEIPT:", value: "NONE" },
+					]}
+					next={{
+						label: GoToDashboardText,
+						href: "/Dashboard",
+					}}
+				/>
+			</div>
+
+			{/*
+				THE NO-WORKER ARM. `Library/Session/Write` answers `unavailable`
+				when no controller is present, and that is a different fact from
+				an unanswered write: there is no guard in the page at all, so
+				nothing was asked and nothing failed. It prints `ATTEMPTED:
+				COOKIE, STORAGE` because the worker's row was never attempted,
+				and `RECEIPT: UNAVAILABLE` because that is the honest word for a
+				confirmation that cannot exist here.
+			*/}
+			<div id="UnavailableState" class="hidden p-8">
+				<SurfaceState states={UnavailableWords} />
+
+				<ShellState
+					surface="bare"
+					kind="partial"
+					index="RECEIPT / 02"
+					statement={UnavailableKnown}
+					cause={UnavailableCause}
+					rows={[
+						{ key: "ATTEMPTED:", value: "COOKIE, STORAGE" },
+						{ key: "RECEIPT:", value: "UNAVAILABLE" },
 					]}
 					next={{
 						label: GoToDashboardText,
@@ -308,44 +406,92 @@ const PendingCause = T("common.oauth.pending.cause", {
 <script>
 	import { ArmOf } from "../../Content/Layout/OAuth.js";
 
-	import { SubjectOf, TokenUsable } from "../../Library/Session/Read.js";
+	import {
+		LifetimeOf,
+		SubjectOf,
+		TokenUsable,
+	} from "../../Library/Session/Read.js";
 
-	import { WriteSession } from "../../Library/Session/Write.js";
+	import {
+		SessionLifetime,
+		WriteSession,
+	} from "../../Library/Session/Write.js";
 
 	/**
 	 * The callback's browser half.
 	 *
-	 * ─── WHAT THIS PAGE MAY CLAIM ────────────────────────────────────────────
-	 * It is a result plate: it reports what the provider and the worker answered.
-	 * So it never writes a session it cannot stand behind, and it never leaves
-	 * the reader's position on its own.
+	 * ─── THREE AUTHORITIES, AND THIS PAGE IS THE WEAKEST ────────────────────
+	 * A sign-in result can be stated by three different things, and they do not
+	 * prove the same fact:
 	 *
-	 * The two navigations it used to make are both gone:
+	 *   the provider   `Auth/Callback`'s SPA SDK, after a PKCE exchange the
+	 *                  provider itself completed. `isAuthenticated` is the
+	 *                  provider's answer, and that component is the only thing
+	 *                  on this route that has it.
+	 *   the API        an authenticated response from a server. There is no such
+	 *                  call in this checkout - the worker's `/callback` contract
+	 *                  lives outside this repository - so this page asks no
+	 *                  endpoint and claims no such answer.
+	 *   this page      a local receipt. `Library/Session/Write` writes the
+	 *                  cookie and the storage row and posts the worker's
+	 *                  `Auth:Write`; the worker answers `Auth:Written` when ITS
+	 *                  OWN cache row is stored. That is storage, not
+	 *                  authentication: the worker's navigation gate is a browser
+	 *                  rule, and no server has judged the token.
 	 *
-	 * - `window.location.href = "/Dashboard"` fired as soon as the write was
-	 *   *posted*, so a reader who wanted to read the result was pulled off it -
-	 *   and a hand-off the worker never acknowledged still sent them to a gate
-	 *   that would refuse them. The success arm carries the dashboard action
-	 *   instead, and the reader takes it.
-	 * - a `?token=` in the query was written as a session without being read.
-	 *   `TokenUsable` reads it first: an expired JWT, or one that names no
-	 *   account, is the `unusable` arm and nothing is written.
+	 * So the page reports the receipt and says what it is. It never upgrades a
+	 * claim: a decoded `exp`/`sub` is read to REFUSE a dead token
+	 * (`TokenUsable`), never to assert who the reader is; the worker's
+	 * acknowledgement proves the row landed, never that the session is valid.
+	 *
+	 * ─── WHAT THIS PAGE NO LONGER DOES ──────────────────────────────────────
+	 * It never navigates on its own: `window.location.href = "/Dashboard"`
+	 * fired as soon as the write was POSTED, so a reader was pulled off the
+	 * result, and a hand-off the worker never acknowledged still sent them to a
+	 * gate that would refuse them. Each arm carries the dashboard action
+	 * instead, and the reader takes it.
 	 *
 	 * ─── THE QUERY ───────────────────────────────────────────────────────────
-	 * A `code` is the Auth0 exchange's and belongs to `Auth/Callback`, which
-	 * mounts on this page and reads it through the SPA SDK - so a code with no
-	 * token returns here and lets that component finish. Everything else is this
-	 * script's, and the arm it resolves to comes from `Content/Layout/OAuth.ts`,
-	 * which is the module that states the arms: one mapping, not a second one
-	 * typed inline.
+	 * A `code` is the Auth0 exchange's: the SDK reads it - and its `state` -
+	 * from the address, so a query carrying one is left to `Auth/Callback` and
+	 * this script does not exchange it. Everything else is this script's, and
+	 * the arm it resolves to comes from `Content/Layout/OAuth.ts`, which is the
+	 * module that states the arms: one mapping, not a second one typed inline.
 	 *
 	 * ─── THE TOKEN ───────────────────────────────────────────────────────────
-	 * The token is a bearer credential, so it does not stay in the address bar
-	 * or in the history once it has been handed over: the address is rewritten
-	 * without it. `replaceState` is not a navigation - the page, the scroll
-	 * position and the reader's place all stay where they are.
+	 * The token is a bearer credential, so it is read once and then removed from
+	 * the address and from this tab's history BEFORE anything is decided - on
+	 * the written arm, on the pending arm and on every refusal. The exchange
+	 * needs the string, not the address, so no arm leaves a refused or expired
+	 * credential in the bar for a screenshot, a shared link or a back button to
+	 * find. `state` goes with it when the query carries neither a `code` nor an
+	 * `error`: with a code it is the SDK's, and with an error it is that arm's
+	 * own evidence.
+	 *
+	 * ─── WHAT IS NOT BOUND, AND WHY IT IS NOT INVENTED HERE ─────────────────
+	 * The `?token=` arm has no binding to the attempt that produced it: the page
+	 * accepts a bearer token from its own address, and a token minted for one
+	 * reader can be handed to another reader's browser - the substitution a
+	 * `state` or a nonce exists to stop. The producer is the worker's
+	 * `/callback` redirect, which is not in this checkout (`Route/Map.ts` maps
+	 * `/callback`, `/oauth-callback` and `/auth-callback` onto this route and
+	 * preserves the query), so the binding has to be added there and checked
+	 * here, together. Requiring a nonce this page invents would break the
+	 * working flow for every deployment that does not send one, so it is not
+	 * done - the dependency is stated instead.
+	 *
+	 * A short-lived `code` is the shape that answers both: it is spent once, and
+	 * the exchange that turns it into a session is the server's. That is what
+	 * the Auth0 arm already does. The `?token=` arm is the worker's contract,
+	 * and this page does not change a contract it cannot see.
 	 */
-	const States = ["LoadingState", "SuccessState", "PendingState", "ErrorState"];
+	const States = [
+		"LoadingState",
+		"SuccessState",
+		"PendingState",
+		"UnavailableState",
+		"ErrorState",
+	];
 
 	const Reveal = (Id: string): void => {
 		for (const Name of States) {
@@ -371,6 +517,57 @@ const PendingCause = T("common.oauth.pending.cause", {
 			});
 	};
 
+	/** A millisecond span in the register's words: `7 DAYS`, `1 HOUR`, `45 MINUTES`. */
+	const Duration = (Milliseconds: number): string => {
+		const Count = (Value: number, Unit: string): string =>
+			`${Value} ${Unit}${Value === 1 ? "" : "S"}`;
+
+		const Minutes = Math.round(Milliseconds / 60_000);
+
+		if (Minutes >= 1_440) return Count(Math.round(Minutes / 1_440), "DAY");
+
+		if (Minutes >= 60) return Count(Math.round(Minutes / 60), "HOUR");
+
+		// A window under a minute is printed in seconds rather than rounded up
+		// to "1 MINUTE": the row is the receipt, and the cookie's max-age is
+		// whatever this number says.
+		if (Minutes >= 1) return Count(Minutes, "MINUTE");
+
+		return Count(Math.max(1, Math.round(Milliseconds / 1_000)), "SECOND");
+	};
+
+	/**
+	 * Remove the named parameters from the address, and from this tab's history.
+	 *
+	 * `replaceState` is not a navigation - the page, the scroll position and the
+	 * reader's place all stay where they are - and it rewrites the entry the
+	 * provider's redirect created, so the value is gone from the back button as
+	 * well as from the bar. A refusal is not fatal: the write below does not
+	 * depend on it.
+	 */
+	const Forget = (Names: readonly string[]): void => {
+		try {
+			const Address = new URL(window.location.href);
+
+			const Present = Names.filter((Name) =>
+				Address.searchParams.has(Name),
+			);
+
+			if (Present.length === 0) return;
+
+			for (const Name of Present) Address.searchParams.delete(Name);
+
+			window.history.replaceState(
+				null,
+				"",
+				`${Address.pathname}${Address.search}${Address.hash}`,
+			);
+		} catch {
+			// History API refused - the credential stays visible, which is worse
+			// but not fatal.
+		}
+	};
+
 	const HandleOAuthSuccess = async (): Promise<void> => {
 		const SearchParameters = new URLSearchParams(window.location.search);
 
@@ -378,8 +575,15 @@ const PendingCause = T("common.oauth.pending.cause", {
 
 		const Code = SearchParameters.get("code");
 
-		// Auth0 PKCE callback - let `Auth/Callback` handle it
-		if (Code && !Token) return;
+		// The credential leaves the address first, on every arm - including the
+		// ones that refuse it. `state` is kept while the SDK or the provider's
+		// own error still needs it.
+		const KeepsState = Code !== null || SearchParameters.has("error");
+
+		Forget(KeepsState ? ["token"] : ["token", "state"]);
+
+		// Auth0 PKCE callback - let `Auth/Callback` finish the exchange.
+		if (Code) return;
 
 		const Arm = ArmOf(SearchParameters);
 
@@ -390,9 +594,9 @@ const PendingCause = T("common.oauth.pending.cause", {
 		}
 
 		if (!Token) {
-			// `ArmOf` answers `undefined` only when the query carries a credential,
-			// so this is the empty-token fallback and the narrowing that lets the
-			// two checks below read `Token` as a string.
+			// `ArmOf` answers `undefined` only when the query carries a
+			// credential, so this is the empty-token fallback and the narrowing
+			// that lets the checks below read `Token` as a string.
 			RevealFailure("absent");
 
 			return;
@@ -404,17 +608,25 @@ const PendingCause = T("common.oauth.pending.cause", {
 			return;
 		}
 
-		const Receipt = await WriteSession(Token, SubjectOf(Token));
+		// The window this credential gets, from the owner the write uses: the
+		// shorter of the site's seven days and the token's own claimed expiry.
+		// The receipt prints it, so the page cannot say "seven days" about a
+		// credential that lives an hour.
+		const Life = LifetimeOf(Token, SessionLifetime);
 
-		// The credential has been handed over; it does not belong in the address
-		// bar or in this tab's history.
-		try {
-			window.history.replaceState(null, "", window.location.pathname);
-		} catch {
-			// History API refused - the token stays visible, which is worse but not fatal.
+		const Receipt = await WriteSession(Token, SubjectOf(Token), Life);
+
+		if (Receipt === "written") {
+			const Expiry = document.getElementById("SessionExpiry");
+
+			if (Expiry) Expiry.textContent = Duration(Life);
+
+			Reveal("SuccessState");
+
+			return;
 		}
 
-		Reveal(Receipt === "written" ? "SuccessState" : "PendingState");
+		Reveal(Receipt === "unconfirmed" ? "PendingState" : "UnavailableState");
 	};
 
 	void HandleOAuthSuccess();

@@ -179,8 +179,11 @@
 		"backToSignIn": "Back to Sign In",
 		"goToDashboard": "Go to Dashboard",
 		"success": {
-			"title": "You're signed in",
-			"redirect": "The session lasts seven days. The dashboard is one action away."
+			"title": "Credential Received",
+			"redirect": "The credential is in this browser's session cookie and storage row, and the worker that guards the dashboard acknowledged its own copy.",
+			"expiryKey": "HELD FOR:",
+			"expiryWindow": "7 DAYS",
+			"validity": "VALIDITY: THE API'S ANSWER"
 		}
 	},
 	"dashboard": {

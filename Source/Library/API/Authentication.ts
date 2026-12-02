@@ -4,9 +4,17 @@ import type User from "../Interface/User.js";
 
 import { GetWorkersClient } from "../WorkerClient";
 
+import { OutcomeFrom } from "./Outcome.js";
+
+import type { Outcome } from "./Outcome.js";
+
 /**
- * Authentication API adapter - one method per account and session operation,
- * each returning the unwrapped payload or throwing the worker's error message.
+ * Authentication API adapter - one method per account and session operation.
+ *
+ * Most methods return the unwrapped payload or throw the worker's error
+ * message. The two verification methods return an `Outcome` instead: their
+ * adverse arms are different facts (the worker refused, or no answer came
+ * back), and a thrown string cannot carry that difference.
  */
 export class AuthAPI {
 	private Workers = GetWorkersClient();
@@ -75,22 +83,32 @@ export class AuthAPI {
 		return Response.data;
 	}
 
-	async VerifyEmail(Token: string): Promise<void> {
+	/**
+	 * Exchange a verification token.
+	 *
+	 * Returns the ARM rather than throwing, because the two adverse arms are
+	 * different facts and every surface above has to print them differently: a
+	 * worker that answered `success: false` refused the token, while a request
+	 * that never completed establishes nothing about it. `OutcomeFrom` is the
+	 * one place the transport's `unreachable` fact is read.
+	 */
+	async VerifyEmail(Token: string): Promise<Outcome> {
 		const Response = await this.Workers.Authentication.VerifyEmail(Token);
 
-		if (!Response.success) {
-			throw new Error(Response.error || "Email verification failed");
-		}
+		return OutcomeFrom(Response);
 	}
 
-	async ResendVerification(): Promise<void> {
+	/**
+	 * Request a new verification link.
+	 *
+	 * The endpoint is SESSION-SCOPED: it posts no body, so the worker resends
+	 * to the address on the signed-in account. The card's email field is not
+	 * the recipient and must never be reported as one.
+	 */
+	async ResendVerification(): Promise<Outcome> {
 		const Response = await this.Workers.Authentication.ResendVerification();
 
-		if (!Response.success) {
-			throw new Error(
-				Response.error || "Failed to resend verification email",
-			);
-		}
+		return OutcomeFrom(Response);
 	}
 
 	async ForgotPassword(Email: string): Promise<{ message: string }> {

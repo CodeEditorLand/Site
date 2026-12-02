@@ -22,6 +22,8 @@ import { EmailVerification } from "./EmailVerification";
 
 import type Property from "../Dynamic/Interface/Property/Page/Verify.js";
 
+import type { Outcome } from "../../Library/API/Outcome.js";
+
 const Authentication = new AuthAPIClass();
 
 const NavigateToPath = (Path: string): void => {
@@ -72,42 +74,55 @@ const Verify = ({
 		SetUserEmail(ReadLegacyEmail());
 	}, []);
 
-	const HandleVerify = async (VerifyToken: string): Promise<boolean> => {
-		try {
-			await Authentication.VerifyEmail(VerifyToken);
+	/* ─── THE EXCHANGE'S TWO ADVERSE ARMS ──────────────────────────────────
+	   `AuthAPI.VerifyEmail` returns an `Outcome` rather than throwing, so this
+	   handler passes the arm through instead of flattening it: `refused` is a
+	   worker that answered no, `unavailable` is a request that never
+	   completed. The card prints the same fact in its report; neither invents
+	   a sentence the worker did not send. */
+	const HandleVerify = async (VerifyToken: string): Promise<Outcome> => {
+		const Result = await Authentication.VerifyEmail(VerifyToken);
 
+		if (Result.Kind === "confirmed") {
 			toast.success("Email verified successfully!");
 
-			return true;
-		} catch (ErrorInstance) {
-			const ErrorMessage =
-				ErrorInstance instanceof Error
-					? ErrorInstance.message
-					: "Verification failed";
-
-			toast.error(ErrorMessage);
-
-			return false;
+			return Result;
 		}
+
+		toast.error(
+			Result.Detail ??
+				(Result.Kind === "refused"
+					? "The provider refused this verification link."
+					: "The check did not complete: no answer came back."),
+		);
+
+		return Result;
 	};
 
-	const HandleResend = async (_Email: string): Promise<boolean> => {
-		try {
-			await Authentication.ResendVerification();
+	/* The resend endpoint takes NO address: it is scoped to the signed-in
+	   session, so the worker resends to the address on the account. `_Email`
+	   stays in the signature because the card's contract carries it, and it is
+	   deliberately not forwarded - claiming the typed address was sent would
+	   be a claim this call cannot make. */
+	const HandleResend = async (_Email: string): Promise<Outcome> => {
+		const Result = await Authentication.ResendVerification();
 
-			toast.success("Verification email sent!");
+		if (Result.Kind === "confirmed") {
+			toast.success(
+				"A new verification link was requested for the account.",
+			);
 
-			return true;
-		} catch (ErrorInstance) {
-			const ErrorMessage =
-				ErrorInstance instanceof Error
-					? ErrorInstance.message
-					: "Failed to resend email";
-
-			toast.error(ErrorMessage);
-
-			return false;
+			return Result;
 		}
+
+		toast.error(
+			Result.Detail ??
+				(Result.Kind === "refused"
+					? "The provider refused the resend."
+					: "The resend did not complete: no answer came back."),
+		);
+
+		return Result;
 	};
 
 	return (
