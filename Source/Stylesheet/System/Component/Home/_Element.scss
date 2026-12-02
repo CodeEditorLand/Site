@@ -316,10 +316,12 @@
 // was told it had 1280px to spend. A page that has to re-declare a block's own
 // layout is the defect the container query removes.
 
-// The four plates. A plate is a record whose evidence is printed in full, and it
-// says so with a 2px rule over its working - the same border-weight mark the
-// pair gives its subject, never an ink inversion and never a colour.
-.home-element[data-depth="plate"] .home-record__working {
+// The four working records. A `working` record is the one whose evidence is
+// printed in full, and it says so with a 2px rule over its working - the same
+// border-weight mark the pair gives its subject, never an ink inversion and never
+// a colour. The depth is the card's own authored value (`ElementDepth`), so the
+// rule follows the record and not the page it is mounted on.
+.home-element[data-depth="working"] .home-record__working {
 	padding-block-start: 0.75rem;
 	border-block-start: 2px solid var(--Divider);
 }
