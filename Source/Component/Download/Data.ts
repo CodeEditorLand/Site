@@ -817,6 +817,19 @@ export const InstallAction = {
 };
 
 /**
+ * This module on the site's public repository, as a destination a reader can
+ * open.
+ *
+ * The transparency body is written in this file, and its caption used to name
+ * the file inside a sentence and hand the reader a copy chip: a path a public
+ * page cannot open, offered as though it were a command. The same fact is a
+ * link here - the repository, the branch the site builds from, and the file the
+ * table's rows are declared in - so a caption's source line has somewhere to go.
+ */
+export const ModuleSource =
+	"https://github.com/CodeEditorLand/Site/blob/Current/Source/Component/Download/Data.ts";
+
+/**
  * The disclosure section's body: six telemetry policy items, nine named build
  * profiles, sixteen test permutations, four deployment strategies with their
  * commands, and the source URL.

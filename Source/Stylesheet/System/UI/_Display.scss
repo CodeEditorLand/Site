@@ -437,6 +437,31 @@
 	color: var(--state-ink-quiet);
 }
 
+// ─── THE CAPTION'S FACTS AND ITS SOURCE ───────────────────────────────────
+//
+// The facts are `PlateFacts`' own list - a caption's fact is a manifest row like
+// a plate's, so the `<dl>`, its key column, its hairline and its value are that
+// block's classes and are not restated here. What the caption adds is the
+// interval above the list and the note line under a value.
+//
+// The source is the grammar's one next-step line: the same `.TableEmpty__Next`
+// an absence prints, because a caption that names its source is offering a
+// destination in the same voice - never a copy chip, which would hand the
+// reader a path they cannot open.
+.TableCaption__facts {
+	margin-block-start: var(--space-tight);
+}
+
+.TableCaption__fact-note {
+	display: block;
+
+	color: var(--state-ink-quiet);
+}
+
+.TableCaption__source {
+	margin: var(--space-tight) 0 0;
+}
+
 // ─── A TABLE ON PAPER ──────────────────────────────────────────────────────
 //
 // Paper has no scroll, so the pin is released and the frame prints every row.

@@ -30,6 +30,10 @@ import { cn } from "./Utility";
  *                values will print - a table that waits is not a table that
  *                found nothing
  *   TableRegister  the line above a table: `# TIERS / 04`
+ *   TableCaption   the line under a table. The kit's caption was one sentence;
+ *                this one can also carry the table's register, its facts and
+ *                its source, because a caption that states three unrelated
+ *                things as one paragraph is three facts with no reading order.
  *
  * ─── THE EMPTY ROW KEEPS THE HEAD ────────────────────────────────────────
  * A table that disappears when it has no rows is a table that hides the one fact
@@ -194,17 +198,53 @@ function TableCell({
 	);
 }
 
+/** One fact a caption prints under its sentence. */
+interface TableCaptionFact {
+	/** The `:`-labelled key, printed verbatim (`PERMUTATIONS`). */
+	label: string;
+
+	/** The fact itself, printed at the fact's own weight. */
+	value: React.ReactNode;
+
+	/**
+	 * A second line under the value: the figure's qualification, or where it was
+	 * declared. It prints in the caption's quiet ink, so the value stays the
+	 * thing the reader came for.
+	 */
+	note?: string;
+}
+
 interface TableCaptionProps extends React.ComponentProps<"caption"> {
 	/**
 	 * The caption's own register, printed before its sentence: `# TIERS / 04`.
 	 * A caption without a register is the kit's caption, unchanged.
 	 */
 	register?: React.ReactNode;
+
+	/**
+	 * The caption's facts, printed as the record grammar's manifest rows - the
+	 * same `<dl>` `PlateFacts` prints, at the caption's own measure. A caption
+	 * that states three unrelated things as one sentence gets these instead:
+	 * the register says what the set is, the sentence says how to read it, and
+	 * each fact is one row.
+	 */
+	facts?: readonly TableCaptionFact[];
+
+	/**
+	 * The caption's source, printed as the grammar's one next-step line
+	 * (`↳ OPEN THE SOURCE FILE`). A caption that names a file in prose leaves
+	 * the reader a path they cannot open; a caption with a source leaves them a
+	 * destination. It is an anchor with a real `href`, never a copy chip: a file
+	 * path and a type name are not commands.
+	 */
+	source?: { readonly label: string; readonly href: string };
 }
 
 function TableCaption({
 	className,
 	register,
+	facts,
+	source,
 	children,
 	...props
 }: TableCaptionProps) {
@@ -218,6 +258,36 @@ function TableCaption({
 				<span className="TableRegister">{register}</span>
 			)}
 			{children}
+			{facts === undefined || facts.length === 0 ? null : (
+				<dl className="record-plate__facts TableCaption__facts">
+					{facts.map((Fact) => (
+						<div className="record-plate__fact" key={Fact.label}>
+							<dt className="record-plate__fact-key">{Fact.label}:</dt>
+							<dd className="record-plate__fact-value">
+								{Fact.value}
+								{Fact.note === undefined ? null : (
+									<span className="TableCaption__fact-note">
+										{Fact.note}
+									</span>
+								)}
+							</dd>
+						</div>
+					))}
+				</dl>
+			)}
+			{source === undefined ? null : (
+				<p className="TableCaption__source">
+					<a
+						className="TableEmpty__Next"
+						href={source.href}
+						target="_blank"
+						rel="noreferrer"
+					>
+						<span className="MarkRelation" aria-hidden="true" />
+						{source.label}
+					</a>
+				</p>
+			)}
 		</caption>
 	);
 }
