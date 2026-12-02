@@ -37,8 +37,8 @@
 		},
 		{
 			"Block": "RecordPair",
-			"Routes": ["/Download", "/Specimen"],
-			"Count": 2
+			"Routes": ["/Compare", "/Download", "/Specimen"],
+			"Count": 3
 		},
 		{
 			"Block": "RecordAside",
@@ -78,9 +78,10 @@
 				"/Motion",
 				"/Portal",
 				"/Specimen",
+				"/Status",
 				"/Verify"
 			],
-			"Count": 8
+			"Count": 9
 		},
 		{
 			"Block": "RecordCompare",

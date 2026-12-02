@@ -18,7 +18,8 @@
  *
  *   ledger   the scope: four facts at the head of the main track (records,
  *            columns, vocabulary, sources), each one read from the board below it
- *   matrix   the board - a set read across four columns of one state each
+ *   matrix   the board - a set read across four columns of one state each - and,
+ *            above it, the four kinds of progress those columns are read through
  *   wells    the command that re-reads the board, in the shell's foot
  *
  * The rail is not used, and that is a measured decision rather than an omission:
@@ -38,9 +39,13 @@
  * ─── THE ARRANGEMENT IS THE ATLAS'S A, AND THE LEAD MEASURE IS THE STRIP ───
  * `PAGE-ATLAS.md` P05 keeps A's chapter order: scope / board / publication axis /
  * vocabulary / surfaces / measured facts / method / limits. This page is that
- * order, and B's compact lead measure is adopted in the one place a reader needs
- * the current condition: the board band's own index strip prints the four
- * column counts as destinations immediately above the shelves. So the head
+ * order. The SCOPE chapter used to be the ledger alone - a caption over a table,
+ * with the chapter's own subject nowhere on it - so it now has its band: the four
+ * kinds of progress, and the rule that none substitutes for the next. The ledger
+ * stays above it as the audit's extent, which is what a scope ledger is, and the
+ * band is the subject it scopes. B's compact lead measure is adopted in the one
+ * place a reader needs the current condition: the board band's own index strip
+ * prints the four column counts as destinations immediately above the shelves. So the head
  * declares the surface's condition and its reading, the scope ledger states the
  * audit's four facts, the board carries the counts, and the instrument at the
  * foot states the same four figures with the modules each was counted in - the
@@ -63,6 +68,7 @@ import RecordBand from "../Component/Record/RecordBand.astro";
 import RecordCompare from "../Component/Record/RecordCompare.astro";
 import RecordInstrument from "../Component/Record/RecordInstrument.astro";
 import RecordLedger from "../Component/Record/RecordLedger.astro";
+import RecordMatrix from "../Component/Record/RecordMatrix.astro";
 import RecordStage from "../Component/Record/RecordStage.astro";
 import RecordTrace from "../Component/Record/RecordTrace.astro";
 import RecordWell from "../Component/Record/RecordWell.astro";
@@ -81,6 +87,9 @@ import {
 	Bands,
 	Board,
 	Check,
+	Kinds,
+	KindColumns,
+	KindSource,
 	Measures,
 	Publication,
 	Reading,
@@ -241,6 +250,36 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 			sidebar this table cannot afford.
 		*/}
 		<RecordLedger register={ScopeRegister} rows={Scope} columns={2} />
+
+		{/*
+			THE FOUR KINDS OF PROGRESS, BEFORE THE BOARD.
+
+			The board's four columns group the eight state words; they do not
+			say what a word is worth. This table does: four kinds of evidence,
+			what each establishes, what it cannot, and where this site records
+			it - so `ACTIVE` on an element record and `PREPARING` on a target
+			are read as two different kinds of progress before twenty-one rows
+			of them arrive.
+
+			It is a `RecordMatrix` and not a new block: the composition is a
+			comparison of one state across columns, which is exactly what the
+			matrix owns, and each cell is the short form of the sentence the
+			band's standfirst makes. No control drives it - there is no
+			second axis to narrow by, and four rows are read, not filtered.
+
+			The first row prints `UNAVAILABLE` because it is the site's own
+			absence: no module in this tree reads a commit, so a board that
+			listed repository activity beside a shipped artifact would be the
+			one drift this table exists to prevent.
+		*/}
+		<RecordBand band={Bands.Scope}>
+			<RecordMatrix
+				columns={KindColumns}
+				corner="PROGRESS"
+				rows={Kinds}
+				caption={KindSource}
+			/>
+		</RecordBand>
 
 		<RecordBand band={{ ...Bands.Board, index: ColumnLinks }}>
 			<StatusBoard

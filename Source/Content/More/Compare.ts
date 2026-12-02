@@ -9,6 +9,14 @@
  * `Content/doc/cocoon.md` - where a reader deciding whether to switch will never
  * find it.
  *
+ * ─── THE SUBJECTS COME BEFORE THE COMPARISON ──────────────────────────────
+ * A comparative instrument states what it is comparing, and this page did not:
+ * the matrix's two columns were headed `LAND` and `VS CODE (ELECTRON)` and a
+ * reader had to infer what each name stood for from the cells under it. The
+ * pair at the head of the first band names them - one paragraph each, one source
+ * each, neither marked as the subject - and its caption says the thing the
+ * unmarked frame only implies: neither column is a verdict.
+ *
  * ─── THE ROWS ARE QUOTED, NOT COMPOSED ────────────────────────────────────
  * All eight rows are `Content/doc/cocoon.md`'s own table, in its own order, with
  * its own words on both sides. Nothing in the right-hand column is this page's
@@ -41,6 +49,7 @@ import type {
 	LedgerRow,
 	MatrixColumn,
 	MatrixRow,
+	Pair,
 	Trace,
 	Well,
 } from "../../Component/Record/Type.js";
@@ -65,6 +74,49 @@ export interface CompareRow {
 	/** Where the row's two cells are written. */
 	readonly source: string;
 }
+
+/**
+ * The two subjects, named at equal rank before they are compared.
+ *
+ * The matrix's two columns are headed `LAND` and `VS CODE (ELECTRON)`, and until
+ * this pair existed a reader arriving from the homepage had to infer what each
+ * name stood for from the cells beneath it. A comparative instrument states its
+ * subjects first: one paragraph each, one source each, and neither pod marked
+ * `subject` - a pair that awarded a winner would be a verdict, and this page
+ * prints none.
+ *
+ * The right-hand paragraph carries the page's one conflation caution, because it
+ * is a fact about that subject and not about the pair: the column names the
+ * Electron pattern `Content/doc/cocoon.md` describes, and upstream Code-OSS, a
+ * branded distribution and an alternative build path are three other subjects
+ * this page does not compare.
+ *
+ * The caption is the pair's one statement about both - the relation the gutter
+ * prints is the shorter form of it - and it is where the equal rank is said in
+ * words, because a frame with two unmarked pods only implies it.
+ */
+export const Subjects: Pair = {
+	left: {
+		label: "LAND",
+
+		body: "A Rust main process (Mountain) under the OS webview (Wind), with Cocoon hosting the extension host on a Node sidecar over gRPC. The source is published under CC0; no public installer exists.",
+
+		note: "SOURCE/CONTENT/DOC/COCOON.MD",
+	},
+
+	right: {
+		label: "VS CODE (ELECTRON)",
+
+		body: "An Electron main process under a Chromium renderer, a preload bridge, and the extension host in a child Node process. This is the pattern the project's own document describes, not a named release: upstream Code-OSS, a branded distribution and an alternative build path are three other subjects, and this page compares none of them.",
+
+		note: "SOURCE/CONTENT/DOC/COCOON.MD",
+	},
+
+	caption:
+		"Both columns are implementations of one editor. The pair names them at equal rank and the matrix below compares them aspect by aspect; neither column is a verdict.",
+
+	relation: "ONE EDITOR, TWO SUBSTRATES",
+};
 
 /**
  * The eight rows of the architecture comparison.
@@ -678,10 +730,10 @@ export const Bands = {
 
 		interval: "turn",
 
-		heading: "Eight aspects, and what each one became",
+		heading: "Two subjects, and the eight aspects between them",
 
 		standfirst:
-			"The matrix compares the two implementations; the ledger under it reads what each substitution changes for a reader, in four words each.",
+			"Two implementations of one editor, each with its own source: the matrix compares them aspect by aspect, and the ledger under it reads what each substitution changes for a reader, in four words each.",
 
 		footnote: `WHAT CHANGES IS THIS PAGE'S READING${Quad}EVERY LINE IS A CONSEQUENCE OF THE TWO CELLS BESIDE IT, NEVER A NEW CLAIM`,
 

@@ -33,6 +33,16 @@
  * question - no record the board files states either today - and a column for a
  * word nothing states would be a shelf kept empty on purpose.
  *
+ * ─── FOUR KINDS OF PROGRESS SIT ABOVE THE FOUR COLUMNS ────────────────────
+ * The columns group the vocabulary; they do not say what a word is worth. So the
+ * page opens with a table of four kinds of progress - repository activity,
+ * implementation state, publication state, verified evidence - and the rule that
+ * none substitutes for the next. That is the frame the board is read through: a
+ * reader who has seen the four rows cannot take `ACTIVE` on an element record for
+ * a published build, and a commit is not a feature anywhere on the page. The
+ * first row is the site's own absence and prints `UNAVAILABLE`, because no module
+ * in this tree reads a commit.
+ *
  * ─── THE EMPTY COLUMN IS PART OF THE DESIGN ───────────────────────────────
  * `RETIRED` has no rows, and it prints a composed empty rather than disappearing:
  * what would be here, why it is not, and what to do. A board that hides its empty
@@ -89,6 +99,8 @@ import type {
 	Band,
 	Comparison,
 	LedgerRow,
+	MatrixColumn,
+	MatrixRow,
 	Measure,
 	Stage,
 	Trace,
@@ -365,6 +377,102 @@ const ProvenanceOf = (Words: readonly string[]): string => {
  * is the figure derived from the rows rather than typed beside them.
  */
 export const Sources = SourcesOf(AllRows).length;
+
+/**
+ * The four kinds of progress, and what each one is worth.
+ *
+ * A board of state words answers *what is this thing doing*, and it answers in
+ * one vocabulary - so `ACTIVE` on an element record, `PREPARING` on a target and
+ * `UNAVAILABLE` on an artifact read as neighbouring answers. They are not. They
+ * are four different kinds of evidence, and a reader who takes one for another
+ * has been told that a commit is a feature:
+ *
+ *   REPOSITORY ACTIVITY   the source moved
+ *   IMPLEMENTATION STATE  the code exists
+ *   PUBLICATION STATE     the artifact exists
+ *   VERIFIED EVIDENCE     the claim was checked
+ *
+ * Each establishes its own fact and none substitutes for the next, which is why
+ * this table sits above the board rather than in a footnote under it: the board's
+ * four columns are a grouping of the eight state words, and this is the frame
+ * that says what a word is worth before a reader meets twenty-one of them.
+ *
+ * ─── THE FIRST ROW IS THIS SITE'S OWN ABSENCE ─────────────────────────────
+ * No module in this tree reads a commit, a branch or a merge. This site
+ * publishes no repository activity at all, so the row states that in the
+ * vocabulary's own word - `UNAVAILABLE`, never a zero, because a zero would be a
+ * measurement of nothing and this is the absence of a measurement. It is the
+ * row that keeps the other three honest: a board that listed a commit beside a
+ * shipped artifact in one column of states would be the drift this table exists
+ * to prevent.
+ *
+ * The cells are SHORT on purpose. A matrix cell refuses to wrap - that is what
+ * makes a comparison scannable - so the sentence each row is really making is
+ * the band's standfirst and its caption, and the cells carry its short form.
+ */
+export const Kinds: readonly MatrixRow[] = [
+	{
+		label: "REPOSITORY ACTIVITY",
+
+		cells: ["THE SOURCE MOVED", "A WORKING FEATURE", "UNAVAILABLE"],
+	},
+
+	{
+		label: "IMPLEMENTATION STATE",
+
+		cells: ["THE CODE EXISTS", "A PUBLISHED BUILD", "THE RECORD"],
+	},
+
+	{
+		label: "PUBLICATION STATE",
+
+		cells: ["THE ARTIFACT EXISTS", "A VERIFIED CAPABILITY", "THE MANIFEST"],
+	},
+
+	{
+		label: "VERIFIED EVIDENCE",
+
+		cells: [
+			"THE CLAIM WAS CHECKED",
+			"A PROMISE ABOUT THE NEXT BUILD",
+			"THE PLATE",
+		],
+	},
+];
+
+/**
+ * The kinds table's three columns: what each kind establishes, what it does not,
+ * and where this site records it.
+ *
+ * `ESTABLISHES` takes the accent because it is the affirmative half of the
+ * comparison and the other two are qualifiers - the same division `Compare`'s
+ * measured table makes between `LAND` and the two columns beside it.
+ *
+ * The third column names an OWNER, not a route: `THE RECORD`, `THE MANIFEST`,
+ * `THE PLATE`. A matrix cell is a value, not a destination, so an unlinked
+ * `/STATUS` would read as a broken link to a reader who tried it - and the
+ * paths behind these three names are the `Reading` trace's own subject two
+ * bands down, which is where a reader who wants the file goes.
+ */
+export const KindColumns: readonly MatrixColumn[] = [
+	{ label: "ESTABLISHES", ink: "Accent" },
+
+	{ label: "DOES NOT ESTABLISH", ink: "MuteForeground" },
+
+	{ label: "RECORDED IN", ink: "MuteForeground" },
+];
+
+/**
+ * The kinds table's caption: where it was written, and the one guarantee it
+ * makes about the row it cannot fill.
+ *
+ * The three recorded-in owners are named in the cells, and the board below
+ * cites the module each of its shelves was read out of, so the caption does not
+ * repeat either. What no cell can say is why the first row is empty, and that is
+ * the caption's job.
+ */
+export const KindSource =
+	"SOURCE: SOURCE/CONTENT/MORE/STATUS.TS. No row here was read from a commit: this site publishes no repository activity, and the first row states that in the vocabulary's own word rather than leaving a blank.";
 
 /** The four columns, with their rows resolved from the vocabulary. */
 export const Board: readonly BoardColumn[] = [
@@ -785,6 +893,21 @@ export const Stages: readonly Stage[] = [
 
 /** The page's bands, in reading order. */
 export const Bands = {
+	Scope: {
+		kicker: "/THE SCOPE",
+
+		interval: "rest",
+
+		heading: "Progress has a scope",
+
+		standfirst:
+			"Four kinds of progress, and none of them substitutes for another: the source moving is not a working feature, a feature is not a published build, and a published build is not a verified capability. The board below files records under the state words; this table says what those words are worth before a reader meets twenty-one of them.",
+
+		footnote: `SOURCE: SOURCE/CONTENT/MORE/STATUS.TS${Quad}THE FIRST ROW IS THIS SITE'S OWN ABSENCE${Quad}NO MODULE IN THIS TREE READS A COMMIT`,
+
+		tone: "flush",
+	} satisfies Band,
+
 	Board: {
 		kicker: "/THE BOARD",
 
@@ -800,7 +923,12 @@ export const Bands = {
 		// sits with the claims it covers instead of once for the whole board. A
 		// shelf that gains a row from a fourth module gains its path in the same
 		// edit that adds the row.
-		tone: "flush",
+		//
+		// The tone is `canvas` and not `flush`: the scope band above is the first
+		// band after the head now, so it is the one that drops its top rule. A
+		// board that kept `flush` would drop a rule it needs - the boundary
+		// between the frame and the twenty-one rows it frames.
+		tone: "canvas",
 	} satisfies Band,
 
 	Axis: {

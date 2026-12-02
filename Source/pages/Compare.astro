@@ -40,8 +40,13 @@
  * ─── THE ARRANGEMENT IS THE ATLAS'S A, AND TWO OF ITS MOVEMENTS ARE JOINED ──
  * `PAGE-ATLAS.md` P02 prefers A: hero / primary controlled matrix / scope /
  * carries comparison + trace / command well / measure matrix. This page is that
- * sequence, with two deliberate joins. The SCOPE is the hero's own metadata and
- * the control's register (`ROWS: 08`, `# THE SUBSTITUTION / 08`, the facets),
+ * sequence, with one region the study's line does not list and two deliberate
+ * joins. The region is the pair of subjects at the head of the primary band: a
+ * comparative instrument names what it compares before it compares it, and A's
+ * line begins at the matrix, so the pair is newer design placed where the
+ * matrix needs it rather than a movement moved out of the order A names. The
+ * joins are these. The SCOPE is the hero's own metadata and the control's
+ * register (`ROWS: 08`, `# THE SUBSTITUTION / 08`, the facets),
  * because a second scope ledger beside the matrix would restate the two columns
  * the table already prints. The COMMAND WELL is the drawer of the carries band
  * rather than a sixth movement: a command is the one thing here a reader
@@ -60,6 +65,7 @@ import RecordCompare from "../Component/Record/RecordCompare.astro";
 import RecordHero from "../Component/Record/RecordHero.astro";
 import RecordLedger from "../Component/Record/RecordLedger.astro";
 import RecordMatrix from "../Component/Record/RecordMatrix.astro";
+import RecordPair from "../Component/Record/RecordPair.astro";
 import RecordTrace from "../Component/Record/RecordTrace.astro";
 import RecordWell from "../Component/Record/RecordWell.astro";
 import { RegisterOf } from "../Component/Record/RegisterLine.js";
@@ -88,6 +94,7 @@ import {
 	Record,
 	Rows,
 	Show,
+	Subjects,
 	SubstitutionSource,
 } from "../Content/More/Compare.js";
 import { CompareOnward } from "../Content/More/Page.js";
@@ -168,6 +175,25 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 		/>
 
 		<RecordBand band={Bands.Rows}>
+			{/*
+				THE TWO SUBJECTS FIRST, THEN THE INSTRUMENT.
+
+				A comparative instrument states what it is comparing before it
+				compares it. The pair is the record of the two subjects - one
+				paragraph each, one source each, neither marked `subject` - and
+				it is a `RecordPair` rather than two cards because it is ONE
+				artifact with two columns: the caption is the statement made
+				about both, and the gutter's relation is the shorter form of it.
+
+				`heading="h3"` because the pair is a section of this band, and
+				the band already owns the page's level-two heading. The matrix
+				and the ledger follow inside the same chapter: they are the
+				instrument the pair introduces, and a chapter boundary between
+				a subject and the table that compares it would be a reader
+				holding two names in their head for no gain.
+			*/}
+			<RecordPair pair={Subjects} heading="h3" />
+
 			<MatrixControl
 				Target="substitution-matrix"
 				Facets={SubstitutionFacets}

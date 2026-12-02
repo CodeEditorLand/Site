@@ -100,13 +100,14 @@
 			"Forms": [
 				"RecordHero",
 				"RecordBand",
+				"RecordPair",
 				"RecordMatrix",
 				"RecordCompare",
 				"RecordLedger",
 				"RecordTrace",
 				"RecordWell"
 			],
-			"Lines": 323,
+			"Lines": 349,
 			"NoIndex": false
 		},
 		{
@@ -450,6 +451,7 @@
 			"Title": "Status | Code Editor Land",
 			"Forms": [
 				"RecordBand",
+				"RecordMatrix",
 				"RecordCompare",
 				"RecordStage",
 				"RecordInstrument",
@@ -457,7 +459,7 @@
 				"RecordTrace",
 				"RecordWell"
 			],
-			"Lines": 372,
+			"Lines": 411,
 			"NoIndex": false
 		},
 		{

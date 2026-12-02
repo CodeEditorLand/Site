@@ -2527,7 +2527,7 @@
 			"Kind": "component",
 			"Carries": "RecordMatrix - comparison across columns: a header row carrying one ink per column, hairline rows and an optional caption.",
 			"Lines": 589,
-			"Readers": 9,
+			"Readers": 10,
 			"ReadBy": [
 				"Component/Download/PlatformMatrix.astro",
 				"Component/Download/PreviousReleases.astro",
@@ -2543,11 +2543,12 @@
 			"Kind": "component",
 			"Carries": "RecordPair - two things read against each other.",
 			"Lines": 270,
-			"Readers": 3,
+			"Readers": 4,
 			"ReadBy": [
 				"Component/Download/Requirements.astro",
 				"Component/Specimen/SpecimenNarrative.astro",
-				"Test/Component/RecordGrammar.test.ts"
+				"Test/Component/RecordGrammar.test.ts",
+				"pages/Compare.astro"
 			],
 			"Reached": true
 		},
@@ -3812,7 +3813,7 @@
 			"Path": "Content/More/Compare.ts",
 			"Kind": "content",
 			"Carries": "Compare - Land against the editor it replaces, in the site's own words.",
-			"Lines": 731,
+			"Lines": 783,
 			"Readers": 4,
 			"ReadBy": [
 				"Content/Index/Rhythm.ts",
@@ -3858,7 +3859,7 @@
 			"Path": "Content/More/Status.ts",
 			"Kind": "content",
 			"Carries": "Status - the status board's data: every record the site files with a state, grouped by the state it states, and the facts the board is read against.",
-			"Lines": 891,
+			"Lines": 1019,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/More/StatusBoard.astro",
@@ -5390,7 +5391,7 @@
 			"Path": "Generated/Facts/Forms.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 252,
+			"Lines": 253,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5399,7 +5400,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6644,
+			"Lines": 6645,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5417,7 +5418,7 @@
 			"Path": "Generated/Facts/Routes.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 542,
+			"Lines": 544,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -6000,7 +6001,7 @@
 			"Path": "pages/Compare.astro",
 			"Kind": "route",
 			"Carries": "Compare - Land against the editor it replaces, in the site's own words.",
-			"Lines": 323,
+			"Lines": 349,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6342,7 +6343,7 @@
 			"Path": "pages/Status.astro",
 			"Kind": "route",
 			"Carries": "Status - the status board.",
-			"Lines": 372,
+			"Lines": 411,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
