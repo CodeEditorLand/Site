@@ -41,6 +41,10 @@ splits by how you read:
 3. **[Project Structure](/Doc/project-structure)** - the element layout you
    just built, and the naming rules that govern it.
 
+The distribution's current scope and the decision between those pages are stated
+once in [Choosing a Build Path](/Doc/choosing-a-build-path); this block is the
+short form.
+
 **What you should see:** by the end of the build page, `Build.sh` has written the
 binary and the `.app` bundle under `Element/Mountain/Target/debug/` and the
 editor window opens. Every page after this one assumes that build exists.
@@ -48,6 +52,40 @@ editor window opens. Every page after this one assumes that build exists.
 The system those elements form - the process model, the component map, the IPC
 matrix and the data flow - is [Architecture](/Doc/architecture)'s subject. This
 page states only enough of it to make the build path legible.
+
+### Reading the Manual
+
+The manual is one collection of Markdown entries. Each entry declares its
+`section` and `order`; the sidebar and the [index](/Doc) read the same two
+fields, so a page that gains a section or a new order moves in all three places
+at once. The sections are `Start`, `Guide`, `Elements`, `Deep Dive`, `Workflows`,
+`Why Land`, `Reference`, `Development`, `Telemetry`, `Low-Level Shim` and
+`Coverage`.
+
+Every page carries the same five-field strip: `STATUS`, `LAYER`, `SOURCE`,
+`COMPAT` and `UPDATED`, followed by the page's reading mode and order. `STATUS`
+is `PUBLISHED`; `LAYER` is the section the page sits in; `SOURCE` names where the
+text comes from - a Markdown entry under `Source/Content/doc`. `COMPAT` and
+`UPDATED` print `UNAVAILABLE` because the collection schema carries no
+compatibility target and no revision date: the strip names an absent fact rather
+than inventing one.
+
+The description under the title is the abstract; the body is the page. Links to
+`/Doc/<slug>` are other entries in the same collection, and links to a
+repository path open the public source at the branch the site builds from. A
+technical claim should name the file it was read from; when a page states a
+figure, the figure's source is the module that owns it, not the page that prints
+it.
+
+The manual describes the current source tree, not a released installer. The
+coverage figures on this page are the project's stated weighted VS Code API
+coverage; [Coverage](/Doc/coverage) owns the per-surface matrix, and neither
+figure is a compatibility guarantee for every extension. For the distribution
+record - what is published, what is prepared and what is unavailable - read
+[Reading the Status and Release Records](/Doc/reading-the-status-and-release-records).
+
+The full list of entries is the [manual index](/Doc). This page does not repeat
+it.
 
 ---
 
