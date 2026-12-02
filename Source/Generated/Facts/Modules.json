@@ -588,7 +588,7 @@
 			"Path": "Component/Contact/ContactShell.astro",
 			"Kind": "component",
 			"Carries": "ContactShell - one request route: its document chrome, its opening, and its workspace.",
-			"Lines": 75,
+			"Lines": 81,
 			"Readers": 13,
 			"ReadBy": [
 				"pages/Contact/Amend.astro",
@@ -655,7 +655,7 @@
 			"Path": "Component/Contact/Register.ts",
 			"Kind": "component",
 			"Carries": "Register - the hub's index as records, with the two facts a reader chooses by.",
-			"Lines": 118,
+			"Lines": 121,
 			"Readers": 1,
 			"ReadBy": ["pages/Contact/index.astro"],
 			"Reached": true
@@ -663,7 +663,7 @@
 		{
 			"Path": "Component/Contact/RequestContext.astro",
 			"Kind": "component",
-			"Carries": "RequestContext - a request route's record: its supplementary facts, its process, its scope note and its folded aside, in reading order.",
+			"Carries": "RequestContext - a request route's record: its supplementary facts, its scope note and its folded aside, in reading order.",
 			"Lines": 231,
 			"Readers": 1,
 			"ReadBy": ["Component/Contact/ContactWorkspace.astro"],
@@ -5433,7 +5433,7 @@
 			"Path": "Library/Contact/Data.ts",
 			"Kind": "library",
 			"Carries": "Data - the Contact hub's index: the request directory, derived from the purpose table.",
-			"Lines": 316,
+			"Lines": 319,
 			"Readers": 7,
 			"ReadBy": [
 				"Component/Contact/ContactHead.astro",
@@ -6057,7 +6057,7 @@
 			"Path": "pages/Contact/Sale.astro",
 			"Kind": "route",
 			"Carries": "Enterprise inquiries - the sale route, read as a READING page.",
-			"Lines": 395,
+			"Lines": 408,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true

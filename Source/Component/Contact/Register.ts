@@ -78,17 +78,20 @@ export const ContactChannel = {
 /**
  * What happens after a request is sent: the desk's process, as four steps.
  *
- * The hub prints these as plates and a request route prints them as a rail
- * beside its form - one process, two readings of it (a field the reader may
- * refer back to, and a sequence they are about to enter). The copy lives here
- * rather than in either page because two descriptions of one process is how the
- * two pages would come to disagree about it.
+ * The hub prints these as plates, once, under the directory - a field the
+ * reader may refer back to before choosing a route. A request route names the
+ * process by reference instead of reprinting it: the same four sentences beside
+ * thirteen different forms was the sequence stated fourteen times, and its
+ * answer step repeated the window the record head already prints. The copy
+ * lives here rather than in the page because two descriptions of one process is
+ * how the two surfaces would come to disagree about it.
  *
  * The steps are the registry's own facts, not a promise: the code in the subject
  * line is `Request.ts`'s documented contract, the window is
  * `Requests[code].ResponseDays`, and the closing sentence is what a closed
- * request means. A route that answers in a different window overrides step 03
- * with its own number - see `ContactShell.astro`.
+ * request means. Step 03 therefore names the window without numbering it - the
+ * route's record head prints the number, and a copy here would be a second
+ * thing to keep in step.
  */
 export const ContactProcess = [
 	{

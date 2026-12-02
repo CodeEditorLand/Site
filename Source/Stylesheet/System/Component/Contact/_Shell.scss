@@ -84,7 +84,7 @@
 // A PINNED PLATE HAS FOUR LEGS, and this column's failure was the fill. A pin
 // written as two declarations - `position: sticky` and an inset - and rendered
 // as `surface="quiet"` gets no fill from any tier: a sticky with no fill paints
-// nothing over the row it passes, and the process under the facts reads
+// nothing over the row it passes, and the block under the facts reads
 // *through* the register line. That is why the fix is a plate rather than a
 // `z-index`: `--Background` fill, radius 0, `z-index: 1` over the stage's
 // `position: relative` rows, this column as the containing block, and - in

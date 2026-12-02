@@ -21,10 +21,16 @@
 // and each states its own reading order in the same place it states its fields.
 //
 // ─── WHAT THE SHELL KEEPS ────────────────────────────────────────────────
-// The trail keeps the three destinations the routes already had: `/`, then
-// `/Dashboard`, then this request's own title. The opening is the trail and the
-// route's record head. The Auth0 identifiers are read the same way the routes
-// read them. The form is the only island.
+// The trail names the route's place: `/`, the request directory the route is
+// filed under (`/Contact`), then the request's own title. The middle crumb read
+// `/Dashboard` - the signed-in surface a reader may reach the desk from, not the
+// directory the request is filed in - so a request route's crumb named a parent
+// it does not have, and the hub had no structural link back from the routes it
+// holds. The blog's article trail (`/HOME /BLOG /TITLE`) is the same shape, and
+// the hub's own trail already opens `/HOME /CONTACT`.
+//
+// The opening is the trail and the route's record head. The Auth0 identifiers
+// are read the same way the routes read them. The form is the only island.
 //
 // `state` is the route's condition, passed to the workspace: an interrupted send
 // prints `STATUS: INTERRUPTED` at the top of the record column.
@@ -50,10 +56,10 @@ const { code, state = "rest" } = Astro.props;
 
 const Config = Requests[code];
 
-/** The trail: home, the dashboard the request is filed from, then the request. */
+/** The trail: home, the request directory the route is filed under, then the route. */
 const trail: readonly ContactTrailItem[] = [
 	{ label: "/HOME", href: "/" },
-	{ label: "/DASHBOARD", href: "/Dashboard" },
+	{ label: "/CONTACT", href: "/Contact" },
 	{ label: `/${Config.Title.toUpperCase()}` },
 ];
 ---

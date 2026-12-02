@@ -23,7 +23,8 @@
 // whole density argument - a reader sees every route at once - and the
 // directory keeps that density inside each of its four chapters: a reader who
 // knows their reason reads one grid, and a section's last row is as ragged as
-// fourteen-by-three ever was.
+// fourteen-by-three ever was. What the row decides is the count a box can hold,
+// not the count a breakpoint declares.
 //
 // The card is a link - `bg-card` on the creme canvas, no radius, no shadow. Its
 // name is an `h3`, so the ladder sets it at the S heading: the card's first
@@ -64,6 +65,18 @@
 // column and push the third column out of the page. The `0` floor is the
 // `too long` arm: the cell stays the width the grid decided and the name wraps
 // inside it.
+//
+// THE LADDER WAS MEASURED AGAINST THE HOUSE RULE AND LEFT AS THE LADDER. The
+// house counts the box, not the window (`Shell/ShellRow`, or a container query
+// on the band), and this page was read against that: the hub's measure is
+// capped at 72rem, so its box is never wider than 1152px, and a capacity rule
+// would put the 3-up step at 56rem of box (976px of window) and the 2-up step
+// at 37rem (672px). The only windows the two rules compose differently are
+// 672-848px and 976-1024px; everywhere else they print the same count. The
+// capacity row was not adopted because it grows a short line to fill itself,
+// and a section of one (General correspondence) - or the 7th and 4th card of
+// the two larger sections - would then print at full measure, which reads as a
+// lead. This page has no priority channel and must not imply one.
 
 .contact-hub__grid {
 	display: grid;
@@ -241,9 +254,9 @@
 	border-block-start: 0;
 }
 
-/* The body sits one group below the head: three tight lines are the head, and
-   the set under them is a different kind of thing - a grid of cards, a field of
-   plates. */
+/* The body sits a group below the head, on top of the band's own reading gap:
+   three lines of head a paragraph apart, then a different kind of thing - a
+   grid of cards, a field of plates - which pays `--space-group` in addition. */
 .contact-hub__band > :last-child {
 	margin-block-start: var(--space-group);
 }

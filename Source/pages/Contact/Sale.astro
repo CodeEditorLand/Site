@@ -102,8 +102,21 @@ const HomeLabel = T("breadcrumb.home", { defaultValue: "Home" });
    rule's, not a page's. */
 const Trail: readonly ContactTrailItem[] = [
 	{ label: HomeLabel, href: "/" },
+	{ label: "Contact", href: "/Contact" },
 	{ label: PageTitle },
 ];
+
+/**
+ * The record line carries no statutory bracket.
+ *
+ * `ContactHead`'s `article` slot is the statute a request is filed under, and
+ * this page is not a statutory request: `Component/Contact/Register.ts` and the
+ * hub's own card both say SALE has no basis and no window. The page used to
+ * pass `article="ENTERPRISE"`, so it printed `〈ENTERPRISE〉` in the slot every
+ * other route fills with `〈GDPR Art. 17〉` - a bracket shaped like a legal basis
+ * around a word that is not one, on the one route the register says has none.
+ * The word is not lost: the title, the standfirst and the letter all say it.
+ */
 
 const BackToTop = T("button.backToTop", { defaultValue: "Back to top" });
 
@@ -229,7 +242,7 @@ const SaleRail = [
 	metaTitle={MetaTitle}
 	metaDescription={MetaDescription}
 	trail={Trail}
-	record={{ code: "SALE", article: "ENTERPRISE", route: "/CONTACT" }}
+	record={{ code: "SALE", route: "/CONTACT" }}
 	heading={PageTitle}
 	standfirst={PageSubtitle}
 	width="wide"
