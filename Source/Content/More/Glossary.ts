@@ -752,7 +752,7 @@ export interface RailRow {
 	readonly note?: string;
 }
 
-/** The rail's rows: three runs, then the five retired words. */
+/** The rail's rows: three runs, the retired words, then the limits band. */
 export const RailRows: readonly RailRow[] = [
 	{
 		mark: "/",
@@ -788,6 +788,17 @@ export const RailRows: readonly RailRow[] = [
 		label: Entry.term,
 		href: `#term-retired-${Entry.term.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
 	})),
+
+	/* The band that closes the page. It is not a run, and it is the one section
+	   that says what this lexicon does NOT cover - so the register that carries
+	   the page's map carries it too. A map that stopped at the retired words
+	   would promise a completeness the page is careful to deny. */
+	{
+		mark: "/",
+		label: "THE LIMITS",
+		meta: "02 STATES",
+		href: "#limits",
+	},
 ];
 
 /**

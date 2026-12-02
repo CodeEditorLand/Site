@@ -46,7 +46,6 @@ import Trail from "../Component/Route/Trail.astro";
 import PageShell from "../Component/Shell/PageShell.astro";
 import ShellRail from "../Component/Shell/ShellRail.astro";
 import ShellState from "../Component/Shell/ShellState.astro";
-import Fold from "../Component/UI/Fold/Fold.astro";
 import Base from "../Layout/Base.astro";
 
 import {
@@ -77,30 +76,6 @@ const Note = {
 };
 
 const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/GLOSSARY" }];
-
-/**
- * The lexicon's own contents, for a measure that has no rail.
- *
- * The three runs are the page's body, and their labels and counts come from
- * `Runs` - the same data the rail and the entries read. The fourth row is the
- * band of limits, which is the one section that is not a run: it says what this
- * lexicon does not cover, and a contents list that omitted it would promise a
- * completeness the page is careful to deny.
- */
-const Sections = [
-	...Runs.map((Run, Index) => ({
-		Index: String(Index + 1).padStart(2, "0"),
-		Label: Run.label.replace(/^\//, ""),
-		Href: `#run-${Run.key}`,
-		Meta: `${Run.terms.length} TERMS`,
-	})),
-	{
-		Index: String(Runs.length + 1).padStart(2, "0"),
-		Label: "THE LIMITS",
-		Href: "#limits",
-		Meta: "02 STATES",
-	},
-];
 ---
 
 <Base Title={MetaTitle} Description={MetaDescription}>
@@ -125,16 +100,11 @@ const Sections = [
 			rows={Facts}
 		/>
 
-		{/* The lexicon's contents, for the measure that has no rail. Above 1024
-		    the rail already prints these four registers; below it, this line is
-		    the only map the page has. */}
-		<Fold
-			slot="head"
-			Items={Sections}
-			Name="THE REGISTERS"
-			Empty="This lexicon files no run, so there is nothing to list. A glossary with no words is a page that has not been written yet."
-		/>
-
+		{/* The lexicon's one register: the rail. Above 1024 it is the sticky
+		    column beside the entries; below it the same element is the ruled
+		    register above the page (`Layout/_Shell.scss`, NARROW). It carries
+		    every run, every retired word's anchor and the limits band, so the
+		    page has one map and no second list to keep in step. */}
 		<ShellRail
 			slot="rail"
 			class="more-rail"

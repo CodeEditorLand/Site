@@ -475,18 +475,37 @@
 		overflow: visible;
 
 		padding: 0;
+
+		/* One row each, named: the contents register, the tree's panel, the
+		   Rust API link. The panel is a grid here so the order is stated once
+		   and a page that ever needs a different order moves an area, not a
+		   node. */
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas:
+			"contents"
+			"tree"
+			"foot";
 	}
 
 	.doc-layout__head {
+		grid-area: contents;
+
 		max-block-size: none;
 
 		overflow: visible;
 	}
 
 	.doc-layout__tree {
+		grid-area: tree;
+
 		overflow: visible;
 
 		padding-block-start: var(--space-group);
+	}
+
+	.doc-layout__foot {
+		grid-area: foot;
 	}
 
 	/* The panel's toggle row names the tree and the page the reader is on; a

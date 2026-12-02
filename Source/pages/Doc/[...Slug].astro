@@ -12,7 +12,10 @@ import RecordTranscript from "../../Component/Record/RecordTranscript.astro";
 import { PageInset } from "../../Content/Artifact/Inset.js";
 import { ElementPlateForSlug } from "../../Content/Artifact/Plate.js";
 import { SetupSession } from "../../Content/Artifact/Session.js";
-import BuildDocSidebar from "../../Function/Doc/BuildDocSidebar";
+import BuildDocSidebar, {
+	SectionOrder,
+	Slugify,
+} from "../../Function/Doc/BuildDocSidebar";
 import BuildDocStrip from "../../Function/Doc/BuildDocStrip";
 import BuildDocToc from "../../Function/Doc/BuildDocToc";
 import Base from "../../Layout/Base.astro";
@@ -75,28 +78,74 @@ export async function getStaticPaths() {
 const { Entry } = Astro.props;
 const { Content, headings } = await render(Entry);
 
+/**
+ * The collection in CANONICAL order: section rank first, then the page's own
+ * position in that section.
+ *
+ * `order` is a page's position INSIDE its section, so sorting the whole
+ * collection by it alone interleaves the sections - `order: 3` of Start sorts
+ * beside `order: 3` of Deep Dive - and every walk over this array inherited
+ * that accidental tie policy. The manual has ONE order and it is
+ * `SectionOrder`'s, with `order` inside each section; a page whose section is
+ * not in `SectionOrder` sorts after the named ones rather than vanishing.
+ */
+const SectionRankOf = (Section: string): number => {
+	const Rank = SectionOrder.indexOf(Section);
+
+	return Rank === -1 ? SectionOrder.length : Rank;
+};
+
 const AllEntries = (await getCollection("doc")).sort(
-	(A, B) => A.data.order - B.data.order,
+	(A, B) =>
+		SectionRankOf(A.data.section) - SectionRankOf(B.data.section) ||
+		A.data.order - B.data.order,
 );
 
 // Group entries by section (and optionally by mid-level group) for the sidebar
 const SidebarSections = BuildDocSidebar(AllEntries);
 
-// Sorted list for prev/next navigation (within same section for better UX)
+// The pager's own section, in the canonical order the collection now carries.
 const SectionEntries = AllEntries.filter(
 	(E) => E.data.section === Entry.data.section,
 );
+
 const SectionIndex = SectionEntries.findIndex((E) => E.id === Entry.id);
+
+/**
+ * The pager walks the CANONICAL section order.
+ *
+ * Within a section it steps through `order`. At a boundary it does not fall
+ * into whatever page the collection happened to list next: the last page of a
+ * section hands over to the FIRST page of the next section that exists, and the
+ * first page hands back to the LAST page of the one before it. `SectionOrder`
+ * decides which section that is.
+ */
+const SectionRank = SectionRankOf(Entry.data.section);
+
+const PagesOf = (Section: string) =>
+	AllEntries.filter((E) => E.data.section === Section);
+
+const PreviousSection = SectionOrder.slice(0, SectionRank)
+	.reverse()
+	.find((Section) => AllEntries.some((E) => E.data.section === Section));
+
+const FollowingSection = SectionOrder.slice(SectionRank + 1).find((Section) =>
+	AllEntries.some((E) => E.data.section === Section),
+);
+
 const PrevEntry =
 	SectionIndex > 0
 		? SectionEntries[SectionIndex - 1]
-		: (AllEntries[AllEntries.findIndex((E) => E.id === Entry.id) - 1] ??
-			null);
+		: PreviousSection
+			? (PagesOf(PreviousSection).slice(-1)[0] ?? null)
+			: null;
+
 const NextEntry =
-	SectionIndex < SectionEntries.length - 1
+	SectionIndex >= 0 && SectionIndex < SectionEntries.length - 1
 		? SectionEntries[SectionIndex + 1]
-		: (AllEntries[AllEntries.findIndex((E) => E.id === Entry.id) + 1] ??
-			null);
+		: FollowingSection
+			? (PagesOf(FollowingSection)[0] ?? null)
+			: null;
 
 const T = GetI18n();
 
@@ -255,7 +304,6 @@ const PageExtent = PageInset({
 			title={Entry.data.title}
 			standfirst={Entry.data.description}
 			strip={PageStrip}
-			contents={Contents}
 			crumbs={[
 				{ label: Home, href: "/" },
 				{ label: Documentation, href: "/Doc" },
@@ -313,6 +361,7 @@ const PageExtent = PageInset({
 			unitOne={T("index.page", { ns: "doc", defaultValue: "PAGE" })}
 			entries={Layer}
 			activeId={Entry.id}
+			indexHref={`/Doc#${Slugify(Entry.data.section)}`}
 		/>
 
 		{(PrevEntry || NextEntry) && (

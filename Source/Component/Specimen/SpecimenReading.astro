@@ -712,6 +712,8 @@ const SkinClass = (Row: Specimen): string => {
 													]
 									}
 									activeId="land"
+									list={Entry.variant !== "one"}
+									indexHref="/Doc#deep-dive"
 								/>
 							) : Entry.kind === "index" ? (
 								<DocIndex

@@ -30,9 +30,13 @@
  * - **It does not wrap the content in a container of its own.** `.doc-layout`
  *   carries the page's one container and gutter; a second one inside the column
  *   would indent the content away from the rail it is read beside.
- * - **It does not build the contents.** `contents` is the page's `DocToc` - the
- *   same object `DocArticle` renders as its narrow-viewport disclosure - so the
- *   two registers cannot disagree about what this page contains.
+ * - **It does not build the contents.** `contents` is the page's `DocToc`, and
+ *   this shell is the ONE place it is rendered: the rail's head above the
+ *   breakpoint, and the same register above the paper below it, because the
+ *   aside is one element in two positions. `DocArticle` keeps a contents arm
+ *   for an article mounted without a rail, and a page inside this shell does
+ *   not pass it - two instances of one contents list is the duplication this
+ *   shell exists to prevent.
  *
  * `id="top"` is here because the documentation pages link back to `#top` and
  * nothing on the page defined it.

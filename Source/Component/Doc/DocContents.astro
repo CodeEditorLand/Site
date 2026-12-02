@@ -215,7 +215,7 @@ const RootClass = (Base: string): string =>
 		<nav
 			class={RootClass("doc-contents--rail")}
 			aria-label={Label}
-			data-doc-contents
+			data-doc-contents={target ?? true}
 		>
 			<p class="doc-contents__label">
 				<span class="doc-contents__label-text">{Label}</span>

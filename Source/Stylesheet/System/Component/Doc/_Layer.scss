@@ -45,18 +45,24 @@
 
 .doc-layer__summary {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: baseline;
 	gap: var(--space-tight);
 
 	padding-block: var(--space-tight);
-
-	cursor: pointer;
 
 	list-style: none;
 
 	&::-webkit-details-marker {
 		display: none;
 	}
+}
+
+/* The disclosure's row is a control; the short arm's row is a statement. The
+   pointer is the one difference a reader should see, and it is stated on the
+   element that actually toggles. */
+summary.doc-layer__summary {
+	cursor: pointer;
 }
 
 /* A layer of one: the same row, with nothing behind it. The row is the same
@@ -190,4 +196,69 @@
 	.doc-layer__name {
 		font-weight: 500;
 	}
+}
+
+/* ─── THE SHORT ARM ─────────────────────────────────────────────────────── */
+
+/* The printed row is the visual line; the spoken statement beside it carries
+   the same facts as words, so a screen reader hears "Deep Dive, 7 pages, page 3
+   of 7" once instead of a label, a figure and two digits read separately. The
+   wrapper keeps the flex row's children as the row's own children - the same
+   method `Fold__Printed` uses. */
+.doc-layer__printed {
+	display: contents;
+}
+
+/* Where the reader is in the layer: `03 / 07`, the same two-digit marker the
+   contents rows print. It sits at the row's end (`margin-inline-start: auto`),
+   so a long layer name wraps under itself rather than pushing the ordinal off
+   the line. */
+.doc-layer__position {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.25em;
+
+	margin-inline-start: auto;
+
+	@include mono-meta;
+
+	color: var(--MuteForeground);
+}
+
+.doc-layer__position-part {
+	font-variant-numeric: tabular-nums;
+}
+
+.doc-layer__position-sep {
+	color: var(--MuteForeground);
+}
+
+/* The way back to the layer's map. A row, not a button: it is a destination,
+   and the grammar's `↗` says it leaves this page for the section index. */
+.doc-layer__return {
+	margin: 0;
+
+	padding-block: 0 var(--space-tight);
+}
+
+.doc-layer__return-link {
+	@include mono-meta;
+	@include track;
+
+	display: inline-flex;
+	align-items: baseline;
+	gap: var(--space-tight);
+
+	color: var(--Foreground);
+
+	text-decoration: none;
+
+	&:hover,
+	&:focus-visible {
+		color: var(--Accent);
+	}
+}
+
+.doc-layer__return-mark {
+	@include mono-meta;
 }

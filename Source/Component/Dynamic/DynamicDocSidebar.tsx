@@ -579,7 +579,7 @@ const DynamicDocSidebar = ({
 
 	/* Declared before the panel early-return: a hook below a conditional
 	   return is a hook React can be asked to skip, and this one used to sit
-	   under `if (!Mobile) return Nav`. */
+	   under a single-instance early return. */
 	const [PanelOpen, SetPanelOpen] = useState(false);
 
 	/**

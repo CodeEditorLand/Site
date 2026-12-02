@@ -2373,7 +2373,7 @@ export const Rows: readonly Row[] = [
 
 		file: "COMPONENT/DYNAMIC/DYNAMICDOCSIDEBAR.TSX",
 
-		note: "The documentation tree as a panel: the same sections `Doc/DocContents` prints in the rail, mounted by `DocLayout` below 1024px.",
+		note: "The documentation tree as one body: the rail's tree above the rail's measure and the disclosure the toggle opens below it, mounted once by `DocLayout` and never as a second copy.",
 
 		cells: {
 			...Island(

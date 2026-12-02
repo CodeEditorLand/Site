@@ -1,27 +1,36 @@
 ---
 /**
- * DocLayer - the layer this page belongs to, as a map: every page in the same
- * section, in the order the collection puts them, with the current page marked.
+ * DocLayer - the layer this page belongs to, stated at the foot of the article.
  *
  * Why it exists. The pager at the foot of an article gives two destinations,
  * the one behind and the one ahead, and nothing else: a reader who finishes
  * "Architecture" is told about "Air" and "Cocoon" and never learns that the
- * layer has fifteen pages. The rail's tree knows, but it is a scroll away, it is
- * collapsed except for the current section, and below 1024px it is not painted
- * at all. This block is the layer at the moment the reader has just finished
- * reading inside it - one row per page, the current one marked, the size in the
- * summary.
+ * layer has fifteen pages, or where in those fifteen they just were. The rail's
+ * tree knows, but it is a scroll away and it is collapsed except for the
+ * current section. This block is the layer at the moment the reader has just
+ * finished reading inside it.
  *
- * It is a `<details>`, closed by default, and that is the composition decision,
- * not a placeholder: fifteen rows printed open would be a second wall at the end
- * of a long article. Closed, it is one mono row at chapter distance - the layer,
- * its size and the way in - and the reader opens it exactly when they want the
- * map. CSS only; no script, no hydration directive, so it works with JavaScript
- * off and prints open when the page is printed.
+ * ─── TWO ARMS, AND THE SHORT ONE IS THE DEFAULT ───────────────────────────
+ * The rail's tree is persistent now - one body at every measure (`DocLayout`) -
+ * so the default arm does not reprint the layer's full list at the end of the
+ * page. It states the four things the reader does not already have in view:
+ *
+ *   LAYER:  Deep Dive␁07 PAGES␁03 / 07   →  OPEN THE LAYER'S INDEX
+ *
+ * the layer's name, its extent, the reader's ordinal inside it, and the one
+ * link back to the section that lists every page (`/Doc#deep-dive`, the index's
+ * own anchor). The pager below it carries the two adjacent destinations; this
+ * row carries the layer those destinations sit in.
+ *
+ * `list` is the full arm - the closed disclosure with one row per page - and it
+ * stays for the lab and for any page that mounts this block on its own, where
+ * there is no persistent tree behind it. The specimen sheet mounts it that way;
+ * a page with no rail may.
  *
  * What it does NOT do: it does not choose the pages. The page passes the
- * section's entries, already in collection order, so the block can never
- * disagree with the tree, the pager or the index about what is in the layer.
+ * section's entries in canonical order, so the block can never disagree with
+ * the tree, the pager or the index about what is in the layer - and the ordinal
+ * it prints is the position in that same array, never a second count.
  */
 interface Props {
 	/** The field label, with its colon - `LAYER:`. */
@@ -50,11 +59,41 @@ interface Props {
 		readonly Href: string;
 	}[];
 
-	/** The current page's id, so its row can be marked. */
+	/** The current page's id, so its ordinal can be stated. */
 	activeId?: string;
+
+	/**
+	 * Print the full list - the closed disclosure this block used to be.
+	 *
+	 * For the lab and for a standalone mount, where the reader has no
+	 * persistent tree to walk back up. The manual's own pages leave it off: the
+	 * tree is one click away at every measure, and reprinting fifteen rows at
+	 * the end of a long read is the wall this arm exists to avoid.
+	 */
+	list?: boolean;
+
+	/**
+	 * The layer's own index: the section anchor on the documentation index
+	 * (`/Doc#deep-dive`). The default arm prints it as the way back to the
+	 * layer's full map; absent, the row states the layer and its extent only.
+	 */
+	indexHref?: string;
+
+	/** The return link's words. `THE LAYER'S INDEX` unless the page says otherwise. */
+	indexLabel?: string;
 }
 
-const { label, heading, unit, unitOne, entries, activeId } = Astro.props;
+const {
+	label,
+	heading,
+	unit,
+	unitOne,
+	entries,
+	activeId,
+	list = false,
+	indexHref,
+	indexLabel = "THE LAYER'S INDEX",
+} = Astro.props;
 
 /** The row's position in the layer, two digits, as the record grammar writes it. */
 const Marker = (Position: number): string =>
@@ -62,48 +101,107 @@ const Marker = (Position: number): string =>
 
 /** The unit that matches the count: the page's own word, singular when it is one. */
 const Unit = entries.length === 1 ? (unitOne ?? unit) : unit;
+
+/** The reader's ordinal in the layer, 1-based; `null` when the page is not in it. */
+const Ordinal = entries.findIndex((Entry) => Entry.Id === activeId);
+
+/** The spoken statement, because the printed ordinal is digits and a slash. */
+const Spoken = [
+	heading,
+	`${entries.length} ${Unit}`,
+	Ordinal >= 0 ? `page ${Ordinal + 1} of ${entries.length}` : null,
+]
+	.filter(Boolean)
+	.join(", ");
 ---
 
 {entries.length > 1 ? (
-	<details class="doc-layer">
-		<summary class="doc-layer__summary">
-			<span class="doc-layer__label">{label}</span>
-			<span class="doc-layer__value">{heading}</span>
-			<span class="doc-layer__count">
-				{entries.length}
-				{"\u2001"}
-				{Unit}
-			</span>
-			<span class="doc-layer__marker" aria-hidden="true">
-				›
-			</span>
-		</summary>
-		<div class="doc-layer__body">
-			<ol class="doc-layer__list">
-				{entries.map((Entry, Position) => (
-					<li class="doc-layer__item">
-						<a
-							class:list={[
-								"doc-layer__link",
-								Entry.Id === activeId
-									? "doc-layer__link--current"
-									: null,
-							]}
-							href={Entry.Href}
-							aria-current={
-								Entry.Id === activeId ? "page" : undefined
-							}
-						>
-							<span class="doc-layer__index" aria-hidden="true">
-								{Marker(Position)}
+	list ? (
+		/* THE FULL ARM. Kept whole: one closed disclosure, one row per page, the
+		   current page marked - the lab's demonstration and a standalone
+		   mount's map. The manual's own pages use the short arm below. */
+		<details class="doc-layer">
+			<summary class="doc-layer__summary">
+				<span class="doc-layer__label">{label}</span>
+				<span class="doc-layer__value">{heading}</span>
+				<span class="doc-layer__count">
+					{entries.length}
+					{"\u2001"}
+					{Unit}
+				</span>
+				<span class="doc-layer__marker" aria-hidden="true">
+					›
+				</span>
+			</summary>
+			<div class="doc-layer__body">
+				<ol class="doc-layer__list">
+					{entries.map((Entry, Position) => (
+						<li class="doc-layer__item">
+							<a
+								class:list={[
+									"doc-layer__link",
+									Entry.Id === activeId
+										? "doc-layer__link--current"
+										: null,
+								]}
+								href={Entry.Href}
+								aria-current={
+									Entry.Id === activeId ? "page" : undefined
+								}
+							>
+								<span class="doc-layer__index" aria-hidden="true">
+									{Marker(Position)}
+								</span>
+								<span class="doc-layer__name">{Entry.Label}</span>
+							</a>
+						</li>
+					))}
+				</ol>
+			</div>
+		</details>
+	) : (
+		/* THE SHORT ARM - the default. The layer, its extent, where the reader
+		   is in it, and the one link back to the map. One row, no disclosure,
+		   nothing repeated from the rail the reader just walked past. */
+		<div class="doc-layer">
+			<p class="doc-layer__summary">
+				<span class="register-line__spoken">{Spoken}</span>
+				<span class="doc-layer__printed" aria-hidden="true">
+					<span class="doc-layer__label">{label}</span>
+					<span class="doc-layer__value">{heading}</span>
+					<span class="doc-layer__count">
+						{entries.length}
+						{"\u2001"}
+						{Unit}
+					</span>
+					{Ordinal >= 0 ? (
+						<span class="doc-layer__position">
+							<span class="doc-layer__position-part">
+								{Marker(Ordinal)}
 							</span>
-							<span class="doc-layer__name">{Entry.Label}</span>
-						</a>
-					</li>
-				))}
-			</ol>
+							<span class="doc-layer__position-sep">/</span>
+							<span class="doc-layer__position-part">
+								{Marker(entries.length - 1)}
+							</span>
+						</span>
+					) : null}
+				</span>
+			</p>
+
+			{indexHref ? (
+				<p class="doc-layer__return">
+					<a class="doc-layer__return-link" href={indexHref}>
+						<span class="doc-layer__return-label">
+							{indexLabel}
+						</span>
+						<span class="doc-layer__return-mark" aria-hidden="true">
+							↗
+						</span>
+					</a>
+				</p>
+			) : null}
 		</div>
-	</details>
+	)
 ) : entries.length === 1 ? (
 	/* A layer of one has nothing to open. It still states itself - the layer's
 	   name, its size and the page the reader is on - because the fact this block

@@ -23,8 +23,10 @@
  * `Language.ts` files this route as `reading`, and the contract is a rail, a
  * measure and a margin:
  *
- *   rail     the page's seven registers, with their counts - the same list the
- *            contents fold prints below 1024
+ *   rail     the page's seven registers, with their counts - one register that
+ *            is the sticky column at the wide measure and the ruled register
+ *            above the page below it (`Layout/_Shell.scss`, NARROW). It is
+ *            mounted once: the shell re-composes it, nothing duplicates it.
  *   measure  the register ledger, the specimens, the sequences, the fold gallery,
  *            the adverse arms and the refusals
  *   margin   the apparatus: the three intervals, the three curves, and the one
@@ -52,7 +54,6 @@ import { RegisterOf } from "../Component/Record/RegisterLine.js";
 import Trail from "../Component/Route/Trail.astro";
 import PageShell from "../Component/Shell/PageShell.astro";
 import ShellRail from "../Component/Shell/ShellRail.astro";
-import Fold from "../Component/UI/Fold/Fold.astro";
 import MatrixControl from "../Component/UI/Matrix/MatrixControl.astro";
 import Base from "../Layout/Base.astro";
 
@@ -191,13 +192,6 @@ const RailRows = Registers.map((Register) => ({
 	meta: Register.meta,
 }));
 
-const Contents = Registers.map((Register) => ({
-	Index: Register.mark,
-	Label: Register.label,
-	Href: Register.href,
-	Meta: Register.meta,
-}));
-
 const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/MOTION" }];
 
 /** The margin's note: the one class that is switched off rather than shortened. */
@@ -229,13 +223,6 @@ const ReducedNote = {
 			title="What the paper moves, and what it refuses to"
 			proposition={`${ClassCount} interaction classes, three intervals and three curves. Each one is here with the artifact it is for, the interval it costs and the state change it explains - and the nine adverse states this document prints without moving at all.`}
 			rows={Facts}
-		/>
-
-		<Fold
-			slot="head"
-			Items={Contents}
-			Name="THE REGISTERS"
-			Empty="This page prints one subject and seven registers, so there is nothing to list. Read it top to bottom: the register, the specimens, the sequences, the fold, the arms, the refusals, the record."
 		/>
 
 		<ShellRail

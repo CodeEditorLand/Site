@@ -29,14 +29,15 @@
  *   grid and the Rust page's viewer need the full column, the header still
  *   reads at one measure.
  *
- * The shell renders the page's own contents in one place: a CSS-only
+ * The shell can render the page's own contents in one place: a CSS-only
  * `<details>` between the strip and the paper, **below** the rail's breakpoint.
- * Above it the sticky rail carries the same list (`DocLayout`), so the page never
- * prints two contents lists side by side; below it the rail is not painted at
- * all, and this is the only signpost the reading column has. The list itself is
- * `BuildDocToc`'s - the headings `render()` reported, never a second slug
- * function - and a page with fewer than two sections, or one that carries its own
- * `## Table of Contents`, passes nothing and renders nothing.
+ * That is the STANDALONE arm, for an article mounted without a rail - the
+ * specimen sheet uses it. A page inside `DocLayout` passes nothing here: the
+ * rail's register is the one contents list on the page, at both measures, and
+ * the article does not print a second. The list itself is `BuildDocToc`'s - the
+ * headings `render()` reported, never a second slug function - and a page with
+ * fewer than two sections, or one that carries its own `## Table of Contents`,
+ * passes nothing and renders nothing.
  *
  * The container contract: the shell adds no gutter and no max width of its own:
  * the page owns the one container (`DocLayout` on the rail pages, the page's own
@@ -88,11 +89,16 @@ interface Props {
 	strip?: readonly DocStripItem[];
 
 	/**
-	 * The page's own contents, for the disclosure between the strip and the
-	 * paper. The shell renders it once, below the rail's breakpoint, where the
-	 * sticky rail is not painted; above it the rail carries the same list and
-	 * this one is hidden. Absent means the page has no sections of its own to
-	 * list (`BuildDocToc` said so), and then nothing is rendered at all.
+	 * The page's own contents, for the STANDALONE arm: an article mounted
+	 * without a rail of its own (the specimen sheet mounts it that way). The
+	 * disclosure sits between the strip and the paper, below the rail's
+	 * breakpoint.
+	 *
+	 * A page inside `DocLayout` does NOT pass this. The rail carries the one
+	 * contents register at both measures there (`DocLayout`), and a list here
+	 * as well would be two bodies for one content unit. Absent means the page
+	 * has no sections of its own to list (`BuildDocToc` said so), and then
+	 * nothing is rendered at all.
 	 */
 	contents?: DocToc | null;
 
