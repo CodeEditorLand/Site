@@ -38,6 +38,8 @@ import { Air } from "../Record/Air.js";
 
 import { Cocoon } from "../Record/Cocoon.js";
 
+import { Cache } from "../Record/Cache.js";
+
 import { Common } from "../Record/Common.js";
 
 import { Echo } from "../Record/Echo.js";
@@ -76,15 +78,18 @@ import type {
 const Quad = "\u2001";
 
 /**
- * The fifteen element records, in the architecture wall's order.
+ * The sixteen element records, in the order this set files them.
  *
- * The wall's order is the document's order - a reader who has scrolled the wall
- * meets the plates in the same sequence - and it is spelled here rather than
- * derived from the filesystem because a directory listing has no order and the
- * set's cell numbers are positions.
+ * The order is the list's own and alphabetical by id, not the wall's: the wall
+ * files by territory, and a plate set's cell numbers are positions in this
+ * table. It is spelled here rather than derived from the filesystem because a
+ * directory listing has no order, and a set whose cells renumbered when a
+ * directory was renamed would be a set whose citations moved.
  */
 const Elements: readonly FieldRecord[] = [
 	Air,
+
+	Cache,
 
 	Cocoon,
 
@@ -166,8 +171,9 @@ export const ElementPlates: readonly PlateCell[] = Elements.map(
 /**
  * The plate-set the index prints.
  *
- * `columns: 3` is the field's own reading - fifteen cells at three across are
- * five rows, which is a page of plates; at two across they are a list of pairs.
+ * `columns: 3` is the field's own reading - sixteen cells at three across are
+ * five rows and a remainder, which is a page of plates; at two across they are a
+ * list of pairs.
  */
 export const ElementPlateSet: PlateSet = {
 	index: "PLATES_01",
@@ -179,7 +185,7 @@ export const ElementPlateSet: PlateSet = {
 	columns: 3,
 
 	caption:
-		"Fifteen element records, fifteen manifest states, not one capture: eight manifests are `placeholder` with no plate beside them, seven elements have no manifest at all, and the set prints each cell's own state rather than a gallery of empty frames. The one verified capture in the build belongs to the product record; it prints as PLATE_01 on /Download.",
+		"Sixteen element records, sixteen manifest states, not one capture: seven manifests are `placeholder` with no plate beside them, nine elements have no manifest at all, and the set prints each cell's own state rather than a gallery of empty frames. The one verified capture in the build belongs to the product record; it prints as PLATE_01 on /Download.",
 
 	source: `PUBLIC/EVIDENCE/*/MANIFEST.YAML${Quad}SOURCE/CONTENT/ELEMENT/WORKING.TS`,
 

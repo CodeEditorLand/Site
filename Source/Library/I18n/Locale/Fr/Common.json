@@ -36,7 +36,7 @@
 		"pageSubtitle": "Everything you need to install, build, and contribute to Land.",
 		"gettingStarted": {
 			"title": "Get Started in Minutes",
-			"description": "The README walks you through installation, first build, and the fifteen-element architecture. No prior Rust or Tauri knowledge required."
+			"description": "The README walks you through installation, first build, and the sixteen-element architecture. No prior Rust or Tauri knowledge required."
 		},
 		"issueTracker": {
 			"title": "Report a Bug or Request a Feature",
@@ -80,8 +80,8 @@
 			"description": "Browse issues labeled good-first-issue to find tasks sized for new contributors. The team triages and labels these weekly."
 		},
 		"elements": {
-			"heading": "Fifteen Elements, One Editor",
-			"description": "Land is built from fifteen modular Elements, each a standalone Rust crate or TypeScript package. Each element can be developed, tested, and published independently without touching the others.",
+			"heading": "Sixteen Elements, One Editor",
+			"description": "Land is built from sixteen modular Elements, each a standalone Rust crate or TypeScript package. Each element can be developed, tested, and published independently without touching the others.",
 			"docs": "Every Element has its own README with architecture details. Find them in Land/Element/"
 		},
 		"howToContribute": {

@@ -12,6 +12,48 @@ import { Requests } from "../../Library/Contact/Request.js";
 
 import { HrefOf } from "../../Library/Contact/Purpose.js";
 
+import EnglishHome from "../../Library/I18n/Locale/En/Home.json";
+
+/*
+ * The sixteen element records, for the per-element share cards below.
+ *
+ * One import per record rather than a barrel: the records have no index module,
+ * and adding one so this file could import a list would be a second name for a
+ * directory that already reads as a set. The list is written in the architecture
+ * table's order, which is the order the wall prints.
+ */
+import { Air } from "../../Content/Record/Air.js";
+
+import { Cache } from "../../Content/Record/Cache.js";
+
+import { Cocoon } from "../../Content/Record/Cocoon.js";
+
+import { Common } from "../../Content/Record/Common.js";
+
+import { Echo } from "../../Content/Record/Echo.js";
+
+import { Grove } from "../../Content/Record/Grove.js";
+
+import { Maintain } from "../../Content/Record/Maintain.js";
+
+import { Mist } from "../../Content/Record/Mist.js";
+
+import { Mountain } from "../../Content/Record/Mountain.js";
+
+import { Output } from "../../Content/Record/Output.js";
+
+import { Rest } from "../../Content/Record/Rest.js";
+
+import { SideCar } from "../../Content/Record/SideCar.js";
+
+import { Sky } from "../../Content/Record/Sky.js";
+
+import { Vine } from "../../Content/Record/Vine.js";
+
+import { Wind } from "../../Content/Record/Wind.js";
+
+import { Worker } from "../../Content/Record/Worker.js";
+
 interface PageMeta {
 	Title: string;
 
@@ -303,6 +345,26 @@ const PageMetadata: Record<string, PageMeta> = {
 		Target: "FORMS / ROUTES / REGISTER",
 	},
 
+	/*
+	 * The element directory. Its description names the grouping rather than a
+	 * figure, because the figure is `Content/Home/Architecture.ts`'s and a share
+	 * card is the one place a hand-typed count would never be re-read.
+	 */
+	Elements: {
+		Title: "Elements | Code Editor Land",
+
+		Description:
+			"Sixteen Elements, filed by what each one does: the workbench, the two extension hosts, the contracts they share, the services that run under the window, and the chain that builds and ships the result.",
+
+		Section: "Elements",
+
+		Status: "ACTIVE",
+
+		License: "CC0",
+
+		Target: "TERRITORIES / RECORDS / REPOSITORIES",
+	},
+
 	/**
 	 * The motion register. Its card names the three figures the page is built
 	 * from - classes, intervals, curves - because the page's whole claim is that
@@ -351,7 +413,7 @@ const PageMetadata: Record<string, PageMeta> = {
 		Title: "Glossary | Code Editor Land",
 
 		Description:
-			"The document's own words: the fifteen elements, the grammar's nouns, and the five words this site used and retired.",
+			"The document's own words: the sixteen elements, the grammar's nouns, and the five words this site used and retired.",
 
 		Section: "Glossary",
 
@@ -474,6 +536,59 @@ for (const Request of Object.values(Requests)) {
 		License: "CC0",
 
 		Target: Request.Article ?? "REQUEST",
+	};
+}
+
+/*
+ * The sixteen element pages, derived from the records themselves.
+ *
+ * Each element's share card is its own title, its own containment stamps and the
+ * first sentence of its own description - not a sentence written here. The
+ * description lives in `Locale/En/Home.json` under `architecture.<id>` and is
+ * read directly, because this module has no translator and the alternative is a
+ * sixteenth copy of sixteen paragraphs.
+ */
+const EnglishArchitecture = (
+	EnglishHome.architecture as unknown as Readonly<
+		Record<string, { readonly subtitle: string; readonly description: string }>
+	>
+);
+
+/** The sixteen records, in the wall's reading order. */
+const ElementRecords = [
+	Air,
+	Cache,
+	Cocoon,
+	Common,
+	Echo,
+	Grove,
+	Maintain,
+	Mist,
+	Mountain,
+	Output,
+	Rest,
+	SideCar,
+	Sky,
+	Vine,
+	Wind,
+	Worker,
+] as const;
+
+for (const Record of ElementRecords) {
+	PageMetadata[`Element/${Record.Id}`] = {
+		Title: `${Record.Title} | Code Editor Land`,
+
+		Description:
+			EnglishArchitecture[Record.Id]?.description.split("\n")[0] ??
+			`The ${Record.Title} element of Land.`,
+
+		Section: "Elements",
+
+		Status: "ACTIVE",
+
+		License: "CC0",
+
+		Target: Record.Stamp?.join(" / ") ?? "ELEMENT",
 	};
 }
 

@@ -5,8 +5,8 @@
  * state what the element is made of, how a call reaches it, what it needs to
  * run, where the claim is documented or what evidence the build carries for it.
  * Those six facts are the working, and they are one register per element with
- * the same six keys in the same order - which is what makes fifteen records
- * comparable rather than fifteen paragraphs.
+ * the same six keys in the same order - which is what makes sixteen records
+ * comparable rather than sixteen paragraphs.
  *
  * THE KEYS ARE THE SCHEMA, NOT A LABEL SET. `FORM`, `WRITTEN IN`, `BOUNDARY`,
  * `DEPENDS ON`, `MANUAL` and `EVIDENCE` answer what, on what, reached how, with
@@ -22,10 +22,14 @@
  * (`Content/doc/deep-dive-<element>.md`, or the bare `output.md` where the manual
  * files the element under its own name) and every note is the file's own role, so
  * a reader can open the file and the manual and find both saying the same thing.
+ * `Cache` is the one element with no manual page: its three paths are the crate's
+ * own `Source/AssetMemoryMap/Map.rs`, `Source/PathCanon/Canonicalize.rs` and
+ * `Source/Library.rs`, read from `Land/Element/Cache/`, and its `MANUAL` row
+ * points at that repository's README instead of at a route.
  *
- * EVIDENCE IS THE HONEST COLUMN. Seven of the fifteen elements have an
+ * EVIDENCE IS THE HONEST COLUMN. Seven of the sixteen elements have an
  * `Evidence/<Element>/manifest.yaml` in the build and none of those manifests
- * has a plate beside it yet (`status: placeholder`); the other eight have no
+ * has a plate beside it yet (`status: placeholder`); the other nine have no
  * manifest at all. The register prints exactly that, per element, instead of a
  * path that would 404: `MANIFEST␁PLACEHOLDER` with `PLATE NOT IN BUILD`, or
  * `UNAVAILABLE` with `NO MANIFEST IN THE BUILD`. That is the partial state the

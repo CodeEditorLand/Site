@@ -1,0 +1,220 @@
+---
+/**
+ * Elements - the directory: sixteen records, filed under the five territories.
+ *
+ * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
+ * The homepage prints the wall, and the wall is a classification a reader meets
+ * in the middle of an argument about the substrate. A reader who wants the
+ * roster - every Element, what it is for, where it lives, and which page reads
+ * it - had nowhere to go: the wall's cards linked straight out to GitHub, and
+ * the guide's element index is a list of names inside a longer document.
+ *
+ * This is that destination, and it is the same sixteen records the wall prints,
+ * mounted at the shallowest depth. Nothing here is a second definition: the
+ * groups, the counts, the spans, the chips, the glyphs and the repository links
+ * are `Content/Home/Architecture.ts`'s, and the page adds only the chapter that
+ * says what the set is and the rail that names the five territories.
+ *
+ * ─── THE COMPOSITION IS THE ATLAS'S A ─────────────────────────────────────
+ * The volume's grouped-ecology study is three movements: a head, five labeled
+ * territories, then the records in two or three columns. That is this page, with
+ * one join: the territories' heads are the wall's own (`ArchitectureBand` prints
+ * one grid per territory and a head that counts its own cards), so the chapter
+ * head introduces the set and the five heads file it, rather than a sixth
+ * heading restating what the five already say.
+ *
+ * ─── THE DEPTH IS `compact`, AND THAT IS NOT A LOSS ───────────────────────
+ * A directory's reader is choosing an Element, not checking one. The six-fact
+ * working register and the three-file trace are the page-that-is-about-an-element's
+ * business (`/Element/[Slug]`), and printing them here as well would be sixteen
+ * records read twice - and a directory 4,000px longer for a fact the reader can
+ * have one click away. Every card keeps its marker, its seal, its name, its
+ * glyph, its role chips, its containment stamps, its route, its status, its four
+ * facts and its own paragraph. The register is the only thing the depth drops,
+ * and the card's `SOURCE:` line and name row both lead somewhere real.
+ *
+ * ─── ONE BODY FOR THE SET ─────────────────────────────────────────────────
+ * The rail names the five territories as in-page positions, not the sixteen
+ * records: a rail of sixteen rows above a wall of sixteen cards would be the
+ * same set printed twice, and the reader would have to decide which of the two
+ * was the list. The rail is the page's own contents - five destinations - and
+ * the wall is the set.
+ */
+import ArchitectureBand from "../Component/Home/ArchitectureBand.astro";
+import { Header } from "../Component/Layout/Header";
+import Onward from "../Component/More/Onward.astro";
+import RecordHero from "../Component/Record/RecordHero.astro";
+import Trail from "../Component/Route/Trail.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRail from "../Component/Shell/ShellRail.astro";
+import Base from "../Layout/Base.astro";
+import { ElementCards, ElementGroups } from "../Content/Home/Architecture.js";
+import { GetI18n } from "../Library/I18n/Server";
+
+import type { BandHead } from "../Content/Home/Type.js";
+import type { Hero } from "../Component/Record/Type.js";
+
+const T = GetI18n();
+
+/** The sixteen, filed under their five territories - the wall's own table. */
+const Groups = ElementGroups(T);
+
+const Cards = ElementCards(T);
+
+const MetaTitle = "Elements | Code Editor Land";
+
+const MetaDescription =
+	"Sixteen Elements, filed by what each one does: the workbench, the two extension hosts, the contracts they share, the services that run under the window, and the chain that builds and ships the result.";
+
+/**
+ * The page's artifact record.
+ *
+ * The directory has no evidence panel and no seal: its subject is a set, not one
+ * element, and a seal picked from the sixteen would say the page is about that
+ * one. Its four facts are the four a reader needs before scrolling - how many
+ * records, how many territories, where the roster comes from, and how many of
+ * the sixteen are in the Rust workspace.
+ */
+const Record: Hero = {
+	index: "DIRECTORY_01",
+
+	claim: "THE CONSTITUENT PARTS",
+
+	route: "/ECOLOGY:SIXTEEN ELEMENTS",
+
+	status: { state: "active", tone: "specimen" },
+
+	metadata: [
+		{
+			key: "RECORDS:",
+			value: String(Cards.length),
+			note: "one page each",
+		},
+
+		{
+			key: "TERRITORIES:",
+			value: String(Groups.length),
+			note: "by architectural responsibility",
+		},
+
+		{
+			key: "SOURCE:",
+			value: "LAND/ELEMENT/.GITMODULES",
+			code: true,
+		},
+
+		{
+			key: "MEMBERS:",
+			value: "11 RUST",
+			note: "Land/Cargo.toml; the other five are TypeScript or Astro",
+		},
+	],
+
+	relation: "LAND:",
+
+	proposition: "READ THE FIVE TERRITORIES",
+};
+
+/** The chapter that introduces the set. The five territory heads file it. */
+const Ecology: BandHead = {
+	ID: "ecology",
+
+	Kicker: "Ecology",
+
+	Heading: "Five territories, sixteen records",
+
+	Standfirst:
+		"The editor is not one program. It is sixteen repositories, and they group by what they do rather than by what they are called - so the same set reads as an architecture here and as a list of links in the guide.",
+};
+
+/** The rail: the five territories as positions on this page. */
+const Rail = Groups.map((Group) => ({
+	mark: "/",
+
+	label: Group.Name,
+
+	meta: String(Group.Cards.length).padStart(2, "0"),
+
+	href: `#territory-${Group.Key}`,
+
+	note: Group.Note,
+}));
+
+const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/ELEMENTS" }];
+
+const OnwardRows = [
+	{
+		mark: "/",
+		want: "HOW THE SIXTEEN FIT TOGETHER",
+		where: "ARCHITECTURE",
+		href: "/Doc/architecture",
+		note: "The system underneath, read as one operation from the webview to the disk.",
+	},
+	{
+		mark: "/",
+		want: "WHAT A BUILD FROM SOURCE TAKES",
+		where: "DOWNLOAD",
+		href: "/Download",
+		note: "The install region, with one run entry per platform.",
+	},
+	{
+		mark: "/",
+		want: "THE WORD FOR THAT THING",
+		where: "GLOSSARY",
+		href: "/Glossary",
+		note: "The grammar's own nouns, and the words this site retired.",
+	},
+	{
+		mark: "/",
+		want: "EVERY ADDRESS THIS SITE ANSWERS ON",
+		where: "CONTENTS",
+		href: "/Contents",
+		note: "The index, derived from the tree.",
+	},
+];
+
+const OnwardCopy = {
+	index: "ONWARD / 04",
+	label: "/THE REST OF THE DOCUMENT",
+	statement:
+		"A directory answers what the set is. These four answer what it does, how it is built, what it is called, and where everything else on this site lives.",
+	note: "SOURCE: SOURCE/CONTENT/HOME/ARCHITECTURE.TS\u2001THE SET IS THE WALL'S OWN, FILED BY TERRITORY",
+	empty: "Nothing to hand over: every destination this register would list is the page you are on.",
+};
+---
+
+<Base Title={MetaTitle} Description={MetaDescription}>
+	<Header client:load slot="Header" />
+
+	<PageShell
+		index="# READING_11"
+		label="THE SIXTEEN ELEMENTS"
+		measure="full"
+		railLabel="The five territories"
+		trail="run"
+	>
+		<Trail slot="head" trail={TrailItems} />
+
+		<RecordHero slot="head" {...Record} />
+
+		<ShellRail
+			slot="rail"
+			label="THE TERRITORIES"
+			count={Rail.length}
+			items={Rail}
+			current="location"
+			sticky={false}
+		/>
+
+		<div class="PageShell__wide">
+			<ArchitectureBand
+				groups={Groups}
+				head={Ecology}
+				depth="compact"
+				anchor="territory"
+			/>
+		</div>
+
+		<Onward slot="foot" rows={OnwardRows} copy={OnwardCopy} />
+	</PageShell>
+</Base>

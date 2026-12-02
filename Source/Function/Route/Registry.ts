@@ -860,6 +860,54 @@ const Declared: readonly RouteEntry[] = [
 		Card: "post-baseline",
 	},
 
+	/*
+	 * The element directory and the element record.
+	 *
+	 * `/Elements` is a page: it has one artifact (the roster) and the five
+	 * territories are its chapters. `/Element/[Slug]` is a collection, but its
+	 * entries are not markdown - the sixteen records are
+	 * `Content/Record/*.ts`, filed by `Content/Home/Architecture.ts`, and
+	 * `getStaticPaths` reads that table's ids. So the `Collection` field is
+	 * absent on purpose: it names a content directory, and this route's source
+	 * of truth is the architecture table the wall prints.
+	 *
+	 * Both are `post-baseline`. `/Elements` takes the canonical variant set (a
+	 * path people type); the collection takes case-only variants, like `/Doc/*`
+	 * and `/Blog/*`, because sixteen element slugs multiplied by four casings
+	 * would be sixty-four rules for paths nobody types.
+	 */
+	{
+		Path: "/Elements",
+
+		File: "Elements.astro",
+
+		Kind: "page",
+
+		Canonical: true,
+
+		Baseline: false,
+
+		Heading: "Component/Record/RecordHero.astro",
+
+		Card: "post-baseline",
+	},
+
+	{
+		Path: "/Element/[Slug]",
+
+		File: "Element/[Slug].astro",
+
+		Kind: "collection",
+
+		Canonical: false,
+
+		Baseline: false,
+
+		Heading: "Component/Home/ElementCard.astro",
+
+		Card: "post-baseline",
+	},
+
 	{
 		Path: "/Contents",
 

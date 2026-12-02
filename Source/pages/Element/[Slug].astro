@@ -1,0 +1,280 @@
+---
+/**
+ * One element, at full record: the dossier.
+ *
+ * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
+ * Sixteen Elements is an architecture, and an architecture is only readable if
+ * each part has a page that answers the same six questions in the same order.
+ * The wall and the directory answer "which ones are there"; this page answers
+ * "what is this one, where does its boundary fall, what does it depend on, where
+ * is it documented, and how far can the claim be checked". Without it the
+ * sixteen records are sixteen GitHub links.
+ *
+ * ─── THE COMPOSITION ──────────────────────────────────────────────────────
+ * The record itself is the artifact, mounted at `working` depth and at page rank:
+ * the card that prints in a wall prints here as the page's one `h1`, with its
+ * six-fact register and its three-file trace. It is the same component, the same
+ * head, the same anatomy and the same body - only the depth and the rank change,
+ * which is what makes the directory, the wall and this page one family rather
+ * than three layouts that resemble each other.
+ *
+ * Under it, two chapters:
+ *
+ *   THE LIMITS   what this record states, and what it does not. Every element's
+ *                record carries the same limit - no benchmark, no runtime
+ *                capture, no release date - and stating it once per page is the
+ *                difference between a record and a brochure.
+ *   THE RELATED  the other members of the element's territory. The grouping is
+ *                the only relationship the tree states, so it is the only one
+ *                this page draws; the strip prints at `compact`, because a
+ *                reader choosing a neighbour is not checking one.
+ *
+ * ─── NO SECOND COPY OF ANY FACT ───────────────────────────────────────────
+ * The register, the trace, the route, the status, the four facts and the
+ * repository are printed once, by the card. The two bands carry facts the card
+ * does not: the record's limits, and the set it belongs to. The rail is the
+ * page's own contents, and its foot hands over the sixteen.
+ */
+import ElementCardView from "../../Component/Home/ElementCard.astro";
+import ArchitectureBand from "../../Component/Home/ArchitectureBand.astro";
+import { Header } from "../../Component/Layout/Header";
+import Onward from "../../Component/More/Onward.astro";
+import RecordBand from "../../Component/Record/RecordBand.astro";
+import RecordLedger from "../../Component/Record/RecordLedger.astro";
+import Trail from "../../Component/Route/Trail.astro";
+import PageShell from "../../Component/Shell/PageShell.astro";
+import ShellRail from "../../Component/Shell/ShellRail.astro";
+import Base from "../../Layout/Base.astro";
+import {
+	ElementCardOf,
+	ElementGroupOf,
+	ElementIds,
+} from "../../Content/Home/Architecture.js";
+import { GetI18n } from "../../Library/I18n/Server";
+
+import type { ElementCard, BandHead } from "../../Content/Home/Type.js";
+
+export function getStaticPaths() {
+	return ElementIds.map((Slug) => ({ params: { Slug } }));
+}
+
+interface Props {
+	/** The element's `Id`, which is also the path it is filed under. */
+	Slug: string;
+}
+
+const { Slug } = Astro.props;
+
+const T = GetI18n();
+
+/**
+ * The record, by the id its page is filed under.
+ *
+ * `getStaticPaths` expands exactly the ids the table holds, so this cannot be
+ * undefined for a path the build emits. It is checked rather than asserted
+ * because the alternative - printing a page with no record - is the one outcome
+ * a page about a record must never have, and a build that fails loudly is better
+ * than a page that renders an empty dossier.
+ */
+const Card = ElementCardOf(T, Slug);
+
+if (Card === undefined) {
+	throw new Error(`element not in the architecture table: ${Slug}`);
+}
+
+const Record: ElementCard = Card;
+
+/** The territory the element is filed under, and its siblings. */
+const Group = ElementGroupOf(T, Slug);
+
+const Related = (Group?.Cards ?? []).filter((Member) => Member.Id !== Slug);
+
+const MetaTitle = `${Record.Title} | Code Editor Land`;
+
+/** The element's own first sentence, which is what the record is about. */
+const MetaDescription = Record.Body.split("\n")[0] ?? Record.Title;
+
+/**
+ * The limits, as three facts about the record rather than about the world.
+ *
+ * The evidence column is NOT reprinted here: the card's register already prints
+ * it, per element, with its reason. These three say what the record claims, what
+ * it does not, and what it was checked against - which is the one thing a reader
+ * cannot get from any single row above.
+ */
+const Limits = [
+	{
+		key: "THIS RECORD:",
+
+		value: "WHAT IT IS MADE OF\u2001AND HOW A CALL REACHES IT",
+
+		note: "six facts in one register, and the three files the trace names",
+	},
+
+	{
+		key: "NOT IN IT:",
+
+		value: "NO BENCHMARK\u2001NO RUNTIME CAPTURE\u2001NO RELEASE DATE",
+
+		note: "a record that printed one would be claiming a result nobody measured",
+	},
+
+	{
+		key: "CHECKED AGAINST:",
+
+		value: `LAND/ELEMENT/${Record.Title}`,
+
+		code: true,
+
+		note: "the repository the record was read from, at the Current branch",
+	},
+];
+
+const LimitBand = {
+	kicker: "/THE LIMITS",
+
+	heading: "What this record states, and what it does not",
+
+	standfirst:
+		"A record can say what an element is made of, where its boundary falls, what it depends on and which files carry the claim. It cannot say how fast the element is: nothing on this site measured it, and a number here would be an invention dressed as evidence.",
+
+	footnote: `EVERY ELEMENT'S RECORD CARRIES THE SAME LIMIT\u2001THE LIMITS ARE THE PAGE'S, NOT THE ELEMENT'S`,
+
+	id: "limits",
+
+	interval: "break" as const,
+
+	tone: "canvas" as const,
+};
+
+const RelatedBand: BandHead = {
+	ID: "related",
+
+	Kicker: "Related",
+
+	Heading: `The rest of ${Group?.Name ?? "the set"}`,
+
+	Standfirst: `The territory this element is filed under, which is the only relationship the tree states between two Elements: what they are grouped with, not what they import.`,
+};
+
+/** The rail: the page's own parts, and the set's front door. */
+const Rail = [
+	{
+		mark: "/",
+
+		label: "THE RECORD",
+
+		meta: "WORKING",
+
+		note: "Identity, boundary, dependencies, the manual and the trace.",
+	},
+
+	{
+		mark: "/",
+
+		label: "THE LIMITS",
+
+		meta: "03",
+
+		href: "#limits",
+
+		note: "What the record claims, and what it does not.",
+	},
+
+	{
+		mark: "/",
+
+		label: "THE RELATED",
+
+		meta: String(Related.length).padStart(2, "0"),
+
+		href: "#related",
+
+		note: `The other members of ${Group?.Name ?? "the set"}.`,
+	},
+];
+
+const TrailItems = [
+	{ label: "/HOME", href: "/" },
+	{ label: "/ELEMENTS", href: "/Elements" },
+	{ label: `/${Record.Title}` },
+];
+
+const OnwardRows = [
+	{
+		mark: "/",
+		want: "THE WHOLE SET, FILED BY TERRITORY",
+		where: "ELEMENTS",
+		href: "/Elements",
+		note: "Sixteen records, five territories, one page.",
+	},
+	{
+		mark: "/",
+		want: "HOW THE SIXTEEN FIT TOGETHER",
+		where: "ARCHITECTURE",
+		href: "/Doc/architecture",
+		note: "The system underneath, read as one operation from the webview to the disk.",
+	},
+	{
+		mark: "/",
+		want: "WHAT A BUILD FROM SOURCE TAKES",
+		where: "DOWNLOAD",
+		href: "/Download",
+		note: "The install region, with one run entry per platform.",
+	},
+];
+
+const OnwardCopy = {
+	index: "ONWARD / 03",
+	label: "/THE REST OF THE DOCUMENT",
+	statement:
+		"One record answers what an element is. These three answer where it sits in the set, how the set runs, and how the set is built.",
+	note: "SOURCE: SOURCE/CONTENT/HOME/ARCHITECTURE.TS\u2001THE TERRITORY IS THE TREE'S OWN GROUPING",
+	empty: "Nothing to hand over: every destination this register would list is the page you are on.",
+};
+---
+
+<Base Title={MetaTitle} Description={MetaDescription}>
+	<Header client:load slot="Header" />
+
+	<PageShell
+		index="# READING_12"
+		label="THE RECORD"
+		measure="full"
+		railLabel="This record"
+		trail="run"
+	>
+		<Trail slot="head" trail={TrailItems} />
+
+		<ElementCardView card={Record} depth="working" rank="page" />
+
+		<RecordBand band={LimitBand}>
+			<RecordLedger rows={Limits} columns={1} />
+		</RecordBand>
+
+		<div class="PageShell__wide" id="related">
+			<ArchitectureBand
+				cards={Related}
+				head={RelatedBand}
+				depth="compact"
+				empty={{
+					key: "RELATED:",
+					value: "NONE",
+					note: "This element is the only member of its territory, so there is no neighbour to hand over.",
+				}}
+			/>
+		</div>
+
+		<ShellRail
+			slot="rail"
+			label="THIS RECORD"
+			count={Rail.length}
+			items={Rail}
+			current="location"
+			foot={{ label: "ALL SIXTEEN", href: "/Elements" }}
+			sticky={false}
+		/>
+
+		<Onward slot="foot" rows={OnwardRows} copy={OnwardCopy} />
+	</PageShell>
+</Base>

@@ -283,6 +283,27 @@ const Filed: readonly (readonly [string, LayoutAnswer])[] = [
 	// not a plate: there is no single artifact, there are thirteen.
 	["/Motion", "reading"],
 
+	// ─── THE ELEMENT DIRECTORY AND THE ELEMENT RECORD ────────────────────
+	// Both are reading pages, and both declare `measure="full"` for the same
+	// reason: each carries a grid the page has to read across its columns - the
+	// directory its wall of sixteen, the record its related-element strip.
+	//
+	//   /Elements   a rail of the five territories, a measure of the record that
+	//               opens the page and the wall under it. Not an audit: nothing
+	//               on it is being checked, and the wall is a classification, not
+	//               a matrix.
+	//   /Element/*  a rail of the record's own parts, a measure of the record
+	//               itself, and two chapters under it. The element page is the
+	//               one place the site prints a full record, and a record is a
+	//               document, not a dashboard.
+	//
+	// `/Elements` is filed exactly and `/Element/*` as a prefix: the two share
+	// five letters and nothing else, and `LanguageOf` matches an exact entry
+	// before a prefix, so `/Elements` can never be answered by `/Element/*`.
+	["/Elements", "reading"],
+
+	["/Element/*", "reading"],
+
 	// ─── WORKSPACE ───────────────────────────────────────────────────────
 	// The dashboard, the account surface and the request routes are workspaces:
 	// places the reader operates, each with its destinations in a rail.

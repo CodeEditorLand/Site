@@ -100,7 +100,7 @@ const ToCards = (Entries: CollectionEntry<"doc">[]): DocLink[] =>
 		),
 	);
 
-/** The fifteen elements, as the architecture panel's badge strip. */
+/** The sixteen elements, as the architecture panel's badge strip. */
 const Element = [
 	"Mountain",
 
@@ -111,6 +111,8 @@ const Element = [
 	"Sky",
 
 	"Air",
+
+	"Cache",
 
 	"Echo",
 
@@ -226,7 +228,7 @@ const BuildOutside = (T: DocTranslate): AppendixSource => ({
 
 			T("common.docs.gettingStarted.description", {
 				defaultValue:
-					"The README walks you through installation, first build, and the fifteen-element architecture. No prior Rust or Tauri knowledge required.",
+					"The README walks you through installation, first build, and the sixteen-element architecture. No prior Rust or Tauri knowledge required.",
 			}),
 
 			true,
@@ -273,7 +275,7 @@ const BuildOutside = (T: DocTranslate): AppendixSource => ({
  *
  * `outside` and `deployments` share `DESTINATIONS` because they print the same
  * kind of thing - somewhere to go - while `architecture` counts its badge strip
- * (the fifteen elements) and `backend` counts its four services.
+ * (the sixteen elements) and `backend` counts its four services.
  */
 const AppendixNoun: Record<
 	DocAppendixKind,
@@ -302,8 +304,8 @@ const AppendixNoun: Record<
  * that lets the closing four join it.
  *
  * The count is the artifact's OWN set: the rows for three kinds, and the badge
- * strip for the architecture panel - which prints fifteen elements beside a
- * single link out, so counting its rows would state `01` over fifteen.
+ * strip for the architecture panel - which prints sixteen elements beside a
+ * single link out, so counting its rows would state `01` over sixteen.
  */
 const Chapter = (Appendix: AppendixSource, T: DocTranslate): DocAppendix => {
 	const Noun = AppendixNoun[Appendix.Kind];

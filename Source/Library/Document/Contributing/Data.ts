@@ -42,9 +42,17 @@ export const Index: readonly ReadingIndexItem[] = [
 	{
 		number: "03",
 
-		label: "Fifteen Elements, One Editor",
+		label: "Sixteen Elements, One Editor",
 
-		href: "#fifteen-elements-one-editor",
+		/*
+		 * The anchor keeps the slug the section had when it printed fifteen. It
+		 * is an identifier, not a sentence: a link to
+		 * `/Contributing#fifteen-elements-one-editor` still lands on the
+		 * elements, and renaming the id to match the new count would break every
+		 * link to the section to fix a word nobody reads. The clause prints the
+		 * new id as well, so both spellings land.
+		 */
+		href: "#sixteen-elements-one-editor",
 	},
 
 	{ number: "04", label: "Ways to Contribute", href: "#ways-to-contribute" },
@@ -172,13 +180,15 @@ export const ResolveSteps = (
  * `glyph` is printed after a U+2001 EM QUAD, the site's one separator, so the
  * name and its mark are one line and the mark is not welded to the word.
  *
- * The set is the site's own fifteen - the Elements the architecture band, the
- * manual and the plate-set all present - and the order is that band's order.
- * `Land/Element/` carries a sixteenth directory (`Cache`, process-wide caching
- * primitives) that the site has no record for yet: it is not printed here
- * because this index is the guide to the records the site publishes, and adding
- * a cell the rest of the site cannot answer for would be a destination without a
- * page. When the sixteenth joins the architecture band, it joins this array.
+ * The set is the site's own sixteen - every Element under `Land/Element/`, and
+ * the same sixteen the architecture band, the directory and the manual present.
+ * `Cache` joined it last: the site published fifteen records while the tree
+ * carried sixteen gitlinks, and the omission was the site's. Its glyph is the
+ * one the element's own README prints.
+ *
+ * The order is this guide's own, kept from before the band filed its records
+ * into territories; the band's order is `Content/Home/Architecture.ts`'s and the
+ * two need not agree, because one is a list of names and the other is a wall.
  */
 export interface ElementRoute {
 	/** The Element's name, as its repository is named. */
@@ -198,13 +208,18 @@ export interface ElementRoute {
 const RepoOf = (Name: string): string =>
 	`https://github.com/CodeEditorLand/${Name}`;
 
-/** The fifteen, in the architecture band's order. */
+/** The sixteen, in the order this guide lists them. */
 export const Elements: readonly ElementRoute[] = [
 	{ name: "Mountain", glyph: "\u26F0\uFE0F", role: "Native backend" },
 	{ name: "Cocoon", glyph: "\uD83E\uDD8B", role: "Extension host" },
 	{ name: "Wind", glyph: "\uD83C\uDF43", role: "Workbench shell" },
 	{ name: "Sky", glyph: "\uD83C\uDF0C", role: "UI components" },
 	{ name: "Air", glyph: "\uD83E\uDE81", role: "Background daemon" },
+	{
+		name: "Cache",
+		glyph: "\uD83D\uDCE6",
+		role: "Asset and path cache",
+	},
 	{ name: "Echo", glyph: "\uD83D\uDCE3", role: "Work-stealing scheduler" },
 	{
 		name: "Common",

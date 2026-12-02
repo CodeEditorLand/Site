@@ -251,9 +251,20 @@ const Support = LinkFor("support");
 
 			<!-- Elements Architecture -->
 			<section class="reading-document__part" data-interval="beat">
-				<TrustClause number="03" id="fifteen-elements-one-editor">
+				{/*
+				 * The section's id moved with its heading when the sixteenth
+				 * element joined the set. The old slug is kept as an empty
+				 * anchor beside it: an in-page link to
+				 * `#fifteen-elements-one-editor` was a working address for as
+				 * long as the site printed fifteen, and an address that stops
+				 * resolving because a count changed is a broken link with a
+				 * tidy cause. Both spellings land here.
+				 */}
+				<a id="fifteen-elements-one-editor" aria-hidden="true"></a>
+
+				<TrustClause number="03" id="sixteen-elements-one-editor">
 					{T("contributing.elements.heading", {
-						defaultValue: "Fifteen Elements, One Editor",
+						defaultValue: "Sixteen Elements, One Editor",
 					})}
 				</TrustClause>
 				<p
@@ -261,7 +272,7 @@ const Support = LinkFor("support");
 					set:html={LinkMentions(
 						T("contributing.elements.description", {
 							defaultValue:
-								"Land is built from fifteen modular Elements, each a standalone Rust crate or TypeScript package. Each element can be developed, tested, and published independently without touching the others.",
+								"Land is built from sixteen modular Elements, each a standalone Rust crate or TypeScript package. Each element can be developed, tested, and published independently without touching the others.",
 						}),
 					)}
 				/>

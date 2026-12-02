@@ -487,6 +487,19 @@ export const ElementGroupOf = (
 	ElementGroups(T).find((Group) => Group.Cards.some((Card) => Card.Id === Id));
 
 /**
+ * The sixteen ids, in the wall's reading order, without a translator.
+ *
+ * `/Element/[Slug]` expands one path per element, and `getStaticPaths` runs
+ * before a page has a translator to resolve copy against. The ids are the
+ * records' own `Id`s - the same keys the working register and the locale files
+ * are read by - so the route set is derived from the table rather than from a
+ * second list of sixteen slugs that could disagree with it.
+ */
+export const ElementIds: readonly string[] = Territories.flatMap((Group) =>
+	Group.Members.map((Member) => Member.Record.Id),
+);
+
+/**
  * The arm the wall prints when it is handed no record.
  *
  * It lives with the records because it is a sentence about this wall, not about
