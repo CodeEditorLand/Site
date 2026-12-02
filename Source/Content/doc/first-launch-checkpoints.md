@@ -101,8 +101,8 @@ Phase 3, step 5.
 ### 7. The shell is ready for its first workflows
 
 Once the handshake completes and the workbench paints, the dependent workflows can proceed.
-The two a reader usually meets first are opening a file and starting an integrated
-terminal; their pages state the sequence and the failure modes.
+Two of them are opening a file and starting an integrated terminal; their pages state the
+sequence and the failure modes.
 
 - [Opening a File from the UI](/Doc/workflow-open-file)
 - [Creating and Interacting with an Integrated Terminal](/Doc/workflow-terminal)
