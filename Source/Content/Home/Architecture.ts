@@ -437,9 +437,8 @@ export const ElementCards = (T: HomeTranslate): readonly ElementCard[] =>
  * voice.
  *
  * The homepage never prints it - its fifteen are the territories' own, not a
- * caller's - but
- * the wall accepts an alternate set, and an alternate set of none is a state the
- * band has to be able to state rather than draw as an empty grid.
+ * caller's - but the wall accepts an alternate set, and an alternate set of none
+ * is a state the band has to be able to state rather than draw as an empty grid.
  */
 export const ElementEmpty = {
 	key: "RECORDS:",

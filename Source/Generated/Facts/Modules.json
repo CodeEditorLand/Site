@@ -1521,7 +1521,7 @@
 			"Path": "Component/Home/ArchitectureBand.astro",
 			"Kind": "component",
 			"Carries": "ArchitectureBand - `#testimonials`: the element records, as a wall.",
-			"Lines": 205,
+			"Lines": 206,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenComposition.astro",
@@ -3631,7 +3631,7 @@
 			"Path": "Content/Home/Onward.ts",
 			"Kind": "content",
 			"Carries": "The homepage's onward register: the five places a reader leaves this page for.",
-			"Lines": 114,
+			"Lines": 113,
 			"Readers": 1,
 			"ReadBy": ["pages/index.astro"],
 			"Reached": true
