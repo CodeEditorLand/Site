@@ -175,7 +175,7 @@ export const Bands = {
 
 		interval: "turn",
 
-		heading: "Eight divisions, in reading order",
+		heading: "The document's divisions, in reading order",
 
 		standfirst:
 			"Each chapter names the job a reader arrives with. The figure at the end of its line is the number of addresses the build answers in that chapter, counted from the same register the archive below files them from.",
@@ -211,7 +211,7 @@ export const Bands = {
 
 		interval: "turn",
 
-		heading: "Four distances, and no fifth",
+		heading: "The distances a band can open at, and no fifth",
 
 		standfirst:
 			'Every band in this document opens at one of four intervals. They are a ladder at about 1.4 times a rung - the smallest step the eye reads as a different distance - two wide, two tight, which is what lets a page say "wide" twice without saying it at the same volume.',
@@ -242,7 +242,7 @@ export const Bands = {
 		heading: "What the document has a picture of",
 
 		standfirst:
-			"Fifteen element records, fifteen manifest states and one verified capture. The mark beside the set is the one this index is issued under, and the set is the evidence the document does not have - stated cell by cell rather than left as a gallery of holes.",
+			"The mark beside the set is the one this index is issued under, and the set is the evidence the document does not have - stated cell by cell rather than left as a gallery of holes.",
 
 		footnote:
 			"SOURCE: PUBLIC/EVIDENCE/*/MANIFEST.YAML\u2001SOURCE/CONTENT/ELEMENT/WORKING.TS\u2001A CELL'S STATE IS ITS MANIFEST'S, NOT THIS PAGE'S",
@@ -263,7 +263,7 @@ export const Bands = {
 		heading: "Four ways to compose a page",
 
 		standfirst:
-			"A page is not a stack of bands. It is read, operated, audited or shown, and each of those is a different set of tracks: a reading page is given RAIL MEASURE MARGIN, a workspace page RAIL PANES DRAWER, an audit page LEDGER MATRIX WELLS, and a plate page PLATE CHANNEL HEAD.",
+			"A page is not a stack of bands. It is read, operated, audited or shown, and each of those is a different set of tracks: a reading page is given RAIL MEASURE MARGIN, a workspace page RAIL PANES DRAWER, an audit page LEDGER MATRIX WELLS, and a plate page PLATE CHANNEL HEAD. A page that is one artifact takes no tracks at all - its answer is `◎`, and it is the fifth row below.",
 
 		footnote: `SOURCE: SOURCE/COMPONENT/SHELL/LANGUAGE.TS${Quad}ROUTES COUNTED FROM THE SAME REGISTER`,
 	} satisfies Band,
@@ -295,7 +295,7 @@ export const Bands = {
 		heading: "What carries the facts, and what reads it",
 
 		standfirst:
-			"The document's extent, in eight figures - each one printed with the file it was counted in, because a number without a source is an assertion, not a fact.",
+			"The document's extent - each figure printed with the file it was counted in, because a number without a source is an assertion, not a fact.",
 
 		tone: "canvas",
 	} satisfies Band,
@@ -447,7 +447,7 @@ export const RecordRows = (
 
 		value: "CHAPTER",
 
-		note: "eight divisions, in reading order",
+		note: "the chapter index's own divisions, in reading order",
 	},
 
 	{

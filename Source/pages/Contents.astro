@@ -181,8 +181,11 @@ const ChapterEntries = RouteGroups.map(({ chapter, routes }) => ({
  * `ChapterEntries.length`, the same array the leader below prints, so a chapter
  * added to `Content/Index/Chapters.ts` moves the number above the list, the
  * movement row in the fold and the `BandFoot` figure at the band's foot in one
- * edit. Three places on this page print that figure; all three read
- * `RouteGroups.length`, and none of them types it.
+ * edit. Three places on this page print that figure - this register, the fold's
+ * movement row and the `BandFoot` at the band's foot - and all three read
+ * `RouteGroups.length`. The band's heading states the divisions without a
+ * cardinal: a heading that typed `eight` would have been the fourth print, and
+ * the only one that could drift from the tree.
  *
  * `Leader` recomposes the count from the `items` it prints, so the line and the
  * entries cannot disagree in either direction; `RegisterOf` takes that same
@@ -305,9 +308,19 @@ const LanguageColumns = [
 	{ label: "ENTRIES", align: "center" as const },
 ];
 
-const LanguageRows = (
-	["reading", "workspace", "audit", "plate", "record"] as const
-).map((Key) => {
+/**
+ * The five answers a page can give: the four languages, and the record that
+ * gives nothing. `LanguageRows` prints all five - a page that is one artifact is
+ * a real answer - but the figure the fold prints is the four LANGUAGES, because
+ * a record gives no tracks at all: `Languages[key].gives` is the mark `◎` and
+ * nothing else. Reading the distinction from that field keeps the count from
+ * becoming a fifth, typed claim about how many languages there are.
+ */
+const Answers = ["reading", "workspace", "audit", "plate", "record"] as const;
+
+const LanguageKeys = Answers.filter((Key) => Languages[Key].gives !== "\u25ce");
+
+const LanguageRows = Answers.map((Key) => {
 	const Spec = Languages[Key];
 
 	return {
@@ -419,7 +432,7 @@ const BandIds = {
  */
 const MovementMeta: Partial<Record<keyof typeof BandIds, string>> = {
 	Chapters: `${RouteGroups.length} CHAPTERS`,
-	Languages: `${Languages.length} LANGUAGES`,
+	Languages: `${LanguageKeys.length} LANGUAGES`,
 };
 
 /**
@@ -439,6 +452,18 @@ const Movements = Order.map((Key, Index) => ({
 	Href: `#${BandIds[Key]}`,
 	Meta: MovementMeta[Key],
 }));
+
+/**
+ * A band's ordinal, read from the list that numbers the movements.
+ *
+ * `Folio` prints where in the page the reader has got to, so the figure is the
+ * band's position in `Order` rather than a literal. The chapters band printed
+ * `〈08〉` beside its own `08 CHAPTERS` - the same figure twice in one line, one
+ * of them labelled as a place - and a band that moves would leave its folio
+ * behind. Derived, both follow the page.
+ */
+const MovementNumber = (Key: keyof typeof BandIds): string =>
+	Movements.find((Movement) => Movement.Key === Key)!.Index;
 
 /** The forms matrix's control: the columns a reader may narrow by. */
 const FormFacets = FormColumns.map((Column, Index) => ({
@@ -502,11 +527,10 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 
 			<BandFoot
 				slot="foot"
-				index="08"
+				index={MovementNumber("Chapters")}
 				part="/THE INDEX"
 				see={ChapterSee}
 				figure={{ value: String(RouteGroups.length), unit: "CHAPTERS" }}
-				asOf={AsOf}
 				source="SOURCE/CONTENT/INDEX/CHAPTERS.TS"
 			/>
 		</RecordBand>

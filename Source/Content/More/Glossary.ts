@@ -661,7 +661,7 @@ export const Lexicon: readonly LexiconRun[] = [
 
 		label: "/THE ELEMENTS",
 
-		note: "Fifteen named parts. Each definition is the record's own description, and each entry links to the record and to its manual.",
+		note: "Each definition is the record's own description, printed whole rather than shortened, and each entry links to the record and to its manual.",
 
 		empty: "No element record is filed. The architecture wall on the homepage would be empty too, which is a different site than this one.",
 
@@ -854,12 +854,12 @@ export const Bands = {
 
 		interval: "beat",
 
-		heading: "The fifteen parts, each named after weather or landscape",
+		heading: "The parts, each named after weather or landscape",
 
 		standfirst:
-			"Air, Mist, Vine, Wind, Grove, Mountain: the site's own nouns for its own parts. Each definition is the element's own record's description, printed whole rather than shortened.",
+			"Air, Mist, Vine, Wind, Grove, Mountain: the site's own nouns for its own parts.",
 
-		footnote: `EACH DEFINITION IS THE RECORD'S OWN DESCRIPTION${Quad}A PART WITH NO RECORD PRINTS UNAVAILABLE, NEVER A PARAPHRASE`,
+		footnote: `SOURCE: SOURCE/CONTENT/RECORD/*.TS A PART WITH NO RECORD PRINTS UNAVAILABLE, NEVER A PARAPHRASE`,
 
 		tone: "paper",
 	} satisfies Band,
@@ -874,7 +874,7 @@ export const Bands = {
 		standfirst:
 			"Record, form, band, artifact, register: ordinary English words doing a specific job here, and a reader who has just arrived has no way to tell which sense is meant.",
 
-		footnote: `EACH DEFINITION IS THE RULE AS THE LAYER WRITES IT${Quad}A TERM WITH NO RULE PRINTS UNAVAILABLE, NEVER A PARAPHRASE`,
+		footnote: `SOURCE: SOURCE/STYLESHEET/SYSTEM/** A TERM WITH NO RULE PRINTS UNAVAILABLE, NEVER A PARAPHRASE`,
 
 		tone: "canvas",
 	} satisfies Band,
@@ -884,10 +884,10 @@ export const Bands = {
 
 		interval: "rest",
 
-		heading: "Five words this site used, and what replaced them",
+		heading: "The words this site used, and what replaced them",
 
 		standfirst:
-			"A manual that quietly stops using a word leaves every document that still quotes it unreadable. These are the corrections, stated as corrections rather than hidden.",
+			"A manual that quietly stops using a word leaves every document that still quotes it unreadable.",
 
 		footnote: `SOURCE: THE COMMENTS IN THE MODULES THAT PRINTED THEM${Quad}RETIRED IS NOT A STATE: EACH WORD'S ENTRY STATES ARCHIVED`,
 

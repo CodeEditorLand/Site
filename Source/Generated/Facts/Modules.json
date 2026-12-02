@@ -6054,7 +6054,7 @@
 			"Path": "pages/Contents.astro",
 			"Kind": "route",
 			"Carries": "Contents - the index.",
-			"Lines": 657,
+			"Lines": 682,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6117,7 +6117,7 @@
 			"Path": "pages/Glossary.astro",
 			"Kind": "route",
 			"Carries": "Glossary - the document's own words: the fifteen elements, the grammar's nouns, and the five words this site retired.",
-			"Lines": 220,
+			"Lines": 231,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true

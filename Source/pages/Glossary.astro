@@ -54,6 +54,7 @@ import {
 	Bands,
 	Facts,
 	Lexicon as Runs,
+	Order,
 	RailRows,
 } from "../Content/More/Glossary.js";
 import { GlossaryOnward } from "../Content/More/Page.js";
@@ -82,6 +83,15 @@ const Note = {
 };
 
 const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/GLOSSARY" }];
+
+/**
+ * The limits band's folio ordinal: its position in the page's own `Order`.
+ *
+ * `Folio` prints where in the page the reader has got to, and the band printed
+ * `〈02〉` on the fourth of four chapters - a literal that stayed where it was
+ * when the runs became chapters. Read from `Order`, it moves with the band.
+ */
+const LimitNumber = String(Order.indexOf("Limits") + 1).padStart(2, "0");
 ---
 
 <Base Title={MetaTitle} Description={MetaDescription}>
@@ -124,26 +134,27 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/GLOSSARY" }];
 
 		{/* The three runs are one grammar printed three times: each opens as a
 		    chapter, with its kicker, its heading, its standfirst and its
-		    footnote, and the run inside it keeps its own register (`# RUN_01`)
-		    and its note. The first run used to hang bare under the head, which
-		    made one of three chapters composed differently from the other two. */}
-		<RecordBand band={Bands.Elements}>
-			<Lexicon run={Runs[0]!} index="RUN_01" head={false} />
-		</RecordBand>
-
-		<RecordBand band={Bands.Words}>
-			<Lexicon run={Runs[1]!} head={false} />
-		</RecordBand>
-
-		<RecordBand band={Bands.Retired}>
-			<Lexicon run={Runs[2]!} head={false} />
-		</RecordBand>
+		    footnote, and the run inside it keeps its own register and its note.
+		    The register is derived from the run's position here rather than typed
+		    at the call site: only the first run carried `RUN_01` while the other
+		    two printed none, so one of three chapters was composed differently
+		    from the other two - and a fourth run would have inherited the same
+		    silence. The map also keeps `Bands` and `Lexicon` in one order. */}
+		{(["Elements", "Words", "Retired"] as const).map((Key, Position) => (
+			<RecordBand band={Bands[Key]}>
+				<Lexicon
+					run={Runs[Position]!}
+					index={`RUN_${String(Position + 1).padStart(2, "0")}`}
+					head={false}
+				/>
+			</RecordBand>
+		))}
 
 		<RecordBand band={{ ...Bands.Limits, id: "limits" }}>
 			<div class="more-states">
 				<ShellState
 					kind="missing"
-					index="RETIRED / 06"
+					index="RETIRED / 01"
 					statement="`VERSION: vPre-release` was printed on every platform card, and no file in this build prints it."
 					cause="The word was replaced by `UNAVAILABLE`, which states the same fact without claiming that a version exists."
 					next={{ label: "READ THE EDITION", href: "/Download" }}
@@ -188,7 +199,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/GLOSSARY" }];
 			    blocks. */}
 			<BandFoot
 				slot="foot"
-				index="02"
+				index={LimitNumber}
 				part="/THE DOCUMENT"
 				see={[
 					{
