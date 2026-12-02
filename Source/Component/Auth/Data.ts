@@ -149,13 +149,13 @@ export type AuthCrumb = TrailItem;
 
 export const AccountCrumbs = (T: Translate): readonly TrailItem[] => [
 	{
-		label: `/${T("common.breadcrumb.home", { defaultValue: "Home" }).toUpperCase()}`,
+		label: `/${T("breadcrumb.home", { defaultValue: "Home" }).toUpperCase()}`,
 
 		href: "/",
 	},
 
 	{
-		label: `/${T("common.breadcrumb.dashboard", {
+		label: `/${T("breadcrumb.dashboard", {
 			defaultValue: "Dashboard",
 		}).toUpperCase()}`,
 
@@ -163,7 +163,7 @@ export const AccountCrumbs = (T: Translate): readonly TrailItem[] => [
 	},
 
 	{
-		label: `/${T("common.breadcrumb.account", {
+		label: `/${T("breadcrumb.account", {
 			defaultValue: "Account",
 		}).toUpperCase()}`,
 	},

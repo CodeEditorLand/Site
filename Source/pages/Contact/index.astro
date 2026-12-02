@@ -60,7 +60,7 @@ const MetaDescription = T("meta.contact.hub.description", {
 		"Contact the Code Editor Land team: data requests, technical support, legal, and enterprise inquiries.",
 });
 
-const Heading = T("common.contact.pageTitle", { defaultValue: "Contact" });
+const Heading = T("contact.pageTitle", { defaultValue: "Contact" });
 
 /**
  * The hub's standfirst: the desk's own sentence, with its two figures handed in
@@ -72,13 +72,17 @@ const Heading = T("common.contact.pageTitle", { defaultValue: "Contact" });
  * translation keeps its placeholders and a route added to the registry
  * renumbers the standfirst, the share card and the edge leaf together.
  *
- * The page used to type its own copy here. That copy is what renders (the
- * `common.`-prefixed key does not resolve inside the `common` namespace, so this
- * `defaultValue` is what a reader sees), but the copy beside it in `Purpose.ts` -
- * the one the route registry hands the hub's share card - was a different
- * sentence with no statutory clause, and the leaf typed a third count.
+ * The page used to type its own copy here, and the key it read carried the
+ * namespace name inside the key (`common.contact.pageSubtitle`) while the
+ * translator was already bound to the `common` namespace - so the key never
+ * resolved and the `defaultValue` was the only copy a reader saw. The key is
+ * unprefixed now and `En/Common.json` is the source of truth; the
+ * `defaultValue` is the missing-key fallback. The sentence beside it in
+ * `Purpose.ts` - the one the route registry hands the hub's share card - was a
+ * different sentence with no statutory clause, and the leaf typed a third
+ * count; both now read `ContactDesk`.
  */
-const Standfirst = T("common.contact.pageSubtitle", {
+const Standfirst = T("contact.pageSubtitle", {
 	routes: ContactDesk.Routes,
 
 	statutory: ContactDesk.Statutory,
@@ -86,7 +90,7 @@ const Standfirst = T("common.contact.pageSubtitle", {
 	defaultValue: ContactDesk.Sentence,
 });
 
-const BackToTop = T("common.button.backToTop", { defaultValue: "Back to top" });
+const BackToTop = T("button.backToTop", { defaultValue: "Back to top" });
 
 /**
  * The process band's register: `# PROCESS / 04 STEPS`. Built from the same

@@ -61,18 +61,18 @@ const MetaDescription = T("meta.oauth.successDescription", {
    were written, and the worker acknowledged its own cache row. That is a
    receipt, so the arm states `READY` - reported, filled, and not a claim that
    the credential is valid. */
-const CompletingText = T("common.oauth.completing", {
+const CompletingText = T("oauth.completing", {
 	defaultValue:
 		"The provider has returned you here. This page is reading what it sent - a code for the exchange, or a credential to hand over.",
 });
-const SuccessTitle = T("common.oauth.success.title", {
+const SuccessTitle = T("oauth.success.title", {
 	defaultValue: "Credential Received",
 });
-const SuccessHeld = T("common.oauth.success.redirect", {
+const SuccessHeld = T("oauth.success.redirect", {
 	defaultValue:
 		"The credential is in this browser's session cookie and storage row, and the worker that guards the dashboard acknowledged its own copy.",
 });
-const SuccessValidity = T("common.oauth.success.validity", {
+const SuccessValidity = T("oauth.success.validity", {
 	defaultValue: "VALIDITY: THE API'S ANSWER",
 });
 /* The receipt's first row, in two parts: the register key, and the build's own
@@ -80,13 +80,13 @@ const SuccessValidity = T("common.oauth.success.validity", {
    window this credential actually got - the shorter of this and the token's own
    claimed expiry - and leaves the key alone, so the row reads the same whether
    the script ran or not. */
-const ExpiryKey = T("common.oauth.success.expiryKey", {
+const ExpiryKey = T("oauth.success.expiryKey", {
 	defaultValue: "HELD FOR:",
 });
-const ExpiryWindow = T("common.oauth.success.expiryWindow", {
+const ExpiryWindow = T("oauth.success.expiryWindow", {
 	defaultValue: "7 DAYS",
 });
-const GoToDashboardText = T("common.oauth.goToDashboard", {
+const GoToDashboardText = T("oauth.goToDashboard", {
 	defaultValue: "OPEN THE DASHBOARD",
 });
 
@@ -135,11 +135,11 @@ const ErrorWords = [Row("STATUS", "INTERRUPTED")];
    guards each step and reports one receipt for the whole hand-off, so the arm
    states what was attempted and what came back, which is everything the page
    actually knows. */
-const PendingKnown = T("common.oauth.pending.known", {
+const PendingKnown = T("oauth.pending.known", {
 	defaultValue:
 		"The credential was handed to this browser and to the worker that guards the dashboard.",
 });
-const PendingCause = T("common.oauth.pending.cause", {
+const PendingCause = T("oauth.pending.cause", {
 	defaultValue:
 		"The worker has not acknowledged the write. It may still land, and the action below opens the dashboard either way.",
 });
@@ -148,11 +148,11 @@ const PendingCause = T("common.oauth.pending.cause", {
    page, which is a different fact from an unanswered write: there is no guard
    to confirm anything, so the browser's own copy is the whole of what the page
    could hand over. */
-const UnavailableKnown = T("common.oauth.unavailable.known", {
+const UnavailableKnown = T("oauth.unavailable.known", {
 	defaultValue:
 		"The credential was written to this browser's cookie and storage row. No worker controls this page, so nothing acknowledged it.",
 });
-const UnavailableCause = T("common.oauth.unavailable.cause", {
+const UnavailableCause = T("oauth.unavailable.cause", {
 	defaultValue:
 		"The worker's cache is written only by a controlling worker, and this page has none. The browser's own copy is what the dashboard will read.",
 });
@@ -162,15 +162,15 @@ const UnavailableCause = T("common.oauth.unavailable.cause", {
    superseded it. That is a different fact from an unanswered write and from a
    page with no worker, and it is the one arm where the next navigation is
    known in advance to be refused: the gate reads the same row. */
-const RefusedKnown = T("common.oauth.refused.known", {
+const RefusedKnown = T("oauth.refused.known", {
 	defaultValue:
 		"The credential was written to this browser's cookie and storage row. The worker that guards the dashboard refused its own row.",
 });
-const RefusedCause = T("common.oauth.refused.cause", {
+const RefusedCause = T("oauth.refused.cause", {
 	defaultValue:
 		"The dashboard's gate reads that row, so opening the dashboard would send you back here. Nothing about the provider's exchange changed, and signing in again is the action that rewrites the row.",
 });
-const SignInAgainText = T("common.oauth.signInAgain", {
+const SignInAgainText = T("oauth.backToSignIn", {
 	defaultValue: "SIGN IN AGAIN",
 });
 ---

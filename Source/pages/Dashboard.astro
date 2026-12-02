@@ -212,12 +212,12 @@ const MatrixRows = [
 		 behind a fold, which is the answer `ShellRail`'s own head argues against. -->
 		<ShellRail
 			slot="rail"
-			label={T("common.dashboard.regions", { defaultValue: "REGIONS" })}
+			label={T("dashboard.regions", { defaultValue: "REGIONS" })}
 			count={Page.regions.length}
 			items={RailItems}
 			current="location"
 			foot={{
-				label: T("common.dashboard.rail.foot", {
+				label: T("dashboard.rail.foot", {
 					defaultValue: "THE ACCOUNT WORKSPACE",
 				}),
 				href: "/Account",
@@ -376,7 +376,7 @@ const MatrixRows = [
 						id="build-tier-matrix"
 						columns={MatrixColumns}
 						rows={MatrixRows}
-						caption={T("common.dashboard.buildLog.matrix.caption", {
+						caption={T("dashboard.buildLog.matrix.caption", {
 							defaultValue:
 								"One build read across four tiers. PROFILE and MODE are the active build's own rows; TIER is what each tier speaks and BADGE is the word each one reports. The four tiers are planned, so the matrix states no arrival.",
 						})}

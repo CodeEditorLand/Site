@@ -124,11 +124,11 @@ const Audit = VerifyAudit(T, Declarations);
 /** The trail, as the site's one trail: home, the account, then this route. */
 const TrailItems = [
 	{
-		label: `/${T("common.breadcrumb.home", { defaultValue: "Home" }).toUpperCase()}`,
+		label: `/${T("breadcrumb.home", { defaultValue: "Home" }).toUpperCase()}`,
 		href: "/",
 	},
 	{
-		label: `/${T("common.breadcrumb.account", { defaultValue: "Account" }).toUpperCase()}`,
+		label: `/${T("breadcrumb.account", { defaultValue: "Account" }).toUpperCase()}`,
 		href: "/Account",
 	},
 	{ label: Frame.kicker },

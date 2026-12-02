@@ -891,6 +891,28 @@ const ContactFormInner = ({
 				 */}
 				<Receipt State={CopyState} Reference={Reference} />
 
+				{/*
+				 * The operation's close. A request route is one of fourteen,
+				 * and a reader whose request this is not should not have to
+				 * use the breadcrumb to find the others: one line, one
+				 * destination, after the receipts and before the explainer
+				 * that says what the pair reference is for. It is a line and
+				 * not a navigation block - the page already has its trail and
+				 * its record column, and a third list of routes would be a
+				 * second navigation.
+				 */}
+				<p className="contact-form__onward">
+					<span className="contact-form__onward-key">
+						NOT THIS REQUEST?
+					</span>{" "}
+					<a className="contact-form__onward-link" href="/Contact">
+						/CONTACT
+					</a>{" "}
+					<span className="contact-form__onward-note">
+						lists every route and the window it answers in.
+					</span>
+				</p>
+
 				{/* Pair reference explanation */}
 				<div className="contact-form__note">
 					<span className="contact-form__mono contact-form__mono--strong">

@@ -246,6 +246,10 @@
 			"known": "The credential was written to this browser's cookie and storage row. No worker controls this page, so nothing acknowledged it.",
 			"cause": "The worker's cache is written only by a controlling worker, and this page has none. The browser's own copy is what the dashboard will read."
 		},
+		"refused": {
+			"known": "The credential was written to this browser's cookie and storage row. The worker that guards the dashboard refused its own row.",
+			"cause": "The dashboard's gate reads that row, so opening the dashboard would send you back here. Nothing about the provider's exchange changed, and signing in again is the action that rewrites the row."
+		},
 		"success": {
 			"title": "Credential Received",
 			"redirect": "The credential is in this browser's session cookie and storage row, and the worker that guards the dashboard acknowledged its own copy.",
@@ -258,6 +262,10 @@
 		"pageTitle": "Dashboard",
 		"pageSubtitle": "Your Land account, downloads, and editor connection.",
 		"breadcrumbLabel": "Dashboard",
+		"regions": "REGIONS",
+		"rail": {
+			"foot": "THE ACCOUNT WORKSPACE"
+		},
 		"account": {
 			"heading": "Account",
 			"nameLabel": "Name",
@@ -329,7 +337,8 @@
 				"heading": "Deployment Mode"
 			},
 			"matrix": {
-				"heading": "Test Matrix"
+				"heading": "Test Matrix",
+				"caption": "One build read across four tiers. PROFILE and MODE are the active build's own rows; TIER is what each tier speaks and BADGE is the word each one reports. The four tiers are planned, so the matrix states no arrival."
 			}
 		},
 		"portal": {

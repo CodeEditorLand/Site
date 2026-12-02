@@ -37,7 +37,7 @@
 			"File": "pages/Account/index.astro",
 			"Title": "Account | Code Editor Land",
 			"Forms": ["RecordAside", "RecordLedger"],
-			"Lines": 207,
+			"Lines": 218,
 			"NoIndex": false
 		},
 		{
@@ -114,7 +114,7 @@
 			"File": "pages/Contact/index.astro",
 			"Title": "Contact | Code Editor Land",
 			"Forms": ["RecordStage", "RecordLedger"],
-			"Lines": 212,
+			"Lines": 216,
 			"NoIndex": false
 		},
 		{

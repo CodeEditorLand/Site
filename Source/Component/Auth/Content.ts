@@ -26,18 +26,18 @@ import type { Translate } from "./Type.js";
 /** The four account forms, shared by /Account/ForgotPassword and /Account/ResetPassword. */
 export const AccountContent = (T: Translate): AccountContentShape => ({
 	SignIn: {
-		Title: T("common.button.signIn", {
+		Title: T("button.signIn", {
 			defaultValue: "Sign In to Your Account",
 		}),
 		Description: "",
 		EmailField: {
-			Label: T("common.label.email", { defaultValue: "Email Address" }),
+			Label: T("label.email", { defaultValue: "Email Address" }),
 		},
 		PasswordField: {
-			Label: T("common.label.password", { defaultValue: "Password" }),
+			Label: T("label.password", { defaultValue: "Password" }),
 		},
 		SubmitButton: {
-			Text: T("common.button.signIn", {
+			Text: T("button.signIn", {
 				defaultValue: "Sign In to Your Account",
 			}),
 		},
@@ -46,10 +46,10 @@ export const AccountContent = (T: Translate): AccountContentShape => ({
 		Title: T("account.signUp.title", { defaultValue: "Create Account" }),
 		Description: "",
 		EmailField: {
-			Label: T("common.label.email", { defaultValue: "Email Address" }),
+			Label: T("label.email", { defaultValue: "Email Address" }),
 		},
 		PasswordField: {
-			Label: T("common.label.password", { defaultValue: "Password" }),
+			Label: T("label.password", { defaultValue: "Password" }),
 		},
 		ConfirmPasswordField: {
 			Label: T("account.signUp.confirmPasswordLabel", {
@@ -77,7 +77,7 @@ export const AccountContent = (T: Translate): AccountContentShape => ({
 				"One address. The provider sends a reset link to it, and the link opens for one hour.",
 		}),
 		EmailField: {
-			Label: T("common.label.email", { defaultValue: "Email Address" }),
+			Label: T("label.email", { defaultValue: "Email Address" }),
 			Placeholder: T("account.forgotPassword.emailPlaceholder", {
 				defaultValue: "name@example.com",
 			}),

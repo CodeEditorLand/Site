@@ -69,12 +69,12 @@ const MetaDescription = T("meta.account.description", {
 const Frame = AuthFrameFor("account", T);
 const Crumbs = AccountCrumbs(T);
 
-/* The head's declarations. The profile's state belongs to the island - it is
-   client state and a static claim would go stale the moment it answers - so the
-   shell prints what it does know: that this surface is a profile record, where
-   it is read, who produces it, and the date of the reading. */
+/* The head's declarations are the state line's provenance - where the reading
+   is from, what produced it, and when it was taken. The record's own name is a
+   fact, not a declaration, and it prints once in the facts ledger below
+   (`RECORD: PROFILE`); stating it here as well printed one fact twice in one
+   head, which is the defect this split exists to avoid. */
 const Declarations = [
-	{ key: "RECORD", value: "PROFILE" },
 	{ key: "ROUTE", value: Astro.url.pathname.toUpperCase() },
 	{ key: "SOURCE", value: "AUTH0" },
 	{ key: "AS OF", value: new Date().toISOString().slice(0, 10) },
@@ -112,7 +112,18 @@ const Workspace = AccountWorkspace(T);
 				{ key: "RECORD:", value: "PROFILE" },
 				{ key: "SESSION:", value: "AUTH0" },
 				{ key: "ROUTES:", value: String(Workspace.rail.length) },
-				{ key: "ALTERNATE:", value: Frame.action.label },
+				{
+					/* The frame's alternate action is a destination, so the row
+					   is one too: the label alone named a way out that nothing
+					   offered. `links` prints the anchor and keeps `value` as
+					   the row's plain reading, which is what the ledger's own
+					   contract asks of a fact that leads somewhere. */
+					key: "ALTERNATE:",
+					value: Frame.action.label,
+					links: [
+						{ text: Frame.action.label, href: Frame.action.href },
+					],
+				},
 			]}
 		/>
 

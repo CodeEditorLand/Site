@@ -32,6 +32,10 @@
 //   .contact-form__receipt-word     `NOT SENT` / `COPIED` / `DENIED` / `INTERRUPTED`
 //   .contact-form__receipt-ref      the reference, or the reason it failed
 //   .contact-form__receipt-note     what to do with it
+//   .contact-form__onward           the line after the receipts: the desk's register
+//   .contact-form__onward-key       `NOT THIS REQUEST?`
+//   .contact-form__onward-link      the register's own `/CONTACT` destination
+//   .contact-form__onward-note      what the register lists
 //
 // The FIELD is not this file's. A labelled control is `UI/Field` (a set is
 // `FieldSet`, a choice inside one is `FieldChoice`), and the box, the label,
@@ -394,6 +398,45 @@
 }
 
 .contact-form__receipt-note {
+	color: var(--MuteForeground);
+}
+
+// ─── The onward line ──────────────────────────────────────────────────────
+//
+// The operation's close, and the reason the rank reads context -> fields ->
+// submit -> receipt -> onward -> help: the pair-reference explainer below is
+// help about the reference, and this line is where the reader goes next if
+// this is not the request they wanted. One destination in the form's own mono
+// register - not a second navigation.
+
+.contact-form__onward {
+	@include mono-meta;
+
+	margin: 0;
+
+	color: var(--MuteForeground);
+}
+
+.contact-form__onward-key {
+	@include track;
+
+	color: var(--MuteForeground);
+}
+
+.contact-form__onward-link {
+	color: var(--Foreground);
+
+	text-decoration: none;
+
+	border-block-end: 1px solid var(--Border);
+}
+
+.contact-form__onward-link:hover,
+.contact-form__onward-link:focus-visible {
+	border-block-end-color: var(--Primary);
+}
+
+.contact-form__onward-note {
 	color: var(--MuteForeground);
 }
 

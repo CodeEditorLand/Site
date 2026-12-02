@@ -58,11 +58,11 @@ const MetaDescription = T("meta.contact.sales.description", {
 		"Contact the Code Editor Land team for enterprise licensing, support, and deployment options.",
 });
 
-const PageTitle = T("common.sales.pageTitle", {
+const PageTitle = T("sales.pageTitle", {
 	defaultValue: "Enterprise Inquiries",
 });
 
-const PageSubtitle = T("common.sales.pageSubtitle", {
+const PageSubtitle = T("sales.pageSubtitle", {
 	defaultValue:
 		"Enterprise adds support, an SLA and custom development. The code stays CC0. A request is filed as a GitHub issue, so the whole team reads it and the answer is public.",
 });
@@ -74,7 +74,7 @@ const PageSubtitle = T("common.sales.pageSubtitle", {
  */
 const OneLine = (Value: string): string => Value.replace(/\s*\n\s*/g, " ");
 
-const HomeLabel = T("common.breadcrumb.home", { defaultValue: "Home" });
+const HomeLabel = T("breadcrumb.home", { defaultValue: "Home" });
 
 /* The site's one breadcrumb grammar (`DESIGN.md` §9 Q3). The labels are the
    locale's own words and nothing else: `ContactHead` writes them into the
@@ -86,27 +86,27 @@ const Trail: readonly ContactTrailItem[] = [
 	{ label: PageTitle },
 ];
 
-const BackToTop = T("common.button.backToTop", { defaultValue: "Back to top" });
+const BackToTop = T("button.backToTop", { defaultValue: "Back to top" });
 
 /** The six things an enterprise plan adds, in the order the page lists them. */
 const Features: readonly string[] = [
-	T("common.sales.features.prioritySupport", {
+	T("sales.features.prioritySupport", {
 		defaultValue: "Priority support and SLA",
 	}),
-	T("common.sales.features.customDeployment", {
+	T("sales.features.customDeployment", {
 		defaultValue:
 			"Custom deployment options: cloud, on-prem, or air-gapped",
 	}),
-	T("common.sales.features.volumeLicensing", {
+	T("sales.features.volumeLicensing", {
 		defaultValue: "Volume licensing for large teams",
 	}),
-	T("common.sales.features.accountManagement", {
+	T("sales.features.accountManagement", {
 		defaultValue: "Direct contact with the maintainers",
 	}),
-	T("common.sales.features.securityReview", {
+	T("sales.features.securityReview", {
 		defaultValue: "Security review and compliance documentation",
 	}),
-	T("common.sales.features.customIntegrations", {
+	T("sales.features.customIntegrations", {
 		defaultValue: "Custom integrations and development work",
 	}),
 ];
@@ -114,18 +114,18 @@ const Features: readonly string[] = [
 /** The one address that is not a form. A working mailbox, not a placeholder. */
 const DirectAddress = "Community@PlayForm.Cloud";
 
-const HowToReachUs = T("common.sales.contact.heading", {
+const HowToReachUs = T("sales.contact.heading", {
 	defaultValue: "How to Reach Us",
 });
 
 const GithubNote = OneLine(
-	T("common.sales.contact.githubNote", {
+	T("sales.contact.githubNote", {
 		defaultValue:
 			"Enterprise requests are filed as GitHub issues: the thread is the record, the whole team reads it, and the answer stays public.",
 	}),
 );
 
-const OpenIssueHeading = T("common.sales.contact.openIssueHeading", {
+const OpenIssueHeading = T("sales.contact.openIssueHeading", {
 	defaultValue: "Open a GitHub Issue",
 });
 
@@ -136,28 +136,28 @@ const OpenIssueDescription = OneLine(
 	}),
 );
 
-const IssueIncludeLabel = T("common.sales.contact.issueIncludeLabel", {
+const IssueIncludeLabel = T("sales.contact.issueIncludeLabel", {
 	defaultValue: "What to include in your issue:",
 });
 
-const IssueIncludeText = T("common.sales.contact.issueIncludeText", {
+const IssueIncludeText = T("sales.contact.issueIncludeText", {
 	defaultValue:
 		"Company name, team size, intended use case, deployment environment, timeline, and any specific support or compliance requirements.",
 });
 
-const DirectContactHeading = T("common.sales.contact.directHeading", {
+const DirectContactHeading = T("sales.contact.directHeading", {
 	defaultValue: "Direct Contact",
 });
 
-const DirectContactNote = T("common.sales.contact.description", {
+const DirectContactNote = T("sales.contact.description", {
 	defaultValue: "Prefer email? Reach us directly:",
 });
 
-const OperatedBy = T("common.sales.contact.operatedBy", {
+const OperatedBy = T("sales.contact.operatedBy", {
 	defaultValue: "Operated by PlayForm, Sofia, Bulgaria",
 });
 
-const OpenSourceHeading = T("common.sales.openSource.heading", {
+const OpenSourceHeading = T("sales.openSource.heading", {
 	defaultValue: "Still Open Source",
 });
 
@@ -176,7 +176,7 @@ const OpenSourceDescription = OneLine(
 const SaleRail = [
 	{
 		mark: "01",
-		label: T("common.sales.contact.heading", {
+		label: T("sales.contact.heading", {
 			defaultValue: "How to Reach Us",
 		}).toUpperCase(),
 		href: "#reach",
@@ -188,7 +188,7 @@ const SaleRail = [
 	},
 	{
 		mark: "03",
-		label: T("common.sales.features.heading", {
+		label: T("sales.features.heading", {
 			defaultValue: "What Enterprise Includes",
 		}).toUpperCase(),
 		href: "#includes",
@@ -270,7 +270,7 @@ const SaleRail = [
 					target="_blank"
 					rel="noopener noreferrer"
 				>
-					{T("common.sales.contact.openIssueButton", {
+					{T("sales.contact.openIssueButton", {
 						defaultValue: "Open GitHub Issue",
 					})}
 					<span class="InlineSeparator">→</span>
@@ -302,7 +302,7 @@ const SaleRail = [
 					id="includes"
 				>
 					<h3 class="contact-sale__subheading">
-						{T("common.sales.features.heading", {
+						{T("sales.features.heading", {
 							defaultValue: "What Enterprise Includes",
 						})}
 					</h3>

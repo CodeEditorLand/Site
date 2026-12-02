@@ -306,14 +306,14 @@ export interface DashboardSurface {
 /** The page's copy, resolved once. */
 export const DashboardPage = (T: TFunction): DashboardSurface => {
 	const Copy = {
-		Title: T("common.dashboard.pageTitle", { defaultValue: "Dashboard" }),
+		Title: T("dashboard.pageTitle", { defaultValue: "Dashboard" }),
 
-		Subtitle: T("common.dashboard.pageSubtitle", {
+		Subtitle: T("dashboard.pageSubtitle", {
 			defaultValue:
 				"Your Land account, downloads, and editor connection.",
 		}),
 
-		Account: T("common.dashboard.account.heading", {
+		Account: T("dashboard.account.heading", {
 			defaultValue: "Account",
 		}),
 
@@ -321,7 +321,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 
 		QuickLinks: "Quick Links",
 
-		Access: T("common.dashboard.portal.heading", {
+		Access: T("dashboard.portal.heading", {
 			defaultValue: "Authentication Tiers",
 		}),
 
@@ -330,16 +330,16 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 				"The four authentication tiers this project offers, and the protocol each one speaks. The account panel above reports which one this session used.",
 		}),
 
-		Data: T("common.dashboard.privacy.heading", {
+		Data: T("dashboard.privacy.heading", {
 			defaultValue: "Privacy & Data Rights",
 		}),
 
-		DataSubtitle: T("common.dashboard.privacy.subtitle", {
+		DataSubtitle: T("dashboard.privacy.subtitle", {
 			defaultValue:
 				"Exercise GDPR rights, request a data export, or delete the account. Requests go straight to our privacy team; each is answered within 30 days.",
 		}),
 
-		Build: T("common.dashboard.buildLog.heading", {
+		Build: T("dashboard.buildLog.heading", {
 			defaultValue: "Build Configuration",
 		}),
 
@@ -348,20 +348,20 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 				"Active build variant and deployment mode.\n\nAvailable over a Local-First Air Daemon connection.",
 		}),
 
-		Telemetry: T("common.dashboard.telemetry.heading", {
+		Telemetry: T("dashboard.telemetry.heading", {
 			defaultValue: "Telemetry Architecture",
 		}),
 
-		Editor: T("common.dashboard.editor.heading", {
+		Editor: T("dashboard.editor.heading", {
 			defaultValue: "Editor Connection",
 		}),
 
-		EditorSubtitle: T("common.dashboard.editor.subtitle", {
+		EditorSubtitle: T("dashboard.editor.subtitle", {
 			defaultValue:
 				"Connect the website to a running Land editor instance.",
 		}),
 
-		EditorStatus: T("common.dashboard.editor.status", {
+		EditorStatus: T("dashboard.editor.status", {
 			defaultValue: "Not Connected",
 		}),
 
@@ -370,15 +370,15 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 				"The Air Daemon connects this dashboard to a running Land editor over WebSocket.\n\nLaunch Land for real-time build logs, telemetry and configuration management.",
 		}),
 
-		Settings: T("common.dashboard.settings.heading", {
+		Settings: T("dashboard.settings.heading", {
 			defaultValue: "Settings",
 		}),
 
-		Partners: T("common.dashboard.partners.heading", {
+		Partners: T("dashboard.partners.heading", {
 			defaultValue: "Partners & Attribution",
 		}),
 
-		ComingSoon: T("common.comingSoon", { defaultValue: "PLANNED" }),
+		ComingSoon: T("comingSoon", { defaultValue: "PLANNED" }),
 	};
 
 	const Surface: Omit<DashboardSurface, "regions"> = {
@@ -397,13 +397,13 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 		],
 
 		downloads: {
-			label: T("common.dashboard.downloads.goButton", {
+			label: T("dashboard.downloads.goButton", {
 				defaultValue: "Go to Downloads",
 			}),
 
 			href: "/Download",
 
-			line: T("common.dashboard.downloads.description", {
+			line: T("dashboard.downloads.description", {
 				defaultValue:
 					"The latest Land build for each platform. Native on macOS, Windows and Linux.",
 			}),
@@ -411,7 +411,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 
 		quickLinks: [
 			{
-				label: T("common.dashboard.quickLinks.docs", {
+				label: T("dashboard.quickLinks.docs", {
 					defaultValue: "Documentation",
 				}),
 
@@ -419,7 +419,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 			},
 
 			{
-				label: T("common.dashboard.quickLinks.reportIssue", {
+				label: T("dashboard.quickLinks.reportIssue", {
 					defaultValue: "Report an Issue",
 				}),
 
@@ -427,7 +427,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 			},
 
 			{
-				label: T("common.dashboard.quickLinks.contribute", {
+				label: T("dashboard.quickLinks.contribute", {
 					defaultValue: "Contribute",
 				}),
 
@@ -446,7 +446,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 						{ label: "Feature Gated", tone: "mute", dot: true },
 					],
 
-					heading: T("common.dashboard.telemetry.production.title", {
+					heading: T("dashboard.telemetry.production.title", {
 						defaultValue:
 							"Absent from the binary. Not just disabled.",
 					}),
@@ -464,7 +464,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 				{
 					badges: [{ label: "Optional", tone: "tauri", dot: true }],
 
-					heading: T("common.dashboard.telemetry.otel.title", {
+					heading: T("dashboard.telemetry.otel.title", {
 						defaultValue:
 							"Opt-in OpenTelemetry. Your infrastructure only.",
 					}),
@@ -478,7 +478,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 				{
 					badges: [{ label: "Active", tone: "ipc", dot: true }],
 
-					heading: T("common.dashboard.telemetry.effect.title", {
+					heading: T("dashboard.telemetry.effect.title", {
 						defaultValue:
 							"Extension host timing. Stays in the process.",
 					}),
@@ -635,7 +635,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 			text: Copy.EditorDescription,
 
 			scan: {
-				label: T("common.dashboard.editor.scanButton", {
+				label: T("dashboard.editor.scanButton", {
 					defaultValue: "Scan for Daemon",
 				}),
 
@@ -643,7 +643,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 			},
 
 			connect: {
-				label: T("common.dashboard.editor.connect", {
+				label: T("dashboard.editor.connect", {
 					defaultValue: "Connect via Portal",
 				}),
 
@@ -702,11 +702,11 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 
 			rows: [
 				{
-					title: T("common.dashboard.settings.sync.title", {
+					title: T("dashboard.settings.sync.title", {
 						defaultValue: "Sync Settings",
 					}),
 
-					body: T("common.dashboard.settings.sync.description", {
+					body: T("dashboard.settings.sync.description", {
 						defaultValue:
 							"Editor preferences follow the account across every device, automatically.",
 					}),
@@ -715,7 +715,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 				},
 
 				{
-					title: T("common.dashboard.settings.extensionSync.title", {
+					title: T("dashboard.settings.extensionSync.title", {
 						defaultValue: "Extension Sync",
 					}),
 
@@ -732,11 +732,11 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 				},
 
 				{
-					title: T("common.dashboard.settings.account.title", {
+					title: T("dashboard.settings.account.title", {
 						defaultValue: "Account",
 					}),
 
-					body: T("common.dashboard.settings.account.description", {
+					body: T("dashboard.settings.account.description", {
 						defaultValue:
 							"Update your profile and manage your account.",
 					}),

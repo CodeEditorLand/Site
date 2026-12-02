@@ -1209,7 +1209,7 @@
 			"Path": "Component/Dynamic/DynamicContactForm.tsx",
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 914,
+			"Lines": 936,
 			"Readers": 1,
 			"ReadBy": ["Component/Contact/ContactWorkspace.astro"],
 			"Reached": true
@@ -5855,7 +5855,7 @@
 			"Path": "pages/Account/index.astro",
 			"Kind": "route",
 			"Carries": "Account - the account workspace.",
-			"Lines": 207,
+			"Lines": 218,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -5972,7 +5972,7 @@
 			"Path": "pages/Contact/index.astro",
 			"Kind": "route",
 			"Carries": "The Contact hub - the desk's register: one index of request routes.",
-			"Lines": 212,
+			"Lines": 216,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
