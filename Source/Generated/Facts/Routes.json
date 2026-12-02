@@ -463,6 +463,21 @@
 			"NoIndex": false
 		},
 		{
+			"Path": "/Trust",
+			"File": "pages/Trust.astro",
+			"Title": "Trust | Code Editor Land",
+			"Forms": [
+				"RecordHero",
+				"RecordBand",
+				"RecordPair",
+				"RecordMatrix",
+				"RecordLedger",
+				"RecordWell"
+			],
+			"Lines": 137,
+			"NoIndex": false
+		},
+		{
 			"Path": "/Verify",
 			"File": "pages/Verify.astro",
 			"Title": "Verify Email - Code Editor Land",
@@ -501,6 +516,7 @@
 			"/Contributing",
 			"/Legal/Term",
 			"/Legal/Privacy",
+			"/Trust",
 			"/Contact",
 			"/Contact/Sale",
 			"/Contact/Amend",
@@ -534,8 +550,8 @@
 			"/Glossary",
 			"/Status"
 		],
-		"Count": 47,
-		"Canonical": 27,
+		"Count": 48,
+		"Canonical": 28,
 		"Collections": 3,
 		"Missing": [],
 		"Extra": []

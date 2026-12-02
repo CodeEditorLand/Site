@@ -95,6 +95,14 @@ export const BuildPaletteRegister = (
 			Part: "01",
 			Kind: "route",
 		},
+
+		{
+			Id: "part-trust",
+			Label: "TRUST",
+			Href: "/Trust",
+			Part: "08",
+			Kind: "route",
+		},
 	);
 
 	// The index itself, filed the same way: the site serves `/Contents` and no

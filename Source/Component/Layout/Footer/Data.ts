@@ -361,6 +361,16 @@ export const FooterData = (
 			}),
 			Href: "/License",
 		},
+
+		{
+			// The boundary reading, beside the documents it points at: it is
+			// not a policy, and it is filed here because it is the page that
+			// sends a reader to them with the question they arrived with.
+			Label: T("footer:columns.legal.trust", {
+				defaultValue: "Trust",
+			}),
+			Href: "/Trust",
+		},
 	],
 
 	/**

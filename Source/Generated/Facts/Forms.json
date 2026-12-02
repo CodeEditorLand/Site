@@ -14,9 +14,10 @@
 				"/Compare",
 				"/Contents",
 				"/Elements",
-				"/Specimen"
+				"/Specimen",
+				"/Trust"
 			],
-			"Count": 5
+			"Count": 6
 		},
 		{
 			"Block": "RecordBand",
@@ -31,14 +32,15 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			],
-			"Count": 11
+			"Count": 12
 		},
 		{
 			"Block": "RecordPair",
-			"Routes": ["/Compare", "/Download", "/Specimen"],
-			"Count": 3
+			"Routes": ["/Compare", "/Download", "/Specimen", "/Trust"],
+			"Count": 4
 		},
 		{
 			"Block": "RecordAside",
@@ -79,9 +81,10 @@
 				"/Portal",
 				"/Specimen",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			],
-			"Count": 9
+			"Count": 10
 		},
 		{
 			"Block": "RecordCompare",
@@ -156,9 +159,10 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			],
-			"Count": 46
+			"Count": 47
 		},
 		{
 			"Block": "RecordTrace",
@@ -189,9 +193,10 @@
 				"/Portal",
 				"/Specimen",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			],
-			"Count": 9
+			"Count": 10
 		},
 		{
 			"Block": "RecordFigure",

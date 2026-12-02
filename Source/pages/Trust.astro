@@ -1,0 +1,136 @@
+---
+/**
+ * Trust - the boundary reading: what stays on the device, what crosses, and
+ * where the obligations are written.
+ *
+ * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
+ * The site argues local-first on the homepage (`SIGNAL: LOCAL-FIRST`), states
+ * it in a document (`/Doc/local-first-protocol`), and sells an account on
+ * `/Portal` and `/Account`. A reader deciding whether to trust the project had
+ * no single page where the three meet: the boundary is a sentence in a long
+ * document, the account surfaces never say what they are NOT required for, and
+ * the policy is written for a lawyer. This page is that meeting place, and it
+ * adds no claim of its own - every row names the file it was read from.
+ *
+ * ─── THE LANGUAGE: READING ────────────────────────────────────────────────
+ * `Language.ts` files this route as `reading`: a rail of the page's four
+ * chapters, a measure of the register, and the full arm because the register is
+ * a matrix. The rail is POSITIONS on this page, not destinations between
+ * pages - a boundary reading is short enough to scroll and a rail of the
+ * register's own seven rows would be the set printed twice.
+ *
+ * ─── THE FIRST BAND IS THE REGISTER, AND IT IS WIDE ───────────────────────
+ * The matrix is the page's instrument: seven boundaries read across three
+ * columns, the last of which is the citation. It takes `PageShell__wide`
+ * because a reading measure holds prose and a matrix reads across its own
+ * columns - the shell's own rule (`PageShell.astro`, THE FULL ARM). The three
+ * bands under it stay at the measure, because each one is prose with one block
+ * in it.
+ *
+ * ─── WHAT THE PAGE REFUSES TO DO ──────────────────────────────────────────
+ * It prints no guarantee. "Stays on the device" is a statement about a file's
+ * behaviour, not a security promise, and the footnote under the register says
+ * so; the policy and the terms are linked rather than summarised, because a
+ * second summary of a legal document is a second answer to a legal question.
+ * And it never prints the portal as anything but planned: `Portal.ts` files
+ * four tiers, and no tier is live.
+ */
+import { Header } from "../Component/Layout/Header";
+import Onward from "../Component/More/Onward.astro";
+import RecordBand from "../Component/Record/RecordBand.astro";
+import RecordHero from "../Component/Record/RecordHero.astro";
+import RecordLedger from "../Component/Record/RecordLedger.astro";
+import RecordMatrix from "../Component/Record/RecordMatrix.astro";
+import RecordPair from "../Component/Record/RecordPair.astro";
+import RecordWell from "../Component/Record/RecordWell.astro";
+import Trail from "../Component/Route/Trail.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRail from "../Component/Shell/ShellRail.astro";
+import Base from "../Layout/Base.astro";
+
+import {
+	Account,
+	Bands,
+	BoundaryColumns,
+	BoundaryRows,
+	BoundarySource,
+	DocumentRows,
+	Rail,
+	Record,
+	TelemetryRows,
+	TelemetryWell,
+	TrustOnward,
+} from "../Content/Trust/Page.js";
+
+const MetaTitle = "Trust | Code Editor Land";
+
+const MetaDescription =
+	"Where Land keeps its data: seven boundaries read from the project's own local-first protocol, the telemetry flags a production build ships with, and the documents that carry the obligations.";
+
+/** The page's position in the dossier, printed above the record. */
+const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/TRUST" }];
+---
+
+<Base Title={MetaTitle} Description={MetaDescription}>
+	<Header client:load slot="Header" />
+
+	<PageShell
+		index="# READING_13"
+		label="THE BOUNDARIES"
+		measure="full"
+		railLabel="The page's four chapters"
+	>
+		<Trail slot="head" trail={TrailItems} />
+
+		<RecordHero slot="head" {...Record} />
+
+		<ShellRail
+			slot="rail"
+			label="THE PAGE'S CHAPTERS"
+			count={Rail.length}
+			items={Rail}
+			current="location"
+			sticky={false}
+		/>
+
+		{/* The register reads across its columns, so the band takes the whole
+		    track; every band under it stays at the reading measure. */}
+		<div class="PageShell__wide">
+			<RecordBand band={Bands.Boundaries}>
+				<RecordMatrix
+					columns={BoundaryColumns}
+					corner="BOUNDARY"
+					rows={BoundaryRows}
+					caption={BoundarySource}
+				/>
+			</RecordBand>
+		</div>
+
+		{/* The account question is a pair, not a table: two arms with one
+		    paragraph each, and the caption states the rule the arms imply. */}
+		<RecordBand band={Bands.Account}>
+			<RecordPair pair={Account} heading="h3" />
+		</RecordBand>
+
+		{/* The flags as a ledger, then the literal lines: a reader can read the
+		    switch and check the file without leaving the band. */}
+		<RecordBand band={Bands.Telemetry}>
+			<RecordLedger rows={TelemetryRows} columns={1} />
+
+			<RecordWell
+				label={TelemetryWell.label}
+				language={TelemetryWell.language}
+				lines={TelemetryWell.lines}
+				source={TelemetryWell.source}
+			/>
+		</RecordBand>
+
+		{/* The documents are destinations with one line each. The page states
+		    boundaries; the obligations are the documents' own. */}
+		<RecordBand band={Bands.Documents}>
+			<RecordLedger rows={DocumentRows} columns={1} />
+		</RecordBand>
+
+		<Onward slot="foot" rows={TrustOnward.rows} copy={TrustOnward.copy} />
+	</PageShell>
+</Base>

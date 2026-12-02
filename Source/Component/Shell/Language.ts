@@ -283,6 +283,14 @@ const Filed: readonly (readonly [string, LayoutAnswer])[] = [
 	// not a plate: there is no single artifact, there are thirteen.
 	["/Motion", "reading"],
 
+	// ─── THE BOUNDARY READING ──────────────────────────────────────────────
+	// `/Trust` is a reading page with one wide arm: the register of seven
+	// boundaries reads across its columns, so the page declares
+	// `measure="full"` and marks that band `PageShell__wide`. It is not an
+	// audit - nothing on it is checked against a matrix it does not own; the
+	// matrix IS the reading, and the three bands under it are prose.
+	["/Trust", "reading"],
+
 	// ─── THE ELEMENT DIRECTORY AND THE ELEMENT RECORD ────────────────────
 	// Both are reading pages, and both declare `measure="full"` for the same
 	// reason: each carries a grid the page has to read across its columns - the

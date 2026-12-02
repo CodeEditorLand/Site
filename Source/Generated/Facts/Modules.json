@@ -1835,7 +1835,7 @@
 			"Path": "Component/Layout/Footer/Data.ts",
 			"Kind": "component",
 			"Carries": "Footer data - the record's closing facts, the destinations behind the linked ones, and the three link rows the band carries: the site's own doors, the community set and the lega...",
-			"Lines": 384,
+			"Lines": 394,
 			"Readers": 1,
 			"ReadBy": ["Component/Layout/Footer.astro"],
 			"Reached": true
@@ -1888,7 +1888,7 @@
 			"Kind": "component",
 			"Carries": "No leading comment and no exports.",
 			"Lines": 443,
-			"Readers": 35,
+			"Readers": 36,
 			"ReadBy": [
 				"Component/Auth/Banner.tsx",
 				"Component/Contact/ContactPage.astro",
@@ -2058,7 +2058,7 @@
 			"Kind": "component",
 			"Carries": "Onward - the routing register: what the reader wanted, and where it is.",
 			"Lines": 125,
-			"Readers": 14,
+			"Readers": 15,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Specimen/SpecimenSmall.astro",
@@ -2410,7 +2410,7 @@
 			"Kind": "component",
 			"Carries": "RecordBand - the section grammar itself.",
 			"Lines": 180,
-			"Readers": 16,
+			"Readers": 17,
 			"ReadBy": [
 				"Component/Doc/DocAppendix.astro",
 				"Component/Doc/DocIndex.astro",
@@ -2479,7 +2479,7 @@
 			"Kind": "component",
 			"Carries": "RecordHero - the site's signature artifact as one block: the field record beside its evidence, one hairline between them, and the record's mandatory blank interval inside the card.",
 			"Lines": 245,
-			"Readers": 6,
+			"Readers": 7,
 			"ReadBy": [
 				"Component/Specimen/SpecimenNarrative.astro",
 				"Test/Component/RecordGrammar.test.ts",
@@ -2524,7 +2524,7 @@
 			"Kind": "component",
 			"Carries": "RecordLedger - the site's factual spine as rows: a mono key, an ink value, an optional qualifier under the value, and at most one row at display weight.",
 			"Lines": 216,
-			"Readers": 45,
+			"Readers": 46,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Contact/RequestContext.astro",
@@ -2556,7 +2556,7 @@
 			"Kind": "component",
 			"Carries": "RecordMatrix - comparison across columns: a header row carrying one ink per column, hairline rows and an optional caption.",
 			"Lines": 589,
-			"Readers": 11,
+			"Readers": 12,
 			"ReadBy": [
 				"Component/Download/BuildPath.astro",
 				"Component/Download/PlatformMatrix.astro",
@@ -2572,12 +2572,13 @@
 			"Kind": "component",
 			"Carries": "RecordPair - two things read against each other.",
 			"Lines": 270,
-			"Readers": 4,
+			"Readers": 5,
 			"ReadBy": [
 				"Component/Download/Requirements.astro",
 				"Component/Specimen/SpecimenNarrative.astro",
 				"Test/Component/RecordGrammar.test.ts",
-				"pages/Compare.astro"
+				"pages/Compare.astro",
+				"pages/Trust.astro"
 			],
 			"Reached": true
 		},
@@ -2670,7 +2671,7 @@
 			"Kind": "component",
 			"Carries": "RecordWell - a command, config block or transcript: a recessed mono body in a hairline frame, under a title bar carrying the label and the copy control.",
 			"Lines": 212,
-			"Readers": 10,
+			"Readers": 11,
 			"ReadBy": [
 				"Component/Download/Install.astro",
 				"Component/Download/Verify.astro",
@@ -2731,7 +2732,7 @@
 			"Kind": "component",
 			"Carries": "Type - the data shapes the Record layer's blocks render.",
 			"Lines": 1956,
-			"Readers": 84,
+			"Readers": 85,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Blog/Data.ts",
@@ -2747,7 +2748,7 @@
 			"Kind": "component",
 			"Carries": "Trail - the site's one breadcrumb grammar.",
 			"Lines": 103,
-			"Readers": 24,
+			"Readers": 25,
 			"ReadBy": [
 				"Component/Auth/AuthShell.astro",
 				"Component/Blog/BlogArticle.astro",
@@ -2792,7 +2793,7 @@
 			"Path": "Component/Shell/Language.ts",
 			"Kind": "component",
 			"Carries": "Language - the four composition languages, and the register that files a route under one of them.",
-			"Lines": 459,
+			"Lines": 467,
 			"Readers": 3,
 			"ReadBy": [
 				"Component/Shell/PageShell.astro",
@@ -2806,7 +2807,7 @@
 			"Kind": "component",
 			"Carries": "PageShell - the shell every composed page wears, in one of four languages.",
 			"Lines": 324,
-			"Readers": 21,
+			"Readers": 22,
 			"ReadBy": [
 				"Component/Specimen/SpecimenFrame.astro",
 				"pages/404.astro",
@@ -2858,7 +2859,7 @@
 			"Kind": "component",
 			"Carries": "ShellRail - the rail primitive: a register line and rows, in a track beside the page's main column.",
 			"Lines": 314,
-			"Readers": 10,
+			"Readers": 11,
 			"ReadBy": [
 				"Component/Specimen/SpecimenFrame.astro",
 				"pages/Account/index.astro",
@@ -3597,7 +3598,7 @@
 			"Path": "Content/Edge/Register.ts",
 			"Kind": "content",
 			"Carries": "The Edge register - every sheet this document files, in the order it is read.",
-			"Lines": 745,
+			"Lines": 756,
 			"Readers": 4,
 			"ReadBy": [
 				"Component/Layout/Edge/EdgeLeaf.astro",
@@ -4499,6 +4500,15 @@
 			"Reached": true
 		},
 		{
+			"Path": "Content/Trust/Page.ts",
+			"Kind": "content",
+			"Carries": "Trust - the page's copy: the boundary register, the two arms of the account question, the telemetry flags, and the documents the boundaries point at.",
+			"Lines": 571,
+			"Readers": 1,
+			"ReadBy": ["pages/Trust.astro"],
+			"Reached": true
+		},
+		{
 			"Path": "env.d.ts",
 			"Kind": "type",
 			"Carries": "/ <reference path=\"../.astro/types.d.ts\" /> / <reference types=\"astro/client\" /> `.astro` components as modules.",
@@ -5272,7 +5282,7 @@
 			"Path": "Function/Route/Registry.ts",
 			"Kind": "function",
 			"Carries": "The route registry - the site's route set, in one file.",
-			"Lines": 1117,
+			"Lines": 1133,
 			"Readers": 2,
 			"ReadBy": ["Function/Route/Map.ts", "Layout/Base.astro"],
 			"Reached": true
@@ -5424,7 +5434,7 @@
 			"Path": "Generated/Facts/Forms.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 253,
+			"Lines": 258,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5433,7 +5443,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6678,
+			"Lines": 6697,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5442,7 +5452,7 @@
 			"Path": "Generated/Facts/Records.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 1163,
+			"Lines": 1186,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5451,7 +5461,7 @@
 			"Path": "Generated/Facts/Routes.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 544,
+			"Lines": 560,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5461,7 +5471,7 @@
 			"Kind": "layout",
 			"Carries": "No leading comment and no exports.",
 			"Lines": 465,
-			"Readers": 32,
+			"Readers": 33,
 			"ReadBy": [
 				"Component/Contact/ContactPage.astro",
 				"pages/404.astro",
@@ -6382,6 +6392,15 @@
 			"Reached": true
 		},
 		{
+			"Path": "pages/Trust.astro",
+			"Kind": "route",
+			"Carries": "Trust - the boundary reading: what stays on the device, what crosses, and where the obligations are written.",
+			"Lines": 137,
+			"Readers": 0,
+			"ReadBy": [],
+			"Reached": true
+		},
+		{
 			"Path": "pages/Verify.astro",
 			"Kind": "route",
 			"Carries": "Verify - the verification link, composed as an AUDIT.",
@@ -6664,14 +6683,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2538,
-		"Routes": 47,
+		"Files": 2540,
+		"Routes": 48,
 		"Documents": 85,
 		"Entries": 8,
 		"Elements": 16,
 		"Blocks": 21,
-		"Modules": 561,
-		"Read": 491,
+		"Modules": 563,
+		"Read": 492,
 		"Declared": 20
 	}
 }

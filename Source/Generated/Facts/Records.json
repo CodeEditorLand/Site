@@ -72,6 +72,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -161,6 +162,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -214,6 +216,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -267,6 +270,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -326,6 +330,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -385,6 +390,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -445,6 +451,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -498,6 +505,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -551,6 +559,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -608,6 +617,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -661,6 +671,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -761,6 +772,12 @@
 			"Routes": ["/Element/:Slug"]
 		},
 		{
+			"Id": "READING_13",
+			"File": "pages/Trust.astro",
+			"Files": ["pages/Trust.astro"],
+			"Routes": ["/Trust"]
+		},
+		{
 			"Id": "REFERENCE_01",
 			"File": "Content/Layout/Rust.ts",
 			"Files": ["Content/Layout/Rust.ts"],
@@ -833,6 +850,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -886,6 +904,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -939,6 +958,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -1022,6 +1042,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -1075,6 +1096,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -1128,6 +1150,7 @@
 				"/Specimen/Reference",
 				"/Specimen/States",
 				"/Status",
+				"/Trust",
 				"/Verify"
 			]
 		},
@@ -1157,6 +1180,6 @@
 		}
 	],
 	"Totals": {
-		"Records": 54
+		"Records": 55
 	}
 }

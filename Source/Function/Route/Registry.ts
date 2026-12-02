@@ -376,6 +376,22 @@ const Declared: readonly RouteEntry[] = [
 		Card: "5",
 	},
 
+	{
+		Path: "/Trust",
+
+		File: "Trust.astro",
+
+		Kind: "page",
+
+		Canonical: true,
+
+		Baseline: false,
+
+		Heading: "Component/Record/RecordHero.astro",
+
+		Card: "post-baseline",
+	},
+
 	// ─── The front desk ───────────────────────────────────────────────────
 	{
 		Path: "/Contact",

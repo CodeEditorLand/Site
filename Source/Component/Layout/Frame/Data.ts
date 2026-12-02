@@ -151,7 +151,7 @@ export const FrameSections: readonly FrameSection[] = [
 
 		Href: "/Legal/Privacy",
 
-		Prefixes: ["/Legal"],
+		Prefixes: ["/Legal", "/Trust"],
 	},
 
 	{

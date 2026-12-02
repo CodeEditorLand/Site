@@ -431,6 +431,17 @@ export const EdgeSheets: readonly EdgeSheet[] = [
 		Source: "pages/Legal/Term.astro",
 	},
 
+	{
+		Path: "/Trust",
+
+		Part: "legal",
+
+		Proposition:
+			"WHAT THE EDITOR KEEPS LOCAL, AND WHAT ONLY LEAVES WHEN ASKED",
+
+		Source: "pages/Trust.astro",
+	},
+
 	// ─── 09 PORTAL ────────────────────────────────────────────────────────
 	{
 		Path: "/Portal",
