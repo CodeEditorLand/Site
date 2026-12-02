@@ -13,7 +13,7 @@
 //   .blog-index__plate-inner the band's content, on the container's gutters
 //   .blog-index__register    the plate's media: `# BLOG / 08 ENTRIES` and its measures
 //   .blog-index__register-label  the plate's register line
-//   .blog-index__register-rows   the four measures
+//   .blog-index__register-rows   the three measures
 //   .blog-index__register-row    one measure
 //   .blog-index__register-key    its `:`-label
 //   .blog-index__register-value  its figure
@@ -91,8 +91,13 @@
 }
 
 // The plate's media: the register line and its measures, in two columns above
-// 768px so four facts read across rather than down. It is the figure's content,
+// 768px so the facts read across rather than down. It is the figure's content,
 // not a block - the plate is the block, and this is what it shows.
+//
+// THREE measures, not four: the register line directly above them states the
+// entry count, and an `ENTRIES:` row under it printed one fact twice in one
+// plate. The grid is three tracks for the same reason - a fourth would be a
+// column waiting for a figure the plate does not have.
 //
 // ─── WHY NOT `RecordInstrument` ───────────────────────────────────────────
 // The block layer already has a measured panel, and this plate is deliberately
@@ -136,7 +141,7 @@
 
 @include bp(1024px) {
 	.blog-index__register-rows {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
 

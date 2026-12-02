@@ -290,7 +290,7 @@
 			"Path": "Component/Blog/BlogIndex.astro",
 			"Kind": "component",
 			"Carries": "BlogIndex - the blog's archive page: a centred header, a full-bleed plate of the archive's extent, and the articles on the shell's capacity line.",
-			"Lines": 266,
+			"Lines": 269,
 			"Readers": 2,
 			"ReadBy": [
 				"Component/Specimen/SpecimenApparatus.astro",
@@ -917,6 +917,15 @@
 				"pages/Doc.astro",
 				"pages/Doc/[...Slug].astro"
 			],
+			"Reached": true
+		},
+		{
+			"Path": "Component/Doc/ElementReference.astro",
+			"Kind": "component",
+			"Carries": "ElementReference - the element record's working, printed on the manual page that documents the element.",
+			"Lines": 135,
+			"Readers": 1,
+			"ReadBy": ["pages/Doc/[...Slug].astro"],
 			"Reached": true
 		},
 		{
@@ -2455,14 +2464,14 @@
 			"Kind": "component",
 			"Carries": "RecordLedger - the site's factual spine as rows: a mono key, an ink value, an optional qualifier under the value, and at most one row at display weight.",
 			"Lines": 216,
-			"Readers": 42,
+			"Readers": 43,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Contact/RequestContext.astro",
+				"Component/Doc/ElementReference.astro",
 				"Component/Download/Record.astro",
 				"Component/Download/Requirements.astro",
-				"Component/Download/Verify.astro",
-				"Component/Home/ElementCard.astro"
+				"Component/Download/Verify.astro"
 			],
 			"Reached": true
 		},
@@ -2571,8 +2580,9 @@
 			"Kind": "component",
 			"Carries": "RecordTrace - the path a claim can be checked along: a numbered run of files, routes or commands, each with the one thing it carries, closed by the source the trace itself was r...",
 			"Lines": 147,
-			"Readers": 5,
+			"Readers": 6,
 			"ReadBy": [
+				"Component/Doc/ElementReference.astro",
 				"Component/Home/ElementCard.astro",
 				"Component/Home/WorkingBand.astro",
 				"Component/Specimen/SpecimenRecord.astro",
@@ -2631,7 +2641,7 @@
 			"Kind": "component",
 			"Carries": "RegisterLine - the one shape a register takes, and the one place its line is composed.",
 			"Lines": 237,
-			"Readers": 50,
+			"Readers": 51,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Blog/BlogIndex.astro",
@@ -2660,14 +2670,14 @@
 			"Kind": "component",
 			"Carries": "Type - the data shapes the Record layer's blocks render.",
 			"Lines": 1956,
-			"Readers": 80,
+			"Readers": 81,
 			"ReadBy": [
 				"Component/Blog/BlogArticle.astro",
 				"Component/Blog/Data.ts",
 				"Component/Contact/RequestContext.astro",
 				"Component/Detail/Leader.astro",
 				"Component/Doc/DocArticle.astro",
-				"Component/Doc/Type.ts"
+				"Component/Doc/ElementReference.astro"
 			],
 			"Reached": true
 		},
@@ -3512,8 +3522,9 @@
 			"Kind": "content",
 			"Carries": "The working behind each element record - the facts a claim is checked against.",
 			"Lines": 656,
-			"Readers": 3,
+			"Readers": 4,
 			"ReadBy": [
+				"Component/Doc/ElementReference.astro",
 				"Content/Artifact/Plate.ts",
 				"Content/Home/Architecture.ts",
 				"Content/Home/Working.ts"
@@ -3870,14 +3881,14 @@
 			"Kind": "content",
 			"Carries": "Exports RecordCategory, RecordStatus, StatusTone, FieldRecord.",
 			"Lines": 81,
-			"Readers": 32,
+			"Readers": 33,
 			"ReadBy": [
 				"Component/Brand/Evidence.ts",
 				"Component/Brand/FieldRecord/Type.ts",
 				"Component/Brand/FieldRecordStatus.tsx",
 				"Component/Brand/SemanticLedger.tsx",
 				"Component/Brand/SpecimenLabel.tsx",
-				"Component/Dynamic/Architecture/Data.ts"
+				"Component/Doc/ElementReference.astro"
 			],
 			"Reached": true
 		},
@@ -5279,7 +5290,7 @@
 			"Path": "Generated/Facts/Modules.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 6506,
+			"Lines": 6517,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5506,14 +5517,14 @@
 			"Kind": "library",
 			"Carries": "Exports LoadServerNamespace, GetI18n.",
 			"Lines": 257,
-			"Readers": 38,
+			"Readers": 39,
 			"ReadBy": [
 				"Component/Doc/DocIndex.astro",
 				"Component/Doc/DocLayout.astro",
+				"Component/Doc/ElementReference.astro",
 				"Component/Doc/ProcessRecords.astro",
 				"Component/Home/ArchitectureBand.astro",
-				"Component/Home/FeatureBand.astro",
-				"Component/Home/PlatformBand.astro"
+				"Component/Home/FeatureBand.astro"
 			],
 			"Reached": true
 		},
@@ -5862,7 +5873,7 @@
 			"Path": "pages/Blog.astro",
 			"Kind": "route",
 			"Carries": "The blog index: what exists, newest first.",
-			"Lines": 136,
+			"Lines": 140,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6051,7 +6062,7 @@
 			"Path": "pages/Doc.astro",
 			"Kind": "route",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 194,
+			"Lines": 200,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6060,7 +6071,7 @@
 			"Path": "pages/Doc/[...Slug].astro",
 			"Kind": "route",
 			"Carries": "Exports getStaticPaths.",
-			"Lines": 441,
+			"Lines": 468,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6492,14 +6503,14 @@
 		}
 	],
 	"Totals": {
-		"Files": 2516,
+		"Files": 2517,
 		"Routes": 45,
 		"Documents": 81,
 		"Entries": 8,
 		"Elements": 15,
 		"Blocks": 21,
-		"Modules": 546,
-		"Read": 478,
+		"Modules": 547,
+		"Read": 479,
 		"Declared": 20
 	}
 }

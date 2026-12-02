@@ -7,7 +7,7 @@
  * Three gears, and the page changes gear between them:
  *
  *   open     the trail and the centred header (the baseline's, unchanged)
- *   plate    a full-bleed instrument: `# BLOG / 08 ENTRIES` and four measured
+ *   plate    a full-bleed instrument: `# BLOG / 08 ENTRIES` and three measured
  *            facts, edge to edge, with the caption in a channel beside it
  *   archive  the eight cards, on the baseline's measure
  *
@@ -118,7 +118,10 @@ interface Props {
 	 */
 	register: RegisterShape;
 
-	/** The plate's four measures, each counted from the collection. */
+	/**
+	 * The plate's three measures, each counted from the collection. The entry
+	 * count is the register line's, not a fourth measure: one figure, one place.
+	 */
 	plateMeasures: readonly PlateMeasure[];
 
 	/** What the plate is the extent of, at caption weight. */

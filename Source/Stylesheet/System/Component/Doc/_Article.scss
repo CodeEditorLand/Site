@@ -283,6 +283,32 @@
 	margin-block-start: var(--space-group);
 }
 
+/* ─── THE RECORD A DOCUMENT IS ABOUT ────────────────────────────────────── */
+
+/* The element's working, on the page that documents it (`ElementReference`).
+   It is the page's own record rather than a cited set, so it opens no chapter
+   head and mounts no card: the register and the trace are the two shapes, and
+   they sit OUTSIDE the prose card so the facts get the page column while the
+   prose keeps its measure inside the card.
+
+   The distance is the chapter's, for the same reason the cited records take it:
+   a register of six facts and a three-step trace is a new artifact, not another
+   line of the paragraph above it. */
+.doc-reference {
+	margin-block-start: var(--space-chapter);
+}
+
+/* The register and its trace, one subject: the facts a claim is checked
+   against, then the files that check it. `--space-group` is the step between
+   two artifacts that answer the same question - the same distance the ledger
+   block keeps between a register line and its rows, one level up. */
+.doc-reference__working {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-group);
+	min-inline-size: 0;
+}
+
 /* ─── THE RECORDS A DOCUMENT CITES ──────────────────────────────────────── */
 
 /* The one block on a reading page that is not prose: the records a document
@@ -294,12 +320,15 @@
 
    The note is the page's sentence, set at the caption tier: it states why these
    records and in what order, which is the one thing the set's own register
-   (`# ELEMENTS / 05`, `SELECTION: 05 OF 15`) cannot say. */
+   (`# ELEMENTS / 05`, `SELECTION: 05 OF 15`) cannot say. `doc-reference__note`
+   is the same sentence for the element's working - one treatment, two blocks,
+   so the two notes cannot drift apart at the caption tier. */
 .doc-records {
 	margin-block-start: var(--space-chapter);
 }
 
-.doc-records__note {
+.doc-records__note,
+.doc-reference__note {
 	margin: 0 0 var(--space-group);
 
 	max-inline-size: 62ch;

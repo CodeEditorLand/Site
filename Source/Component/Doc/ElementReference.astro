@@ -1,0 +1,141 @@
+---
+/**
+ * ElementReference - the element record's working, printed on the manual page
+ * that documents the element.
+ *
+ * ─── WHAT THIS IS ─────────────────────────────────────────────────────────
+ * The page's own subject, in the record grammar: the six facts the element's
+ * claim is checked against (`FORM`, `WRITTEN IN`, `BOUNDARY`, `DEPENDS ON`,
+ * `MANUAL`, `EVIDENCE`), and the three files the manual names, in the manual's
+ * order, to check it. Every fact is `Content/Element/Working.ts`'s - the same
+ * table the homepage's element wall prints - so the reference page and the
+ * record cannot disagree, and neither is authored twice.
+ *
+ * ─── WHY IT IS NOT A BAND AND NOT A CARD ──────────────────────────────────
+ * `ProcessRecords` mounts `FeatureSet` because a document that cites five
+ * records is a set of records. This is one record, and it is the page's own, so
+ * the block is the record layer's two shapes and nothing else: a register and a
+ * trace. No chapter head (the prose's own `##` headings are the document's
+ * outline, and a head here would be a heading the rail's contents list cannot
+ * see), no card (the prose already is one), no set.
+ *
+ * It sits OUTSIDE the prose card, and that is the composition: the card keeps
+ * the prose at the reading measure, while the register and the trace - the two
+ * children whose content is a table of facts and a table of paths - take the
+ * page column. A six-key register squeezed into 72ch would put `DEPENDS ON` and
+ * its value on two lines each; this is the same decision `DocArticle` makes for
+ * the plate, applied to the record under it.
+ *
+ * The wall prints the trace only on its four plate-depth cards, because a
+ * 300px card has no room for a three-step run; this page does, so every
+ * reference page and every deep dive gets the whole working. The register is
+ * the part the wall prints everywhere, and it is the reason the fifteen are
+ * comparable at all: the same six keys in the same order, where the markdown
+ * tables above are written per element and carry different keys on each page.
+ *
+ * ─── THE MAPPING IS THE SEAM, AND IT IS HERE ──────────────────────────────
+ * `Content/Element/Working.ts` writes capitalised fields (`Label`, `Value`,
+ * `Index`, `Path`); the Record layer's props are lower camel case. The map is
+ * this file's, so neither block grows a second vocabulary for the same fields -
+ * the same seam `Home/ElementCard.astro` writes for the wall.
+ *
+ * ─── ONE ROW LEADS BACK ───────────────────────────────────────────────────
+ * `MANUAL` is the only working row with a destination. On the element's own
+ * manual page it names the page the reader is already reading, so the row
+ * prints its value as the fact it is and not as a link: a destination the
+ * reader is already at is a statement, not an offer. The value still prints, so
+ * nothing is dropped.
+ *
+ * No script and no client directive: a register and a trace are printed.
+ */
+import { WorkingOf } from "../../Content/Element/Working.js";
+import { GetI18n } from "../../Library/I18n/Server";
+import RecordLedger from "../Record/RecordLedger.astro";
+import RecordTrace from "../Record/RecordTrace.astro";
+import { RegisterOf } from "../Record/RegisterLine.js";
+
+import type { FieldRecord } from "../../Content/Record/FieldRecord.js";
+import type { LedgerRow, Trace } from "../Record/Type.js";
+
+interface Props {
+	/** The element record this page documents, from `ElementForSlug`. */
+	record: FieldRecord;
+
+	/** The route this block prints on, e.g. `/Doc/deep-dive-air`. */
+	page: string;
+}
+
+const { record, page } = Astro.props;
+
+const T = GetI18n();
+
+const Working = WorkingOf(record.Id);
+
+/**
+ * The six facts, in the working's own order. The key carries its colon because
+ * a register row is a compact label (`MANUAL:`) and the ledger prints a key
+ * verbatim - it never appends a mark the caller did not write.
+ */
+const Rows: readonly LedgerRow[] = (Working?.Register ?? []).map((Row) => ({
+	key: `${Row.Label}:`,
+	value: Row.Value,
+	note: Row.Note,
+	code: Row.Code,
+	links:
+		Row.Href === undefined || Row.Href === page
+			? undefined
+			: [{ text: Row.Value, href: Row.Href }],
+}));
+
+/**
+ * The manual page the trace was read out of: the register's own `MANUAL` row.
+ * `Content/Element/Working.ts` says every trace path is quoted from that page,
+ * so the trace cites the page rather than a second, derived string.
+ */
+const Manual =
+	Working?.Register.find((Row) => Row.Label === "MANUAL")?.Value ??
+	"UNAVAILABLE";
+
+/** The trace in the block's own shape: index, path and the one thing it carries. */
+const Trace: Trace = {
+	steps: (Working?.Trace ?? []).map((Step) => ({
+		index: Step.Index,
+		path: Step.Path,
+		note: Step.Note,
+	})),
+
+	/** The record's own name, so the marker reads `# TRACE / SKY`. */
+	label: record.Title,
+
+	source: Manual,
+};
+
+const Label = T("reference.label", {
+	ns: "doc",
+	defaultValue: "The element record",
+});
+
+const Note = T("reference.note", {
+	ns: "doc",
+	defaultValue:
+		"The record this page documents, as the site files it: the six facts the claim is checked against, and the three files the manual names to check it.",
+});
+---
+
+{
+	Rows.length > 0 ? (
+		<section class="doc-reference" aria-label={Label}>
+			<p class="doc-reference__note">{Note}</p>
+
+			<div class="doc-reference__working">
+				<RecordLedger
+					rows={Rows}
+					density="register"
+					register={RegisterOf("WORKING", Rows)}
+				/>
+
+				<RecordTrace trace={Trace} />
+			</div>
+		</section>
+	) : null
+}

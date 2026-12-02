@@ -77,7 +77,7 @@
 			"File": "pages/Blog.astro",
 			"Title": "Blog | Code Editor Land",
 			"Forms": ["RecordLedger", "RecordFigure"],
-			"Lines": 136,
+			"Lines": 140,
 			"NoIndex": false
 		},
 		{
@@ -340,7 +340,7 @@
 				"RecordLedger",
 				"RecordPlate"
 			],
-			"Lines": 194,
+			"Lines": 200,
 			"NoIndex": false
 		},
 		{
@@ -355,7 +355,7 @@
 				"RecordInset",
 				"RecordTranscript"
 			],
-			"Lines": 441,
+			"Lines": 468,
 			"NoIndex": false
 		},
 		{

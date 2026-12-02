@@ -35,7 +35,7 @@
 	},
 	"docs": {
 		"pageTitle": "Documentation",
-		"pageSubtitle": "81 pages in 10 sections, from /START to the deep dives. Each page names the file it describes; the strip above it prints the layer, the order and the count.",
+		"pageSubtitle": "Every page the manual carries, in the order the sidebar walks it - from /START to the deep dives. Each card is one page, and each page names the file it was set from; the strip under this sentence prints the layer, the source and the counts.",
 		"gettingStarted": {
 			"title": "Get Started in Minutes",
 			"description": "The README walks you through installation, first build, and the fifteen-element architecture. No prior Rust or Tauri knowledge required."

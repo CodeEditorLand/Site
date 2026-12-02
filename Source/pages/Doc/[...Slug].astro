@@ -4,6 +4,7 @@ import { getCollection, render } from "astro:content";
 import DocArticle from "../../Component/Doc/DocArticle.astro";
 import DocLayer from "../../Component/Doc/DocLayer.astro";
 import DocLayout from "../../Component/Doc/DocLayout.astro";
+import ElementReference from "../../Component/Doc/ElementReference.astro";
 import ProcessRecords from "../../Component/Doc/ProcessRecords.astro";
 import MermaidFallback from "../../Component/Dynamic/MermaidFallback.astro";
 import { Header } from "../../Component/Layout/Header";
@@ -11,7 +12,7 @@ import RecordInset from "../../Component/Record/RecordInset.astro";
 import RecordMargin from "../../Component/Record/RecordMargin.astro";
 import RecordTranscript from "../../Component/Record/RecordTranscript.astro";
 import { PageInset } from "../../Content/Artifact/Inset.js";
-import { ElementPlateForSlug } from "../../Content/Artifact/Plate.js";
+import { ElementPlateForSlug, ElementForSlug } from "../../Content/Artifact/Plate.js";
 import { SetupSession } from "../../Content/Artifact/Session.js";
 import BuildDocSidebar, {
 	SectionOrder,
@@ -286,6 +287,18 @@ const Notes = [
 const PagePlate = ElementPlateForSlug(Entry.id);
 
 /**
+ * The element record the page is about, when it is one of the fifteen.
+ *
+ * The same lookup the plate makes, kept as the record rather than as the plate
+ * because the page prints two things from it: the plate above the prose, and the
+ * record's working under it (`ElementReference`). Both spellings of an element
+ * page resolve here - `deep-dive-air` and `air` are two pages about one record -
+ * so a reference page and a deep dive carry the same register, and a page about
+ * a build flag carries neither.
+ */
+const ElementRecord = ElementForSlug(Entry.id);
+
+/**
  * The page's own extent, as the margin's measure figure: how many sections it
  * has, how many words of prose and how long that is to read.
  *
@@ -360,6 +373,20 @@ const PageExtent = PageInset({
 					<div class="doc-article__session">
 						<RecordTranscript transcript={SetupSession} />
 					</div>
+				) : null
+			}
+
+			{
+				/* The element's own working, printed on every page that documents one
+				   of the fifteen - the reference pages and the deep dives alike. It is
+				   the record the page is about, in the record grammar: the six facts
+				   its claim is checked against and the three files the manual names to
+				   check it. A page about a build flag has no record and prints none. */
+				ElementRecord ? (
+					<ElementReference
+						record={ElementRecord}
+						page={`/Doc/${Entry.id}`}
+					/>
 				) : null
 			}
 		</DocArticle>

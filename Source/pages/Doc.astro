@@ -100,17 +100,23 @@ const MetaDescription = T("meta.docs.description", {
 });
 
 /**
- * The index's standfirst, and its two figures are the collection's own.
+ * The index's standfirst: what this page is, and how to read it.
  *
- * `Eighty-one pages in ten sections` was typed, and it is the one sentence on
- * the page that repeats the strip's two counts. A document that prints a figure
- * in its opening sentence and the same figure in the strip above it has two
- * places to drift; this one reads the collection and the sections the grid
- * below actually prints, so a page added to `Source/Content/doc` renumbers the
- * sentence and the strip in the same build.
+ * It used to open `Eighty-one pages in ten sections`, typed - and then it was
+ * made to count the collection, which left the sentence printing the same two
+ * figures the strip directly under it prints as `PAGES:` and `SECTIONS:`. One
+ * fact, one place: the strip owns the extent, and this sentence owns the
+ * orientation the strip cannot give - the order the page is filed in, what a
+ * card is, and where a page's source is named.
+ *
+ * It also said "the strip above it prints the layer, the order and the count",
+ * which was wrong twice: the strip renders BELOW the standfirst, and no strip
+ * prints an order (that field is an article's, `ORDER:`, not the index's). The
+ * sentence now names what the strip actually carries.
  */
 const PageStandfirst = T("common.docs.pageSubtitle", {
-	defaultValue: `${DocEntries.length} pages in ${Index.Sections.length} sections, from /START to the deep dives. Each page names the file it describes; the strip above it prints the layer, the order and the count.`,
+	defaultValue:
+		"Every page the manual carries, in the order the sidebar walks it - from /START to the deep dives. Each card is one page, and each page names the file it was set from; the strip under this sentence prints the layer, the source and the counts.",
 });
 
 /**

@@ -74,20 +74,24 @@ const Entries = await getCollection("blog");
 const Rows = BuildRows(Entries, MinRead);
 
 /**
- * The plate's four measures, counted from the collection this page renders.
+ * The plate's three measures, counted from the collection this page renders.
  *
- * They are counted here rather than written: `ENTRIES` is the length of the row
- * list the grid prints, `TOPICS` is the set of tags those rows carry, `SPAN` is
- * the first and last date in the sorted list, and `READING` is the sum of the
- * frontmatter's own minutes. A page whose plate and whose grid could disagree
- * would be two claims about one archive.
+ * They are counted here rather than written: `TOPICS` is the set of tags the
+ * rows carry, `SPAN` is the first and last date in the sorted list, and
+ * `READING` is the sum of the frontmatter's own minutes. A page whose plate and
+ * whose grid could disagree would be two claims about one archive.
+ *
+ * The ENTRIES figure is NOT one of them. The plate's register line above the
+ * rows already states it (`# BLOG / 08 ENTRIES`, from `RegisterOf` over the same
+ * list), and a `ENTRIES: 08 FILED` row under that line printed one fact twice in
+ * one plate. The register owns the extent; the three measures own what the
+ * register cannot say.
  */
 const Topics = new Set(Rows.flatMap((Row) => Row.tags)).size;
 
 const Dates = Rows.map((Row) => Row.date).sort();
 
 const PlateMeasures = [
-	{ label: "ENTRIES", value: String(Rows.length), unit: "FILED" },
 	{ label: "TOPICS", value: String(Topics), unit: "TAGGED" },
 	{
 		label: "SPAN",
@@ -129,7 +133,7 @@ const Trail = [{ label: Home, href: "/" }, { label: PageTitle }];
 		backHref="#top"
 		register={RegisterOf("BLOG", Rows, { unit: "ENTRIES" })}
 		plateMeasures={PlateMeasures}
-		plateCaption="The archive's extent, counted from the collection: the entries filed, the distinct topics they carry, the dates they span, and the reading time they add up to. A figure this page could not count would print UNAVAILABLE, never a zero."
+		plateCaption="The archive's extent, counted from the collection: the distinct topics the entries carry, the dates they span, and the reading time they add up to. The register above the rows owns the entry count; a figure this page could not count would print UNAVAILABLE, never a zero."
 		plateSource="Source/Content/blog/*.md"
 	/>
 </Base>
