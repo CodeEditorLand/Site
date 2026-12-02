@@ -96,8 +96,8 @@
 //
 // THREE measures, not four: the register line directly above them states the
 // entry count, and an `ENTRIES:` row under it printed one fact twice in one
-// plate. The grid follows the caller's count rather than a fixed number (see
-// the wide rule below), so a page that proves a fourth fact still reads across.
+// plate. The grid is three tracks for the same reason - a fourth would be a
+// column waiting for a figure the plate does not have.
 //
 // ─── WHY NOT `RecordInstrument` ───────────────────────────────────────────
 // The block layer already has a measured panel, and this plate is deliberately
@@ -140,13 +140,12 @@
 }
 
 @include bp(1024px) {
-	// As many tracks as the caller's measures need, each at a fact's floor: the
-	// plate's extent is the page's, and the block never polices how many facts a
-	// page proves about its archive. `/Blog` hands three and the lab's specimen
-	// hands four - both read across in one row, and neither wraps a lone fact
-	// under the others.
+	// Three tracks, because the plate states three facts: `/Blog` hands three and
+	// the lab's specimen hands the same three. The count is the caller's, but the
+	// track count is the design's - a page that proved a fourth fact would want a
+	// wider plate, not a fourth column squeezed into this one.
 	.blog-index__register-rows {
-		grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }
 

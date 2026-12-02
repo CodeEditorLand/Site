@@ -97,7 +97,7 @@ const Manual =
 	"UNAVAILABLE";
 
 /** The trace in the block's own shape: index, path and the one thing it carries. */
-const Trace: Trace = {
+const WorkingTrace: Trace = {
 	steps: (Working?.Trace ?? []).map((Step) => ({
 		index: Step.Index,
 		path: Step.Path,
@@ -134,7 +134,7 @@ const Note = T("reference.note", {
 					register={RegisterOf("WORKING", Rows)}
 				/>
 
-				<RecordTrace trace={Trace} />
+				<RecordTrace trace={WorkingTrace} />
 			</div>
 		</section>
 	) : null

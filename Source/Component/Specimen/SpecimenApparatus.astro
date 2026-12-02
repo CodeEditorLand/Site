@@ -545,7 +545,6 @@ const BLOG_ROWS: readonly BlogRow[] = [
 const BLOG_REGISTER = RegisterOf("BLOG", BLOG_ROWS, { unit: "ENTRIES" });
 
 const BLOG_MEASURES = [
-	{ label: "ENTRIES", value: String(BLOG_ROWS.length) },
 	{ label: "TAGS", value: String(new Set(BLOG_ROWS.flatMap((Row) => Row.tags)).size) },
 	{ label: "AUTHORS", value: String(new Set(BLOG_ROWS.map((Row) => Row.author)).size) },
 	{ label: "NEWEST", value: BLOG_ROWS[0]!.date },
@@ -970,7 +969,7 @@ const LedgerOf = (Label: string, Rows: readonly LedgerRow[]) =>
 											? []
 											: BLOG_MEASURES
 									}
-									plateCaption="What this archive is, measured: the entries it holds, the tags they carry, the authors who filed them, and the newest date among them."
+									plateCaption="What this archive is, measured: the tags its entries carry, the authors who filed them, and the newest date among them. The register above the rows owns the entry count."
 									plateSource="SOURCE/CONTENT/BLOG/INDEX.TS"
 								/>
 							) : Entry.kind === "blogarticle" ? (

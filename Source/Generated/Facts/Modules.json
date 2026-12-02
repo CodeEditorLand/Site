@@ -923,7 +923,7 @@
 			"Path": "Component/Doc/ElementReference.astro",
 			"Kind": "component",
 			"Carries": "ElementReference - the element record's working, printed on the manual page that documents the element.",
-			"Lines": 135,
+			"Lines": 142,
 			"Readers": 1,
 			"ReadBy": ["pages/Doc/[...Slug].astro"],
 			"Reached": true
@@ -2897,7 +2897,7 @@
 			"Path": "Component/Specimen/SpecimenApparatus.astro",
 			"Kind": "component",
 			"Carries": "SpecimenApparatus - the apparatus family, printed live.",
-			"Lines": 1037,
+			"Lines": 1036,
 			"Readers": 1,
 			"ReadBy": ["pages/Specimen.astro"],
 			"Reached": true

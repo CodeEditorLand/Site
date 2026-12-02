@@ -2825,7 +2825,7 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "BLOGINDEX",
 
-		when: "One entry: the lead takes the full measure, no row prints under it, and the plate's four measures still count the collection.",
+		when: "One entry: the lead takes the full measure, no row prints under it, and the plate's three measures still count the collection.",
 
 		kind: "blogindex",
 
