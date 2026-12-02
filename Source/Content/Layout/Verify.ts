@@ -28,7 +28,11 @@
  */
 import type { TFunction } from "i18next";
 
-import type { MatrixColumn, LedgerRow } from "../../Component/Record/Type.js";
+import type {
+	Band,
+	MatrixColumn,
+	LedgerRow,
+} from "../../Component/Record/Type.js";
 
 /** One row of the audit matrix: the label, then one cell per column. */
 export interface AuditRow {
@@ -39,11 +43,31 @@ export interface AuditRow {
 
 /** The audit's four parts, resolved. */
 export interface VerifySurface {
-	/** The audit's ledger column: the facts that bound the check. */
+	/**
+	 * The audit's ledger column: the facts that scope the check.
+	 *
+	 * It is the SCOPE, and the page's head does not repeat it: the identity
+	 * declarations (route, source, as-of) belong to the status line, and the
+	 * record, the window and the producer belong here - one print each, in the
+	 * one column the audit language gives a scope.
+	 */
 	readonly scope: readonly LedgerRow[];
 
-	/** The register's label: the scope ledger prints `# CHECK / 06` from it. */
+	/** The register's label: the scope ledger prints `# CHECK / 03` from it. */
 	readonly scopeLabel: string;
+
+	/**
+	 * The chapter that opens the matrix, and what makes it a REFERENCE rather
+	 * than a result.
+	 *
+	 * The page is task-first: the card above the matrix is the reading the
+	 * reader is in now, and the five states are the machine that produced it.
+	 * A matrix printed above the card, with no chapter saying what it is,
+	 * presented five possibilities at the weight of one current result - so the
+	 * band's own words carry the distinction and the matrix stays visible (an
+	 * audit whose matrix is folded away is a card with a disclosure under it).
+	 */
+	readonly statesBand: Band;
 
 	/** The audit's columns: what each state means, and what the reader does. */
 	readonly columns: readonly MatrixColumn[];
@@ -104,18 +128,14 @@ export interface VerifySurface {
 }
 
 /** Resolve the route's audit through the page's translator. */
-export const VerifyAudit = (
-	T: TFunction,
-
-	Declarations: readonly { key: string; value: string }[],
-): VerifySurface => ({
+export const VerifyAudit = (T: TFunction): VerifySurface => ({
 	scopeLabel: "CHECK",
 
 	scope: [
-		...Declarations.map((Row) => ({
-			key: `${Row.key}:`,
-			value: Row.value,
-		})),
+		{
+			key: "RECORD:",
+			value: T("layout.verify.record", { defaultValue: "EMAIL ADDRESS" }),
+		},
 		{
 			key: "WINDOW:",
 			value: T("layout.verify.window", { defaultValue: "24 HOURS" }),
@@ -125,6 +145,23 @@ export const VerifyAudit = (
 			value: T("layout.verify.producer", { defaultValue: "AUTH0" }),
 		},
 	],
+
+	statesBand: {
+		kicker: T("layout.verify.band.kicker", { defaultValue: "/THE STATES" }),
+
+		heading: T("layout.verify.band.heading", {
+			defaultValue: "The five states the link can be in",
+		}),
+
+		standfirst: T("layout.verify.band.standfirst", {
+			defaultValue:
+				"This chapter is the reference, not the reading. The card above is the state this page is in now; the matrix is every state the route's own machine can reach, and the register under it is the adverse subset.",
+		}),
+
+		interval: "beat",
+
+		tone: "canvas",
+	},
 
 	corner: T("layout.verify.column.state", { defaultValue: "STATE" }),
 
@@ -207,7 +244,7 @@ export const VerifyAudit = (
 
 	caption: T("layout.verify.caption", {
 		defaultValue:
-			"Five states, read from the route's own state machine. No token, signature or digest is claimed here: the exchange belongs to the provider.",
+			"Read from the route's own state machine. No token, signature or digest is claimed here: the exchange belongs to the provider.",
 	}),
 
 	well: {

@@ -14,13 +14,28 @@
  * changes is that the page around it now says what is being checked, in what
  * states, and what each state means - which the card, by itself, never could.
  *
- * ─── THE FOUR PARTS ───────────────────────────────────────────────────────
- *   head    `# VERIFY_01` + the page's `h1` + the proposition + the status line
- *           + `LIFECYCLE: LIVE` (the surface answers, so it says so in the one
- *           vocabulary rather than leaving the reader to infer it)
- *   rail    `# CHECK / 06` - the scope: record, route, source, window, producer
- *   main    the matrix (five states x three questions), the card, the well
- *   foot    the three ways the check fails, as a register of states
+ * ─── THE FOUR PARTS, TASK FIRST ───────────────────────────────────────────
+ *   head    `# VERIFY_01` + the page's `h1` + the proposition + the identity
+ *           declarations (route, source, as-of) + `LIFECYCLE: LIVE` (the
+ *           surface answers, so it says so in the one vocabulary rather than
+ *           leaving the reader to infer it) + the frame's one alternate
+ *   rail    `# CHECK / 03` - the scope the check is read against: record,
+ *           window, producer. The identity declarations stay in the head, so
+ *           no fact is printed in both places
+ *   main    the LIVE RESULT first - the card and its receipt - then the states
+ *           chapter: the five-state matrix, opened by a band that names it as
+ *           the reference the card's result was produced from
+ *   foot    the well (the command that makes the check repeatable) and the
+ *           three ways the check fails, each behind its own disclosure
+ *
+ * ─── WHY THE CARD COMES FIRST ─────────────────────────────────────────────
+ * A reader on `/Verify` is asking one question - *is this address confirmed?* -
+ * and the card is the only thing on the page that answers it. The matrix was
+ * printed above the card, so five possible states arrived before the one
+ * current result and read as five results; the atlas's finding is exactly that
+ * ("matrix and failure vocabulary explicitly reference/possible states, not
+ * simultaneously presented as current result"). The order is now the answer,
+ * then the reference it was read from, then the commands.
  *
  * ─── THE STATES ARE A REGISTER, NOT A GUESS ───────────────────────────────
  * The site is prerendered, so at build time the query string does not exist:
@@ -41,6 +56,7 @@ import { AuthFrameFor } from "../Component/Auth/Data";
 import { FailureOf, FailureStateOf } from "../Component/Auth/Failure.js";
 import { Verify } from "../Component/Auth/Verify";
 import { Header } from "../Component/Layout/Header";
+import RecordBand from "../Component/Record/RecordBand.astro";
 import RecordLedger from "../Component/Record/RecordLedger.astro";
 import RecordMatrix from "../Component/Record/RecordMatrix.astro";
 import RecordWell from "../Component/Record/RecordWell.astro";
@@ -101,10 +117,9 @@ const FailureState = FailureArm ? FailureStateOf(T, FailureArm) : undefined;
    and its action. */
 const Frame = AuthFrameFor("verify", T);
 
-/* The head's declarations: the record this route is about, where it is read,
-   what produced the link, and the date of this reading. The state word is here
-   only on the two failure branches, because on the other two the card's own
-   report prints it - one fact, one print.
+/* The head's declarations: where this route is read and when. The SCOPE the
+   check is read against - the record, the window and the producer - is the
+   rail's ledger (`# CHECK / 03`), not a second row here: one fact, one print.
  *
  * No `TOKEN:` declaration: this site is prerendered, so a request's query string
  * does not reach the build. `Astro.url.searchParams.get("token")` is null at
@@ -112,14 +127,13 @@ const Frame = AuthFrameFor("verify", T);
  * would be a false fact on every verification link. The token is the island's
  * business, and the island reads it in the browser. */
 const Declarations = [
-	{ key: "RECORD", value: "EMAIL" },
 	{ key: "ROUTE", value: "/VERIFY" },
 	{ key: "SOURCE", value: "EMAIL LINK" },
 	{ key: "AS OF", value: new Date().toISOString().slice(0, 10) },
 ];
 
-/** The audit: the scope ledger, the state matrix, the well and the failures. */
-const Audit = VerifyAudit(T, Declarations);
+/** The audit: the scope ledger, the states chapter, the well and the failures. */
+const Audit = VerifyAudit(T);
 
 /** The trail, as the site's one trail: home, the account, then this route. */
 const TrailItems = [
@@ -157,12 +171,7 @@ const MetaDescription = T("verify:pending.description", {
 			declarations={Declarations}
 			life={SurfaceLives.VERIFY.term}
 			lifeNote={SurfaceLives.VERIFY.source}
-			rows={[
-				{ key: "RECORD:", value: "EMAIL ADDRESS" },
-				{ key: "WINDOW:", value: "24 HOURS" },
-				{ key: "PRODUCER:", value: "AUTH0" },
-				{ key: "ALTERNATE:", value: Frame.action.label },
-			]}
+			rows={[{ key: "ALTERNATE:", value: Frame.action.label }]}
 		/>
 
 		<RecordLedger
@@ -172,13 +181,10 @@ const MetaDescription = T("verify:pending.description", {
 			columns={1}
 		/>
 
-		<RecordMatrix
-			columns={Audit.columns}
-			corner={Audit.corner}
-			rows={Audit.rows}
-			caption={Audit.caption}
-		/>
-
+		{/* THE LIVE RESULT FIRST. The card is the only thing on this page that
+		    answers the reader's question, so it leads the main track and its
+		    report is the page's one receipt for the reading. Everything
+		    under it is the reference that produced it. */}
 		<div class="PageShell__instrument">
 			{/* `client:load`, not a static render: the card's three states are
 			    a state machine that only exists in the browser - the token is
@@ -198,12 +204,42 @@ const MetaDescription = T("verify:pending.description", {
 			/>
 		</div>
 
-		<RecordWell
-			label={Audit.well.label}
-			language={Audit.well.language}
-			lines={Audit.well.lines}
-			source={Audit.well.source}
-		/>
+		{/* THE REFERENCE. The matrix is the audit's comparison and it stays
+		    visible - an audit whose matrix is folded away is a card with a
+		    disclosure under it - but it is a chapter, opened after the result
+		    and named as the machine the result came from. */}
+		<RecordBand band={Audit.statesBand}>
+			<RecordMatrix
+				columns={Audit.columns}
+				corner={Audit.corner}
+				rows={Audit.rows}
+				caption={Audit.caption}
+			/>
+		</RecordBand>
+
+		{/* THE THIRD TRACK: the well is the audit's `WELLS` track, so it lives
+		    in the shell's foot rather than standing in the main column beside
+		    the result. It is the command that makes the check repeatable -
+		    secondary to the answer, and disclosed rather than spent. `Open`
+		    because the well's copy control is a Jelly host: a host that
+		    upgrades inside a hidden box is inert for good. */}
+		<Fold
+			slot="foot"
+			Name="THE LINK"
+			Count={Audit.well.lines.length}
+			Wide
+			Open
+			Empty="No command is filed for this route: the link's shape is the card's own reading, so there is nothing to re-run."
+		>
+			<Fragment slot="Body">
+				<RecordWell
+					label={Audit.well.label}
+					language={Audit.well.language}
+					lines={Audit.well.lines}
+					source={Audit.well.source}
+				/>
+			</Fragment>
+		</Fold>
 
 		{/* The three ways the check can fail, as a reference register rather
 		    than three parallel statuses beside the live report. The page is

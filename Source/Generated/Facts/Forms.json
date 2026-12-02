@@ -23,9 +23,10 @@
 				"/Specimen",
 				"/Specimen/Reference",
 				"/Specimen/States",
-				"/Status"
+				"/Status",
+				"/Verify"
 			],
-			"Count": 9
+			"Count": 10
 		},
 		{
 			"Block": "RecordPair",

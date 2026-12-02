@@ -30,18 +30,26 @@
  *
  * ─── WHAT THIS CARD ADDS: THE TRACE PLATE ─────────────────────────────────
  * A 404 is the one page on the site whose whole subject is an absence, so it is
- * the one page that is honestly a PLATE. Under the record the page now prints
- * the thing that actually failed - the requested path - at full bleed, in a
+ * the one page that is honestly a PLATE. The plate LEADS the page and prints the
+ * thing that actually failed - the requested path - at full bleed, in a
  * `ShellPlate` with a caption channel that names it (`FIGURE:`), cites it
- * (`SOURCE: REQUEST URL`) and states it (`STATE: UNAVAILABLE`). The record says
- * `SIGNAL: ABSENT`; the plate shows *what* is absent. Neither decorates the
- * other: the record is the claim and the plate is its evidence.
+ * (`SOURCE: REQUEST URL`) and states it (`STATE: UNAVAILABLE`). The record
+ * follows it and states the claim; neither decorates the other: the plate is
+ * what was asked for and the record is what is true about it.
  *
  * The plate's trace arm is the plate's own variant for a value rather than a
  * picture: the path prints at the L tier, wraps inside the field, and can never
  * widen the document. A path long enough to need more than one line also prints
  * the `too-long` state under it, which says what was clipped and where the limit
  * is - an adverse state composed in the same band, not a placeholder.
+ *
+ * ─── ONE PATH, ONE PRINT ──────────────────────────────────────────────────
+ * The address is printed in exactly one place: the plate's trace. It used to be
+ * printed three times - the plate, the `too-long` arm's clipped value and that
+ * arm's character count - so the page's one fact arrived as three competing
+ * readings. The `too-long` arm now describes the fit (`FIT:`, `LIMIT:`,
+ * `CAUSE:`) and never reprints the value; the plate is the primary trace, and
+ * the record's `TRACE:` line names the channel rather than a value.
  *
  * ─── WHAT THE BUILD KNOWS, AND WHAT THE BROWSER DOES ──────────────────────
  * The path is the one value on this page the build cannot have. This site is
@@ -138,19 +146,20 @@ const MetaDescription = NotFoundCopy;
  * false fact on every 404, and the same defect the verify route's head refuses
  * to make with its query string.
  *
- * So the build writes `UNAVAILABLE` in the plate and in the too-long arm, and
- * marks both `data-request-path`; the one inline script at the foot of the page
- * fills them from `window.location.pathname`. The page still prints a fact
- * before the script runs - the word that says the value is not available -
- * rather than a value that is merely wrong.
+ * So the build writes `UNAVAILABLE` in the plate, marks it `data-request-path`,
+ * and the one inline script at the foot of the page fills it from
+ * `window.location.pathname`. The page still prints a fact before the script
+ * runs - the word that says the value is not available - rather than a value
+ * that is merely wrong. Nothing else on the page prints the address.
  */
 const RequestedPath = "UNAVAILABLE";
 
 /**
- * The plate's one-line limit, in characters. The `too-long` state prints above
- * it, and the comparison happens in the browser for the same reason: the build
- * does not know the path it would be measuring. The arm is always rendered,
- * hidden, so the capability is reachable rather than declared and unwired.
+ * The plate's one-line limit, in characters. The `too-long` state is revealed
+ * when the path is longer than this, and the comparison happens in the browser
+ * for the same reason: the build does not know the path it would be measuring.
+ * The arm is always rendered, hidden, so the capability is reachable rather than
+ * declared and unwired.
  */
 const TraceLimit = 64;
 
@@ -183,15 +192,13 @@ const Record: Hero = {
 	<Header client:load slot="Header" />
 
 	<PageShell index="# PLATE_01" label="THE MISSING RECORD">
-		<RecordHero {...Record} slot="head">
-			<RecordFigure
-				src="/Evidence/Land/NightGlass-01.png"
-				alt="Rain-speckled glass reflecting a green light at night"
-				caption="A 404 has no evidence of its own, so the record prints the site's plate."
-				provenance="/EVIDENCE/LAND/NIGHTGLASS-01.PNG"
-			/>
-		</RecordHero>
-
+		{/* THE PLATE LEADS. A 404's subject is an absence, and the plate is the
+		    one artifact that shows *which* address is absent. It opens the page
+		    at the window's own width; the record below it states the claim, the
+		    keeper art stays the record's evidence, and the states and the exits
+		    follow. The head slot is empty because the plate IS the opening -
+		    the language's `TRACKS:` line then prints the one track the page
+		    actually took rather than a head over a plate. */}
 		<ShellPlate
 			index="01"
 			figure={Copy.plate.figure}
@@ -212,32 +219,40 @@ const Record: Hero = {
 		    build cannot know how long the address is, and a state that can
 		    never print is a capability declared and unwired. `data-request-long`
 		    carries the limit the script compares against, so the threshold is
-		    stated once - in `TraceLimit` - and never repeated in the script. */}
+		    stated once - in `TraceLimit` - and never repeated in the script.
+		    The arm describes the fit and never reprints the address: the plate
+		    above is the page's one primary trace. */}
 		<div hidden data-request-long={TraceLimit}>
 			<ShellState
 				kind="too-long"
 				index="TRACE / 01"
-				value={RequestedPath}
-				live
 				limit={Copy.tooLong.limit}
 				statement={Copy.tooLong.statement}
 				cause={Copy.tooLong.cause}
 				next={Copy.tooLong.next}
-				note={`SOURCE: REQUEST URL\u2001LIMIT: ${Copy.tooLong.limit}`}
+				note="SOURCE: REQUEST URL"
 			/>
 		</div>
 
+		<RecordHero {...Record}>
+			<RecordFigure
+				src="/Evidence/Land/NightGlass-01.png"
+				alt="Rain-speckled glass reflecting a green light at night"
+				caption="A 404 has no evidence of its own, so the record prints the site's plate."
+				provenance="/EVIDENCE/LAND/NIGHTGLASS-01.PNG"
+			/>
+		</RecordHero>
+
+		{/* The record above states SIGNAL: ABSENT and ROUTE: UNRESOLVED, so this
+		    state does not print them again: it states the one fact the record
+		    cannot - the reason nothing is filed - and the recovery. */}
 		<ShellState
 			kind="missing"
 			index="RECORD / 01"
 			statement={Copy.missing.statement}
 			cause={Copy.missing.cause}
 			next={Copy.missing.next}
-			rows={[
-				{ key: "REASON:", value: "NO RECORD FILED" },
-				{ key: "TARGET:", value: "UNRESOLVED" },
-				{ key: "SIGNAL:", value: "ABSENT" },
-			]}
+			rows={[{ key: "REASON:", value: "NO RECORD FILED" }]}
 			note={"SOURCE: REQUEST URL\u2001FILED: NEVER"}
 		/>
 
@@ -255,12 +270,12 @@ const Record: Hero = {
 		<Onward rows={NotFoundOnward} copy={NotFoundOnwardCopy} />
 	</PageShell>
 
-	{/* One script, one job: the three values this page cannot know at build
-	    time. `is:inline` because it is a handful of DOM writes, and a framework
-	    island would ship a runtime to read a string. Every node it touches
-	    carries the attribute the page marked it with, so the script names no
-	    class, no id and no component - and a page that stops printing one of the
-	    three loses nothing. */}
+	{/* One script, one job: the one value this page cannot know at build time,
+	    and the one state that depends on it. `is:inline` because it is a
+	    handful of DOM writes, and a framework island would ship a runtime to
+	    read a string. Every node it touches carries the attribute the page
+	    marked it with, so the script names no class, no id and no component -
+	    and a page that stops printing the plate loses nothing. */}
 	<script is:inline>
 		(() => {
 			const Path = window.location.pathname;
@@ -270,23 +285,6 @@ const Record: Hero = {
 			)) {
 				Element.textContent = Path;
 			}
-
-			/* The `too-long` arm's value is clipped by the same rule the build
-			   applies - and the width comes from the element, so the threshold
-			   lives in `ShellState`'s `ClipWidth` and nowhere else. */
-			for (const Element of document.querySelectorAll(
-				"[data-request-clip]",
-			)) {
-				const Width = Number(Element.getAttribute("data-request-clip"));
-
-				Element.textContent =
-					Path.length > Width ? `${Path.slice(0, Width)}...` : Path;
-				Element.setAttribute("title", Path);
-			}
-
-			const Count = document.querySelector("[data-request-count]");
-
-			if (Count) Count.textContent = `${Path.length} CHARACTERS`;
 
 			const Long = document.querySelector("[data-request-long]");
 

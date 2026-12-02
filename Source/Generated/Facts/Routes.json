@@ -29,7 +29,7 @@
 			"File": "pages/404.astro",
 			"Title": "404: No Record At This Address",
 			"Forms": ["RecordHero", "RecordLedger", "RecordFigure"],
-			"Lines": 300,
+			"Lines": 298,
 			"NoIndex": true
 		},
 		{
@@ -513,8 +513,13 @@
 			"Path": "/Verify",
 			"File": "pages/Verify.astro",
 			"Title": "Verify Email - Code Editor Land",
-			"Forms": ["RecordMatrix", "RecordLedger", "RecordWell"],
-			"Lines": 254,
+			"Forms": [
+				"RecordBand",
+				"RecordMatrix",
+				"RecordLedger",
+				"RecordWell"
+			],
+			"Lines": 290,
 			"NoIndex": true
 		},
 		{
@@ -522,7 +527,7 @@
 			"File": "pages/Visit.astro",
 			"Title": "/Visit",
 			"Forms": [],
-			"Lines": 292,
+			"Lines": 301,
 			"NoIndex": false
 		}
 	],

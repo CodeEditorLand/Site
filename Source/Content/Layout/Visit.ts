@@ -28,9 +28,12 @@
  *
  * ─── THE RULES THE COPY KEEPS ─────────────────────────────────────────────
  * - It states the state (`UNAVAILABLE`), never an apology.
- * - It prints the three facts the route actually holds: the path asked for, that
- *   the resolver did not run, and that nothing is filed at the address. A 404 that
- *   says "oops" has told the reader how to feel instead of what is true.
+ * - It prints the facts the route actually holds: the path asked for (as the
+ *   channel it is read from, because a script that did not run cannot know the
+ *   value), that the resolver did not run, that nothing is filed at the address,
+ *   the map the dispatch resolves against, and the redirect that follows the
+ *   record. A 404 that says "oops" has told the reader how to feel instead of
+ *   what is true.
  * - It offers one way forward - the index, which is the only page that can name
  *   every address the build does emit - and one way back.
  */
@@ -61,15 +64,38 @@ export interface VisitTombstone {
 	/** The provenance line under the rows. */
 	readonly note: string;
 
-	/** The three rows the route can answer. */
+	/** The rows the route can answer, in the order it reads them. */
 	readonly rows: readonly { readonly key: string; readonly value: string }[];
 }
 
 /** The field-record separator: U+2001, never U+00B7. */
 const Quad = "\u2001";
 
-/** The tombstone, as data. */
-export const VisitTombstone: VisitTombstone = {
+/** The grammar's two-digit figure. A count past two digits prints as it is. */
+const Pad = (Count: number): string => String(Count).padStart(2, "0");
+
+/**
+ * What the route's own map holds, counted at build time.
+ *
+ * `/Visit` embeds the whole routing table (`Function/Route/Map.ts`): every
+ * canonical path, every generated case variant, and every hand-listed alias.
+ * Those are facts the record can state and no other page prints, so the
+ * tombstone prints them - a routing record that names its own map rather than
+ * a generic "page not found".
+ */
+export interface VisitExtent {
+	/** Canonical routes in the map. */
+	readonly routes: number;
+
+	/** Case, hyphen and plural variants the map resolves, aliases included. */
+	readonly variants: number;
+
+	/** The hand-listed semantic aliases. */
+	readonly aliases: number;
+}
+
+/** The tombstone, as data, with the map's own figures. */
+export const VisitRecord = (Extent: VisitExtent): VisitTombstone => ({
 	index: "# VISIT / 00",
 
 	route: "/UNRESOLVED",
@@ -93,5 +119,19 @@ export const VisitTombstone: VisitTombstone = {
 		{ key: "TARGET:", value: "UNRESOLVED" },
 
 		{ key: "SCRIPT:", value: "DID NOT RUN" },
+
+		/* The map this page carries, in three figures. It is what makes the
+		   record a ROUTING record: the dispatch resolves a path against these
+		   and nothing else. `of them` matters - the aliases are a named
+		   subset of the addresses, not a third set. */
+		{
+			key: "MAP:",
+			value: `${Pad(Extent.routes)} CANONICAL ROUTES${Quad}${Pad(Extent.variants)} ADDRESSES RESOLVED${Quad}${Pad(Extent.aliases)} OF THEM NAMED ALIASES`,
+		},
+
+		/* The page's own next action, not the reader's: the `<noscript>` head
+		   refreshes to the homepage after three seconds, and a record that did
+		   not say so would hide the one thing that happens without a script. */
+		{ key: "FALLBACK:", value: "THE HOMEPAGE, IN 3 SECONDS" },
 	],
-};
+});

@@ -42,7 +42,7 @@ import {
 	GeneratePathVariant,
 	SemanticAlias,
 } from "../Function/Route/Map";
-import { VisitTombstone } from "../Content/Layout/Visit.js";
+import { VisitRecord } from "../Content/Layout/Visit.js";
 
 // Build the full variant map at SSG time - identical logic to Integration.ts
 // so this page and the SW resolve routes the same way.
@@ -63,6 +63,15 @@ for (const [Alias, Target] of Object.entries(SemanticAlias)) {
 }
 
 const CanonicalList = [...CanonicalPath];
+
+/* The record the `<noscript>` arm prints, with the map's own figures: the
+   dispatch resolves a path against exactly these, and the counts are read from
+   the map the page just built rather than typed. */
+const Record = VisitRecord({
+	routes: CanonicalList.length,
+	variants: Object.keys(VariantMap).length,
+	aliases: Object.keys(SemanticAlias).length,
+});
 ---
 
 <!doctype html>
@@ -172,35 +181,38 @@ const CanonicalList = [...CanonicalPath];
 			THE MISSING STATE. Without the script this route used to print a blank
 			field and redirect after three seconds. The tombstone says what the
 			address is (nothing), why (the build emits no route and the redirect
-			table carries no entry) and where to go (the index, which names every
-			address the build does emit). It is `<noscript>`-only: a reader whose
-			script runs never sees it, and pays nothing for it.
+			table carries no entry), what the dispatch resolves against (the map's
+			own counts, read from the table this page embeds), what happens next
+			without a script (the homepage, in three seconds) and where to go (the
+			index, which names every address the build does emit). It is
+			`<noscript>`-only: a reader whose script runs never sees it, and pays
+			nothing for it.
 		*/}
 		<noscript>
 			<div class="visit-record">
 				<p class="visit-record__head">
-					<span>{VisitTombstone.index}</span>
+					<span>{Record.index}</span>
 					<span class="visit-record__route">
-						{VisitTombstone.route}
+						{Record.route}
 					</span>
 				</p>
 
 				<p class="visit-record__state">
 					<span aria-hidden="true">◎</span>
 					{"\u2001"}STATUS:{"\u2001"}
-					{VisitTombstone.state}
+					{Record.state}
 				</p>
 
 				<dl class="visit-record__rows">
 					<div>
 						<dt>WOULD BE HERE:</dt>
-						<dd>{VisitTombstone.statement}</dd>
+						<dd>{Record.statement}</dd>
 					</div>
 					<div>
 						<dt>WHY NOT:</dt>
-						<dd>{VisitTombstone.cause}</dd>
+						<dd>{Record.cause}</dd>
 					</div>
-					{VisitTombstone.rows.map((Row) => (
+					{Record.rows.map((Row) => (
 						<div>
 							<dt>{Row.key}</dt>
 							<dd>{Row.value}</dd>
@@ -209,8 +221,8 @@ const CanonicalList = [...CanonicalPath];
 					<div>
 						<dt>NEXT:</dt>
 						<dd>
-							<a href={VisitTombstone.next.href}>
-								{VisitTombstone.next.label}
+							<a href={Record.next.href}>
+								{Record.next.label}
 								{"\u2001"}
 								<span aria-hidden="true">&rarr;</span>
 							</a>
@@ -218,11 +230,11 @@ const CanonicalList = [...CanonicalPath];
 					</div>
 				</dl>
 
-				<p class="visit-record__note">{VisitTombstone.note}</p>
+				<p class="visit-record__note">{Record.note}</p>
 
 				<p class="visit-record__back">
-					<a href={VisitTombstone.back.href}>
-						{VisitTombstone.back.label}
+					<a href={Record.back.href}>
+						{Record.back.label}
 						{"\u2001"}
 						<span aria-hidden="true">&rarr;</span>
 					</a>

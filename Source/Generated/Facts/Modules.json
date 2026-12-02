@@ -2352,7 +2352,7 @@
 			"Kind": "component",
 			"Carries": "RecordBand - the section grammar itself.",
 			"Lines": 180,
-			"Readers": 11,
+			"Readers": 12,
 			"ReadBy": [
 				"Component/Doc/DocIndex.astro",
 				"Component/Specimen/SpecimenFrame.astro",
@@ -3728,7 +3728,7 @@
 			"Path": "Content/Layout/Verify.ts",
 			"Kind": "content",
 			"Carries": "Verify - the verification route, as an audit.",
-			"Lines": 276,
+			"Lines": 313,
 			"Readers": 1,
 			"ReadBy": ["pages/Verify.astro"],
 			"Reached": true
@@ -3737,7 +3737,7 @@
 			"Path": "Content/Layout/Visit.ts",
 			"Kind": "content",
 			"Carries": "Visit - the tombstone the dispatch trampoline prints when it cannot send the reader on.",
-			"Lines": 98,
+			"Lines": 138,
 			"Readers": 1,
 			"ReadBy": ["pages/Visit.astro"],
 			"Reached": true
@@ -5299,7 +5299,7 @@
 			"Path": "Generated/Facts/Forms.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 253,
+			"Lines": 254,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5326,7 +5326,7 @@
 			"Path": "Generated/Facts/Routes.json",
 			"Kind": "other",
 			"Carries": "No leading comment and no exports.",
-			"Lines": 584,
+			"Lines": 589,
 			"Readers": 1,
 			"ReadBy": ["Library/Index/Register.ts"],
 			"Reached": true
@@ -5837,7 +5837,7 @@
 			"Path": "pages/404.astro",
 			"Kind": "route",
 			"Carries": "The 404: the canonical small record (`DesignSystem-Pages.md` §3), and the site's second plate page.",
-			"Lines": 300,
+			"Lines": 298,
 			"Readers": 1,
 			"ReadBy": ["Test/Page/NotFound.test.ts"],
 			"Reached": true
@@ -6242,7 +6242,7 @@
 			"Path": "pages/Verify.astro",
 			"Kind": "route",
 			"Carries": "Verify - the verification link, composed as an AUDIT.",
-			"Lines": 254,
+			"Lines": 290,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
@@ -6251,7 +6251,7 @@
 			"Path": "pages/Visit.astro",
 			"Kind": "route",
 			"Carries": "─── Visit - Universal Dispatch Trampoline ────────────────────────────────── This page is not a catch-all.",
-			"Lines": 292,
+			"Lines": 301,
 			"Readers": 0,
 			"ReadBy": [],
 			"Reached": true
