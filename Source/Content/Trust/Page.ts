@@ -71,7 +71,11 @@ export const BoundaryRows: readonly MatrixRow[] = [
 	{
 		label: "EDITOR STATE",
 
-		cells: ["SQLITE, PER EXTENSION", "AN EXTENSION ASKS", "LOCAL-FIRST-PROTOCOL"],
+		cells: [
+			"SQLITE, PER EXTENSION",
+			"AN EXTENSION ASKS",
+			"LOCAL-FIRST-PROTOCOL",
+		],
 	},
 
 	{
@@ -97,7 +101,11 @@ export const BoundaryRows: readonly MatrixRow[] = [
 	{
 		label: "THE AIR DAEMON",
 
-		cells: ["THE EDITOR NEEDS NONE", "UPDATES, OAUTH BROKERS", "LOCAL-FIRST-PROTOCOL"],
+		cells: [
+			"THE EDITOR NEEDS NONE",
+			"UPDATES, OAUTH BROKERS",
+			"LOCAL-FIRST-PROTOCOL",
+		],
 	},
 
 	{
@@ -109,7 +117,11 @@ export const BoundaryRows: readonly MatrixRow[] = [
 	{
 		label: "THE WEBSITE",
 
-		cells: ["THE EDITOR'S WORK", "A BROWSER VISITS THE SITE", "LEGAL/PRIVACY"],
+		cells: [
+			"THE EDITOR'S WORK",
+			"A BROWSER VISITS THE SITE",
+			"LEGAL/PRIVACY",
+		],
 	},
 
 	{
