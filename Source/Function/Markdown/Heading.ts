@@ -2,19 +2,23 @@
  * remarkHeading - the page owns the level-one heading, and the markdown never
  * renders a second one.
  *
- * A documentation article's shell (`Component/Doc/DocArticle.astro`) prints the
- * page's `title` as its only `h1`. A markdown body that opens with `# Air:
- * Background Daemon` therefore put a second `h1` on the page the moment the
- * shell rendered it - two level-one headings in one document is the defect the
- * shell exists to prevent, and 39 of the 81 files under `Source/Content/doc`
- * open that way.
+ * **The opening `# ` line.** A doc page is written from its first real section:
+ * the shell prints the `title` as the page's only `h1`, and a document that
+ * opened with its own `# ` line printed that identity a second time under it.
+ * The demotion below is the net for a file that still opens that way - it keeps
+ * the page's one `h1` a single heading - while the pages themselves now start at
+ * their first `##` and keep the old heading's id as an `<a id>` alias at the top
+ * of the body. Measured 2026-12-02: none of the 77 documents under
+ * `Source/Content/doc` opens with `# `.
  *
- * The fix is here rather than in those 39 files: the markdown is the source of
- * the document, and a heading level is a rendering decision. Demoting the
- * document's own `# ` line to `##` gives the page one `h1` and makes the
- * document title the first `h2` of the prose, with its own `##` sections as its
- * siblings - the shape the blog's articles already render, because their
- * markdown opens at `##`.
+ * The demotion is the net rather than the fix: the markdown is the source of the
+ * document, and a heading level is a rendering decision, so a stray `# ` must
+ * never reach the page as a second `h1`. Demoting it to `##` gives the page one
+ * `h1` and makes the document's title the first `h2` of the prose, with its own
+ * `##` sections as its siblings - the shape the blog's articles already render,
+ * because their markdown opens at `##`. A page that renders that demoted title
+ * also slices it out of its contents list (`pages/Doc/[...Slug].astro`), so the
+ * net does not turn the title into section `01`.
  *
  * Two notes on the scope:
  *

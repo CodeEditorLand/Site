@@ -111,20 +111,21 @@ export const PieceInset = (Input: {
 /**
  * The inset a manual page hangs in its margin.
  *
- * The page's extent and its place: how many sections it has, how long it is, and
- * where it sits in its section - the last of which the page prints nowhere else,
- * because `ORDER:` in the metadata strip is a number with no denominator.
+ * The page's extent, counted from its own file: how many sections it has, how
+ * long it is, and how long that takes to read. Nothing else on a doc page prints
+ * any of the three - the metadata strip carries the frontmatter's fields, and the
+ * register lists headings without counting words.
+ *
+ * It used to also print the page's position ("page 03 of 12 in Deep Dive"),
+ * which is a fact the strip already states as `ORDER:` and `DocLayer` states with
+ * its denominator at the foot of the article. A third copy is a third place to
+ * disagree, and the sentence that carried it also explained the strip to the
+ * reader - furniture about furniture, in the margin.
  */
 export const PageInset = (Input: {
 	readonly body: string;
 
 	readonly sections: number;
-
-	readonly order: number;
-
-	readonly inSection: number;
-
-	readonly section: string;
 
 	readonly file: string;
 }): Inset => {
@@ -163,8 +164,8 @@ export const PageInset = (Input: {
 			]),
 		},
 
-		body: `This is page ${String(Input.order).padStart(2, "0")} of ${String(Input.inSection).padStart(2, "0")} in ${Input.section}. The metadata strip prints the order without its denominator; this note prints both.`,
+		body: `The bars are this page's extent, not a claim about its quality - the numbers beside them are the figures the bars are drawn from, and fenced code is not counted as prose.`,
 
-		source: `${Input.file}${Quad}ORDER FROM THE FRONTMATTER, COUNT FROM THE SECTION`,
+		source: `${Input.file}${Quad}WORD COUNT EXCLUDES FENCED CODE`,
 	};
 };

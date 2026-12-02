@@ -8,46 +8,23 @@
  * disagree with the pipeline on the first heading that carries punctuation or a
  * variation selector, and every such link would silently 404 on itself.
  *
- * **The markdown sometimes provides its own TOC.** Eleven pages carry a
- * `## Table of Contents` heading followed by a numbered anchor list (`air`,
- * `api-reference`, `architecture`, `build-pipeline`, `common`, `mountain`,
- * `polyfills`, `rest`, `sky`, `wind`, `workflow-overview`). For those the
- * builder returns `null` rather than printing a second contents list above the
- * first - a page with two tables of contents is worse than a page with one.
- *
- * The announcement is matched after normalising the heading, not against a
- * strict regex: `workflow-overview` writes `## Table of Contents 📑`, and a
- * trailing glyph is decoration on the same sentence. Normalising means
- * stripping everything after the last letter, so `Table of Contents 📑` and
- * `Table of Contents` are the same announcement, while `Contents of the Build`
- * is not (it is a subject, not a contents list).
+ * **The builder lists the rendered headings; it does not hunt for an authored
+ * list.** It used to return `null` when the first `##` announced itself as a
+ * contents heading (`Table of Contents`, `Contents`, `On this page`), because
+ * eleven pages then carried a hand-written TOC under that heading. Measured on
+ * the current tree (2026-12-02): none of the 77 documents under
+ * `Source/Content/doc` carries such a heading - the two the note named as still
+ * open on one, `architecture` and `air`, open on a substantive section - so the
+ * guard could only ever hide a real section that happens to be called
+ * "Contents". The one list is generated from the ids `render()` reported. A
+ * curated learning path is prose and stays where it is; a hand-authored list of
+ * the same headings is the duplicate this builder replaces, not a second shape
+ * it prints.
  *
  * A page with fewer than two `##` headings gets no TOC either: one entry is not
  * a contents list, it is a heading that happens to be alone.
  */
 import type { DocHeading, DocToc } from "../../Component/Doc/Type.js";
-
-/** The headings a markdown file uses to announce its own contents list. */
-const OwnToc = new Set([
-	"table of contents",
-
-	"contents",
-
-	"on this page",
-
-	"in this page",
-]);
-
-/**
- * A heading reduced to its words: lower-cased, with everything after the last
- * letter dropped. `Table of Contents 📑` and `Table of Contents` both normalise
- * to `table of contents`; a heading that merely starts with the phrase keeps its
- * remaining words and therefore does not match.
- */
-const Normalise = (Text: string): string =>
-	Text.trim()
-		.replace(/[^\p{L}]+$/u, "")
-		.toLowerCase();
 
 /**
  * A heading's text as the nav's label: trailing decoration dropped.
@@ -81,8 +58,7 @@ const BuildDocToc = (
 
 	const First = Second.at(0);
 
-	if (!First || Second.length < 2 || OwnToc.has(Normalise(First.text)))
-		return null;
+	if (!First || Second.length < 2) return null;
 
 	return {
 		Label,

@@ -8,7 +8,7 @@ description:
     renderer environment through typed error and dependency injection patterns."
 ---
 
-# Wind: Frontend Service Layer 🍃
+<a id="wind-frontend-service-layer"></a>
 
 [`Wind`](https://github.com/CodeEditorLand/Wind) is the [`Effect-TS`](https://effect.website) service layer for the VS Code
 workbench.

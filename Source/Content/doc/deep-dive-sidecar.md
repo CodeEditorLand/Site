@@ -9,7 +9,7 @@ description:
     integration, and version mismatch handling."
 ---
 
-# SideCar - Deep Dive
+<a id="sidecar---deep-dive"></a>
 
 [SideCar](https://github.com/CodeEditorLand/SideCar) provides the technical foundation for the binary
 distribution layer within the [Land](https://github.com/CodeEditorLand/Land) project. **[SideCar](https://github.com/CodeEditorLand/SideCar)** manages pre-compiled,

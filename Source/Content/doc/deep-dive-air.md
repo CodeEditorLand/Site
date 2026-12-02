@@ -8,7 +8,7 @@ description: "Technical architecture of the Air background daemon: gRPC service
     lifecycle with Mountain."
 ---
 
-# Air - Deep Dive
+<a id="air---deep-dive"></a>
 
 [Air](https://github.com/CodeEditorLand/Air) is a standalone Rust binary structured around a central gRPC server that
 receives task delegation from [Mountain](https://github.com/CodeEditorLand/Mountain). It runs as a persistent sidecar process

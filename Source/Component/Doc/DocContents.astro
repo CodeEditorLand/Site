@@ -32,9 +32,10 @@
  * list from markup. The items come from `Function/Doc/BuildDocToc`, which reads
  * the headings `render()` reported - so the anchors are the pipeline's ids and
  * the entries are the document's own sections. A page with fewer than two
- * sections, or one that carries its own `## Table of Contents`, gets no list at
- * all (`BuildDocToc` returns `null`): an empty nav is worse than none, and two
- * contents lists on one page are worse than one.
+ * sections gets no list at all (`BuildDocToc` returns `null`): an empty nav is
+ * worse than none. The builder does not look for an authored contents heading
+ * either - no document carries one, so the generated list is the page's one
+ * register.
  *
  * The current entry is marked by `Contents.ts` - `aria-current="location"`, the
  * ink, the weight and a 2px `--Accent` rule on the row's leading edge, the same

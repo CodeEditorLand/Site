@@ -8,7 +8,7 @@ description:
     with the Node.js extension host."
 ---
 
-# Echo: Work-Stealing Scheduler
+<a id="echo-work-stealing-scheduler"></a>
 
 [Echo](https://github.com/CodeEditorLand/Echo) is a bounded work-stealing task scheduler written in Rust. It is not a
 separate process - it is a library embedded directly inside [Mountain](https://github.com/CodeEditorLand/Mountain)'s binary.

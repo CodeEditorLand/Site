@@ -8,7 +8,7 @@ description:
     target triples so Cocoon always starts with the right runtime.
 ---
 
-# SideCar: Vendored Runtime Binaries
+<a id="sidecar-vendored-runtime-binaries"></a>
 
 [SideCar](https://github.com/CodeEditorLand/SideCar) is a Rust library and binary that manages pre-compiled native dependency
 binaries for [Land](https://github.com/CodeEditorLand/Land). It handles download, caching, verification, and management of

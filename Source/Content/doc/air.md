@@ -8,15 +8,7 @@ description:
     editor process."
 ---
 
-# Air: Background Daemon 🪁
-
-The [`Air`](https://github.com/CodeEditorLand/Air) background daemon:
-
-- A persistent `Rust` sidecar process that runs alongside [`Mountain`](https://github.com/CodeEditorLand/Mountain)
-- Handles resource-intensive operations to keep the main editor process responsive
-- Operations include: update management, file indexing, cryptographic operations, and background downloads
-
----
+<a id="air-background-daemon"></a>
 
 <img src="/Mermaid/033d441edd08796f.svg" alt="Mermaid diagram" />
 
@@ -29,6 +21,10 @@ The [`Air`](https://github.com/CodeEditorLand/Air) background daemon:
 | IPC          | `gRPC` (`tonic`) on port 50053                                                                                                                       |
 | Dependencies | `tokio`, `tonic`, `prost`, `reqwest`, `ring`, [`Common`](https://github.com/CodeEditorLand/Common), [`Mist`](https://github.com/CodeEditorLand/Mist) |
 | Managed by   | [`Mountain`](https://github.com/CodeEditorLand/Mountain) `ProcessManagement`                                                                         |
+
+- A persistent `Rust` sidecar process that runs alongside [`Mountain`](https://github.com/CodeEditorLand/Mountain)
+- Handles resource-intensive operations to keep the main editor process responsive
+- Operations include: update management, file indexing, cryptographic operations, and background downloads
 
 ---
 

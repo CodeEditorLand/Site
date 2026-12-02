@@ -8,7 +8,7 @@ description:
     external access by allowlist.
 ---
 
-# Mist: DNS Isolation Server
+<a id="mist-dns-isolation-server"></a>
 
 [Mist](https://github.com/CodeEditorLand/Mist) runs an authoritative Hickory DNS server for the `editor.land` zone,
 binding exclusively on `127.0.0.1` so that every `*.editor.land` subdomain

@@ -8,7 +8,7 @@ description:
     OXC pipeline, producing VS Code-compatible output at 2-3x speed improvement.
 ---
 
-# Rest: OXC TypeScript Compiler ⛱️
+<a id="rest-oxc-typescript-compiler️"></a>
 
 [`Rest`](https://github.com/CodeEditorLand/Rest) is a high-performance `TypeScript` compiler built on the OXC (Oxidation
 Compiler) toolchain:

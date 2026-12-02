@@ -9,7 +9,7 @@ description:
     reference."
 ---
 
-# Rest - Deep Dive
+<a id="rest---deep-dive"></a>
 
 [Rest](https://github.com/CodeEditorLand/Rest) provides the technical foundation for the TypeScript compiler
 within the [Land](https://github.com/CodeEditorLand/Land) project. **[Rest](https://github.com/CodeEditorLand/Rest)** is a Rust binary that uses the OXC toolchain

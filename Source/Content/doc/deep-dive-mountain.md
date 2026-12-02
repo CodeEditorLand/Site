@@ -12,7 +12,7 @@ description:
     service trait the Common crate declares."
 ---
 
-# Mountain - Deep Dive
+<a id="mountain---deep-dive"></a>
 
 [Mountain](https://github.com/CodeEditorLand/Mountain) is the Rust binary at the foundation of [Land](https://github.com/CodeEditorLand/Land). It serves as the concrete
 implementation layer that brings VSCode service compatibility through native Rust

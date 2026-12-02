@@ -8,7 +8,7 @@ description:
     the Tauri WebView, loading the VS Code workbench from Output."
 ---
 
-# Sky: UI Component Layer 🌌
+<a id="sky-ui-component-layer"></a>
 
 [`Sky`](https://github.com/CodeEditorLand/Sky) is the UI component layer of [`Land`](https://github.com/CodeEditorLand/Land).
 

@@ -9,7 +9,7 @@ description:
     the Vine gRPC protocol for native operations."
 ---
 
-# Cocoon: Extension Host
+<a id="cocoon-extension-host"></a>
 
 [Cocoon](https://github.com/CodeEditorLand/Cocoon) is the `Node.js` extension host sidecar for [`Land`](https://github.com/CodeEditorLand/Land). We run VS Code
 extensions in a supervised `Node.js` process and provide a `vscode` API shim

@@ -9,7 +9,7 @@ description:
     layer in the Land project."
 ---
 
-# Sky - Deep Dive
+<a id="sky---deep-dive"></a>
 
 [Sky](https://github.com/CodeEditorLand/Sky) renders the complete editor interface inside the Tauri webview using Astro,
 consuming state and services from the [Wind](https://github.com/CodeEditorLand/Wind) service layer. This page covers the

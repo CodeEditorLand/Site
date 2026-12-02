@@ -9,7 +9,7 @@ description:
     WebAssembly or native Rust, complementing the Node.js-based Cocoon host."
 ---
 
-# Grove - Deep Dive
+<a id="grove---deep-dive"></a>
 
 [Grove](https://github.com/CodeEditorLand/Grove) provides the technical foundation for the Rust/WASM
 extension host within the [Land](https://github.com/CodeEditorLand/Land) project. **[Grove](https://github.com/CodeEditorLand/Grove)** provides a native, sandboxed

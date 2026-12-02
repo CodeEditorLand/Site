@@ -8,7 +8,7 @@ description:
     compatibility and communication patterns."
 ---
 
-# VS Code Source Validation Checklist for Cocoon
+<a id="vs-code-source-validation-checklist-for-cocoon"></a>
 
 This document validates [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s implementation against the original VS Code
 source to ensure compatibility and correctness.

@@ -9,7 +9,7 @@ description:
     lifting patterns, and performance characteristics."
 ---
 
-# Common - Deep Dive
+<a id="common---deep-dive"></a>
 
 Common defines the abstract architectural patterns, service contracts, and data
 structures that enable type-safe, testable service implementations across Rust

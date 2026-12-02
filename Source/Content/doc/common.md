@@ -8,7 +8,7 @@ description:
     universal CommonError type."
 ---
 
-# Common: Abstract Core Library 🧑🏻‍🏭
+<a id="common-abstract-core-library"></a>
 
 [`Common`](https://github.com/CodeEditorLand/Common) is the architectural foundation of [`Land`](https://github.com/CodeEditorLand/Land)'s native `Rust` backend. [`Common`](https://github.com/CodeEditorLand/Common) is a pure abstract library that defines:
 

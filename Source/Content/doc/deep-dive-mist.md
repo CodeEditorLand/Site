@@ -9,7 +9,7 @@ description:
     signing, and resolver construction for consumer integration."
 ---
 
-# Mist - Deep Dive
+<a id="mist---deep-dive"></a>
 
 Mist provides the technical foundation for the DNS isolation layer
 within the [Land](https://github.com/CodeEditorLand/Land) project. **[Mist](https://github.com/CodeEditorLand/Mist)** operates a local authoritative DNS server

@@ -8,7 +8,7 @@ description:
     bundle configuration, and service worker lifecycle stages."
 ---
 
-# Worker - Deep Dive
+<a id="worker---deep-dive"></a>
 
 Worker is the Service Worker element for Land. This page covers the worker
 registration pattern, the fetch interception protocol between the Service Worker

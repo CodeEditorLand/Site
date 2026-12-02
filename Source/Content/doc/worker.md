@@ -9,7 +9,7 @@ description:
     standard import syntax inside the Tauri WebView."
 ---
 
-# Worker: Service Worker
+<a id="worker-service-worker"></a>
 
 Worker is the service worker for `Land`. We implement asset caching and offline
 support, a dynamic CSS loading strategy for the workbench bundle, and fetch

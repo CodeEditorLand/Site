@@ -8,13 +8,6 @@ description:
     coordination protocol, and connection lifecycle management."
 ---
 
-This document specifies the communication protocols used between **Land**
-components. It covers the `gRPC` service definitions (`Vine` protocol), the
-`Tauri` IPC mechanism, the `Spine` extension coordination protocol, and the
-connection lifecycle management.
-
----
-
 ## Protocol Overview 🔌
 
 **Land** uses three communication protocols operating at different abstraction

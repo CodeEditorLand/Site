@@ -65,6 +65,9 @@ interface Props {
 	 * The same sentence, already carrying the site's inline term links. A page
 	 * that runs its prose through `LinkMentions` passes the result here instead
 	 * of `standfirst`, so the anchors in the opening sentence survive.
+	 *
+	 * Exactly one standfirst prints: when a page supplies both, this arm wins
+	 * and `standfirst` is not rendered.
 	 */
 	standfirstHtml?: string;
 
@@ -170,10 +173,11 @@ const IndexLabel = indexLabel ?? "Contents";
 	<header class="reading-document__head">
 		<p class="reading-document__kicker">{kicker}</p>
 		<h1 class="reading-document__heading">{heading}</h1>
-		{standfirst && <p class="reading-document__standfirst">{standfirst}</p>}
-		{standfirstHtml && (
+		{standfirstHtml ? (
 			<p class="reading-document__standfirst" set:html={standfirstHtml} />
-		)}
+		) : standfirst ? (
+			<p class="reading-document__standfirst">{standfirst}</p>
+		) : null}
 	</header>
 
 	<div class="reading-document__ledger">

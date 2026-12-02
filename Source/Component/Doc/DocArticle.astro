@@ -36,8 +36,7 @@
  * rail's register is the one contents list on the page, at both measures, and
  * the article does not print a second. The list itself is `BuildDocToc`'s - the
  * headings `render()` reported, never a second slug function - and a page with
- * fewer than two sections, or one that carries its own `## Table of Contents`,
- * passes nothing and renders nothing.
+ * fewer than two sections passes nothing and renders nothing.
  *
  * The container contract: the shell adds no gutter and no max width of its own:
  * the page owns the one container (`DocLayout` on the rail pages, the page's own
@@ -77,6 +76,11 @@ interface Props {
 	 * The same sentence, already carrying the site's inline term links. A page
 	 * that runs its copy through `LinkMentions` passes the result here instead
 	 * of `standfirst`, so the anchors in the opening sentence survive.
+	 *
+	 * The shell prints exactly one standfirst: when a page supplies both, this
+	 * arm wins and `standfirst` is not rendered. Two forms of one sentence is
+	 * two paragraphs to a reader, and the linked form is the one that keeps the
+	 * page's own links.
 	 */
 	standfirstHtml?: string;
 
@@ -200,12 +204,16 @@ const LoadingKeys = keys ?? ["SECTION", "HEADING", "BLOCK"];
 	<header class="doc-article__header">
 		{kicker ? <p class="doc-article__kicker">{kicker}</p> : null}
 		<h1 class="doc-article__title">{title}</h1>
-		{standfirst ? (
+		{/* One standfirst, never two: the linked form wins when a page supplies
+		    both, because it carries the same sentence with the site's inline
+		    term links intact. `set:html` is the only arm that needs escaping
+		    waived, and the page that fills it runs its copy through
+		    `LinkMentions`; the plain arm stays an escaped text node. */}
+		{standfirstHtml ? (
+			<p class="doc-article__standfirst" set:html={standfirstHtml} />
+		) : standfirst ? (
 			<p class="doc-article__standfirst">{standfirst}</p>
 		) : null}
-		{standfirstHtml && (
-			<p class="doc-article__standfirst" set:html={standfirstHtml} />
-		)}
 	</header>
 
 	{strip?.length ? (

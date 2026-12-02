@@ -8,7 +8,7 @@ description:
     relying on Node.js process isolation.
 ---
 
-# Grove: Native WASM Extension Host
+<a id="grove-native-wasm-extension-host"></a>
 
 [Grove](https://github.com/CodeEditorLand/Grove) is [Land](https://github.com/CodeEditorLand/Land)'s native Rust and WASM extension host. It provides a sandboxed
 environment for running WASM-compiled VS Code extensions via Wasmtime, sharing

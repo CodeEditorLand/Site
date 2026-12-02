@@ -9,7 +9,7 @@ description:
     Sky and Wind."
 ---
 
-# Output: Build Artifact Layer
+<a id="output-build-artifact-layer"></a>
 
 [Output](https://github.com/CodeEditorLand/Output) is the build orchestration layer for [Land](https://github.com/CodeEditorLand/Land)'s TypeScript assets. It wraps
 ESBuild with [Land](https://github.com/CodeEditorLand/Land)-specific transforms, plugin hooks, and polyfill injection,
