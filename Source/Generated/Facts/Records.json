@@ -86,10 +86,28 @@
 			"Routes": ["/Verify"]
 		},
 		{
+			"Id": "AUDIT_03",
+			"File": "pages/Portal.astro",
+			"Files": ["pages/Portal.astro"],
+			"Routes": ["/Portal"]
+		},
+		{
+			"Id": "AUDIT_04",
+			"File": "pages/Download.astro",
+			"Files": ["pages/Download.astro"],
+			"Routes": ["/Download"]
+		},
+		{
 			"Id": "AUDIT_05",
 			"File": "pages/Status.astro",
 			"Files": ["pages/Status.astro"],
 			"Routes": ["/Status"]
+		},
+		{
+			"Id": "AUDIT_06",
+			"File": "pages/Contents.astro",
+			"Files": ["pages/Contents.astro"],
+			"Routes": ["/Contents"]
 		},
 		{
 			"Id": "COCOON_01",
@@ -999,6 +1017,12 @@
 			"Routes": ["/Account"]
 		},
 		{
+			"Id": "WORKSPACE_04",
+			"File": "pages/Dashboard.astro",
+			"Files": ["pages/Dashboard.astro"],
+			"Routes": ["/Dashboard"]
+		},
+		{
 			"Id": "WORKSPACE_05",
 			"File": "pages/Doc/Rust.astro",
 			"Files": ["pages/Doc/Rust.astro"],
@@ -1012,6 +1036,6 @@
 		}
 	],
 	"Totals": {
-		"Records": 43
+		"Records": 47
 	}
 }

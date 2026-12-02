@@ -11,6 +11,7 @@
  * Record layer's contract (`../../Record/Type.js`): a band body renders the
  * data it is handed and never sorts, splices or pushes it.
  */
+import type { EvidenceChannel } from "../../Brand/Evidence.js";
 
 /**
  * The i18n resolver the band is handed.
@@ -145,9 +146,6 @@ export interface Plate {
 	/** What the plate shows, at caption weight. */
 	readonly caption: string;
 
-	/** The file it came from, at meta weight. */
-	readonly provenance: string;
-
 	/**
 	 * The plate's state, where the band knows it. Absent means "decide from
 	 * `src`": a source prints the photograph and no source prints the absence.
@@ -155,6 +153,21 @@ export interface Plate {
 	 * say so, and the plate prints the same frame with the drawing barred.
 	 */
 	readonly state?: "rest" | "loading" | "absent";
+
+	/**
+	 * The channel under the frame: the figure's own name, the file it was read
+	 * out of and the crop the frame acts on.
+	 *
+	 * `Brand/Evidence.ts`'s `ChannelOf` derives all three from `src` and the
+	 * crop, so a replaced capture cannot leave a caption citing the file it
+	 * replaced, and the hero and `/Portal` - which frame the same capture -
+	 * cannot state two different names for one file.
+	 *
+	 * Absent when there is no capture: a plate with nothing to frame has no
+	 * figure to name, and its absence is already stated by the primitive's own
+	 * tombstone. The channel is not a second place to say `UNAVAILABLE`.
+	 */
+	readonly channel?: EvidenceChannel;
 }
 
 /** One destination the band opens. */

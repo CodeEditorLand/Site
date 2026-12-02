@@ -6,7 +6,7 @@
  * average of four different facts. A reader deciding whether the fault is
  * theirs, the provider's or the tenant's needs the one that happened.
  *
- * ─── THE FOUR ARMS ────────────────────────────────────────────────────────
+ * ─── THE FIVE ARMS ────────────────────────────────────────────────────────
  * Each arm is a `ShellState` `error` composition, so it prints the same way the
  * 404's `missing` arm and the verify route's three adverse arms print: a state
  * word from the fixed vocabulary, `WHAT FAILED:` / `CAUSE:` / `NEXT:`, and a
@@ -17,6 +17,17 @@
  *   provider  `oauth_failed`   the provider refused before Land saw a code
  *   absent    no query        the page was reached without a code at all
  *   unknown   anything else    the callback produced neither session nor reason
+ *   unusable  a token          the query carried a token that is not a session:
+ *                             its own `exp` has passed, or it names no subject.
+ *                             Nothing was written - a page that wrote it anyway
+ *                             and said "session written" would be reporting a
+ *                             failure as a success.
+ *
+ * `unusable` is the fifth because a token in the query is the one credential
+ * this page can check before trusting it, and checking it is the difference
+ * between a result plate and a receipt printer. An opaque token - one that is
+ * not a JWT - cannot be read here, so it is not refused on that ground alone:
+ * the worker decides, and the page reports what the worker answered.
  *
  * ─── WHAT THE COPY MAY NOT DO ─────────────────────────────────────────────
  * It may not blame the reader, and it may not promise a fix it cannot make. The
@@ -34,8 +45,9 @@
  */
 import type { TFunction } from "i18next";
 
-/** The four ways the callback can end. */
-export type OAuthFailureCode = "expired" | "provider" | "absent" | "unknown";
+/** The five ways the callback can end. */
+export type OAuthFailureCode =
+	"expired" | "provider" | "absent" | "unknown" | "unusable";
 
 /** One failure arm: the state, the sentence, the cause and the way out. */
 export interface OAuthFailureArm {
@@ -80,6 +92,34 @@ export const FailureCodeOf = (Parameter: string | null): OAuthFailureCode => {
 	if (Parameter === "oauth_failed") return "provider";
 
 	return "unknown";
+};
+
+/**
+ * The arm the callback's whole query names, or `undefined` when it names none.
+ *
+ * The page's script used to retype this mapping inline - three nested ternaries
+ * deciding `expired` / `provider` / `unknown` / `absent` - while this module's
+ * own head said the mapping was exported so the script could read it rather
+ * than keep a second one. A second mapping is how the card prints one arm's
+ * sentence beside another arm's code.
+ *
+ * `undefined` is not "no failure": it means the query carries a credential and
+ * names no reason, so the caller has to establish the outcome itself. A `code`
+ * is the exchange component's (`Auth/Callback` reads it through the SPA SDK), so
+ * the page defers that query before asking here; a `token` is the page's, and
+ * it is checked with `TokenUsable` (`Library/Session/Read.ts`) before anything
+ * is written.
+ */
+export const ArmOf = (Parameters: {
+	readonly get: (Name: string) => string | null;
+}): OAuthFailureCode | undefined => {
+	const Failure = Parameters.get("error");
+
+	if (Failure) return FailureCodeOf(Failure);
+
+	if (!Parameters.get("code") && !Parameters.get("token")) return "absent";
+
+	return undefined;
 };
 
 /** Resolve the route's failure copy through the page's translator. */
@@ -143,6 +183,19 @@ export const OAuthResult = (T: TFunction): OAuthSurface => ({
 					"The callback was read and produced neither a session nor an error parameter. The account is not at fault; the attempt can be repeated.",
 			}),
 			note: "REASON: UNRECORDED",
+		},
+
+		unusable: {
+			state: "INTERRUPTED",
+			statement: T("common.oauth.errorUnusable", {
+				defaultValue:
+					"The callback carried a token, and that token is not a session.",
+			}),
+			cause: T("common.oauth.failure.unusable.cause", {
+				defaultValue:
+					"Nothing was written. The token in the address has already expired, or it names no account to sign in to - so the page stopped before it stored a session that could not work.",
+			}),
+			note: "TOKEN: UNUSABLE",
 		},
 	},
 

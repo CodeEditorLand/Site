@@ -1,10 +1,12 @@
 ---
 import Banner from "../Component/Auth/Banner";
-import DynamicDashboardUser from "../Component/Dynamic/DynamicDashboardUser";
-import DynamicLocalFirstScan from "../Component/Dynamic/DynamicLocalFirstScan";
+import User from "../Component/Dashboard/User";
+import Scan from "../Component/Dashboard/Scan";
 import PrivacyRequests from "../Component/Dashboard/PrivacyRequests.astro";
 import RecordLedger from "../Component/Record/RecordLedger.astro";
 import RecordMatrix from "../Component/Record/RecordMatrix.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
+import ShellRail from "../Component/Shell/ShellRail.astro";
 import Trail from "../Component/Route/Trail.astro";
 import SurfaceAbsent from "../Component/Surface/SurfaceAbsent.astro";
 import SurfaceBadge from "../Component/Surface/SurfaceBadge.astro";
@@ -64,21 +66,33 @@ const Declarations = [
    be claiming a session it cannot see. */
 const States = [Row("STATUS", "READY")];
 
-/* The ten regions, in the order they are read. The rail, the drawer and the
-   region headings all read this one list, so a region cannot be added to the
-   page and missing from the rail. */
-const Regions = [
-	{ id: "account", index: "01", label: "Account" },
-	{ id: "downloads", index: "02", label: "Downloads" },
-	{ id: "quick-links", index: "03", label: "Quick Links" },
-	{ id: "telemetry", index: "04", label: Page.telemetry.heading },
-	{ id: "build", index: "05", label: Page.build.heading },
-	{ id: "tiers", index: "06", label: Page.tiers.heading },
-	{ id: "editor", index: "07", label: Page.editor.heading },
-	{ id: "partners", index: "08", label: Page.partners.heading },
-	{ id: "privacy", index: "09", label: Page.privacy.heading },
-	{ id: "settings", index: "10", label: Page.settings.heading },
-] as const;
+/* The ten regions are the page's own table now (`Content/Surface/Dashboard.ts`),
+   not a second list kept here: the rail, the region heads and the readout script
+   all read `Page.regions`, so a region cannot be added to the page and missing
+   from the rail.
+
+   `Head` is the shape `SurfaceRegion` takes, and it throws when the list does not
+   carry the region it was asked for - a build-time failure rather than a region
+   that prints a marker the rail never lists. */
+const Head = (ID: string) => {
+	const Region = Page.regions.find((Entry) => Entry.id === ID);
+
+	if (!Region) {
+		throw new Error(`Dashboard region "${ID}" is not in the page's own list.`);
+	}
+
+	return { index: `# ${Region.index}`, id: Region.id, title: Region.label };
+};
+
+/* The rail's rows: the same list, in the rail's shape. Every row's figure is the
+   region's own - a count read from the set the region prints, or the word the
+   region states. */
+const RailItems = Page.regions.map((Region) => ({
+	mark: Region.index,
+	label: Region.label,
+	meta: Region.meta,
+	href: `#${Region.id}`,
+}));
 
 /**
  * The card the local-mode scan island sits on. `?mode=local` is not in the
@@ -139,7 +153,7 @@ const MatrixRows = [
 	Title={MetaTitle}
 	Description={MetaDescription}
 	Url={Astro.url.href}
-	lang="en"
+	Language="en"
 >
 	<Banner
 		client:load
@@ -148,83 +162,75 @@ const MatrixRows = [
 		ClientIdentifier={Auth0ClientIdentifier}
 	/>
 
-	<div class="surface-trail">
+		<!-- The page is a workspace, and it wears the workspace shell: the rail
+	 track, the container, the gutters and the declaration strip are the
+	 shell's, not a second implementation of them here. The shell's language
+	 names its main track `PANES`; this page's main track is its region
+	 spine, so `TRACKS:` prints the track the page filled rather than an
+	 inventory of components - the ten regions are the page's own composition
+	 (`Dashboard/_Index.scss`). No drawer: a drawer exists for what does not
+	 fit a pane's measure, and a region stack has no measure to exceed. -->
+	<PageShell index="# WORKSPACE_04" label="THE DASHBOARD">
 		<Trail
+			slot="head"
 			trail={[{ label: "/HOME", href: "/" }, { label: "/DASHBOARD" }]}
 		/>
-	</div>
 
-	<!-- The instrument head: `# DASHBOARD_02`, the page's only `h1`, one
-	 sentence, the four claims the page has always carried, then the status line
-	 with its declarations. The lifecycle is the surface's, not a row's: the
-	 page is open and still moving (`BETA`), and the words its rows print -
-	 `Disabled`, `Coming Soon`, `Not Connected` - stay badge labels, because a
-	 badge is a fact about one row and a lifecycle is a fact about the surface. -->
-	<SurfaceHead
-		index="# DASHBOARD_02"
-		title={Page.title}
-		proposition={Page.standfirst}
-		states={States}
-		declarations={Declarations}
-		life={SurfaceLives.DASHBOARD.term}
-		lifeNote={SurfaceLives.DASHBOARD.source}
-	>
-		<div class="surface-head__marks">
-			{Page.badges.map((Badge) => (
-				<SurfaceBadge
-					label={Badge.label}
-					tone={Badge.tone}
-					dot={Badge.dot}
-				/>
-			))}
-		</div>
-	</SurfaceHead>
-
-	<!-- Ten regions, one rail. The rail is the page's table of contents and its
-	 position readout: sticky from 1024px, a `<details>` drawer below it. The
-	 script at the foot of the page marks the region being read. -->
-	<div class="surface-regions">
-		<nav class="surface-regions__rail" aria-label="Dashboard regions">
-			<ul class="surface-regions__list">
-				{Regions.map((Region) => (
-					<li>
-						<a class="surface-regions__link" href={`#${Region.id}`}>
-							<span class="surface-regions__index">
-								{Region.index}
-							</span>
-							{Region.label}
-						</a>
-					</li>
+		<!-- The instrument head: `# DASHBOARD_02`, the page's only `h1`, one
+		 sentence, the four claims the page has always carried, then the status line
+		 with its declarations. The lifecycle is the surface's, not a row's: the
+		 page is open and still moving (`BETA`), and the words its rows print -
+		 `Disabled`, `Coming Soon`, `Not Connected` - stay badge labels, because a
+		 badge is a fact about one row and a lifecycle is a fact about the surface. -->
+		<SurfaceHead
+			slot="head"
+			index="# DASHBOARD_02"
+			title={Page.title}
+			proposition={Page.standfirst}
+			states={States}
+			declarations={Declarations}
+			life={SurfaceLives.DASHBOARD.term}
+			lifeNote={SurfaceLives.DASHBOARD.source}
+		>
+			<div class="surface-head__marks">
+				{Page.badges.map((Badge) => (
+					<SurfaceBadge
+						label={Badge.label}
+						tone={Badge.tone}
+						dot={Badge.dot}
+					/>
 				))}
-			</ul>
-		</nav>
+			</div>
+		</SurfaceHead>
 
-		<details class="surface-regions__drawer">
-			<summary class="surface-regions__summary">
-				<span>REGIONS: {Regions.length}</span>
-				<span class="surface-regions__summary-mark" aria-hidden="true"><span class="MarkRelation"></span>OPEN</span>
-			</summary>
-			<ul class="surface-regions__list">
-				{Regions.map((Region) => (
-					<li>
-						<a class="surface-regions__link" href={`#${Region.id}`}>
-							<span class="surface-regions__index">
-								{Region.index}
-							</span>
-							{Region.label}
-						</a>
-					</li>
-				))}
-			</ul>
-		</details>
+		<!-- Ten regions, one rail - and it is the site's rail (`Shell/Rail`), not a
+		 copy of it. `ShellRail` prints `[mark] [label] [meta]` rows under one
+		 register line, re-composes into a ruled register above the main track below
+		 the shell's breakpoint, and marks the reader's row with the four marks every
+		 rail on the site carries. The page's old `<nav>` + `<details>` pair printed
+		 the same ten rows twice: one of them hid the only navigation on a phone
+		 behind a fold, which is the answer `ShellRail`'s own head argues against. -->
+		<ShellRail
+			slot="rail"
+			label={T("common.dashboard.regions", { defaultValue: "REGIONS" })}
+			count={Page.regions.length}
+			items={RailItems}
+			current="location"
+			foot={{
+				label: T("common.dashboard.rail.foot", {
+					defaultValue: "THE ACCOUNT WORKSPACE",
+				}),
+				href: "/Account",
+			}}
+		/>
 
-		<div class="surface-regions__main">
+		<div class="dashboard-regions">
 			<!-- 01 Account. The identity record. Who is signed in is client state,
 			 so the island prints the record and its own loading report; the
 			 region states nothing it cannot see. -->
-			<SurfaceRegion index="# 01" id="account" title="Account">
+			<SurfaceRegion {...Head("account")}>
 				<div class="surface-panel">
-					<DynamicDashboardUser
+					<User
 						client:load
 						Domain={Auth0Domain}
 						ClientIdentifier={Auth0ClientIdentifier}
@@ -239,7 +245,7 @@ const MatrixRows = [
 			 account record's sign-in - the only thing a reader on this page
 			 completes rather than visits - so a band that only offers a door
 			 out takes the rule, not the slab. -->
-			<SurfaceRegion index="# 02" id="downloads" title="Downloads">
+			<SurfaceRegion {...Head("downloads")}>
 				<div class="surface-panel">
 					<p class="surface-region__standfirst">
 						{Page.downloads.line}
@@ -255,7 +261,7 @@ const MatrixRows = [
 			</SurfaceRegion>
 
 			<!-- 03 Quick Links. A route strip: three destinations, one row each. -->
-			<SurfaceRegion index="# 03" id="quick-links" title="Quick Links">
+			<SurfaceRegion {...Head("quick-links")}>
 				<ul class="surface-links">
 					{Page.quickLinks.map((Link) => (
 						<li>
@@ -275,11 +281,7 @@ const MatrixRows = [
 
 			<!-- 04 Telemetry. Three paths, each a record: its marker, its state
 			 badges, its heading and the sentence that qualifies it. -->
-			<SurfaceRegion
-				index="# 04"
-				id="telemetry"
-				title={Page.telemetry.heading}
-			>
+			<SurfaceRegion {...Head("telemetry")}>
 				<div class="surface-panel surface-telemetry">
 					{Page.telemetry.paths.map((Path, Position) => (
 						<div class="surface-telemetry__row">
@@ -317,9 +319,7 @@ const MatrixRows = [
 			 them the build/tier matrix, the comparison the three cards cannot
 			 make between themselves. -->
 			<SurfaceRegion
-				index="# 05"
-				id="build"
-				title={Page.build.heading}
+				{...Head("build")}
 				standfirst={Page.build.subtitle}
 			>
 				<div class="surface-panel surface-build">
@@ -378,9 +378,7 @@ const MatrixRows = [
 			 modes are equal; each keeps its pastel tile, its protocol and its
 			 badge. -->
 			<SurfaceRegion
-				index="# 06"
-				id="tiers"
-				title={Page.tiers.heading}
+				{...Head("tiers")}
 				standfirst={Page.tiers.subtitle}
 			>
 				<div class="surface-tiers">
@@ -416,14 +414,12 @@ const MatrixRows = [
 			 the second exit. `?mode=local` swaps the panel body for the scan
 			 island. -->
 			<SurfaceRegion
-				index="# 07"
-				id="editor"
-				title={Page.editor.heading}
+				{...Head("editor")}
 				standfirst={Page.editor.subtitle}
 			>
 				{IsLocalMode ? (
 					<jelly-card style={CardStyle}>
-						<DynamicLocalFirstScan
+						<Scan
 							client:load
 							Domain={Auth0Domain}
 							ClientIdentifier={Auth0ClientIdentifier}
@@ -488,11 +484,7 @@ const MatrixRows = [
 			</SurfaceRegion>
 
 			<!-- 08 Partners. Three attributed organisations. -->
-			<SurfaceRegion
-				index="# 08"
-				id="partners"
-				title={Page.partners.heading}
-			>
+			<SurfaceRegion {...Head("partners")}>
 				<div class="surface-partners">
 					{Page.partners.cards.map((Card) => (
 						<a class="surface-partner" href={Card.href}>
@@ -526,9 +518,7 @@ const MatrixRows = [
 			 six statutory rights, four support channels, and the one entry that
 			 ends the account. -->
 			<SurfaceRegion
-				index="# 09"
-				id="privacy"
-				title={Page.privacy.heading}
+				{...Head("privacy")}
 				standfirst={Page.privacy.subtitle}
 			>
 				<PrivacyRequests />
@@ -536,11 +526,7 @@ const MatrixRows = [
 
 			<!-- 10 Settings. Three rows; the two planned settings state their
 			 state, the live one states its action. -->
-			<SurfaceRegion
-				index="# 10"
-				id="settings"
-				title={Page.settings.heading}
-			>
+			<SurfaceRegion {...Head("settings")}>
 				<div class="surface-panel surface-settings">
 					{Page.settings.rows.map((Setting) => (
 						<div class="surface-settings__row">
@@ -573,7 +559,7 @@ const MatrixRows = [
 				</div>
 			</SurfaceRegion>
 		</div>
-	</div>
+	</PageShell>
 
 	<script>
 		/* The region readout. Ten regions is more than one screen, so the rail
@@ -595,7 +581,7 @@ const MatrixRows = [
 		   off - every link still goes where it says. */
 		const Links = Array.from(
 			document.querySelectorAll<HTMLAnchorElement>(
-				".surface-regions__link",
+				'.PageShell__rail .ShellRail__row[href^="#"]',
 			),
 		);
 		const RegionsRead = Array.from(

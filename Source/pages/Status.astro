@@ -53,7 +53,7 @@ import RecordLedger from "../Component/Record/RecordLedger.astro";
 import RecordStage from "../Component/Record/RecordStage.astro";
 import RecordTrace from "../Component/Record/RecordTrace.astro";
 import RecordWell from "../Component/Record/RecordWell.astro";
-import { RegisterOf } from "../Component/Record/RegisterLine.js";
+import { Padded, RegisterOf } from "../Component/Record/RegisterLine.js";
 import Trail from "../Component/Route/Trail.astro";
 import PageShell from "../Component/Shell/PageShell.astro";
 import ShellRow from "../Component/Shell/ShellRow.astro";
@@ -63,6 +63,7 @@ import SurfaceLife from "../Component/Surface/SurfaceLife.astro";
 import Base from "../Layout/Base.astro";
 
 import {
+	Artifacts,
 	Bands,
 	Board,
 	Check,
@@ -71,9 +72,11 @@ import {
 	Reading,
 	Stages,
 	Surfaces,
+	Targets,
 	TotalRows,
 	Vocabulary,
 } from "../Content/More/Status.js";
+import { ManifestSource } from "../Content/Artifact/Manifest.js";
 import { StatusOnward } from "../Content/More/Page.js";
 
 import type { LedgerRow } from "../Component/Record/Type.js";
@@ -93,7 +96,7 @@ const CountOf = (Key: string): number =>
 
 /** The band's index strip: the four columns, as destinations inside the page. */
 const ColumnLinks = Board.map((Column) => ({
-	label: `${Column.label} ${Column.rows.length}`,
+	label: `${Column.label} ${Padded(Column.rows.length)}`,
 	href: `#board-${Column.key}`,
 }));
 
@@ -144,10 +147,18 @@ const States: readonly SurfaceState[] = [
 	{ key: "EVIDENCE", value: "UNAVAILABLE", tone: "ink" },
 ];
 
-/** The declarations that make those two words auditable. */
+/**
+ * The declarations that make those two words auditable.
+ *
+ * `SOURCE` names the module that assembles this reading, not the record modules
+ * it reads: each shelf cites its own modules at its foot, so a head that named
+ * one of the three would be a fourth citation of a fact the shelves already
+ * carry - and the one it named would be the element records, which are only
+ * fifteen of the board's twenty-one rows.
+ */
 const Declarations = [
 	{ key: "ROUTE", value: "/STATUS" },
-	{ key: "SOURCE", value: "SOURCE/CONTENT/RECORD/*.TS" },
+	{ key: "SOURCE", value: "SOURCE/CONTENT/MORE/STATUS.TS" },
 	{ key: "AS OF", value: AsOf },
 	{ key: "VOCABULARY", value: "EIGHT WORDS" },
 ];
@@ -201,7 +212,8 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 		<RecordBand band={{ ...Bands.Board, index: ColumnLinks }}>
 			<StatusBoard
 				columns={Board}
-				caption={`Every row was read from the module named in its band's footnote. A column that held nothing prints the sentence saying so, because "nothing is retired" and "retirement is not recorded" are different claims.`}
+				observed={AsOf}
+				caption={`Every row was read from the module cited under its shelf, at the build named in the board's foot. A column that held nothing prints the sentence saying so, because "nothing is retired" and "retirement is not recorded" are different claims.`}
 			/>
 		</RecordBand>
 
@@ -288,18 +300,18 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 				<ShellState
 					kind="missing"
 					index="LIMIT / 03"
-					statement="Three platform records point at the Download page, and the Download page has no artifact for any of them."
+					statement={`All ${Targets} platform records point at the Download page, and the Download page has no artifact for any of them.`}
 					cause="Every platform row's action leads to a record whose VERSION and SIZE print UNAVAILABLE."
 					next={{
 						label: "BUILD FROM SOURCE",
 						href: "/Doc/installation",
 					}}
 					rows={[
-						{ key: "TARGETS:", value: "3" },
-						{ key: "ARTIFACTS:", value: "0" },
+						{ key: "TARGETS:", value: String(Targets) },
+						{ key: "ARTIFACTS:", value: String(Artifacts) },
 						{ key: "ROUTE:", value: "/DOWNLOAD", code: true },
 					]}
-					note="SOURCE: SOURCE/COMPONENT/DYNAMIC/DOWNLOAD/DATA.TS"
+					note={`SOURCE: SOURCE/${ManifestSource}`}
 				/>
 			</div>
 		</RecordBand>

@@ -7,8 +7,7 @@
 
 import type { LedgerRow } from "../../Record/Type.js";
 
-/** Where a link sends the reader: the same tab, or a new one. */
-export type FooterLinkTarget = "self" | "blank";
+import type { Target } from "../../../Function/Route/External.js";
 
 /** One destination in the footer. */
 export interface FooterLink {
@@ -16,7 +15,7 @@ export interface FooterLink {
 
 	readonly Href: string;
 
-	readonly Target?: FooterLinkTarget;
+	readonly Target?: Target;
 }
 
 /** The whole band as data, in reading order. */
@@ -33,10 +32,13 @@ export interface FooterContent {
 	 */
 	readonly Colophon: readonly LedgerRow[];
 
-	/** /DOCS, /DOWNLOAD, /GITHUB, /CONTACT, /BLOG. */
+	/** /DOCS, /DOWNLOAD, /GITHUB, /CONTACT, /BLOG - the site's own doors. */
 	readonly Quick: readonly FooterLink[];
 
-	/** Privacy, Terms, License, Contributing, Issues, Blog, Enterprise. */
+	/** Contributing, Issues, Enterprise - the community set. */
+	readonly Community: readonly FooterLink[];
+
+	/** Privacy, Terms, License - the legal documents, and only them. */
 	readonly Legal: readonly FooterLink[];
 
 	/**

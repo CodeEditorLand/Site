@@ -43,6 +43,8 @@
  * The separator is U+2001, the site's only one. Nothing here is a literal colour:
  * a row's ink comes from the state word, through `Component/Surface/State.ts`.
  */
+import { ManifestSource, Published } from "../Artifact/Manifest.js";
+
 import { PlatformCards } from "../Home/Platform.js";
 
 import { ReleaseCards } from "../Home/Roadmap.js";
@@ -90,10 +92,28 @@ import type {
 	Trace,
 } from "../../Component/Record/Type.js";
 
-import type { ReleaseCard } from "../Home/Type.js";
+import type { ReleaseCard, StampMarkKind } from "../Home/Type.js";
 
 /** The field-record separator: U+2001, never U+00B7. */
 const Quad = "\u2001";
+
+/**
+ * Where each family of rows was read from, in the site's path voice.
+ *
+ * A shelf cites the module its own rows were read out of, so the citation moves
+ * with the row rather than being typed under a board that reads three modules at
+ * once. The three element, release and platform paths are the modules this file
+ * already imports; the artifact path is `Manifest.ts`'s own constant, because a
+ * second spelling of it here is a second place for the page to cite a file that
+ * moved.
+ */
+const ElementSource = "SOURCE/CONTENT/RECORD/*.TS";
+
+const ReleaseSource = "SOURCE/CONTENT/HOME/ROADMAP.TS";
+
+const PlatformSource = "SOURCE/CONTENT/HOME/PLATFORM.TS";
+
+const ArtifactSource = `SOURCE/${ManifestSource}`;
 
 /** One row of the board: a record, the one line it is known by, and its state. */
 export interface BoardRow {
@@ -118,6 +138,18 @@ export interface BoardRow {
 
 	/** Where the record can be opened. */
 	readonly href?: string;
+
+	/**
+	 * The module the row was read out of, in the site's path voice.
+	 *
+	 * A shelf prints the set of its rows' sources at its foot, so the citation
+	 * sits under the claims it covers instead of once for a board that reads three
+	 * modules at once - and it is derived from the rows, so a shelf that gains a
+	 * row from a fourth module gains the fourth path without anyone editing a
+	 * footnote. Optional: a row whose source the caller cannot name prints none,
+	 * and the shelf then cites the ones it does know.
+	 */
+	readonly source?: string;
 
 	/** The vocabulary word this row states - the reason it is in this column. */
 	readonly state: string;
@@ -184,6 +216,30 @@ const Elements: readonly FieldRecord[] = [
 const Bare = (Index: string): string => Index.replace(/^#\s*/, "");
 
 /**
+ * A stamp mark's glyph, as the line prints it.
+ *
+ * A mark span carries no `Text` - the mark layer draws the glyph - so reading a
+ * stamp line by its text spans alone silently drops the colon, and `STATUS` ran
+ * into `ACTIVE` as `STATUSACTIVE`, which matches no key at all. Every release
+ * row on this board was therefore filed `UNAVAILABLE`, and its target read
+ * `UNAVAILABLE` beside it, by a reader that could not see the punctuation.
+ *
+ * The glyphs are the mark layer's (`Mark/_Punctuation.scss`), and the square
+ * prints nothing here: it is a state's mark, not a character.
+ */
+const MarkText: Readonly<Record<StampMarkKind, string>> = {
+	colon: ":",
+
+	slash: "/",
+
+	separator: "/",
+
+	relation: "↳",
+
+	square: "",
+};
+
+/**
  * One stamp line's value, as `Content/Home/Roadmap.ts` writes it.
  *
  * A release's status is not a field on the card - it is a span line in the
@@ -194,7 +250,9 @@ const Bare = (Index: string): string => Index.replace(/^#\s*/, "");
  */
 const StampValue = (Card: ReleaseCard, Key: string): string => {
 	for (const Line of Card.Stamp) {
-		const Text = Line.map((Span) => Span.Text).join("");
+		const Text = Line.map((Span) =>
+			"Text" in Span ? Span.Text : MarkText[Span.Mark],
+		).join("");
 
 		if (Text.startsWith(Key)) return Text.slice(Key.length).trim();
 	}
@@ -208,6 +266,7 @@ const ElementRows: readonly BoardRow[] = Elements.map((Record) => ({
 	label: Record.Title,
 	meta: Record.Stamp?.[0] ?? "ELEMENT",
 	href: `/Doc/${Record.Id}`,
+	source: ElementSource,
 	state: Record.Status.Value,
 }));
 
@@ -217,6 +276,7 @@ const ReleaseRows: readonly BoardRow[] = ReleaseCards.map((Card) => ({
 	label: Card.Title,
 	meta: StampValue(Card, "TARGET:"),
 	href: Card.Action.Href,
+	source: ReleaseSource,
 	state: StampValue(Card, "STATUS:"),
 	note: "SOURCE CHANNEL",
 }));
@@ -228,6 +288,7 @@ const PlatformRows: readonly BoardRow[] = PlatformCards.map((Card) => ({
 	key: Card.Name,
 	meta: `WEBVIEW:${Quad}${Card.Webview}`,
 	href: "/Download",
+	source: PlatformSource,
 	state: Card.Status.Value,
 	note: Card.Minimum,
 }));
@@ -251,9 +312,9 @@ const ArtifactRow: BoardRow = {
 
 	href: "/Download",
 
-	state: "UNAVAILABLE",
+	source: ArtifactSource,
 
-	note: "SOURCE: SOURCE/COMPONENT/DYNAMIC/DOWNLOAD/DATA.TS",
+	state: "UNAVAILABLE",
 };
 
 /** Every row the board files, in the order the columns print them. */
@@ -332,6 +393,20 @@ export const Board: readonly BoardColumn[] = [
 export const TotalRows = AllRows.length;
 
 /**
+ * The three targets the release is prepared for, and the artifacts it has
+ * published - both read from the tables the Download page prints.
+ *
+ * The limit at the foot of the page states `TARGETS: 3` and `ARTIFACTS: 0`, and
+ * both were typed into the page. A target count that is not the platform table's
+ * length, or an artifact count that does not move when the release manifest gains
+ * its first row, is the exact failure a status page cannot afford: the page would
+ * go on reporting an empty release after the release shipped.
+ */
+export const Targets = PlatformCards.length;
+
+export const Artifacts = Published.length;
+
+/**
  * The app surfaces, in the order the board reads them.
  *
  * This is not a second table: it is `Content/Surface/Life.ts` read in the
@@ -383,7 +458,7 @@ export const Publication: Comparison = {
 
 			value: "NOT BUILT",
 
-			state: "UNAVAILABLE",
+			state: "unavailable",
 
 			note: "No artifact to sign",
 		},
@@ -393,7 +468,7 @@ export const Publication: Comparison = {
 
 			value: "NOT BUILT",
 
-			state: "UNAVAILABLE",
+			state: "unavailable",
 
 			note: "Signing planned",
 		},
@@ -403,7 +478,7 @@ export const Publication: Comparison = {
 
 			value: "NOT OPEN",
 
-			state: "UNAVAILABLE",
+			state: "unavailable",
 
 			note: "Marketplace under review",
 		},
@@ -420,10 +495,22 @@ export const Publication: Comparison = {
  * and the sentence that tells a reader which of two near-synonyms to use. This
  * is the legend the board is read against: a reader who does not know why
  * `PREPARING` is not `LOADING` cannot read the column heads.
+ *
+ * ─── THE WORD IS THE ROW'S STATE, NOT ITS SUBJECT ─────────────────────────
+ * Each row hands its own word in as `keyState`, so the ledger prints the
+ * vocabulary's square before the word and the word in the word's ink - filled at
+ * the attested step for `ACTIVE` and `VERIFIED`, hollow for the three the
+ * surface does not have, the loading bar for `LOADING`. The tone column stays,
+ * because naming the tone is a second way of saying it; but the legend no longer
+ * *only* names it. A reader can now compare a word in the legend with the same
+ * word on a shelf and see one mark, which is what makes the board auditable
+ * rather than illustrated.
  */
 export const Vocabulary: readonly LedgerRow[] = [
 	{
 		key: "READY",
+
+		keyState: "READY",
 
 		value: "The action can be taken now. Used of a surface, never of an element.",
 
@@ -433,6 +520,8 @@ export const Vocabulary: readonly LedgerRow[] = [
 	{
 		key: "ACTIVE",
 
+		keyState: "ACTIVE",
+
 		value: "The record exists and is being worked on. The site's ordinary live state.",
 
 		note: "SPECIMEN",
@@ -440,6 +529,8 @@ export const Vocabulary: readonly LedgerRow[] = [
 
 	{
 		key: "LOADING",
+
+		keyState: "LOADING",
 
 		value: "The thing is arriving and has not arrived. Used of a release in flight.",
 
@@ -449,6 +540,8 @@ export const Vocabulary: readonly LedgerRow[] = [
 	{
 		key: "PREPARING",
 
+		keyState: "PREPARING",
+
 		value: "The thing is announced and not yet started. Used of a target with no artifact.",
 
 		note: "QUIET",
@@ -456,6 +549,8 @@ export const Vocabulary: readonly LedgerRow[] = [
 
 	{
 		key: "VERIFIED",
+
+		keyState: "VERIFIED",
 
 		value: "The claim was checked against something outside this site. Rare on purpose.",
 
@@ -465,6 +560,8 @@ export const Vocabulary: readonly LedgerRow[] = [
 	{
 		key: "UNAVAILABLE",
 
+		keyState: "UNAVAILABLE",
+
 		value: "The fact exists and is empty. Never a zero: a zero is a measurement.",
 
 		note: "INK",
@@ -473,6 +570,8 @@ export const Vocabulary: readonly LedgerRow[] = [
 	{
 		key: "INTERRUPTED",
 
+		keyState: "INTERRUPTED",
+
 		value: "An action failed. Always printed with its cause and its next step.",
 
 		note: "INK",
@@ -480,6 +579,8 @@ export const Vocabulary: readonly LedgerRow[] = [
 
 	{
 		key: "ARCHIVED",
+
+		keyState: "ARCHIVED",
 
 		value: "The record existed and does not now. It keeps its address and its facts.",
 
@@ -549,7 +650,7 @@ export const Measures = (AsOf: string): readonly Measure[] => {
 
 			unit: "CLAIMED, NOT COUNTED",
 
-			provenance: "SOURCE/COMPONENT/DYNAMIC/DOWNLOAD/DATA.TS",
+			provenance: ArtifactSource,
 		},
 
 		{
@@ -609,7 +710,7 @@ export const Reading: Trace = {
 		{
 			index: "04",
 
-			path: "Source/Component/Download/Data.ts",
+			path: "Source/Content/Artifact/Manifest.ts",
 
 			note: "THE ABSENT ARTIFACT, AND WHY IT IS ABSENT",
 		},
@@ -675,8 +776,11 @@ export const Bands = {
 		standfirst:
 			"Twenty-one records, four columns, one vocabulary. A record appears in exactly one column, and that column is the word its own module states: this page has no opinion about any of them.",
 
-		footnote: `SOURCE: SOURCE/CONTENT/RECORD/*.TS${Quad}SOURCE/CONTENT/HOME/ROADMAP.TS${Quad}SOURCE/CONTENT/HOME/PLATFORM.TS`,
-
+		// No footnote: the three modules this band reads are cited under the shelf
+		// each one's rows sit in (`StatusBoard`'s `SOURCE:` foot), so a citation
+		// sits with the claims it covers instead of once for the whole board. A
+		// shelf that gains a row from a fourth module gains its path in the same
+		// edit that adds the row.
 		tone: "flush",
 	} satisfies Band,
 
@@ -690,7 +794,7 @@ export const Bands = {
 		standfirst:
 			"`PREPARING` says a thing is not here. It does not say how far away it is. The axis does: five stops from source to a signed artifact, and two of them are reached.",
 
-		footnote: `SOURCE: SOURCE/COMPONENT/DYNAMIC/DOWNLOAD/DATA.TS${Quad}A STOP THIS SITE CANNOT REACH PRINTS UNAVAILABLE, NEVER A DATE`,
+		footnote: `SOURCE: ${ArtifactSource}${Quad}A STOP THIS SITE CANNOT REACH PRINTS UNAVAILABLE, NEVER A DATE`,
 
 		tone: "canvas",
 	} satisfies Band,

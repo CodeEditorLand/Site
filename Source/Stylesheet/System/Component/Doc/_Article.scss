@@ -3,11 +3,8 @@
 //
 // Publishes:
 //   .doc-article                     the shell
-//   .doc-article__crumbs             the page-level breadcrumb nav
-//   .doc-article__crumb-list         its inline list
-//   .doc-article__crumb              one crumb
-//   .doc-article__crumb-link         a crumb that leads somewhere
-//   .doc-article__crumb-current      the current page, as text
+//   .doc-article__crumbs             the trail's distance from the page's head
+//                                    (the trail itself is `Route/Trail`'s)
 //   .doc-article__header             kicker + h1 + standfirst
 //   .doc-article__kicker             the section's name, upper-cased by `track`
 //   .doc-article__title              the page's single h1
@@ -46,57 +43,14 @@
 //   to the container's padding and land the heading two header heights down.
 @use "../../Mixin" as *;
 
+/* The trail is `Route/Trail`'s, not this file's. One grammar: every crumb is a
+   `/LABEL` and the leading slash inside it is the only separator - the rule this
+   file's five crumb rules broke by drawing a `/` between two labels, which
+   prints the grammar twice. The shell states one thing about it: the distance
+   between the route line and the page's head. `Trail` declares no spacing of its
+   own, so every surface sets that distance from its own block. */
 .doc-article__crumbs {
-	@include mono-meta;
-
 	margin-block-end: var(--space-group);
-}
-
-.doc-article__crumb-list {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: var(--space-tight);
-
-	list-style: none;
-
-	margin: 0;
-	padding: 0;
-}
-
-.doc-article__crumb + .doc-article__crumb::before {
-	content: "/";
-
-	color: var(--Border);
-
-	margin-inline-end: var(--space-tight);
-}
-
-.doc-article__crumb-link {
-	color: var(--MuteForeground);
-
-	/* A crumb is a mono route label, so it keeps the prose underline the
-	   sitewide rule gives it - `--Divider`, 1px, `--optical-underline-offset`
-	   (0.3em) in `System/_Global.scss` - and takes its own ink on hover. That
-	   global hover moves the line's colour and nothing else, so without this
-	   the rule would darken under a label that stayed muted. */
-	&:hover,
-	&:focus-visible {
-		color: var(--Foreground);
-
-		text-decoration-color: var(--Primary);
-	}
-}
-
-/* The page the reader is on, and the only crumb that is text rather than a link
-   (`DocArticle.astro` prints it as a span with `aria-current="page"`). It carries
-   the site's state mark in full: the attribute, full ink, and weight 500 - three
-   of the four marks a rail row uses. The fourth is the leading rule, and a
-   breadcrumb has no row to draw it on. */
-.doc-article__crumb-current {
-	color: var(--Foreground);
-
-	font-weight: 500;
 }
 
 .doc-article__header {
@@ -390,8 +344,14 @@ jelly-card.doc-prose {
    would land UNDER it - `#requireinterceptor` on `/Doc/cocoon` is the case the
    owner reported. `scroll-margin-block-start: var(--RailBar)` is exactly the
    height the bar takes, added to the frame's own offset, so the heading lands
-   one tight step under the bar's rule in that state and nowhere else. */
-@container doc (min-width: 59rem) and (max-width: 83.99rem) {
+   one tight step under the bar's rule in that state and nowhere else.
+
+   The range is `_Layout.scss`'s, read from the same two numbers: the two-column
+   arm's 59rem (the rail's island hydrates on `min-width:1024px`, so the grid has
+   to open at the container width that query produces) and the language's
+   `$ReadingThreeColumn`, which is where the register leaves the bar for its
+   column. Two partials stating one range is two places to drift. */
+@container doc (min-width: 59rem) and (max-width: #{$ReadingThreeColumn - 0.01rem}) {
 	.doc-layout:has(.doc-layout__margin) .doc-article__body :is(h2, h3, h4) {
 		scroll-margin-block-start: var(--RailBar);
 	}

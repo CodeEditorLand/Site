@@ -45,6 +45,18 @@ interface Props {
 	state?: RegisterState;
 
 	/**
+	 * The id of the register's spoken name, when a region names itself by it.
+	 *
+	 * A `<section>` that prints a register as its head wants `aria-labelledby`
+	 * pointing at the set's name. The printed line cannot carry that id: its run
+	 * is `aria-hidden` (the spoken span is the accessible one), and ARIA also
+	 * prohibits naming a paragraph. The spoken span is the register's name as a
+	 * reader hears it - `IN FORCE, 16` - so the id goes there, and the region is
+	 * named by the same sentence the register announces.
+	 */
+	nameId?: string;
+
+	/**
 	 * The block's own register class (`.record-ledger-block__register`,
 	 * `.detail-leader__register`). The type, tracking and ink belong to the
 	 * block that prints the line; this component owns only the four parts.
@@ -52,7 +64,7 @@ interface Props {
 	class?: string;
 }
 
-const { register, state = "rest", class: Class } = Astro.props;
+const { register, state = "rest", nameId, class: Class } = Astro.props;
 
 /** The separator as it prints: ` / ` or U+2001. */
 const Separator = RegisterSeparatorText(register);
@@ -88,7 +100,7 @@ const Spoken = RegisterSpokenText(register, state);
 ---
 
 <p class:list={[Class]} data-state={state}>
-	<span class="register-line__spoken">{Spoken}</span>
+	<span class="register-line__spoken" id={nameId}>{Spoken}</span>
 
 	<span class="register-line__printed" aria-hidden="true">
 		<span class="register-line__mark">#</span>{" "}

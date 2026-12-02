@@ -39,6 +39,8 @@
  */
 import Mark from "../Mark/Mark.astro";
 
+import { MarkOf } from "../Surface/State.js";
+
 import LedgerValue from "./LedgerValue.astro";
 
 import type { LedgerRow } from "./Type.js";
@@ -55,6 +57,16 @@ interface Props {
 }
 
 const { row: Row } = Astro.props;
+
+/**
+ * The key as a state, when the caller says it is one.
+ *
+ * `MarkOf` is the one resolver the value channel already reads (`LedgerValue`),
+ * so a key that is a state word and a value that is a state word print the same
+ * square at the same step - the legend of the vocabulary and the board that uses
+ * it cannot drift into two marks for one word.
+ */
+const KeyState = Row.keyState === undefined ? undefined : MarkOf(Row.keyState);
 ---
 
 <div
@@ -67,13 +79,26 @@ const { row: Row } = Astro.props;
 	]}
 	aria-current={Row.selected ? "true" : undefined}
 >
-	<dt class="record-ledger__key">
+	<dt
+		class:list={[
+			"record-ledger__key",
+			KeyState?.marked && `record-ledger__key--${KeyState.tone}`,
+		]}
+	>
 		{Row.selected ? (
 			<Mark
 				kind="square"
 				size="attested"
 				tone="specimen"
 				class="record-ledger__selected-mark"
+			/>
+		) : KeyState?.marked ? (
+			<Mark
+				kind="square"
+				size={KeyState.attested ? "attested" : "rest"}
+				tone={KeyState.tone}
+				fill={KeyState.fill}
+				class="record-ledger__key-mark"
 			/>
 		) : null}
 		{Row.key}

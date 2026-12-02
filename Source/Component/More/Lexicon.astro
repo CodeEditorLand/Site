@@ -10,12 +10,16 @@
  *                   state across columns).
  * RANK              set.
  * SLOT CONTRACT     run      -> key, label, note, empty, terms[]
- *                   index?   -> the run's marker, `RUN_01`, when the run prints
- *                               its own head
+ *                   index?   -> the run's marker, `RUN_01`. Printed above the
+ *                               head when the run opens itself, and at the top
+ *                               of the body when a band owns the head - the
+ *                               register is the run's either way.
  *                   head?    -> whether this run opens itself (default true).
  *                               A run mounted inside a band passes `false`: the
  *                               band owns the `h2` and a second one would be two
- *                               headings for one subject.
+ *                               headings for one subject. The run's note still
+ *                               prints, in the body, so the contract its entries
+ *                               keep is stated in both arms.
  * MAY HOLD          entries. One entry per word; nothing else.
  * MAY NOT HOLD      prose between entries (that is a band), a second run, or a
  *                   figure.
@@ -96,10 +100,11 @@ const Strippable = Letters.length > 1;
 ---
 
 {/*
-	A run is never its own section. It is either the page's body under a band, or -
-	for the first run - a head and a field of entries under the page's `h1`. Both
-	are structure inside a subject the page already opened, and a `<section>` here
-	would be a second sectioning level between the band and its entries.
+	A run is never its own section. Every run on the glossary is mounted inside
+	the band that opens its chapter - the band owns the `h2`, and the run owns
+	its register, its note and its entries - so a `<section>` here would be a
+	second sectioning level between the band and the words it files. The `head`
+	arm is kept for a caller that has no band to open it.
 */}
 <div class:list={["lexicon", Class]} id={`run-${Run.key}`}>
 	{head ? (
@@ -119,6 +124,25 @@ const Strippable = Letters.length > 1;
 			<p class="lexicon__note">{Run.note}</p>
 		</header>
 	) : null}
+
+	{/* A run mounted inside a band has no head of its own - the band owns the
+	    `h2` - so the two lines the head would have carried print here instead:
+	    the run's register (`# RUN_01`) and the sentence saying what kind of word
+	    the run holds. Both belong to the run, not to the band: the band's
+	    standfirst argues for the subject, and the note states the contract its
+	    entries keep (`WHERE:`, `WAS:`, `WHY NOT:`, `NOW:`). Dropping them
+	    because the heading moved would have made two runs of three quieter than
+	    the first, and the note is the only place that contract is written. */}
+	{!head && index ? (
+		<p class="lexicon__register">
+			<span class="lexicon__register-mark" aria-hidden="true">
+				#
+			</span>
+			{index}
+		</p>
+	) : null}
+
+	{!head ? <p class="lexicon__note">{Run.note}</p> : null}
 
 	{Run.terms.length > 0 ? (
 		<>

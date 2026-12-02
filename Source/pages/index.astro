@@ -30,10 +30,14 @@
  * no `h1` at all, and the fidelity wave's own composition gave the claim that
  * role. The four band headings are `h2`s, a full tier below it.
  *
- * The hero is the one band that hydrates: it is a React island
- * (`DynamicHeroSection`) because it carries the record's seal, its status and its
- * evidence as components. The four bands below it are static `.astro` - they are
- * printed records with no state, so they ship no JavaScript at all.
+ * The hero is a React component (`DynamicHeroSection`) because it carries the
+ * record's seal, its status and its evidence as components - but it is rendered
+ * on the server with NO client directive: nothing in the band has state, an
+ * event or a timer, so hydrating it would ship a framework to re-render
+ * paragraphs and a photograph that are already correct in the HTML. The Jelly
+ * surfaces it prints (`jelly-card`, `jelly-button`) are custom elements the
+ * site's runtime upgrades wherever they appear, hydrated or not. The bands below
+ * it are static `.astro` blocks - printed records with no state, no JavaScript.
  */
 import ArchitectureBand from "../Component/Home/ArchitectureBand.astro";
 import FeatureBand from "../Component/Home/FeatureBand.astro";
@@ -141,13 +145,13 @@ const HeroContent = { PrimaryCTA: { Href: "/Download" } };
 
 	<Header client:load slot="Header" />
 
-	<DynamicHeroSection client:load Content={HeroContent} Band={HeroBand}>
+	<DynamicHeroSection Content={HeroContent} Band={HeroBand}>
 		{/*
-		 * The two blocks the hero's `.tsx` island cannot import: they are
+		 * The two blocks the hero's `.tsx` component cannot import: they are
 		 * `.astro`, and an `.astro` component cannot be imported from a
 		 * `.tsx` file. Astro renders a `slot` child to HTML and hands the
 		 * framework component that HTML as a prop, so the route carries the
-		 * import and the island places it - the facts ledger in the record
+		 * import and the hero places it - the facts ledger in the record
 		 * card, the runtime path as the evidence plate's Signal Trace.
 		 *
 		 * `HeroBand.facts` already prints its labels with their colons

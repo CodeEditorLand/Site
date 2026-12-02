@@ -2,6 +2,8 @@
 	"logo": "Land",
 	"menu": "Menu",
 	"close": "Close",
+	"navLabel": "Main navigation",
+	"homeLabel": "Go to homepage",
 	"nav": {
 		"features": "Features",
 		"download": "Download",

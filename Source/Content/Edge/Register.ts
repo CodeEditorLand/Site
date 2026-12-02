@@ -31,9 +31,12 @@
  * are written once, here, in the voice the grammar keeps - fragments, no full
  * stop, no adjective that is not a fact.
  *
- * On `/Contact` the sentence is NOT written here: it is `ContactPurposeAt`'s
- * `Purpose`, the subtitle the route's own page prints, so a link and a leaf
- * cannot describe one route two ways.
+ * On `/Contact` the leaf prints its own catchword rather than the hub's
+ * standfirst - a catchword is a fragment, the standfirst is a sentence - but the
+ * count inside it is the desk's (`ContactDesk.Routes`), so the leaf and the
+ * standfirst under it cannot describe one desk with two numbers. The other
+ * fourteen contact sheets carry no proposition at all, and their leaf prints
+ * `ContactPurposeAt`'s `Purpose`, the sentence the route's own page prints.
  *
  * ─── THE TURN ─────────────────────────────────────────────────────────────
  * `EdgeNextOf` answers what comes after a sheet, and it answers at the PART's
@@ -45,7 +48,10 @@
  * No DOM, no JSX, no i18n import: a register is data.
  */
 
-import { ContactPurposeOf } from "../../Library/Contact/Purpose.js";
+import {
+	ContactDesk,
+	ContactPurposeOf,
+} from "../../Library/Contact/Purpose.js";
 
 import {
 	FrameClosing,
@@ -237,7 +243,7 @@ export const EdgeSheets: readonly EdgeSheet[] = [
 
 		Part: "contact",
 
-		Proposition: "THE DESK: THIRTEEN ROUTES, ONE FOR EACH THING YOU NEED",
+		Proposition: `THE DESK: ${ContactDesk.Routes} ROUTES, ONE FOR EACH THING YOU NEED`,
 
 		Source: "pages/Contact/index.astro",
 	},

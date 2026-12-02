@@ -99,7 +99,7 @@
 		"upcomingTopicsHeading": "Upcoming Topics"
 	},
 	"contact": {
-		"pageSubtitle": "14 routes, one register: data requests, technical support, legal and enterprise. Each prints its five-letter code and the window it answers in; the 7 statutory routes name the article they answer under.",
+		"pageSubtitle": "{{routes}} routes, one register: data requests, technical support, legal and enterprise. Each prints its five-letter code and the window it answers in; the {{statutory}} statutory routes name the article they answer under.",
 		"pageTitle": "Contact"
 	},
 	"contributing": {
@@ -218,6 +218,7 @@
 		"errorExpired": "The sign-in session expired before the provider returned.",
 		"errorProvider": "The provider returned an error instead of a code.",
 		"errorNoToken": "The callback carried no token and no code.",
+		"errorUnusable": "The callback carried a token, and that token is not a session.",
 		"failure": {
 			"expired": {
 				"cause": "The state parameter in the callback no longer matches the session that started the sign-in: the window closed, or the attempt was started in a second tab."
@@ -230,13 +231,20 @@
 			},
 			"unknown": {
 				"cause": "The callback was read and produced neither a session nor an error parameter. The account is not the fault: the attempt can be repeated."
+			},
+			"unusable": {
+				"cause": "Nothing was written. The token in the address has already expired, or it names no account to sign in to - so the page stopped before it stored a session that could not work."
 			}
 		},
 		"backToSignIn": "SIGN IN AGAIN",
 		"goToDashboard": "OPEN THE DASHBOARD",
+		"pending": {
+			"known": "The session was handed to this browser and to the worker that guards the dashboard.",
+			"cause": "The worker has not acknowledged the write. It may still land, and the action below opens the dashboard either way."
+		},
 		"success": {
 			"title": "Session Written",
-			"redirect": "The dashboard opens next. The session lasts seven days."
+			"redirect": "The session lasts seven days. The dashboard is one action away."
 		}
 	},
 	"dashboard": {

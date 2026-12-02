@@ -77,11 +77,14 @@ interface Props {
 	 *   record  one record - a card's inset plus its widest unbreakable string
 	 *   card    a blog card - a 32ch title at the heading tier plus its inset
 	 *
-	 * A row whose floor decides its own container query keeps that floor in its
-	 * own stylesheet: the feature matrix's 23rem and the contact sale's 30rem are
-	 * read by `feature-band` and `sale`, not by the page's row.
+	 * `own` publishes no floor at all: the row's own stylesheet declares it,
+	 * because its floor is what its own container query is computed from. The
+	 * feature matrix's 23rem and the contact sale's 30rem are read by
+	 * `feature-band` and `sale`, not by the page's row - so a page says `own` and
+	 * the measurement stays where it is measured, instead of the page writing
+	 * `--row-tracks` and `--row-floor` by hand the way the row existed to stop.
 	 */
-	floor?: "word" | "record" | "card";
+	floor?: "word" | "record" | "card" | "own";
 
 	/** The element the content already is: a division, or the list it is. */
 	as?: "div" | "ul" | "ol";
@@ -96,12 +99,20 @@ const {
 	as: Tag = "div",
 	class: ClassName,
 } = Astro.props;
+
+/**
+ * The published floor. `own` is the caller's own stylesheet, so the attribute is
+ * absent rather than set to a measurement this component would be guessing at -
+ * a `data-floor="record"` on a row whose real floor is 30rem would be a wrong
+ * declaration in the DOM that only a more specific rule hides.
+ */
+const Floor = floor === "own" ? undefined : floor;
 ---
 
 <Tag
 	class:list={["PageShell__row", ClassName]}
 	data-tracks={tracks}
-	data-floor={floor}
+	data-floor={Floor}
 >
 	<slot />
 </Tag>

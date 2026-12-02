@@ -57,6 +57,27 @@
 	gap: var(--space-group);
 }
 
+// ─── Inside the page shell ────────────────────────────────────────────────
+// The page composes the audit through `PageShell` (`# AUDIT_04`, the language
+// `Shell/Language.ts` files it under), and the shell is the outer container by
+// definition - `Layout/_Shell.scss` states that rule and cancels two surfaces'
+// own `band-inner` for it. So the record gives up its gutter and its closing
+// chapter here: the declaration strip and the record's head share one left edge
+// and one measure, and the page's closing air is the shell's. Its opening
+// chapter stays, because that is the distance between the strip and the head.
+//
+// The shell is mounted around the RECORD and not around the masthead: the keeper
+// header is the page's full-bleed opening, and a shell around it would inset its
+// white band to the measure - a composition change the keeper does not ask for.
+.PageShell .download-record {
+	padding-block-end: 0;
+}
+
+.PageShell .download-record__inner {
+	max-inline-size: none;
+	padding-inline: 0;
+}
+
 // ─── The head: the cover sheet ────────────────────────────────────────────
 
 .download-record__head {

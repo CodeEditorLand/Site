@@ -10,6 +10,10 @@ import { DynamicButton } from "../Dynamic/DynamicButton";
 
 import { DynamicStateReport, StateLabel } from "../Dynamic/DynamicStateReport";
 
+import { SafeDestination } from "../../Library/Session/Destination";
+
+import { WriteWorkerSession } from "../../Library/Session/Write";
+
 /**
  * Auth0 redirect-based account gate.
  *
@@ -99,6 +103,14 @@ export default ({
 	// Auto-redirect when already authenticated.
 	// Syncs the Auth0 access token into the SW's CACHE_AUTH first so the
 	// SW auth gate on /Dashboard lets the navigation through.
+	//
+	// The write and the destination are both the site's, not this component's:
+	// `Library/Session/Write` posts the worker's `Auth:Write` and waits for its
+	// receipt (the twenty lines this effect used to type), and
+	// `Library/Session/Destination` decides whether `?next=` is a path on this
+	// origin. It was not checked here before, so `/Account/SignIn?next=//host`
+	// left the site from its own sign-in route - the same predicate the callback
+	// and the worker already applied.
 	useEffect(() => {
 		if (IsLoading || !IsAuthenticated) return;
 
@@ -106,41 +118,7 @@ export default ({
 			try {
 				const Token = await GetToken();
 
-				if (
-					typeof navigator !== "undefined" &&
-					navigator.serviceWorker?.controller
-				) {
-					await new Promise<void>((Resolve) => {
-						const Timeout = setTimeout(Resolve, 5000);
-
-						const OnMessage = (Event: MessageEvent) => {
-							if (Event.data?.Type === "Auth:Written") {
-								clearTimeout(Timeout);
-
-								navigator.serviceWorker.removeEventListener(
-									"message",
-
-									OnMessage,
-								);
-
-								Resolve();
-							}
-						};
-
-						navigator.serviceWorker.addEventListener(
-							"message",
-
-							OnMessage,
-						);
-
-						navigator.serviceWorker.controller!.postMessage({
-							Type: "Auth:Write",
-							Token,
-							ExpiresAt: Date.now() + 3600_000,
-							UserId: User?.sub ?? "",
-						});
-					});
-				}
+				if (Token) await WriteWorkerSession(Token, User?.sub ?? "");
 			} catch {
 				// proceed even if SW sync fails
 			}
@@ -150,7 +128,7 @@ export default ({
 					? new URLSearchParams(window.location.search).get("next")
 					: null;
 
-			window.location.replace(Next || "/Dashboard");
+			window.location.replace(SafeDestination(Next, "/Dashboard"));
 		})();
 	}, [IsLoading, IsAuthenticated]);
 

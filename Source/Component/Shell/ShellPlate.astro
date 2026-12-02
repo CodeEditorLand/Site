@@ -77,6 +77,16 @@ interface Props {
 		readonly mark: string;
 		readonly value: string;
 		readonly note?: string;
+		/**
+		 * The value is read in the browser rather than at build time.
+		 *
+		 * The 404's trace is the address the reader asked for, and a
+		 * prerendered page cannot know it: `Astro.url.pathname` is `/404`.
+		 * The page writes `UNAVAILABLE` here and its one inline script fills
+		 * this element from `window.location.pathname`, so the plate prints a
+		 * fact rather than the build's own route.
+		 */
+		readonly live?: boolean;
 	};
 
 	/** How far the plate bleeds: to the container's gutters, or to the window. */
@@ -152,7 +162,12 @@ const AbsenceTone = Tone(AbsenceWord) ?? "ink";
 					<p class="ShellPlate__trace-mark" aria-hidden="true">
 						{trace.mark}
 					</p>
-					<p class="ShellPlate__trace-value">{trace.value}</p>
+					<p
+						class="ShellPlate__trace-value"
+						data-request-path={trace.live ? "" : undefined}
+					>
+						{trace.value}
+					</p>
 					{trace.note ? (
 						<p class="ShellPlate__trace-note">{trace.note}</p>
 					) : null}

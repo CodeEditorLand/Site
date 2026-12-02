@@ -2054,7 +2054,7 @@ export const Improvements: readonly Improvement[] = [
 
 		found: "The archive's trail was `ContactBreadcrumb` - the bridge kept for compatibility after `Route/Trail` absorbed it. The blog was the last surface still reaching through a Contact-named adapter for the site's one breadcrumb grammar, which is how a bridge outlives the thing it bridged.",
 
-		built: "`BlogIndex` and `BlogArticle` import `Route/Trail` directly and write their crumbs into the grammar through `Blog/Data.ts`'s `TrailOf` - the same one-leading-slash, upper-case rule the bridge used, so the rendered trail is byte-for-byte what it was. The bridge's markup and transform are untouched and it is still marked absorbed, so any caller that has not moved keeps rendering; its note now records that the blog has.",
+		built: "`BlogIndex` and `BlogArticle` import `Route/Trail` directly and write their crumbs into the grammar through `TrailOf`, which now lives beside the component in `Route/Trail.ts` - the same one-leading-slash, upper-case rule the bridge used, so the rendered trail is byte-for-byte what it was. `Blog/Data.ts` re-exports it, and the bridge reads it too instead of keeping a private copy, so the grammar's string form has one implementation. The bridge's markup is untouched and it is still marked absorbed, so any caller that has not moved keeps rendering.",
 	},
 
 	{

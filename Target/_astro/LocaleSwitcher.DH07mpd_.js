@@ -1,1 +1,0 @@
-import{t}from"./LocaleSwitcher.CDPz8Qyd.js";export{t as LocaleSwitcher,t as default};

@@ -537,103 +537,14 @@
 	}
 }
 
-/* ─── THE REGION RAIL ─────────────────────────────────────────────────────── */
-// The dashboard is ten regions, not ten cards. The rail is its table of
-// contents and its position readout: sticky from 1024px, a `<details>` drawer
-// below it, with the active region marked by ink and a 2px accent rule - the
-// same marker the header draws at the foot of the current destination.
-.surface-regions {
-	@include band-inner;
-
-	display: grid;
-	gap: var(--space-group);
-	padding-block: var(--space-chapter) 0;
-}
-
-.surface-regions__rail {
-	display: none;
-}
-
-.surface-regions__drawer {
-	@include hairline(top);
-	@include hairline(bottom);
-}
-
-.surface-regions__summary {
-	@include mono-meta;
-	@include track(var(--track-row));
-
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: var(--space-reading);
-	padding-block: var(--space-tight);
-	cursor: pointer;
-	list-style: none;
-}
-
-.surface-regions__summary::-webkit-details-marker {
-	display: none;
-}
-
-.surface-regions__summary-mark {
-	color: var(--MuteForeground);
-}
-
-.surface-regions__list {
-	display: grid;
-	gap: 0;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.surface-regions__link {
-	@include mono-meta;
-	@include track(var(--track-row));
-
-	display: flex;
-	gap: var(--space-tight);
-	padding-block: var(--space-tight);
-	padding-inline-start: var(--space-tight);
-	color: var(--MuteForeground);
-	text-decoration: none;
-	border-inline-start: 2px solid transparent;
-}
-
-.surface-regions__link:hover,
-.surface-regions__link:focus-visible {
-	color: var(--Foreground);
-}
-
-// ─── the region in force ──────────────────────────────────────────────────
-// The site's convention in full: `aria-current`, full ink, weight 500, and the
-// 2px accent rule the row reserves on every link (`border-inline-start: 2px
-// solid transparent` above, so the mark arriving moves nothing). All four are
-// needed: without the weight a region reads as a link that has been clicked
-// rather than as the row the reader is standing in.
-//
-// THE VALUE IS THE EMITTER'S, NOT THE SELECTOR'S. Pinned to
-// `[aria-current="true"]` the rule would speak the one value no other surface on
-// the site speaks: a rail of positions inside a page says `location`, a rail of
-// destinations between pages says `page` (`ShellRail`'s `current` prop is
-// exactly that choice). Matching the attribute by presence, minus the one value
-// that means "not current", keeps the marker on the row whatever the emitter
-// says and leaves `"true"` working for anything that still writes it.
-.surface-regions__link[aria-current]:not([aria-current="false"]) {
-	color: var(--Foreground);
-	font-weight: 500;
-	border-inline-start-color: var(--Accent);
-}
-
-.surface-regions__index {
-	color: var(--MuteForeground);
-}
-
-.surface-regions__main {
-	display: grid;
-	min-width: 0;
-}
+/* ─── THE REGION ─────────────────────────────────────────────────────────── */
+// A region is a band of the page's main track. The rail that used to stand
+// beside it was this file's own copy of `Shell/Rail` - a `<nav>` plus a
+// `<details>` drawer printing the same ten rows twice, with its own current-row
+// rule and its own narrow behaviour. The dashboard mounts `ShellRail` in
+// `PageShell`'s rail track now (`_Shell.scss`, the workspace arm), so the rail,
+// its register line, its marks and its narrow re-composition have one owner and
+// this file keeps only what a region is.
 
 // A region is a band: separated by space and one hairline, never by a box. The
 // heading is S with tracking, not a fourth size - a region label on an
@@ -693,13 +604,10 @@
 	gap: var(--space-tight);
 }
 
-// The trail above a surface's head. The head owns the chapter's top distance,
-// so the trail contributes only its own step.
-.surface-trail {
-	@include band-inner;
-
-	padding-block-start: var(--space-group);
-}
+// The trail above a surface's head. `PageShell`'s head slot owns that distance
+// for a surface that wears the shell (`Layout/_Shell.scss`,
+// `.PageShell__head`), which is what `/Dashboard` and `/Account` do; this block
+// was the dashboard's own copy of it.
 
 // THE INK REGISTER. The emphasis-expressive action of a surface: ink fill,
 // creme label, and only on the thing the reader clicks (`_Type.scss`, §5 A6).
@@ -739,24 +647,6 @@
 	background: var(--Card);
 	padding: var(--space-group);
 	@include hairline;
-}
-
-@include bp(1024px) {
-	.surface-regions {
-		grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
-		column-gap: var(--space-group);
-	}
-
-	.surface-regions__rail {
-		display: block;
-		position: sticky;
-		top: calc(var(--HeaderHeight) + var(--space-group));
-		align-self: start;
-	}
-
-	.surface-regions__drawer {
-		display: none;
-	}
 }
 
 /* ─── THE LIFECYCLE REGISTER ─────────────────────────────────────────────── */

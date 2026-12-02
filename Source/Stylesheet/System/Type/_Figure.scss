@@ -193,13 +193,17 @@ time[datetime] {
 // The three that are marks rather than figures stay out: `.record-stage__index`
 // and `.record-inset__bar` are drawn, not measured, and `.record-archive__marker`
 // is already in Detail's list.
+//
+// The status board's tally is the one that has left this list: a shelf's count is
+// a register's count now (`.register-line__count`), and `Type/_Register.scss`
+// sets every register's figure tabular for the same reason - two registers
+// stacked in a margin have their figures in one column.
 
 .record-trace__index,
 .record-transcript__index,
 .record-compare__stop-value,
 .record-plate__fact-value,
 .record-plate-set__count,
-.record-stamp__index,
-.status-board__count {
+.record-stamp__index {
 	font-variant-numeric: tabular-nums slashed-zero;
 }

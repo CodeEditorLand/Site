@@ -27,9 +27,9 @@
 //   .contact-form__note             the pair reference explanation
 //   .contact-form__mono             a code inside running prose
 //   .contact-form__mono--strong     that code, at medium weight
-//   .contact-form__receipt          the clipboard's receipt, under the actions
-//   .contact-form__receipt-mark     the state's mark, from `UI/Copy`
-//   .contact-form__receipt-word     `COPIED` / `DENIED` / `INTERRUPTED`
+//   .contact-form__receipt          a way-to-send receipt, under the actions
+//   .contact-form__receipt-mark     the state's mark, from its own contract
+//   .contact-form__receipt-word     `NOT SENT` / `COPIED` / `DENIED` / `INTERRUPTED`
 //   .contact-form__receipt-ref      the reference, or the reason it failed
 //   .contact-form__receipt-note     what to do with it
 //
@@ -335,13 +335,16 @@
 // does not print today) and `.contact-form__state` (the state word above the
 // title, which is the form's own status and not a refusal).
 
-// ─── The receipt: what the clipboard did ──────────────────────────────────
+// ─── The receipt row: what a way to send did ──────────────────────────────
 //
 // The state, the reference it was filed under, and what to do with it. A state
 // that stays on the page, not a toast that leaves before it is read: the note
-// under it then explains what the reference is for. The word, the mark and the
-// reason come from `UI/Copy`'s vocabulary (`Contact/Form/Receipt.tsx` reads
-// them), so a refusal here reads the same as a refusal in any other control.
+// under it then explains what the reference is for. The row is
+// `Contact/Form/ReceiptRow`'s, and both receipts print into it - the
+// clipboard's (`Receipt.tsx`, reading `UI/Copy`'s vocabulary) and the mail
+// client's (`Handoff.tsx`, whose one word is `NOT SENT`) - so a refusal here
+// reads the same as a refusal in any other control, and a hand-off cannot drift
+// into looking like a delivery.
 
 .contact-form__receipt {
 	display: flex;

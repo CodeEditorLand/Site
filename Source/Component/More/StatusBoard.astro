@@ -9,7 +9,9 @@
  * RANK              set.
  * SLOT CONTRACT     columns[]  -> one column each: key, label, words[], note,
  *                                empty, rows[] (mark, label, meta, href?, state,
- *                                note?)
+ *                                source?, note?)
+ *                   observed?  -> when the board was read (`OBSERVED:` in the
+ *                                board's foot, above the caption)
  *                   caption?   -> the provenance line under the board
  *                   empty?     -> what the board says with no columns at all
  * MAY HOLD          rows. A row is a record's marker, its name, its word and one
@@ -36,17 +38,48 @@
  * of the site's state. The board puts the shape in the layout: one column is
  * tall, one is short, one is empty, and that *is* the answer to "what is live".
  *
- * ─── THE ROW CARRIES ITS OWN WORD ─────────────────────────────────────────
- * A row prints the state word it was filed under, in that word's tone, even
- * though the column head already says it. That is deliberate: a row read out of
- * its column - by a screen reader, by a reader on a phone, by a search result -
- * must still say what it is. The column is a grouping, and a grouping that is
- * the only place a fact lives is a grouping that loses the fact.
+ * ─── THE HEAD IS THE SITE'S REGISTER, NOT A LINE OF THIS BLOCK'S OWN ──────
+ * The head prints `# LABEL␁COUNT` through `Record/Register`, the one component
+ * that assembles a register line, so a shelf cannot print a name without its
+ * figure - the count is recomposed from the rows this shelf is about to print,
+ * and the line's spoken run announces `IN FORCE, 16` to a reader who never sees
+ * the four spans. The block keeps only what is its own: the parts' type, the
+ * count's step and the separator's role (U+2001, because the count is a column
+ * of the shelf rather than a route). `nameId` puts the published anchor
+ * (`board-in-force-head`) on the line's spoken name - `IN FORCE, 16` - because
+ * the printed run is `aria-hidden` and ARIA cannot name the register's `<p>`;
+ * the region is then named by the sentence a screen reader hears.
+ *
+ * ─── THE ROW CARRIES ITS OWN WORD, IN ITS OWN MARK ────────────────────────
+ * A row prints the state word it was filed under, in that word's tone and with
+ * the vocabulary's square, even though the column head already says it. That is
+ * deliberate: a row read out of its column - by a screen reader, by a reader on a
+ * phone, by a search result - must still say what it is. The column is a
+ * grouping, and a grouping that is the only place a fact lives is a grouping that
+ * loses the fact.
+ *
+ * The tone, the square's fill, its step and whether it prints at all come from
+ * `Surface/State.ts`'s `MarkOf` - the one resolver `LedgerValue`, `SurfaceState`
+ * and `RecordMatrix` already read - so `ACTIVE` here prints exactly the square it
+ * prints in a head, a ledger and a matrix: filled, at the attested step. That
+ * step is the whole of the reporting-versus-attested distinction: it is a SIZE,
+ * not a colour, and the word's ink stays the foreground, so a board of sixteen
+ * live records is a board of sixteen attested squares rather than a wall of one
+ * green. A word outside the eight prints no square at all, because a mark beside
+ * it would claim a state the vocabulary never stated.
  *
  * ─── THE EMPTY COLUMN IS COMPOSED, NOT HIDDEN ─────────────────────────────
  * `empty` is a required field of every column. A board that dropped an empty
  * column would make "nothing is retired" indistinguishable from "retirement is
  * not recorded", which is the one distinction a status board exists to make.
+ *
+ * ─── THE SHELF CITES THE MODULE ITS ROWS CAME FROM ────────────────────────
+ * Each shelf prints `SOURCE:` over the distinct `source` values its own rows
+ * carry, so the citation sits under the claims it covers and moves when the rows
+ * move. A board that cited three modules once, at the band's foot, could not say
+ * which shelf came from which - and the shelf that reads a fourth module would
+ * have needed an edit to a line it does not own. The board's own foot prints
+ * `OBSERVED:` once, because one build read every row.
  *
  * ─── THE EMPTY BOARD AND THE ROW'S OWN MARK ───────────────────────────────
  * Two rules the board's twenty-four combinations settle:
@@ -62,9 +95,11 @@
  *
  * No script and no hydration: a board is a printed page.
  */
-import { Padded } from "../Record/RegisterLine.js";
+import Register from "../Record/Register.astro";
 
-import { StateOf } from "../Surface/State.js";
+import { RegisterOf } from "../Record/RegisterLine.js";
+
+import { MarkOf } from "../Surface/State.js";
 
 import Mark from "../Mark/Mark.astro";
 
@@ -72,16 +107,20 @@ import { InstanceID } from "../../Function/Identity/Instance.js";
 
 import type { BoardColumn, BoardRow } from "../../Content/More/Status.js";
 
-import type { MarkFill } from "../Mark/Type.js";
-
-import type { StatusTone } from "../../Content/Record/FieldRecord.js";
-
 interface Props {
 	/** The columns, in reading order. The block sorts nothing. */
 	columns: readonly BoardColumn[];
 
 	/** The provenance line under the board. */
 	caption?: string;
+
+	/**
+	 * When the board was read, as the page knows it (`2026-12-01`). Printed once
+	 * in the board's foot: every row on the board was read at the same build, so
+	 * one observation covers them, and a row that is older than that says so in
+	 * its own `AS OF:` channel rather than borrowing this line.
+	 */
+	observed?: string;
 
 	/**
 	 * What the board says when it has no columns at all: what would be here, why
@@ -94,25 +133,30 @@ interface Props {
 	class?: string;
 }
 
-const { columns, caption, empty, class: Class } = Astro.props;
+const { columns, caption, observed, empty, class: Class } = Astro.props;
+
+/** The site's one separator, for the source run and the words a shelf groups. */
+const Quad = "\u2001";
 
 /**
- * The word's ink and its square's fill, from the one table that decides them
- * (`Surface/State.ts`).
+ * A shelf's sources: the distinct modules its own rows were read out of, in the
+ * order the rows print them.
  *
- * `Tone()` and `StateOf()` already match case-insensitively and trimmed, so the
- * column's word is passed exactly as the content writes it - no local
- * re-casing, which is the adapter's job and is already done once, there.
- *
- * The FILL is the half this block used to omit: it passed a tone and no fill, so
- * the mark layer's default (`known`) printed a FILLED square for every row,
- * including a word the surface cannot state. `the-mark-set`: filled is known,
- * hollow is not - a board whose `UNAVAILABLE` row printed a filled square was
- * telling the reader the fact was there.
+ * Derived, not authored: a shelf that gains a row from another module gains that
+ * module's path without anyone editing a citation, and a shelf whose rows cite
+ * nothing prints no `SOURCE:` line at all rather than an empty one.
  */
-const ToneOf = (State: string): StatusTone => StateOf(State)?.tone ?? "ink";
+const SourcesOf = (Column: BoardColumn): readonly string[] => [
+	...new Set(
+		Column.rows.flatMap((Row) =>
+			Row.source === undefined ? [] : [Row.source],
+		),
+	),
+];
 
-const FillOf = (State: string): MarkFill => StateOf(State)?.fill ?? "known";
+/** The shelf's register: its name, and the count of the rows under it. */
+const HeadOf = (Column: BoardColumn) =>
+	RegisterOf(Column.label, Column.rows, { separator: "quad" });
 
 /**
  * A row's own id, from the record's identity rather than its position.
@@ -157,22 +201,14 @@ const RowId = (Column: BoardColumn, Row: BoardRow, Index: number): string =>
 					aria-labelledby={`board-${Column.key}-head`}
 				>
 					<header class="status-board__head">
-						<p class="status-board__register">
-							<span class="status-board__mark" aria-hidden="true">
-								#
-							</span>
-							<span
-								class="status-board__label"
-								id={`board-${Column.key}-head`}
-							>
-								{Column.label}
-							</span>
-							<span class="status-board__count">
-								{Padded(Column.rows.length)}
-							</span>
-						</p>
+						<Register
+							register={HeadOf(Column)}
+							nameId={`board-${Column.key}-head`}
+							class="status-board__register"
+						/>
+
 						<p class="status-board__words">
-							{Column.words.join("\u2001")}
+							{Column.words.join(Quad)}
 						</p>
 					</header>
 
@@ -180,19 +216,33 @@ const RowId = (Column: BoardColumn, Row: BoardRow, Index: number): string =>
 
 					{Column.rows.length > 0 ? (
 						<ol class="status-board__rows">
-							{Column.rows.map((Row, RowIndex) => (
-								<li
-									class="status-board__row"
-									id={RowId(Column, Row, RowIndex)}
-								>
-									{Row.href ? (
-										<a
-											class="status-board__link"
-											href={Row.href}
+							{Column.rows.map((Row, RowIndex) => {
+								const State = MarkOf(Row.state);
+
+								const Statement = Row.href === undefined;
+
+								/**
+								 * One row, one anatomy. The row is a link when the
+								 * record can be opened and a statement when it cannot,
+								 * and both arms print the same four parts in the same
+								 * order - written twice, the arms drifted (a row's word
+								 * and its mark were once only in the link arm).
+								 */
+								const Tag = Statement ? "span" : "a";
+
+								return (
+									<li
+										class="status-board__row"
+										id={RowId(Column, Row, RowIndex)}
+									>
+										<Tag
+											class={`status-board__link${Statement ? " status-board__link--statement" : ""}`}
+											{...(Statement ? {} : { href: Row.href })}
 										>
 											<span class="status-board__row-mark">
 												{Row.mark}
 											</span>
+
 											<span class="status-board__row-body">
 												<span class="status-board__row-name">
 													{Row.label}
@@ -201,59 +251,44 @@ const RowId = (Column: BoardColumn, Row: BoardRow, Index: number): string =>
 													{Row.meta}
 												</span>
 											</span>
+
 											<span
-												class:list={[
-													"status-board__row-state",
-													`status-board__row-state--${ToneOf(Row.state)}`,
-												]}
+												class={`status-board__row-state status-board__row-state--${State.tone}`}
 											>
-												<Mark
-													kind="square"
-													tone={ToneOf(Row.state)}
-													fill={FillOf(Row.state)}
-												/>
+												{State.marked ? (
+													<Mark
+														kind="square"
+														size={
+															State.attested
+																? "attested"
+																: "rest"
+														}
+														tone={State.tone}
+														fill={State.fill}
+													/>
+												) : null}
 												{Row.state}
 											</span>
-										</a>
-									) : (
-										<span class="status-board__link status-board__link--statement">
-											<span class="status-board__row-mark">
-												{Row.mark}
-											</span>
-											<span class="status-board__row-body">
-												<span class="status-board__row-name">
-													{Row.label}
-												</span>
-												<span class="status-board__row-meta">
-													{Row.meta}
-												</span>
-											</span>
-											<span
-												class:list={[
-													"status-board__row-state",
-													`status-board__row-state--${ToneOf(Row.state)}`,
-												]}
-											>
-												<Mark
-													kind="square"
-													tone={ToneOf(Row.state)}
-													fill={FillOf(Row.state)}
-												/>
-												{Row.state}
-											</span>
-										</span>
-									)}
-									{Row.note ? (
-										<p class="status-board__row-note">
-											{Row.note}
-										</p>
-									) : null}
-								</li>
-							))}
+										</Tag>
+
+										{Row.note ? (
+											<p class="status-board__row-note">
+												{Row.note}
+											</p>
+										) : null}
+									</li>
+								);
+							})}
 						</ol>
 					) : (
 						<p class="status-board__empty">{Column.empty}</p>
 					)}
+
+					{SourcesOf(Column).length > 0 ? (
+						<p class="status-board__source">
+							{`SOURCE: ${SourcesOf(Column).join(Quad)}`}
+						</p>
+					) : null}
 				</section>
 			))}
 		</div>
@@ -261,5 +296,17 @@ const RowId = (Column: BoardColumn, Row: BoardRow, Index: number): string =>
 		<p class="status-board__empty">{empty}</p>
 	) : null}
 
-	{caption ? <p class="status-board__caption">{caption}</p> : null}
+	{observed !== undefined || caption !== undefined ? (
+		<footer class="status-board__foot">
+			{observed !== undefined ? (
+				<p class="status-board__observed">
+					{`OBSERVED: ${observed}`}
+				</p>
+			) : null}
+
+			{caption !== undefined ? (
+				<p class="status-board__caption">{caption}</p>
+			) : null}
+		</footer>
+	) : null}
 </section>

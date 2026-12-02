@@ -400,12 +400,21 @@
 ///                 column, `Trust/_Contents.scss`) plus a clause title, and at
 ///                 13rem "Third-Party Licenses" breaks into three lines where
 ///                 20rem sets it in two.
+///   tree   26ch   the manual's tree (`Doc/DocLayout`) - a list of page titles.
+///                 Sized in the type it holds rather than in a rem value: its
+///                 rows are documentation titles ("Filesystem Footprint - User
+///                 Dotfile"), so the measure that holds them is their own line's.
+///                 At the body tier 26ch is about 13rem - the run's width - and
+///                 stating it in `ch` is what keeps it right if that tier moves.
 ///
 /// A page names the role; `PageShell` publishes it as `data-rail`, and
 /// `_Shell.scss` turns it into `--ShellRail` beside the arithmetic that reads
-/// it - the same shape as `ShellRow`'s named floors.
+/// it - the same shape as `ShellRow`'s named floors. `DocLayout` publishes the
+/// same two properties for its own grid, so the manual's rail and the reading
+/// shell's cannot be two different widths for one track.
 $ReadingRailRun: 13rem;
 $ReadingRailIndex: 20rem;
+$ReadingRailTree: 26ch;
 
 /// The apparatus column at the page's right edge. One width for every reading
 /// surface: a note, a ledger's rows and a register's segments all set at 26.7ch

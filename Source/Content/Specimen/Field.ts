@@ -39,6 +39,8 @@
  * rows cannot drift: both read this file.
  */
 
+import { Refusal } from "../../Library/Contact/Refusal.js";
+
 /* ─── THE COLUMNS ────────────────────────────────────────────────────────── */
 
 /** A column of the matrix: the state or combination, and what its cell asks. */
@@ -1007,7 +1009,7 @@ export const Specimens: readonly Specimen[] = [
 
 		value: "reader@",
 
-		error: "This field is required.",
+		error: Refusal.Required,
 	},
 
 	{
@@ -1487,18 +1489,18 @@ export const Specimens: readonly Specimen[] = [
 
 		component: "FormSummary",
 
-		when: "The form's refusal as an artifact: the state word, the count, and one line per field. On the form each line is a control that moves the cursor; on this sheet the lines are printed, because there is no form here to move a cursor in.",
+		when: "The form's refusal as an artifact: the state word, the count, and one line per field. On the form each line is a control that moves the cursor; on this sheet the lines are printed, because there is no form here to move a cursor in. The three sentences are `Library/Contact/Refusal.ts`'s - the ones `DynamicContactForm` files - so the proof reads the form's own words instead of a copy that would keep describing a refusal the form no longer prints.",
 
 		kind: "summary",
 
 		label: "INTERRUPTED",
 
 		summary: [
-			{ field: "YOUR NAME", message: "This field is required." },
+			{ field: "YOUR NAME", message: Refusal.Required },
 
-			{ field: "EMAIL", message: "This field is required." },
+			{ field: "EMAIL", message: Refusal.Required },
 
-			{ field: "CONSENT", message: "This confirmation is required." },
+			{ field: "CONSENT", message: Refusal.Confirmation },
 		],
 	},
 

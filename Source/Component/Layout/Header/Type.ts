@@ -4,8 +4,7 @@
 // import no i18n client (BRIDGE 2.2): the caller resolves the labels, so the same
 // rows render in the bar and in the panel without a second copy of anything.
 
-/** Where a link sends the reader: the same tab, or a new one. */
-export type HeaderLinkTarget = "self" | "blank";
+import type { Target } from "../../../Function/Route/External.js";
 
 /** One destination in the header's single nav. */
 export interface HeaderLink {
@@ -20,7 +19,7 @@ export interface HeaderLink {
 	/** The in-page anchor this link points at, when it is a section link. */
 	readonly Section?: string;
 
-	readonly Target?: HeaderLinkTarget;
+	readonly Target?: Target;
 }
 
 /** The variants the bar's buttons may wear - the UI/Button surface. */
@@ -37,7 +36,7 @@ export interface HeaderAction {
 
 	readonly Variant: HeaderActionVariant;
 
-	readonly Target?: HeaderLinkTarget;
+	readonly Target?: Target;
 }
 
 /** `active` marks the destination the reader is on; every other link is `idle`. */

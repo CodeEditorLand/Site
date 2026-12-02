@@ -10,16 +10,23 @@
 //   .contributing-steps__body      the step's heading, line and command
 //   .contributing-steps__title     the step's `h3`
 //   .contributing-steps__line      the step's one line
-//   .contributing-steps__command   the command row: the pre and its button
-//   .contributing-steps__pre       the command itself
+//   .contributing-steps__command   the command well's distance from the line
 //
 // The numbers are the baseline composition's, kept as literals because each one
 // is a mapping of the same scale: a 1.5rem card inset (`p-6`), 1.5rem between
 // steps (`space-y-6`), 1rem between the chip and the body (`gap-4`), a 2rem
-// square chip on `--Secondary`, a body-weight heading, and a command block inset
-// 8px below the line with the copy control beside it. The card is deliberately
+// square chip on `--Secondary`, a body-weight heading. The card is deliberately
 // not a `StaccatoCard`: its seed-scatter transform rotates static content, and
 // this is a procedure rather than a specimen.
+//
+// ─── THE COMMAND IS A WELL, AND THIS PARTIAL DOES NOT PAINT IT ────────────
+// A step's command used to be a recessed `<pre>` and a Jelly copy control typed
+// into the page, with this partial owning the recess, its inset, its overflow
+// and the row they sat in. `Record/RecordWell` owns all of that - the bar, the
+// payload, the clipboard wiring and the arm that prints the command with no
+// inert button when there is no clipboard API - so the two rules below are gone
+// and what is left is the one thing the well cannot know: how far it hangs below
+// the step's line.
 
 @use "../../Mixin" as *;
 
@@ -81,29 +88,5 @@
 }
 
 .contributing-steps__command {
-	display: flex;
-	align-items: flex-start;
-	gap: 0.5rem;
-
 	margin-block-start: 0.5rem;
-}
-
-// The command scrolls on its own: a long line must not widen the page, and the
-// copy control stays outside the scroll box so it never scrolls away from the
-// reader's reach.
-.contributing-steps__pre {
-	flex: 1 1 auto;
-	min-inline-size: 0;
-
-	margin: 0;
-	padding: 0.75rem;
-
-	overflow-x: auto;
-
-	background: var(--Mute);
-	color: var(--Foreground);
-
-	font-family: var(--FontMono);
-	font-size: var(--type-code);
-	line-height: var(--type-code-line);
 }

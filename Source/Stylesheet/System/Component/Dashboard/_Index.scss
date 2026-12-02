@@ -3,6 +3,8 @@
 // The dashboard's own composites, beside the Record blocks it composes from:
 //
 //   Shell     SurfaceShell.astro     the shared opening: marker, h1, ledger
+//   User      User.tsx               the account panel island, and the state
+//                                    of a value it has concealed
 //   Requests  PrivacyRequests.astro  the data-rights directory's three groups
 //
 // `Shell`'s partial lives at `System/Component/Surface/_Shell.scss`, because
@@ -15,6 +17,7 @@
 // It is not added there by this card - that file is shared and V1 wires every
 // page partial into it in one pass before the build.
 @use "../../Mixin" as *;
+@use "User";
 @use "PrivacyRequests";
 
 /* ─── THE DASHBOARD'S REGIONS ───────────────────────────────────────────────
@@ -26,6 +29,19 @@
  * inside a region, never a card inside a card - a `.surface-panel` holds rows
  * and ledgers, and nothing below this line paints a second panel.
  */
+
+/* ─── THE TEN REGIONS ───────────────────────────────────────────────────────
+ *
+ * One wrapper, because `PageShell`'s main track spaces its children at the group
+ * interval - artifact to artifact - and a region is a band, not an artifact: it
+ * pays its own interval and its own hairline (`.surface-region`,
+ * `Surface/_Shell.scss`). The wrapper also keeps `:first-child` meaning "the
+ * first region", which is the rule that drops the opening hairline.
+ */
+.dashboard-regions {
+	display: grid;
+	min-inline-size: 0;
+}
 
 /* Quick links: a route strip. Three destinations, one hairline row each. */
 .surface-links {

@@ -24,6 +24,7 @@
 //                   .record-ledger__fold        the mark layer's fold, on the summary
 //                   .record-ledger__nested      the opened facts, one level in
 //                   .record-ledger__selected-mark  the attested square on a selected key
+//                   .record-ledger__key-mark  the vocabulary's square on a key that is a state
 //                   .record-ledger__state       a value that is a state word
 //                   .record-ledger__state--specimen  ... an attested word
 //                   .record-ledger__state--quiet     ... a word that is not in force
@@ -487,6 +488,27 @@
 .record-ledger__selected-mark {
 	margin-inline-end: var(--mark-gap);
 	color: var(--Foreground);
+}
+
+// The key as a state word: the vocabulary's square before it, at the step the
+// word's claim takes, and the word in the word's own ink. `MarkOf` decides the
+// ink, the fill and the step, so a key and a value that state the same word print
+// one mark - which is what lets the vocabulary legend on `/Status` be the legend
+// of the marks the board under it prints.
+.record-ledger__key-mark {
+	margin-inline-end: var(--mark-gap);
+}
+
+.record-ledger__key--specimen {
+	color: var(--state-ink-attested);
+}
+
+.record-ledger__key--ink {
+	color: var(--Foreground);
+}
+
+.record-ledger__key--quiet {
+	color: var(--MuteForeground);
 }
 
 // ─── THE ROW THAT OPENS ───────────────────────────────────────────────────

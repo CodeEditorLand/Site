@@ -831,9 +831,29 @@ export const Facts: readonly LedgerRow[] = [
 	},
 ];
 
-/** The page's bands: the two runs that are not the element list, and the limits
- *  band that closes the page. */
+/** The page's bands: the three runs, and the limits band that closes the page.
+ *  Every run is a band. The first run used to be mounted bare under the head,
+ *  so one of the lexicon's three chapters was composed differently from the
+ *  other two - no kicker, no standfirst, no footnote, no interval, and no
+ *  chapter boundary. The runs are one grammar printed three times, which is the
+ *  page's own claim about the document's vocabulary, so each one opens the way
+ *  a chapter opens and the head above them names the set. */
 export const Bands = {
+	Elements: {
+		kicker: "/THE ELEMENTS",
+
+		interval: "beat",
+
+		heading: "The fifteen parts, each named after weather or landscape",
+
+		standfirst:
+			"Air, Mist, Vine, Wind, Grove, Mountain: the site's own nouns for its own parts. Each definition is the element's own record's description, printed whole rather than shortened.",
+
+		footnote: `EACH DEFINITION IS THE RECORD'S OWN DESCRIPTION${Quad}A PART WITH NO RECORD PRINTS UNAVAILABLE, NEVER A PARAPHRASE`,
+
+		tone: "paper",
+	} satisfies Band,
+
 	Words: {
 		kicker: "/THE DOCUMENT'S WORDS",
 

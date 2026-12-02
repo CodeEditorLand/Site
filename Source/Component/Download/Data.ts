@@ -38,6 +38,10 @@ import type {
 	Translate,
 } from "./Type.js";
 
+import { ArtifactStateOf, Latest } from "../../Content/Artifact/Manifest.js";
+
+import type { PlatformName } from "../../Content/Artifact/Manifest.js";
+
 // ─── The masthead strip ───────────────────────────────────────────────────
 // The masthead's eight marks, in the order the page prints them.
 // `Source/pages/Download.astro` supplies the words; the fill and ink token names
@@ -174,12 +178,12 @@ export function Manifest(T: Translate): ManifestRecord {
 
 		footnote: T("download:manifest.footnote", {
 			defaultValue:
-				"The manifest carries a release index, a channel and a per-platform status. It carries no published version, no release date and no artifact size - those fields print UNAVAILABLE until a public installer publishes them.",
+				"The manifest carries a release index, a channel and a per-platform status. It carries no published version, no release date, no release commit and no artifact size - those fields print UNAVAILABLE until a public installer publishes them.",
 		}),
 
 		source: T("download:status.footnote", {
 			defaultValue:
-				"Source build: the two-step build in the Land repository's Documentation/GitHub/Building.md. Installer, signing and checksum status is quoted from this page's release manifest.",
+				"Source build: the two-step build in the Land repository's Documentation/GitHub/Building.md. Installer, availability, signing and checksum status is read from the release manifest at Content/Artifact/Manifest.ts, whose published table is empty.",
 		}),
 	};
 }
@@ -188,58 +192,135 @@ export function Manifest(T: Translate): ManifestRecord {
  * The release's own facts, printed once in the record's head.
  *
  * These are the fields that belong to the release and not to any one of its
- * three targets: when it shipped, which version and build it is, and the licence
- * it ships under. A field with no published value prints §7's `UNAVAILABLE`,
- * never a dash and never a blank cell - the reader has to be able to tell "not
- * published" from "not thought of".
+ * three targets: when it shipped, which version and build it is, the commit it
+ * was cut at, and the licence it ships under. A field with no published value
+ * prints §7's `UNAVAILABLE`, never a dash and never a blank cell - the reader has
+ * to be able to tell "not published" from "not thought of" - and each row carries
+ * a note naming where its value was read, because this ledger is the audit's
+ * scope and a scope that does not say where it came from is a claim about itself.
  *
- * The channel is deliberately absent: it is the record's route line
- * (`/CHANNEL:PUBLIC`), printed under the claim, and a second copy in this ledger
- * would be the repetition this composition exists to remove.
+ * ─── THE FOUR FACTS THAT PRINT SOMEWHERE ELSE ─────────────────────────────
+ * The card that asked for a scope ledger named six fields: channel, commit,
+ * version, target, signature and checksum. All six are on the page; only two are
+ * release-level facts that print nowhere else, and the ledger takes those:
+ *
+ *   CHANNEL     the record's route line, `/CHANNEL:PUBLIC`, under the claim -
+ *               a second copy in this ledger would be the repetition the
+ *               composition exists to remove.
+ *   TARGET      the matrix's three rows, and the instrument's `TARGETS` figure
+ *               directly above them; a count here would be the same fact twice.
+ *   SIGNATURE   the matrix's per-target column, because signing material is
+ *               issued per artifact and one release-level word would flatten
+ *               three states into one.
+ *   CHECKSUM    the same column, for the same reason.
+ *
+ * So the ledger carries what is true of the release as a whole, and the matrix
+ * carries what is true of each artifact. That is the one-fact-one-print rule the
+ * record's head already applies to the channel, and it is why `COMMIT` is the
+ * row this slice adds: it is the one release-level field the tree had no place
+ * for.
  */
 export function ReleaseFacts(T: Translate): readonly LedgerRow[] {
+	const Unavailable = T("download:state.unavailable", {
+		defaultValue: "UNAVAILABLE",
+	});
+
 	return [
 		{
 			key: "RELEASED:",
 
-			value: T("download:state.unavailable", {
-				defaultValue: "UNAVAILABLE",
-			}),
+			value: Unavailable,
+
+			note: "no public release date is recorded",
 		},
 
 		{
 			key: "VERSION:",
 
-			value: T("download:state.unavailable", {
-				defaultValue: "UNAVAILABLE",
-			}),
+			value: Unavailable,
+
+			note: "no public release version is recorded",
 		},
 
 		{
 			key: "BUILD:",
 
-			value: T("download:state.unavailable", {
-				defaultValue: "UNAVAILABLE",
-			}),
+			value: Unavailable,
+
+			note: "no public release build is recorded",
+		},
+
+		{
+			key: "COMMIT:",
+
+			value: Unavailable,
+
+			note: "no release commit is recorded",
 		},
 
 		{
 			key: "LICENSE:",
 
 			value: "CC0",
+
+			note: "the site's own licence record",
 		},
 	];
 }
 
 /**
+ * The per-platform facts the release manifest does not carry: what the target
+ * builds for, the OS it runs on, and the floor or package formats it needs.
+ *
+ * One table, because two surfaces print it: the matrix's `ARCH` and
+ * `REQUIREMENTS` cells read the compact form, and the supported-OS strip in
+ * `/REQUIREMENTS` reads the long one. Two tables would be two places for a
+ * platform's floor to drift, and a matrix cell that said `10.15+` beside a chip
+ * that said `11+` would be the page contradicting itself in one scroll.
+ */
+const TargetFacts: Readonly<
+	Record<
+		PlatformName,
+		{ readonly arch: string; readonly os: string; readonly floor: string }
+	>
+> = {
+	macOS: {
+		arch: "AARCH64 / X86_64",
+
+		os: "macOS 10.15+",
+
+		floor: "10.15+",
+	},
+
+	Windows: {
+		arch: "X86_64",
+
+		os: "Windows 10+",
+
+		floor: "10+",
+	},
+
+	Linux: {
+		arch: "X86_64",
+
+		os: "Ubuntu / Debian (deb) / Fedora (rpm)",
+
+		floor: "DEB / RPM / APPIMAGE",
+	},
+};
+
+/**
  * The three platforms, in the order the manifest lists them.
  *
- * Every value is the record's own: `AARCH64 / X86_64` for macOS and `X86_64` for
- * the other two, `PREPARING` for every installer, `IN PREPARATION` for every
- * signature, and §7's `UNAVAILABLE` for a checksum and a size that have not been
- * published.
+ * Every value is the record's own. The identity comes from `TargetFacts` -
+ * `AARCH64 / X86_64` for macOS, `X86_64` for the other two, and each target's
+ * floor - and the five artifact fields come from `ArtifactStateOf`, which reads
+ * the release manifest. Today that prints `PREPARING` for every installer,
+ * `UNAVAILABLE` for availability, `IN PREPARATION` for every signature, and §7's
+ * `UNAVAILABLE` for a checksum and a size that have not been published; the day
+ * the manifest carries a row, the same five fields print its own values.
  *
- * `size` is the fourth artifact field and it is a field, not a footnote: the
+ * `size` is an artifact field and it is a field, not a footnote: the
  * document prints `SIZE` on every platform beside the checksum, and a field the
  * page only mentions in prose reads as a field nobody thought of. It prints
  * `UNAVAILABLE` like the checksum, because neither value exists until an
@@ -258,52 +339,44 @@ export function ReleaseFacts(T: Translate): readonly LedgerRow[] {
  * never both - the asymmetry is a fact about the document, and the page prints
  * it rather than inventing a path.
  */
+
 export function Platforms(T: Translate): readonly PlatformTarget[] {
-	/** §7's word for a field whose value has not been published. */
-	const Unavailable = T("download:state.unavailable", {
-		defaultValue: "UNAVAILABLE",
-	});
+	/**
+	 * One target: its identity from `TargetFacts`, its five artifact fields from
+	 * the release manifest, its status line from the caller.
+	 *
+	 * The artifact fields are never typed here. `ArtifactStateOf` reads the
+	 * published table, so the day an installer exists this function prints its
+	 * digest, size and signature without being touched - and today it prints the
+	 * words the page has always printed, because the table is empty.
+	 */
+	const Target = (
+		name: PlatformName,
 
-	/** The two platforms whose release is still being prepared. */
-	const Preparing = (
-		name: string,
+		state: PlatformTarget["state"],
 
-		run?: Well,
-
-		absence?: string,
+		extra?: { readonly run?: Well; readonly absence?: string },
 	): PlatformTarget => ({
 		name,
-		arch: "X86_64",
-		installer: "PREPARING",
-		signature: "IN PREPARATION",
-		checksum: Unavailable,
-		size: Unavailable,
-		state: {
-			copy: T("download:state.preparing", {
-				defaultValue: "STATUS: RELEASE PREPARATION",
-			}),
-			status: "preparing",
-			tone: "quiet",
-		},
-		...(run ? { run } : {}),
-		...(absence ? { absence } : {}),
+
+		arch: TargetFacts[name].arch,
+
+		requirement: TargetFacts[name].floor,
+
+		...ArtifactStateOf(name),
+
+		state,
+
+		...(extra?.run ? { run: extra.run } : {}),
+
+		...(extra?.absence ? { absence: extra.absence } : {}),
 	});
 
 	return [
-		{
-			name: "macOS",
+		Target(
+			"macOS",
 
-			arch: "AARCH64 / X86_64",
-
-			installer: "PREPARING",
-
-			signature: "IN PREPARATION",
-
-			checksum: Unavailable,
-
-			size: Unavailable,
-
-			state: {
+			{
 				copy: T("download:state.active", {
 					defaultValue: "STATUS: SOURCE ACTIVE",
 				}),
@@ -313,30 +386,60 @@ export function Platforms(T: Translate): readonly PlatformTarget[] {
 				tone: "specimen",
 			},
 
-			run: {
-				label: "RUN",
+			{
+				run: {
+					label: "RUN",
 
-				language: "sh",
+					language: "sh",
 
-				lines: [
-					"open Element/Mountain/Target/debug/bundle/macos/Mountain.app",
-				],
+					lines: [
+						"open Element/Mountain/Target/debug/bundle/macos/Mountain.app",
+					],
+				},
 			},
-		},
-
-		Preparing(
-			"Windows",
-
-			undefined,
-
-			"No run command is documented for Windows yet.",
 		),
 
-		Preparing("Linux", {
-			label: "RUN",
-			language: "sh",
-			lines: ["./Element/Mountain/Target/debug/Mountain"],
-		}),
+		Target(
+			"Windows",
+
+			{
+				copy: T("download:state.preparing", {
+					defaultValue: "STATUS: RELEASE PREPARATION",
+				}),
+
+				status: "preparing",
+
+				tone: "quiet",
+			},
+
+			{
+				absence: "No run command is documented for Windows yet.",
+			},
+		),
+
+		Target(
+			"Linux",
+
+			{
+				copy: T("download:state.preparing", {
+					defaultValue: "STATUS: RELEASE PREPARATION",
+				}),
+
+				status: "preparing",
+
+				tone: "quiet",
+			},
+
+			{
+				run: {
+					label: "RUN",
+
+					language: "sh",
+
+					lines: ["./Element/Mountain/Target/debug/Mountain"],
+				},
+			},
+		),
 	];
 }
 
@@ -352,21 +455,41 @@ export function Platforms(T: Translate): readonly PlatformTarget[] {
  * `〈MACOS〉`.
  *
  * `ARCH` leads because it is the only cell that differs between the three
- * targets today; the other four are the artifact states the release will
- * publish, and they print `PREPARING` / `IN PREPARATION` / `UNAVAILABLE` /
- * `UNAVAILABLE` on every row - which is itself the finding the three platform
- * cards hid.
+ * targets today; the artifact columns are the states the release will publish,
+ * and they print `PREPARING` / `UNAVAILABLE` / `IN PREPARATION` /
+ * `UNAVAILABLE` / `UNAVAILABLE` on every row - which is itself the finding the
+ * three platform cards hid.
+ *
+ * ─── THE TWO COLUMNS THIS SLICE ADDS ──────────────────────────────────────
+ * `AVAILABILITY` answers the question the artifact columns cannot: is there a
+ * file a reader can download? It is read from `Content/Artifact/Manifest.ts`,
+ * so it is the same table that fills the digest and the size - a published row
+ * turns the cell to `PUBLISHED` and the four fields beside it in one edit.
+ *
+ * `REQUIREMENTS` puts each target's OS floor or package formats on its own row,
+ * so a reader comparing targets does not have to scroll to `/REQUIREMENTS` and
+ * match a chip back to a row. The long form stays in that region's strip; the
+ * cell is the compact floor, read from the one per-platform table in this file.
+ *
+ * The inks say which columns are context and which are the artifact: `ARCH` and
+ * `REQUIREMENTS` are the target's circumstances and print in the muted ink; the
+ * five artifact columns print in the page's own ink, because they are what the
+ * comparison is about.
  */
 export const PlatformColumns: readonly MatrixColumn[] = [
-	{ label: "ARCH" },
+	{ label: "ARCH", ink: "MuteForeground" },
 
 	{ label: "INSTALLER" },
+
+	{ label: "AVAILABILITY" },
 
 	{ label: "SIGNATURE" },
 
 	{ label: "CHECKSUM" },
 
 	{ label: "SIZE" },
+
+	{ label: "REQUIREMENTS", ink: "MuteForeground" },
 ];
 
 /** The matrix, resolved: three rows under the columns, with provenance. */
@@ -374,20 +497,24 @@ export function PlatformTable(T: Translate): PlatformMatrix {
 	return {
 		columns: PlatformColumns,
 
+		corner: "PLATFORM",
+
 		rows: Platforms(T).map((platform) => ({
 			label: `〈${platform.name.toUpperCase()}〉`,
 			cells: [
 				platform.arch,
 				platform.installer,
+				platform.availability,
 				platform.signature,
 				platform.checksum,
 				platform.size,
+				platform.requirement,
 			],
 		})),
 
 		caption: T("download:platform.matrix.caption", {
 			defaultValue:
-				"INSTALLER, SIGNATURE, CHECKSUM and SIZE are this page's release manifest fields. UNAVAILABLE means no public value has been published.",
+				"ARCH and REQUIREMENTS are this page's target facts - what each target builds for and what it needs. INSTALLER, AVAILABILITY, SIGNATURE, CHECKSUM and SIZE are the release manifest's artifact fields, read from Content/Artifact/Manifest.ts; UNAVAILABLE means no public value has been published.",
 		}),
 	};
 }
@@ -455,10 +582,14 @@ export function BuildSteps(T: Translate): readonly Well[] {
  * The verification record: what the first installer will publish, and how it
  * will be checked.
  *
- * The six rows are the `Verification()` table the download composition carries,
- * and every artifact answers "Available at first public release" - the honest
- * state today, and a better answer than an empty cell because it says when the
- * value will exist.
+ * The six rows are the `Verification()` table the download composition carries.
+ * Three of them are artifact facts and are read from the release manifest
+ * (`Content/Artifact/Manifest.ts`): the digest, the signature and the key it was
+ * issued under. While the table is empty they answer "Available at first public
+ * release" - the honest state today, and a better answer than an empty cell
+ * because it says when the value will exist - and the day a row publishes they
+ * print that row's own values with the file they came from under them. The other
+ * three rows are the release's policy sentences and do not derive from anything.
  *
  * The check itself is a template, not a command: the artifact's name is not
  * known until it is published, so the well prints the two checks with
@@ -466,12 +597,47 @@ export function BuildSteps(T: Translate): readonly Well[] {
  * rather than letting a reader paste a placeholder into a shell and wonder.
  */
 export function Verification(T: Translate): readonly LedgerRow[] {
+	/** §7's word for a check field whose artifact has not published yet. */
+	const Pending = "Available at first public release";
+
+	/** The newest published artifact, or nothing while the table is empty. */
+	const Artifact = Latest;
+
+	/**
+	 * Where a published row's three values were read, printed under each of
+	 * them: the file, the target it installs on, and the source it came from.
+	 * Absent while nothing is published - a provenance line for a value that
+	 * does not exist would be a citation of nothing.
+	 */
+	const Recorded =
+		Artifact === undefined
+			? undefined
+			: `${Artifact.name} (${Artifact.platform} ${Artifact.arch}) - ${Artifact.source}`;
+
 	return [
-		{ key: "SHA-256:", value: "Available at first public release" },
+		{
+			key: "SHA-256:",
 
-		{ key: "PGP SIGNATURE:", value: "Available at first public release" },
+			value: Artifact?.checksum ?? Pending,
 
-		{ key: "SIGNING KEY ID:", value: "Available at first public release" },
+			note: Recorded,
+		},
+
+		{
+			key: "PGP SIGNATURE:",
+
+			value: Artifact?.signature ?? Pending,
+
+			note: Recorded,
+		},
+
+		{
+			key: "SIGNING KEY ID:",
+
+			value: Artifact?.keyID ?? Pending,
+
+			note: Recorded,
+		},
 
 		{
 			key: "PUBLISHED WITH:",
@@ -491,7 +657,7 @@ export function Verification(T: Translate): readonly LedgerRow[] {
 		{
 			key: "INTEGRITY CHECK:",
 
-			value: "Available at first public release",
+			value: Pending,
 
 			note: "Air contains checksum and integrity code. Public release verification material will be published with the installers.",
 		},
@@ -1049,42 +1215,37 @@ export function OperatingSystems(T: Translate): readonly SupportedOS[] {
 	/** The one separator a compact string may use. */
 	const Quad = "\u2001";
 
+	/** One chip: the OS name and the architectures, from the one target table. */
+	const Chip = (name: PlatformName, description: string): SupportedOS => ({
+		name: TargetFacts[name].os,
+
+		note: [TargetFacts[name].arch, description].join(Quad),
+	});
+
 	return [
-		{
-			name: "macOS 10.15+",
+		Chip(
+			"macOS",
 
-			note: [
-				"AARCH64 / X86_64",
+			T("download:card.platform.macos.universalBadge", {
+				defaultValue: "Universal Binary: Apple Silicon and Intel",
+			}),
+		),
 
-				T("download:card.platform.macos.universalBadge", {
-					defaultValue: "Universal Binary: Apple Silicon and Intel",
-				}),
-			].join(Quad),
-		},
+		Chip(
+			"Windows",
 
-		{
-			name: "Windows 10+",
+			T("download:card.platform.windows.description", {
+				defaultValue: "64-bit (x64)",
+			}),
+		),
 
-			note: [
-				"X86_64",
+		Chip(
+			"Linux",
 
-				T("download:card.platform.windows.description", {
-					defaultValue: "64-bit (x64)",
-				}),
-			].join(Quad),
-		},
-
-		{
-			name: "Ubuntu / Debian (deb) / Fedora (rpm)",
-
-			note: [
-				"X86_64",
-
-				T("download:card.platform.linux.description", {
-					defaultValue: "DEB, RPM, AppImage",
-				}),
-			].join(Quad),
-		},
+			T("download:card.platform.linux.description", {
+				defaultValue: "DEB, RPM, AppImage",
+			}),
+		),
 	];
 }
 
@@ -1145,18 +1306,13 @@ export const ReleaseCaption =
 	"One row per release, newest first: the date it published, the platform it shipped for, and what changed.";
 
 // ─── Published artifacts: the figure the manifest prints ──────────────────
-/**
- * The number of artifact files the release manifest publishes - a file a
- * reader can download, not a platform the release targets.
- *
- * It is `0` because the manifest carries none: no public release exists yet.
- * The platform region's instrument and the edition's foot both print this
- * figure and both read it here, so two places on the page cannot state
- * different counts. When the first artifact is published this constant is the
- * one place that changes; the matrix's target rows are a different set, counted
- * from the rows themselves.
- */
-export const PublishedArtifacts = 0;
+// The count is `Content/Artifact/Manifest.ts`'s `Published.length` - the table of
+// files a reader can download - and it is read by the platform region's
+// instrument, by the edition's foot and by the record's verification rows. It is
+// deliberately NOT a constant here any more: a number in this file could only say
+// "zero", and every field beside it would have to be found and changed by hand
+// the day the first installer published. The table is empty today, which is the
+// fact; appending one row moves every figure that counts one.
 
 // ─── The record's regions ─────────────────────────────────────────────────
 // The `# RELEASE_01` artifact continues past its own head into these six

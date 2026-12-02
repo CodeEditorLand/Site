@@ -26,9 +26,19 @@
 // draws, at the same divider strength, so the release state reads as a pair of
 // columns on one surface rather than as two cards that happen to sit together.
 //
-// The header's division is the site's *divider* ink at 20%, not the surface
-// hairline at 8%: the head sits on white, so an 8% rule measured 1.17:1 and read
-// as no division at all.
+// WHY THIS MANIFEST IS NOT `ShellSplit`. The seam has one owner
+// (`Component/Shell/Split.astro`) and this plate does not use it, for a measured
+// reason: a split pays `gap | 1px | gap` between its cells, and this plate's
+// states stand FLUSH against the rule, each paying its own `--release-inset`
+// inside itself - the column rule of a table, not the seam of an instrument.
+// Forcing it into a split would push 2 x `--space-group` of air into a card
+// whose whole argument is that the two states are one sheet. What the plate
+// does share with the split is the ink and the one-track seam, and those are
+// `--Divider` and a real grid track below.
+//
+// The header's division is the site's *divider* ink at 20% - `--Divider`, not a
+// restatement of the mix - and not the surface hairline at 8%: the head sits on
+// white, so an 8% rule measured 1.17:1 and read as no division at all.
 
 @use "../../Mixin" as *;
 
@@ -51,11 +61,11 @@
 	display: none;
 	inline-size: 1px;
 	align-self: stretch;
-	background-color: color-mix(
-		in srgb,
-		var(--CardForeground) 20%,
-		transparent
-	);
+	/* The site's one divider ink (`_Token.scss`'s `--Divider`, the 20 % mix of
+	   `--CardForeground`). It was restated here as the mix itself, which is the
+	   drift `pages/Portal.astro`'s hero comment names: two spellings of one rule
+	   are two rules the day one of them changes. */
+	background-color: var(--Divider);
 }
 
 @include bp(768px) {
@@ -95,8 +105,7 @@
 	padding-block-start: var(--space-reading);
 	padding-block-end: 1.5rem;
 	padding-inline: var(--release-inset);
-	border-block-end: 1px solid
-		color-mix(in srgb, var(--CardForeground) 20%, transparent);
+	border-block-end: 1px solid var(--Divider);
 }
 
 .home-release__stamp {

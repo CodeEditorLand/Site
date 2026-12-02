@@ -556,3 +556,68 @@
 	line-height: var(--type-caption-line);
 	color: var(--MuteForeground);
 }
+
+/* ─── The hero's plate and its provenance channel ─────────────────────────
+ *
+ * The frame was a bare `div` holding the photograph. A plate without a channel
+ * is decoration: it shows a capture and states nothing about which figure it
+ * is, where it was read from, or what crop the frame acts on. `RecordPlate`
+ * and `RecordFigure` print that channel beside a capture; this is the same
+ * grammar at the hero's scale, and it is the CALLER's caption because
+ * `FieldRecordEvidence` deliberately prints no text on a photograph.
+ *
+ * The figure keeps the flex weight the wrapper had, so the pair's two panels
+ * still split the row, and `min-inline-size: 0` keeps a long asset path from
+ * widening the column instead of wrapping inside it.
+ */
+.portal-hero__plate {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	justify-content: center;
+	min-inline-size: 0;
+	margin: 0;
+	gap: var(--space-tight);
+}
+
+.portal-hero__channel {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-tight) var(--space-reading);
+	margin: 0;
+	padding-block-start: var(--space-tight);
+	border-block-start: var(--BorderWidth) solid var(--Divider);
+}
+
+.portal-hero__channel-row {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	margin: 0;
+	font-family: var(--FontMono);
+	font-size: var(--type-caption);
+	line-height: var(--type-caption-line);
+	letter-spacing: var(--track-rule);
+	text-transform: uppercase;
+}
+
+.portal-hero__channel-key {
+	color: var(--MuteForeground);
+}
+
+.portal-hero__channel-value {
+	color: var(--CardForeground);
+	overflow-wrap: anywhere;
+}
+
+/* ─── The tier audit ──────────────────────────────────────────────────────
+ *
+ * The page declares `audit` in `Shell/Language.ts`, and this is the shell that
+ * filing promises. The shell owns its grid, its tracks and its foot; this rule
+ * owns only the distance the band opens with, because the bands above it end
+ * on their own padding and a declaration strip pressed against them would read
+ * as part of the last tier card.
+ */
+.portal-audit {
+	padding-block-start: var(--space-chapter);
+}

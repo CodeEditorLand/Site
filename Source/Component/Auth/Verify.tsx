@@ -8,6 +8,8 @@ import { AuthAPI as AuthAPIClass } from "../../Library/API/Authentication";
 
 import { LoadNamespace } from "../../Library/I18n/Client";
 
+import { ReadLegacyEmail } from "../../Library/Session/Legacy";
+
 import { AuthReport } from "./Report";
 
 import { StateLabel } from "../Dynamic/DynamicStateReport";
@@ -63,19 +65,11 @@ const Verify = ({
 		void LoadNamespace("verify");
 	}, []);
 
-	// Extract email from localStorage if available
+	/* The address to prefill comes from the legacy `current_user` row, read by
+	   the module that owns it. A row that is absent, unparseable or carries no
+	   address prefills nothing - the same arm this had, written once. */
 	useEffect(() => {
-		try {
-			const UserData = localStorage.getItem("current_user");
-
-			if (UserData) {
-				const ParsedUser = JSON.parse(UserData);
-
-				SetUserEmail(ParsedUser.email || "");
-			}
-		} catch {
-			// Not available during SSR
-		}
+		SetUserEmail(ReadLegacyEmail());
 	}, []);
 
 	const HandleVerify = async (VerifyToken: string): Promise<boolean> => {
@@ -118,6 +112,14 @@ const Verify = ({
 
 	return (
 		<>
+			{/* ─── WHICH ARMS A PRERENDERED PAGE CAN REACH ──────────────────────
+			    `/Verify` is prerendered, so `Route` arrives as `pending` on every
+			    page the build ships: the token and the reason are read in the
+			    browser, by `EmailVerification`, which now resolves both itself
+			    (the same `Auth/Failure.ts` mapping this page uses). The success
+			    and failure arms below are therefore the contract for a host that
+			    renders this route on the server - kept, not deleted, and never
+			    the second place a state word is decided. */}
 			{(Route === "verify" || Route === "pending") && (
 				<EmailVerification
 					Content={Verification}

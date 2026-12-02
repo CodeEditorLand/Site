@@ -17,6 +17,7 @@
 //   .reading-document__keys           the loading arm: keys with their values barred
 //   .reading-document__title          the document's own title, opening the body
 //   .reading-document__part           one part of a document that is not all text
+//                                     (its seam is `Layout/_Interval.scss`'s)
 //   .reading-document__note           a quoted summary panel, held apart
 //   .reading-document__process        the stage rail and the wells that belong to it
 //
@@ -289,9 +290,18 @@
    its fifteen-element grid need the full width, so the surface only spaces the
    parts and lets each one decide its own measure. What it does not let them do
    is set a paragraph wider than a reading measure. */
-.reading-document__part {
-	margin-block-start: var(--space-group);
-}
+/* A part of a document that is not all text: the contributing guide's cards and
+   its fifteen-element grid need the full width, so the surface only lets each
+   part decide its own measure. What it does not let them do is set a paragraph
+   wider than a reading measure.
+
+   THE SEAM IS NOT HERE. A part's distance from the part above it - the group
+   step for a new subject, the reading step for a continuation, declared in the
+   markup as `data-interval` - is `Layout/_Interval.scss`'s (THE FLOW THAT READS
+   THE SAME KNOB), which owns it for the legal documents' parts and the Download
+   record's regions together. This file restated the group step as well: the
+   same value, so nothing rendered differently, but a second statement of one
+   number that would drift the day the owner moved. */
 
 /* The facts stay the document's, not the track's. In the full arm the article
    takes the whole track so its grids can read across it, and a ledger stretched

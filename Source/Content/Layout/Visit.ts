@@ -1,18 +1,22 @@
 /**
- * Visit - the tombstone the catch-all route prints when it cannot send the
+ * Visit - the tombstone the dispatch trampoline prints when it cannot send the
  * reader on.
  *
- * `/Visit` is not a page. It is the address Cloudflare's `_redirects` serves for
- * every path the build emits no file for, and its job is to resolve the reader's
- * original path and replace it in one frame. That job is why the route carries no
- * stylesheet, no Base layout and no React island: every byte is latency.
+ * `/Visit` is not a page and not a catch-all. It is a redirect trampoline that a
+ * reader reaches by asking for its own address, and its job is to resolve the
+ * path in `window.location` and replace it in one frame. An unresolved path does
+ * not land here: `_redirects` carries no `/*` rule - it could not express "a
+ * path with no static file" and swallowed every trailing-slash URL instead - so
+ * Pages serves its own `404.html`, which is a designed page. That is why the
+ * route carries no stylesheet, no Base layout and no React island: every byte is
+ * latency.
  *
  * So the route prints one thing when its script does not run. A reader whose
- * browser blocks it, or whose path resolves to nothing at all, would otherwise
- * meet a blank creme field and a three-second meta refresh to the homepage - a
- * dead end dressed as a redirect. This module is the record that arm prints: the
- * missing-state composition, in the grammar, inside `<noscript>` so it costs
- * nothing when the script runs and states the truth when it does not.
+ * browser blocks it would otherwise meet a blank creme field and a three-second
+ * meta refresh to the homepage - a dead end dressed as a redirect. This module is
+ * the record that arm prints: the missing-state composition, in the grammar,
+ * inside `<noscript>` so it costs nothing when the script runs and states the
+ * truth when it does not.
  *
  * ─── WHY PLAIN DATA, NOT A TRANSLATOR ─────────────────────────────────────
  * The route is deliberately outside `Library/I18n`: importing the server
@@ -25,7 +29,7 @@
  * ─── THE RULES THE COPY KEEPS ─────────────────────────────────────────────
  * - It states the state (`UNAVAILABLE`), never an apology.
  * - It prints the three facts the route actually holds: the path asked for, that
- *   it resolves to nothing, and that the build emits no signal for it. A 404 that
+ *   the resolver did not run, and that nothing is filed at the address. A 404 that
  *   says "oops" has told the reader how to feel instead of what is true.
  * - It offers one way forward - the index, which is the only page that can name
  *   every address the build does emit - and one way back.
@@ -73,21 +77,21 @@ export const VisitTombstone: VisitTombstone = {
 	state: "UNAVAILABLE",
 
 	statement:
-		"No record is filed at this address. The site answers every unresolved path here and sends the reader on.",
+		"The page you asked for, had the build emitted it. This address is the dispatch page, and it resolves the path in your address bar in one frame.",
 
-	cause: "The address is well formed; the build emits no route for it and the redirect table carries no entry. A moved page would have left a redirect, and a renamed one a tombstone.",
+	cause: "Your browser did not run the script that does the resolving, so the dispatch did not happen. The address is well formed; the build emits no route for it and the redirect table carries no entry.",
 
 	next: { label: "OPEN THE INDEX", href: "/Contents" },
 
 	back: { label: "BACK TO LAND", href: "/" },
 
-	note: `SOURCE: _REDIRECTS${Quad}EVERY PATH WITHOUT A STATIC FILE IS SERVED THIS PAGE`,
+	note: `SOURCE: FUNCTION/ROUTE/INTEGRATION.TS${Quad}NO CATCH-ALL: PAGES SERVES INDEX.HTML AND 404.HTML`,
 
 	rows: [
 		{ key: "WAS:", value: "THE PATH IN THE ADDRESS BAR" },
 
 		{ key: "TARGET:", value: "UNRESOLVED" },
 
-		{ key: "SIGNAL:", value: "ABSENT" },
+		{ key: "SCRIPT:", value: "DID NOT RUN" },
 	],
 };

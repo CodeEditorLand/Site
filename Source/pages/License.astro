@@ -157,25 +157,13 @@ legal effect of CC0 on those rights.
  and has no duty or obligation with respect to this CC0 or use of the
  Work.`;
 const Lines = CC0LicenseText.split("\n");
-
-/**
- * The summary panel's Jelly custom properties.
- *
- * HEAD held this note in a `bg-mute` box with a hairline; the surface is the
- * same, but it is a design-system surface now instead of a painted `<div>`
- * (`DESIGN.md` §1.7, §6.5). Mute, because the reading body already sits on the
- * white `LegalCard` and a white note on a white card would not read as held
- * apart. The padding is the reading step the note already used.
- */
-const Note =
-	"--jelly-fill:var(--Mute);--jelly-radius:0;--jelly-card-font-size:inherit;--jelly-card-padding-block:var(--space-reading);--jelly-card-padding-inline:var(--space-reading)";
 ---
 
 <Base
 	Title={MetaTitle}
 	Description={MetaDescription}
 	Url={Astro.url.href}
-	lang="en">
+	Language="en">
 	<Header client:load Mode="functional" slot="Header" />
 	<div class="trust-page">
 		<!-- Breadcrumbs -->
@@ -203,9 +191,12 @@ const Note =
 			ledgerSurface="standard"
 			ledgerColumns={2}
 			bodyClass="LegalCard">
-			{/* The first screen: what CC0 means for a reader, before the legal text. */}
+			{/* The first screen: what CC0 means for a reader, before the legal text.
+			    The surface is the reading document's own quoted note
+			    (`.reading-document__note`): a fill and a hairline, held apart from
+			    the clause text it summarises, never a second card. */}
 			<div class="reading-document__part">
-				<jelly-card style={Note}>
+				<div class="reading-document__note">
 					<p>
 						<strong>What this means:</strong> You are free to use, modify,
 						distribute, and use the code for any purpose, including commercial
@@ -218,7 +209,7 @@ const Note =
 						dedication with a fallback license. See the full legal
 						text below.
 					</p>
-				</jelly-card>
+				</div>
 			</div>
 
 			<section class="reading-document__part" data-interval="beat">
@@ -338,6 +329,10 @@ const Note =
 			</section>
 
 			<section class="reading-document__part" data-interval="rest">
+				{/* The clause opens its section: the three doors below are what this
+				    clause is about, and a heading printed under the links it names
+				    is a caption on the wrong side of its subject. */}
+				<TrustClause number="06" id="contact">Contact</TrustClause>
 				<div class="mb-4 flex flex-wrap gap-x-6 gap-y-2">
 					<a
 						href={Talk.Href}
@@ -359,7 +354,6 @@ const Note =
 						></a
 					>
 				</div>
-				<TrustClause number="06" id="contact">Contact</TrustClause>
 				<p>
 					If you have questions about the license, feel free to
 					contact us. A general question - what CC0 permits, how to

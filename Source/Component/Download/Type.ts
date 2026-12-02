@@ -19,6 +19,8 @@
 
 import type { LedgerRow, MatrixColumn, Well } from "../Record/Type.js";
 
+import type { PlatformName } from "../../Content/Artifact/Manifest.js";
+
 /**
  * The i18n resolver the page hands to `Data.ts`.
  *
@@ -121,12 +123,26 @@ export interface ManifestRecord {
  */
 export interface PlatformTarget {
 	/** The platform name, printed inside the containment stamp. */
-	readonly name: string;
+	readonly name: PlatformName;
 
 	/** The architectures the platform builds for. */
 	readonly arch: string;
 
-	/** `INSTALLER` - the state of the installer artifact. */
+	/**
+	 * `AVAILABILITY` - whether a file a reader can download exists at all.
+	 *
+	 * It is not the installer's state: a release can be prepared and not
+	 * published, and the two columns answer two questions. Both are read from
+	 * `Content/Artifact/Manifest.ts`, so a published row fills both.
+	 */
+	readonly availability: string;
+
+	/**
+	 * `INSTALLER` - the installer artifact: its file name once the release
+	 * publishes one, and the preparation word (`PREPARING`) before that. The
+	 * file name is the artifact's identity, so the column does not print a
+	 * second `PUBLISHED` beside the `AVAILABILITY` column's own.
+	 */
 	readonly installer: string;
 
 	/** `SIGNATURE` - the state of the signing material. */
@@ -137,6 +153,15 @@ export interface PlatformTarget {
 
 	/** `SIZE` - the artifact's byte count, once an artifact exists. */
 	readonly size: string;
+
+	/**
+	 * `REQUIREMENTS` - the OS floor or package formats this target needs, in
+	 * the compact form the matrix cell can hold. The long form (the OS name and
+	 * the architectures) is the supported-OS strip's, in `/REQUIREMENTS`; both
+	 * read the one per-platform table in `Data.ts`, so a cell and a chip cannot
+	 * state different floors.
+	 */
+	readonly requirement: string;
 
 	/** The status line, its state arm and the tone it is printed in. */
 	readonly state: {
@@ -265,6 +290,14 @@ export interface Release {
  */
 export interface PlatformMatrix {
 	readonly columns: readonly MatrixColumn[];
+
+	/**
+	 * The row-label column's own head. The rows are named by platform, so the
+	 * column has a name and the head prints it (`PLATFORM`) instead of leaving
+	 * seven cells under a wordless corner - the defect `RecordMatrix`'s own
+	 * contract describes, one column named by silence.
+	 */
+	readonly corner: string;
 
 	readonly rows: readonly {
 		readonly label: string;

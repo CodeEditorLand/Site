@@ -15,8 +15,20 @@
  */
 import type { HeroBand, Translate } from "./Type.js";
 
+import { ChannelOf } from "../../Brand/Evidence.js";
+
 /** The evidence plate. It lives under `Public/`, so the path is the URL. */
 const Plate = "/Evidence/Land/NightGlass-01.png";
+
+/**
+ * The crop the frame applies to the capture, and the crop the channel states.
+ *
+ * One value, two consumers: `object-position` on the photograph and the
+ * `CROP:` row under it. The light in the capture sits at the right of the
+ * frame, so the pair keeps it and the channel says so - a crop the reader can
+ * read is the difference between an edit and an accident.
+ */
+const Crop = "right";
 
 /** The two destinations that exist today. Neither is a "coming soon". */
 const Documentation = "/Doc";
@@ -218,7 +230,7 @@ const HeroBandFor = (T: Translate): HeroBand => ({
 				"Night glass: rain on the pane, one green light behind it.",
 		}),
 
-		provenance: Plate,
+		channel: ChannelOf(Plate, Crop),
 	},
 
 	entry: [

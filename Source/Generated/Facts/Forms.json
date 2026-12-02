@@ -68,10 +68,11 @@
 				"/Dashboard",
 				"/Download",
 				"/Motion",
+				"/Portal",
 				"/Specimen",
 				"/Verify"
 			],
-			"Count": 7
+			"Count": 8
 		},
 		{
 			"Block": "RecordCompare",
@@ -181,13 +182,16 @@
 			"Block": "RecordWell",
 			"Routes": [
 				"/Compare",
+				"/Contents",
+				"/Contributing",
 				"/Download",
 				"/License",
+				"/Portal",
 				"/Specimen",
 				"/Status",
 				"/Verify"
 			],
-			"Count": 6
+			"Count": 9
 		},
 		{
 			"Block": "RecordFigure",

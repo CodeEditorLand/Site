@@ -38,6 +38,7 @@
  */
 import { VerifyContent } from "../Component/Auth/Content";
 import { AuthFrameFor } from "../Component/Auth/Data";
+import { FailureOf, FailureStateOf } from "../Component/Auth/Failure.js";
 import { Verify } from "../Component/Auth/Verify";
 import { Header } from "../Component/Layout/Header";
 import RecordLedger from "../Component/Record/RecordLedger.astro";
@@ -78,17 +79,15 @@ const Route = Token ? "verify" : Reason ? "failure" : "pending";
    `Auth/Verify` prints `STATUS: VERIFIED` on success, and the pending and
    verifying arms print theirs through `Auth/EmailVerification`.
 
+   The MAPPING is `Auth/Failure.ts`'s, not this page's: the card resolves the
+   same `?reason=` in the browser, because this route is prerendered and the
+   query string never reaches the build. One owner, so the page's word and the
+   card's cannot disagree.
+
    It is not repeated in the head's status line: one fact, one print. */
-const FailureState =
-	Route === "failure"
-		? Reason === "expired"
-			? T("verify:auth.expiredStatus", {
-					defaultValue: "STATUS: UNAVAILABLE",
-				})
-			: T("verify:auth.failedStatus", {
-					defaultValue: "STATUS: INTERRUPTED",
-				})
-		: undefined;
+const FailureArm = Route === "failure" ? FailureOf(Reason) : undefined;
+
+const FailureState = FailureArm ? FailureStateOf(T, FailureArm) : undefined;
 
 /* The frame is `/VERIFY` + the page's `h1` + one sentence + the one alternate
    action. This is the route `DESIGN-COMPLETE.md` §6 X10 named as the last page

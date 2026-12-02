@@ -22,6 +22,7 @@ import type {
 	Hero,
 	LedgerRow,
 	MatrixColumn,
+	Well,
 } from "../../Component/Record/Type.js";
 
 import type { OnwardCopy, OnwardRow } from "../../Content/More/Page.js";
@@ -354,6 +355,31 @@ export const RegisterColumns: readonly MatrixColumn[] = [
 
 	{ label: "READERS", ink: "MuteForeground", align: "center" },
 ];
+
+/**
+ * The well that makes this audit repeatable.
+ *
+ * The audit's third track is the commands, and this page has exactly one: the
+ * register. Every figure above it was written by that script, so re-running it
+ * is the only thing that can change a number on this page - which is the page's
+ * whole argument, printed where a reader can copy it instead of described in a
+ * step. It names the file it lives in, so the command can be checked against its
+ * source.
+ *
+ * There is no second line, and no verification command: `Register.ts` writes
+ * `Source/Generated/Facts/`, and this page reads them. `/Status` prints the same
+ * command from its own module because its own board is re-read the same way -
+ * two surfaces, one script, and neither invents a check the build does not run.
+ */
+export const RegisterWell = {
+	label: "REGISTER",
+
+	language: "bash",
+
+	lines: ["node Source/Script/Register.ts"],
+
+	source: "SOURCE/SCRIPT/REGISTER.TS",
+} satisfies Well;
 
 /**
  * The closing ledger: how the index itself is made.

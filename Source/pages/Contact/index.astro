@@ -1,13 +1,15 @@
 ---
 // The Contact hub - the desk's register: one index of request routes.
 //
-// The page is a single grid of fourteen link cards: a slug, a title, one
-// sentence and - since this card - the two facts a reader chooses by, the
-// statutory basis the request is filed under (`〈GDPR Art. 15 + 20〉`) and the
-// window it answers in (`SLA: 30d`). It answers "which one is mine" by printing
-// every route the site answers on, in alphabetical order, and nothing else -
-// there is no family grouping, no second level of navigation and no display
-// type anywhere on it.
+// The page is a single grid of fourteen link cards. Each card leads with the
+// intent - the request's title and its one sentence - and closes on a foot of
+// metadata: the route it answers on, the statutory basis the request is filed
+// under (`〈GDPR Art. 15 + 20〉`) and the window it answers in (`SLA: 30d`). That
+// foot is the record head's own order (`# CODE 〈BASIS〉 SLA:`), so the code is a
+// fact beside the other two rather than the first thing a reader meets. It
+// answers "which one is mine" by printing every route the site answers on, in
+// alphabetical order, and nothing else - there is no family grouping, no second
+// level of navigation and no display type anywhere on it.
 //
 // Every slug, title, sentence, basis and window comes from the registry through
 // `Library/Contact/Data.ts` and `Component/Contact/Register.ts` - nothing is
@@ -44,6 +46,7 @@ import {
 	RegisterText,
 } from "../../Component/Record/RegisterLine.js";
 import { ContactDirect, ContactHubTrail } from "../../Library/Contact/Data.js";
+import { ContactDesk } from "../../Library/Contact/Purpose.js";
 import { GetI18n } from "../../Library/I18n/Server";
 
 const T = GetI18n();
@@ -60,18 +63,27 @@ const MetaDescription = T("meta.contact.hub.description", {
 const Heading = T("common.contact.pageTitle", { defaultValue: "Contact" });
 
 /**
- * The hub's standfirst, with both of its figures read from the register.
+ * The hub's standfirst: the desk's own sentence, with its two figures handed in
+ * as interpolation values.
  *
- * `Fourteen routes` and `the four statutory routes` were typed. Both are
- * countable from the entries the grid below prints, and a route added to
- * `Library/Contact/Data.ts` would have left the sentence describing a page it no
- * longer describes - so the numbers come from the list, the list comes from the
- * registry, and the sentence cannot outlive the grid.
+ * The sentence and both figures are `Library/Contact/Purpose.ts`'s
+ * (`ContactDesk`), counted from the registry that owns the routes, and
+ * `Library/I18n/Locale/En/Common.json` carries the same template - so a
+ * translation keeps its placeholders and a route added to the registry
+ * renumbers the standfirst, the share card and the edge leaf together.
+ *
+ * The page used to type its own copy here. That copy is what renders (the
+ * `common.`-prefixed key does not resolve inside the `common` namespace, so this
+ * `defaultValue` is what a reader sees), but the copy beside it in `Purpose.ts` -
+ * the one the route registry hands the hub's share card - was a different
+ * sentence with no statutory clause, and the leaf typed a third count.
  */
-const Statutory = RegisterEntries.filter((Entry) => Entry.basis).length;
-
 const Standfirst = T("common.contact.pageSubtitle", {
-	defaultValue: `${RegisterEntries.length} routes, one register: data requests, technical support, legal and enterprise. Each prints its five-letter code and the window it answers in; the ${Statutory} statutory routes name the article they answer under.`,
+	routes: ContactDesk.Routes,
+
+	statutory: ContactDesk.Statutory,
+
+	defaultValue: ContactDesk.Sentence,
 });
 
 const BackToTop = T("common.button.backToTop", { defaultValue: "Back to top" });
@@ -109,23 +121,29 @@ const ProcessRegister = RegisterOf("PROCESS", ContactProcess, {
 			<div class="contact-hub__grid">
 				{RegisterEntries.map((Entry) => (
 					<a class="contact-hub__card" href={Entry.href}>
-						<p class="contact-hub__slug">{Entry.slug}</p>
+						{/* The card leads with the intent, not the code. A reader
+						    choosing a request reads what it is for; the route it
+						    answers on is metadata in the foot, beside the two
+						    facts the record head prints - so the foot reads
+						    `# CODE 〈BASIS〉 SLA: 30d`, the route's own order.
+						    It prints on every card, because every card has a
+						    route: SALE has no basis and no window, and an
+						    absent foot would have hidden its address. */}
 						<h2 class="contact-hub__name">{Entry.title}</h2>
 						<p class="contact-hub__note">{Entry.subtitle}</p>
-						{Entry.basis || Entry.window ? (
-							<p class="contact-hub__foot">
-								{Entry.basis ? (
-									<span class="contact-hub__basis">
-										〈{Entry.basis}〉
-									</span>
-								) : null}
-								{Entry.window ? (
-									<span class="contact-hub__window">
-										SLA: {Entry.window}
-									</span>
-								) : null}
-							</p>
-						) : null}
+						<p class="contact-hub__foot">
+							<span class="contact-hub__slug">{Entry.slug}</span>
+							{Entry.basis ? (
+								<span class="contact-hub__basis">
+									〈{Entry.basis}〉
+								</span>
+							) : null}
+							{Entry.window ? (
+								<span class="contact-hub__window">
+									SLA: {Entry.window}
+								</span>
+							) : null}
+						</p>
 					</a>
 				))}
 			</div>

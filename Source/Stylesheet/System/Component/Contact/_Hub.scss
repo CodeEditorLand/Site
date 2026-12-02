@@ -3,11 +3,11 @@
 // Publishes:
 //   .contact-hub               the index body, on the page's measure and gutters
 //   .contact-hub__grid         the fourteen cards: one column, two, then three
-//   .contact-hub__card         one record: its slug, its name, its sentence
-//   .contact-hub__slug         the `/AMEND` address, mono uppercase at 70% ink
-//   .contact-hub__name         the record's `h2`
+//   .contact-hub__card         one record: its name, its sentence, its metadata
+//   .contact-hub__name         the record's `h2` - the card's first line
 //   .contact-hub__note         the one sentence under the name
-//   .contact-hub__foot         the basis and the window, under one hairline
+//   .contact-hub__foot         the route, the basis and the window, under one hairline
+//   .contact-hub__slug         the `/AMEND` address, in the foot's meta face
 //   .contact-hub__basis        the statutory basis, in `〈 〉`
 //   .contact-hub__window       `SLA: 30d`, at the card's trailing edge
 //   .contact-hub__direct       the address and the channel, as one quiet line
@@ -19,13 +19,16 @@
 // density argument: a reader sees every route the site answers on at once, and
 // the last row is two-thirds empty because fourteen does not divide by three.
 //
-// The card is a link - `bg-card` on the creme canvas, no radius, no shadow - so
-// the repetition of the slash-codes down the left edge is the loudest thing on
-// the page. Its slug is the route it answers on, in the mono face at 70% ink;
-// its name is an `h2`, so the ladder sets it at L - the card's one large thing;
-// its sentence is the registry's subtitle at 70% opacity; and its foot is the
-// one hairline on the card, closing the sentence and printing the two facts a
-// reader chooses by.
+// The card is a link - `bg-card` on the creme canvas, no radius, no shadow. Its
+// name is an `h2`, so the ladder sets it at L: the card's one large thing, and
+// the first thing a reader meets, because a reader choosing a request is
+// choosing an intent. Its sentence is the registry's subtitle at 70% opacity.
+// Its foot is the one hairline on the card, closing the sentence over the three
+// facts the route states about itself: the address it answers on (`/AMEND`),
+// the basis it is filed under and the window it answers in - the record head's
+// own order. The route code used to open the card, which made the site's
+// internal spelling the loudest thing in a grid a reader is meant to choose
+// from; it is metadata now, and it keeps its own ink in the foot.
 //
 // The address is a link, not an action. An ink-inverted postal address is a
 // non-action wearing the action style (`DESIGN.md` §5 A6, §7 DR-12), so it takes
@@ -89,23 +92,22 @@
 	background: var(--Secondary);
 }
 
-// `font-medium font-mono text-sm uppercase tracking-widest` at
-// `color-mix(in srgb, var(--CardForeground) 70%, transparent)`.
+// The route address, inside the foot's metadata row. It takes the foot's own
+// grammar (`mono-meta`: the mono face, the meta size, the mute ink) because
+// that is what it is now - one fact beside the basis and the window, not the
+// card's first line - and it never wraps: an address broken across two lines
+// stops reading as an address.
 .contact-hub__slug {
-	margin: 0;
-	font-family: var(--FontMono);
-	font-size: var(--type-code);
-	line-height: 1.25;
-	font-weight: 500;
-	@include track(var(--track-row));
-	color: color-mix(in srgb, var(--CardForeground) 70%, transparent);
-	overflow-wrap: anywhere;
+	@include mono-meta;
+
+	white-space: nowrap;
 }
 
-// `font-medium mt-2`: the name sits one step under its slug, on the ladder -
-// it is an `h2`, so it is L, and its weight is the card's.
+// `font-medium`: the name is the card's first line - it is an `h2`, so it is L,
+// and its weight is the card's. It carried a top margin while the slug opened
+// the card; with the intent first, that margin would be an indent from nothing.
 .contact-hub__name {
-	margin: var(--space-tight) 0 0;
+	margin: 0;
 	font-weight: 500;
 	color: var(--CardForeground);
 	overflow-wrap: anywhere;
@@ -122,15 +124,17 @@
 }
 
 // ─── The card's foot ──────────────────────────────────────────────────────
-// The two facts that separate one request from another: the statutory basis it
-// is filed under and the window it answers in. Both come from the registry, so
-// the card cannot promise a window the form does not.
+// The three facts that separate one request from another: the address it
+// answers on, the statutory basis it is filed under and the window it answers
+// in. All three are the registry's own - the code, the basis and the window are
+// `Requests[code]`'s - so the card cannot promise a window the form does not.
 //
 // It is a foot, not a chip row: one hairline at 8% ink closes the sentence, the
-// basis sits at muted ink inside `〈 〉`, and the window takes full ink at the
-// card's trailing edge. SALE prints no foot at all - it is the one route that
-// is not a statutory request, and an invented basis on it would be the exact
-// pretending this surface is meant to avoid.
+// route and the basis sit at muted ink (the basis inside `〈 〉`), and the window
+// takes full ink at the card's trailing edge. Every card prints the foot,
+// because every card has a route; SALE prints no basis and no window - it is
+// the one route that is not a statutory request, and an invented basis on it
+// would be the exact pretending this surface is meant to avoid.
 
 .contact-hub__foot {
 	display: flex;

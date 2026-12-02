@@ -1,26 +1,30 @@
 ---
-// ─── Visit - Universal Dispatch Center ───────────────────────────────────────
+// ─── Visit - Universal Dispatch Trampoline ──────────────────────────────────
 //
-// This page is the catch-all landing target for ALL unresolved paths on
-// Cloudflare Pages. It is served via a `/* /Visit/ 200` rewrite rule in
-// _redirects - the browser URL stays as the original path, but the content
-// served is this page's HTML.
+// This page is not a catch-all. It is a redirect trampoline that a reader
+// reaches by asking for its own address, and its job is to resolve the path in
+// `window.location` and replace it in one frame.
 //
-// Time horizons:
+// ─── WHAT ANSWERS AN UNRESOLVED PATH, NOW ───────────────────────────────────
+// The `_redirects` file used to end with `/*  /Visit/  200`, and this page was
+// written as its landing target. A `_redirects` rule cannot express "a path
+// that has no static file": it matches every request and Pages applies it
+// before serving the asset, so it swallowed every trailing-slash URL and
+// `/Download/index.html` itself. The rule is gone (commit 38e4666ad) and
+// `Function/Route/Integration.ts` writes the file without it.
 //
-// T0 - Cold start (no SW): Cloudflare's _redirects `/* /Visit/ 200` rule
-// proxies this page for any path that has no static file. The client
-// script resolves the original path from window.location and redirects.
+// What is left is Pages' own resolution, and it is the whole routing model:
 //
-// T1 - SW just installed: SW registers, page reloads. From T2 onwards,
-// the SW intercepts ALL navigations before they reach CF or this page.
+//   directory request   `/Download/` resolves to its `index.html`, natively -
+//                       the behaviour the bare-path rules already relied on.
+//   unknown path        `404.html`, which is a designed page (`pages/404.astro`).
+//   this page           `/Visit` and its case variants, because the address
+//                       exists and older links point at it.
 //
-// T2 - SW active, known variant: SW's ResolveRoute() handles it with a
-// 301 redirect in-browser - this page is never served. /Visit itself
-// is mapped to "/" in SemanticAlias so the SW redirects it directly.
-//
-// T3 - SW active, truly unknown path: SW passes to network → CF returns
-// this page's content (200 rewrite) → client script → home.
+// With the service worker active, `ResolveRoute()` answers a known variant or
+// alias in-browser - `/visit` is aliased to `/` in `SemanticAlias`, so the
+// worker skips this page entirely - and a path it cannot resolve goes to the
+// network, where the 404 answers it.
 //
 // Design constraints:
 // - No React, no hydration, no Base.astro layout - minimal HTML only.
@@ -28,6 +32,9 @@
 // - Route map is embedded at SSG time via define:vars - no RouteMap.json
 // fetch needed, works on first visit with no network round-trips.
 // - window.location.replace() is used for all redirects - no history entry.
+// - The `<noscript>` tombstone is the only thing this page ever prints. It
+// states what an unresolved address is and hands the reader the index,
+// because a script that does not run must not leave a blank field.
 // ─────────────────────────────────────────────────────────────────────────────
 
 import {

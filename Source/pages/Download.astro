@@ -37,7 +37,21 @@
  *
  * Every row, label and figure lives in `Component/Download/Data.ts`,
  * every block is a component, and this page owns the artifact order and nothing
- * else (BRIDGE §2.1).
+ * else (BRIDGE §2.1). The one exception is the release's published-artifact
+ * table: it is content (`Content/Artifact/Manifest.ts`), because it is a fact
+ * about the release rather than a shape the record renders, and the page hands
+ * the rows to the instrument and reads the same table for its foot.
+ *
+ * ─── THE AUDIT IT DECLARES ────────────────────────────────────────────────
+ * `Shell/Language.ts` files `/Download` as an audit, and the page now composes
+ * the shell that language promises (`# AUDIT_04`): the declaration strip prints
+ * `LEDGER MATRIX WELLS` above the record, and all three are inside it - the
+ * release's ledger in the record's head, the platform matrix in `/PLATFORMS`,
+ * and the wells in `/INSTALL` and `/VERIFY`. The strip is mounted around the
+ * record and not around the masthead, so the keeper header stays the page's
+ * full-bleed opening and no second head is introduced. `/Status` makes the same
+ * arrangement for the same reason: an audit whose matrix needs the width of the
+ * track keeps its ledger at the head of that track rather than in a 19rem rail.
  *
  * The disclosure is still a `.tsx` island (`DynamicTransparency`) and it keeps
  * its body, its markup and its hydrating noise. What it no longer prints is its
@@ -63,6 +77,7 @@ import RecordTranscript from "../Component/Record/RecordTranscript.astro";
 import Requirements from "../Component/Download/Requirements.astro";
 import Verify from "../Component/Download/Verify.astro";
 import { ReleasePlate, ReleasePlateSet } from "../Content/Artifact/Plate.js";
+import { Published } from "../Content/Artifact/Manifest.js";
 import { BuildSession } from "../Content/Artifact/Session.js";
 import { ReleaseStamp } from "../Content/Artifact/Stamp.js";
 import { DynamicTransparency } from "../Component/Download/DynamicTransparency";
@@ -76,7 +91,6 @@ import {
 	Platforms,
 	PlatformTable,
 	PreviousReleases as PreviousReleasesData,
-	PublishedArtifacts,
 	Regions,
 	ReleaseCaption,
 	ReleaseColumns,
@@ -91,6 +105,7 @@ import {
 import { Header } from "../Component/Layout/Header";
 import { SurfaceLives } from "../Content/Surface/Life.js";
 import Split from "../Component/Shell/Split.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
 import Base from "../Layout/Base.astro";
 import { GetI18n, LoadServerNamespace } from "../Library/I18n/Server";
 
@@ -130,119 +145,121 @@ const MetaDescription = T("meta.downloads.description", {
 		lifeNote={SurfaceLives.DOWNLOAD.source}
 	/>
 
-	<Record record={Manifest(T)} release={ReleaseFacts(T)}>
-		<Region region={RegionCopy.Ladder}>
-			<RecordCompare compare={Ladder()} />
-		</Region>
+	<PageShell index="# AUDIT_04" label="THE RELEASE MANIFEST">
+		<Record record={Manifest(T)} release={ReleaseFacts(T)}>
+			<Region region={RegionCopy.Ladder}>
+				<RecordCompare compare={Ladder()} />
+			</Region>
 
-		<Region region={RegionCopy.Platforms}>
-			<PlatformMatrix matrix={PlatformTable(T)} artifacts={PublishedArtifacts} />
-		</Region>
+			<Region region={RegionCopy.Platforms}>
+				<PlatformMatrix matrix={PlatformTable(T)} artifacts={Published} />
+			</Region>
 
-		{/* The evidence spread: one verified plate beside the set of screens the
-		    manual documents and the build does not photograph. Two artifacts of
-		    one subject, one hairline gutter - the endorsed hero pair's model at
-		    block scale, and the only place on the site the two plate forms meet.
-		    The composition is `Split`'s - the seam and the two tracks have one owner
-		    (F01) - and its wide arm opens on the record's own measure (59rem, the
-		    width this record has at a 1024px window) rather than on the window, so
-		    the spread stacks at the capacity it actually has. */}
-		<Region region={RegionCopy.Evidence}>
-			<Split ratio="5/7" threshold="page">
-				<RecordPlate slot="leading" plate={ReleasePlate} />
-				<RecordPlateSet slot="trailing" set={ReleasePlateSet} />
-			</Split>
-		</Region>
+			{/* The evidence spread: one verified plate beside the set of screens the
+			    manual documents and the build does not photograph. Two artifacts of
+			    one subject, one hairline gutter - the endorsed hero pair's model at
+			    block scale, and the only place on the site the two plate forms meet.
+			    The composition is `Split`'s - the seam and the two tracks have one owner
+			    (F01) - and its wide arm opens on the record's own measure (59rem, the
+			    width this record has at a 1024px window) rather than on the window, so
+			    the spread stacks at the capacity it actually has. */}
+			<Region region={RegionCopy.Evidence}>
+				<Split ratio="5/7" threshold="page">
+					<RecordPlate slot="leading" plate={ReleasePlate} />
+					<RecordPlateSet slot="trailing" set={ReleasePlateSet} />
+				</Split>
+			</Region>
 
-		<Region region={RegionCopy.Requirements}>
-			<Requirements
-				panels={RequirementsData(T)}
-				osLabel={T("download:systemRequirements.supportedOS", {
-					defaultValue: "Supported Operating Systems",
-				})}
-				operatingSystems={OperatingSystems(T)}
-				toolchain={Toolchain}
-				toolchainLabel={T("download:requirements.toolchain", {
-					defaultValue: "BUILD TOOLCHAIN (SOURCE)",
-				})}
+			<Region region={RegionCopy.Requirements}>
+				<Requirements
+					panels={RequirementsData(T)}
+					osLabel={T("download:systemRequirements.supportedOS", {
+						defaultValue: "Supported Operating Systems",
+					})}
+					operatingSystems={OperatingSystems(T)}
+					toolchain={Toolchain}
+					toolchainLabel={T("download:requirements.toolchain", {
+						defaultValue: "BUILD TOOLCHAIN (SOURCE)",
+					})}
+				/>
+				<RecordAside aside={SourceAssumptions} />
+			</Region>
+
+			<Region region={RegionCopy.Install}>
+				<Install
+					steps={BuildSteps(T)}
+					platforms={Platforms(T)}
+					action={InstallAction}
+				/>
+				{/* The session the manual documents, beside the wells it quotes: the
+				    wells are what you type, the transcript is what happened when it
+				    was typed - turns, speakers, and the manual's own answers. */}
+				<div class="download-region__apparatus">
+					<RecordTranscript transcript={BuildSession} />
+				</div>
+			</Region>
+
+			<Region region={RegionCopy.Verify}>
+				<Verify rows={Verification(T)} well={VerificationWell} />
+				{/* The mark the verification record is issued under. A stamp with no
+				    authority is a decoration; this one names /Verify itself. */}
+				<div class="download-region__apparatus">
+					<RecordStamp stamp={ReleaseStamp} />
+				</div>
+			</Region>
+
+			<Region region={RegionCopy.Transparency}>
+				<DynamicTransparency
+					Content={Transparency()}
+					ClassName="download-transparency"
+					client:load
+				/>
+			</Region>
+
+			<Region region={RegionCopy.Previous}>
+				<PreviousReleases
+					releases={PreviousReleasesData}
+					columns={ReleaseColumns}
+					status={T("download:previousReleases.state", {
+						defaultValue: "RECORD: EMPTY",
+					})}
+					empty={T("download:previousReleases.description", {
+						defaultValue:
+							"No public releases yet. Older versions will appear here once public releases ship.",
+					})}
+					caption={ReleaseCaption}
+				/>
+			</Region>
+
+			{/* The edition's foot: the same release read as a board, as a manual and
+			    as an index, then where in the document the reader has got to. The
+			    figure is the artifact count the platform region prints - zero, which
+			    is a measurement and not an absence. No as-of: nothing is published,
+			    so there is no date at which anything was true. */}
+			<BandFoot
+				slot="foot"
+				index="03"
+				part="/THE EDITION"
+				see={[
+					{
+						route: "/STATUS",
+						href: "/Status",
+						reason: "the same edition read as a board: every record's state, in the vocabulary",
+					},
+					{
+						route: "/DOC",
+						href: "/Doc",
+						reason: "the manual for building from source, which is what this edition offers today",
+					},
+					{
+						route: "/CONTENTS",
+						href: "/Contents",
+						reason: "the index: where this record sits in the document, and what else is in it",
+					},
+				]}
+				figure={{ value: String(Published.length), unit: "ARTIFACTS" }}
+				source="SOURCE/CONTENT/ARTIFACT/MANIFEST.TS"
 			/>
-			<RecordAside aside={SourceAssumptions} />
-		</Region>
-
-		<Region region={RegionCopy.Install}>
-			<Install
-				steps={BuildSteps(T)}
-				platforms={Platforms(T)}
-				action={InstallAction}
-			/>
-			{/* The session the manual documents, beside the wells it quotes: the
-			    wells are what you type, the transcript is what happened when it
-			    was typed - turns, speakers, and the manual's own answers. */}
-			<div class="download-region__apparatus">
-				<RecordTranscript transcript={BuildSession} />
-			</div>
-		</Region>
-
-		<Region region={RegionCopy.Verify}>
-			<Verify rows={Verification(T)} well={VerificationWell} />
-			{/* The mark the verification record is issued under. A stamp with no
-			    authority is a decoration; this one names /Verify itself. */}
-			<div class="download-region__apparatus">
-				<RecordStamp stamp={ReleaseStamp} />
-			</div>
-		</Region>
-
-		<Region region={RegionCopy.Transparency}>
-			<DynamicTransparency
-				Content={Transparency()}
-				ClassName="download-transparency"
-				client:load
-			/>
-		</Region>
-
-		<Region region={RegionCopy.Previous}>
-			<PreviousReleases
-				releases={PreviousReleasesData}
-				columns={ReleaseColumns}
-				status={T("download:previousReleases.state", {
-					defaultValue: "RECORD: EMPTY",
-				})}
-				empty={T("download:previousReleases.description", {
-					defaultValue:
-						"No public releases yet. Older versions will appear here once public releases ship.",
-				})}
-				caption={ReleaseCaption}
-			/>
-		</Region>
-
-		{/* The edition's foot: the same release read as a board, as a manual and
-		    as an index, then where in the document the reader has got to. The
-		    figure is the artifact count the platform region prints - zero, which
-		    is a measurement and not an absence. No as-of: nothing is published,
-		    so there is no date at which anything was true. */}
-		<BandFoot
-			slot="foot"
-			index="03"
-			part="/THE EDITION"
-			see={[
-				{
-					route: "/STATUS",
-					href: "/Status",
-					reason: "the same edition read as a board: every record's state, in the vocabulary",
-				},
-				{
-					route: "/DOC",
-					href: "/Doc",
-					reason: "the manual for building from source, which is what this edition offers today",
-				},
-				{
-					route: "/CONTENTS",
-					href: "/Contents",
-					reason: "the index: where this record sits in the document, and what else is in it",
-				},
-			]}
-			figure={{ value: String(PublishedArtifacts), unit: "ARTIFACTS" }}
-			source="SOURCE/COMPONENT/DOWNLOAD/DATA.TS"
-		/>
-	</Record>
+		</Record>
+	</PageShell>
 </Base>

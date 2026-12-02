@@ -80,8 +80,16 @@
 		"facts": "FACTS:",
 		"colophon": "COLOPHON:",
 		"routes": "ROUTES:",
+		"community": "COMMUNITY:",
 		"legal": "LEGAL:",
 		"index": "INDEX:"
+	},
+	"aria": {
+		"footer": "Site footer",
+		"routes": "Routes",
+		"community": "Community",
+		"legal": "Legal",
+		"index": "Index"
 	},
 	"colophon": {
 		"type": {

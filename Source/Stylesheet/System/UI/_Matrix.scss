@@ -16,10 +16,12 @@
 // the table
 //
 // The register line is the table's own head - the same `# NAME / NN` a slip
-// opens with - and the hairline under the bar is the table's top rule, so the
-// control and the matrix read as one artifact rather than as a widget parked
-// above a table. That is the whole composition, and it is why the bar is not
-// sticky: a sticky bar would detach the head from its table.
+// opens with - and the bar closes on the sitewide `--Border` hairline that the
+// table also opens with, so the bar reads as a band with a foot rather than as
+// a widget parked above a table. The interval between the two rules is the band
+// body's `--space-reading` plus this block's own `--space-tight`; nothing here
+// is sticky, because a sticky bar would detach the register from the table it
+// counts.
 //
 // ─── ONE HAIRLINE, NO SHADOW ──────────────────────────────────────────────
 //

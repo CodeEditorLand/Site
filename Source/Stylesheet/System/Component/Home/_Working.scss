@@ -3,10 +3,8 @@
 //
 // Publishes:
 //   .home-working              the band's composition
-//   .home-working__split       the two-density split: 7fr / 1px / 5fr at 1024
-//   .home-working__trace       the spacious column: the build's six stages
-//   .home-working__gutter      the 1px divider track between the columns
-//   .home-working__register    the tight column: twelve facts, two across
+//   .home-working__trace       the leading cell: the build's six stages
+//   .home-working__register    the trailing cell: twelve facts, two across
 //   .home-working__failures    the ruled strip of three conditions
 //   .home-working__failure     one condition in the strip
 //   .home-working__footnote    the band's provenance line
@@ -17,15 +15,19 @@
 // belongs to both. So the band does not borrow RecordPair: a pair would have
 // titled the two columns as peers, and they are not peers.
 //
-// The gutter is the same 1px `--Divider` the hero, the portal pair and the
-// blog's margin channel use. It is the site's one divider ink at 20 %: a rule at
-// `--Border` (8 %) is present and invisible, which the programme has already had
-// to fix once.
+// THE SPLIT IS `ShellSplit`'S, AND SO IS ITS SEAM. The two tracks, the 1px
+// `--Divider` between them, the `gap | 1px | gap` distance and the capacity at
+// which they open are `Layout/_Split.scss`'s; the band composes it at `7/5` and
+// `page`. What is left here is the two cells' own names and the strip under
+// them. The hand-written grid this replaced paid `--Border` (8 %) above the
+// register at narrow while its wide arm paid `--Divider` - the ink this block's
+// own header calls present and invisible - and it opened on the window rather
+// than on the box it was given.
 //
-// Below 1024 the split becomes a stack: the trace first (it is the subject), then
-// the register under a top hairline, then the failures one across. Nothing is
-// squeezed and nothing is dropped - the register keeps both of its columns' facts
-// and simply prints them in one column.
+// Below the split's threshold the two cells stack: the trace first (it is the
+// subject), then the register under the seam, then the failures one across.
+// Nothing is squeezed and nothing is dropped - the register keeps both of its
+// columns' facts and simply prints them in one column.
 //
 // The failures strip is three cells with a leading hairline each, so the row
 // reads as one ruled plate of conditions. At narrow the rules rotate to the top
@@ -41,49 +43,13 @@
 	min-inline-size: 0;
 }
 
-.home-working__split {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	column-gap: 0;
-	row-gap: var(--space-group);
-	min-inline-size: 0;
-}
-
-.home-working__trace {
-	min-inline-size: 0;
-}
-
-.home-working__gutter {
-	display: none;
-	min-inline-size: 0;
-}
-
+// The two cells of the split. `ShellSplit` already holds each cell's
+// `min-inline-size: 0`; these names stay because they are the band's own names
+// for its halves - the trace and the register - and a block that is handed a
+// narrower box must be able to shrink rather than push the seam out of it.
+.home-working__trace,
 .home-working__register {
 	min-inline-size: 0;
-	padding-block-start: var(--space-group);
-	border-block-start: 1px solid var(--Border);
-}
-
-@include bp(1024px) {
-	.home-working__split {
-		grid-template-columns: minmax(0, 7fr) 1px minmax(0, 5fr);
-		row-gap: 0;
-	}
-
-	.home-working__gutter {
-		display: block;
-		background: var(--Divider);
-	}
-
-	.home-working__trace {
-		padding-inline-end: var(--space-group);
-	}
-
-	.home-working__register {
-		padding-block-start: 0;
-		padding-inline-start: var(--space-group);
-		border-block-start: 0;
-	}
 }
 
 // ─── THE CONDITIONS ───────────────────────────────────────────────────────

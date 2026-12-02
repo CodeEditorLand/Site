@@ -455,6 +455,36 @@ export interface LedgerRow {
 	/** Mono key, e.g. `TARGET`, `LICENSE`, `SIGNAL`. */
 	key: string;
 
+	/**
+	 * The key is a state word, and prints as one: the vocabulary's square before
+	 * it, and the word in the word's own ink (`ACTIVE`, `PREPARING`, `ARCHIVED`).
+	 *
+	 * A ledger's key is normally a field label (`TARGET`, `LICENSE`) and keeps the
+	 * muted ink of a label. The one set whose keys ARE states is the vocabulary
+	 * legend, and a legend that printed `SPECIMEN` in a note column while printing
+	 * `ACTIVE` as an ordinary word *described* its inks instead of showing them -
+	 * the reader had to take the tone on trust. `StateOf` decides the ink, the
+	 * square's fill and the square's step, exactly as it does for a value
+	 * (`LedgerValue`), so the legend and the board it explains print one mark.
+	 *
+	 * A word outside the eight prints no square at all: a mark beside it would
+	 * claim a state the vocabulary never stated, which is the rule every other
+	 * carrier follows.
+	 */
+	keyState?: string;
+
+	/**
+	 * The value is read in the browser, not at build time.
+	 *
+	 * `path` means the row prints the address the reader actually asked for -
+	 * `window.location.pathname`, which a prerendered page cannot know. The
+	 * build writes the honest word `UNAVAILABLE` and the page's one inline
+	 * script fills it, the same division of labour `/Verify` makes with its
+	 * token. A row that printed the build's own route here would be a false
+	 * fact on every request.
+	 */
+	live?: "path";
+
 	/** Ink value. */
 	value: string;
 

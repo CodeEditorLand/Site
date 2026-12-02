@@ -5,18 +5,21 @@
  * The site has one trail grammar: the mono `/LABEL` form `DESIGN.md` §9 Q3
  * settled on, published as `.trail` from `System/Component/Route/_Trail.scss`
  * and rendered by `Component/Route/Trail.astro`. This file renders that
- * component and writes a caller's crumb labels into the grammar, so a caller
- * that hands in `Home` gets `/HOME` and a caller that already writes `/HOME`
- * gets `/HOME` back unchanged. The transform lives here rather than in `Trail`
- * because `Trail` prints its label as written and never re-cases it.
+ * component and writes a caller's crumb labels into the grammar through
+ * `Route/Trail.ts`'s `TrailOf` - the same rule every other surface uses, so a
+ * caller that hands in `Home` gets `/HOME` and a caller that already writes
+ * `/HOME` gets `/HOME` back unchanged. It kept a private copy of that rule for
+ * one release; a transform written twice is two answers to one question, and
+ * the bridge is the surface least able to afford a second one.
  *
  * It is kept rather than deleted because a card does not delete a component. No
  * Blog component imports it any more - `Blog/BlogIndex.astro` and
- * `Blog/BlogArticle.astro` import `Route/Trail` directly and write their own
- * crumbs through `Blog/Data.ts`'s `TrailOf` - so the blog no longer reaches
- * through a Contact-named adapter for the site's breadcrumb.
+ * `Blog/BlogArticle.astro` import `Route/Trail` directly - so the blog no longer
+ * reaches through a Contact-named adapter for the site's breadcrumb.
  */
 import Trail from "../Route/Trail.astro";
+import { TrailOf } from "../Route/Trail.js";
+
 import type { TrailItem } from "../Route/Type.js";
 
 interface Props {
@@ -28,24 +31,6 @@ interface Props {
 }
 
 const { trail, class: Class } = Astro.props;
-
-/** Write a crumb into the grammar: one leading slash, upper case, nothing else. */
-const Written = (Label: string): string =>
-	`/${Label.replace(/^\/+/, "").toUpperCase()}`;
-
-/**
- * The crumbs, with their labels written into the grammar and every other field
- * carried through untouched.
- *
- * The bridge spreads each crumb and overrides only the one field it is here to
- * write. Rebuilding the item as `{ label, href }` would silently drop any field
- * `TrailItem` grows - a `current` marker, a title, a count - and a bridge that
- * reconstructs a shape is a bridge that loses the next thing the shape learns.
- */
-const Crumbs: readonly TrailItem[] = trail.map((Crumb) => ({
-	...Crumb,
-	label: Written(Crumb.label),
-}));
 ---
 
-<Trail trail={Crumbs} {...(Class ? { class: Class } : {})} />
+<Trail trail={TrailOf(trail)} {...(Class ? { class: Class } : {})} />

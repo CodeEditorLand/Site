@@ -121,6 +121,19 @@ interface Props {
 	/** `too-long`: the value as it stands, which will not fit. */
 	value?: string;
 
+	/**
+	 * The `too-long` value is read in the browser rather than at build time.
+	 *
+	 * This site is prerendered, so `Astro.url.pathname` on `/404` is `/404` -
+	 * the page's own route, not the address the reader asked for. The build
+	 * therefore writes `UNAVAILABLE` here, and the page's one inline script
+	 * fills the value, the clip and the count from `window.location.pathname`.
+	 * The clip publishes its own width (`ClipWidth`) as `data-request-clip`, so
+	 * the script slices by the same rule the build does rather than repeating
+	 * the number. The same division of labour `/Verify` makes with its token.
+	 */
+	live?: boolean;
+
 	/** `too-long`: the measure it cannot fit, e.g. `72CH`, `3 ROWS`. */
 	limit?: string;
 
@@ -166,6 +179,7 @@ const {
 	shown,
 	total,
 	value,
+	live = false,
 	limit,
 	asOf,
 	age,
@@ -174,6 +188,16 @@ const {
 	dense = false,
 	class: ClassName,
 } = Astro.props;
+
+/**
+ * The clip width, in characters, for the `too-long` arm's value.
+ *
+ * Named once because two things read it: the build's own slice, and - when the
+ * value is read in the browser - the inline script, through the
+ * `data-request-clip` attribute the element publishes. A second literal in the
+ * script would be the threshold stated twice.
+ */
+const ClipWidth = 72;
 
 /** The word each condition states when the caller does not state one. */
 const DefaultStatus: Readonly<Record<AdverseKind, string>> = {
@@ -276,14 +300,20 @@ const IsLoading = kind === "loading";
 			<dd class="ShellState__value">
 				{IsTooLong && value ? (
 					<>
-						<span class="ShellState__clip" title={value}>
-							{value.length > 72
-								? `${value.slice(0, 72)}…`
+						<span
+							class="ShellState__clip"
+							title={value}
+							data-request-clip={live ? ClipWidth : undefined}
+						>
+							{value.length > ClipWidth
+								? `${value.slice(0, ClipWidth)}...`
 								: value}
 						</span>
 						<span class="ShellState__clip-meta">
 							<span class="ShellState__clip-key">FULL:</span>
-							{`${value.length} CHARACTERS`}
+							<span data-request-count={live ? "" : undefined}>
+								{`${value.length} CHARACTERS`}
+							</span>
 						</span>
 					</>
 				) : (
@@ -383,6 +413,7 @@ const IsLoading = kind === "loading";
 							"ShellState__fact-value",
 							Row.code ? "ShellState__fact-value--code" : null,
 						]}
+						data-request-path={Row.live === "path" ? "" : undefined}
 					>
 						{Row.value}
 					</dd>

@@ -37,6 +37,13 @@
  * It publishes `.trail`, `.trail__list`, `.trail__item`, `.trail__link` and
  * `.trail__current` from `System/Component/Route/_Trail.scss`.
  *
+ * The grammar's STRING FORM lives beside this file, in `Route/Trail.ts`: a caller
+ * hands in its own words (`Home` out of i18n, a collection's title) and `TrailOf`
+ * writes them into `/LABEL` - one leading slash, upper case - before they reach
+ * this component. The component stays dumb on purpose (it prints what it is
+ * given), so the one place that re-cases a label is the one place every surface
+ * reads.
+ *
  * No script and no hydration: a trail is markup. It is also not a heading - the
  * trail says where the reader is, and the page's `h1` says what they are reading.
  *

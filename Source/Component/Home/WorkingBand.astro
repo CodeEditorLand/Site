@@ -21,6 +21,17 @@
  * head. The band is the one place on the site where the world being unkind is
  * the subject.
  *
+ * THE SEAM IS `ShellSplit`'S. The 7/1px/5 grid, the 1px divider between the two
+ * columns and the width at which they open were written here by hand while the
+ * site was building its one seam-and-two-tracks construction; they are
+ * `Component/Shell/Split.astro`'s now, at `ratio="7/5"` and `threshold="page"`.
+ * That threshold is the 944px this band has at a 1024px window - the width the
+ * hand-written grid opened at - so the band's reading is unchanged and it now
+ * stacks when the box it is given is narrower rather than when the window is.
+ * The narrow arm's rule is the split's `--Divider`; the hand-written one paid
+ * `--Border` above the register, which is the ink this file's own header calls
+ * present and invisible.
+ *
  * Every string comes from `Content/Home/Working.ts`; nothing is authored here.
  * The band's copy is the only prose, and it counts what it shows.
  */
@@ -37,6 +48,8 @@ import RecordFailure from "../Record/RecordFailure.astro";
 import RecordLedger from "../Record/RecordLedger.astro";
 import RecordTrace from "../Record/RecordTrace.astro";
 import { RegisterOf } from "../Record/RegisterLine.js";
+
+import Split from "../Shell/Split.astro";
 
 import Band from "./Band.astro";
 
@@ -80,8 +93,16 @@ const TraceSteps = BuildTrace.map((Step) => ({
 
 <Band head={Head} series="METHOD" rhythm={Sequence.method}>
 	<div class="home-working">
-		<div class="home-working__split">
-			<div class="home-working__trace">
+		{/*
+		 * The band's first 7/1px/5 split, and the site's one seam: `ShellSplit`
+		 * owns the two tracks, the 1px `--Divider` and the capacity it opens
+		 * at. The ratio is `7/5` and the threshold is `page` - 59rem, which is
+		 * the 944px this band has at a 1024px window - so the split opens at
+		 * the width it always opened at and now stacks when the box, rather
+		 * than the window, is narrower.
+		 */}
+		<Split ratio="7/5" threshold="page">
+			<div slot="leading" class="home-working__trace">
 				<RecordTrace
 					trace={{
 						steps: TraceSteps,
@@ -91,9 +112,7 @@ const TraceSteps = BuildTrace.map((Step) => ({
 				/>
 			</div>
 
-			<div class="home-working__gutter" aria-hidden="true"></div>
-
-			<div class="home-working__register">
+			<div slot="trailing" class="home-working__register">
 				<RecordLedger
 					rows={RegisterRows}
 					density="register"
@@ -104,7 +123,7 @@ const TraceSteps = BuildTrace.map((Step) => ({
 					empty="THE RELEASE RECORD IS NOT WRITTEN YET: NO ARTIFACT EXISTS TO DESCRIBE."
 				/>
 			</div>
-		</div>
+		</Split>
 
 		<div class="home-working__failures">
 			{FailureNotes.map((Failure) => (

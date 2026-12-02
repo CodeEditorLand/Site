@@ -146,7 +146,15 @@ const Sections = [
 			foot={{ label: "ALL RECORDS", href: "/Contents" }}
 		/>
 
-		<Lexicon run={Runs[0]!} index="RUN_01" />
+		{/* The three runs are one grammar printed three times: each opens as a
+		    chapter, with its kicker, its heading, its standfirst and its
+		    footnote, and the run inside it keeps its own register (`# RUN_01`)
+		    and its note. The first run used to hang bare under the head, which
+		    made one of three chapters composed differently from the other two. */}
+		<RecordBand band={Bands.Elements}>
+			<Lexicon run={Runs[0]!} index="RUN_01" head={false} />
+		</RecordBand>
+
 		<RecordBand band={Bands.Words}>
 			<Lexicon run={Runs[1]!} head={false} />
 		</RecordBand>

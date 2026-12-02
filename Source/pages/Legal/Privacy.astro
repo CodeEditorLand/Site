@@ -22,15 +22,19 @@ const MetaDescription = T("meta.legal.privacy.description", {
 		"Privacy Policy for Code Editor Land - Learn how we collect, use, and protect your personal data in connection with our website, editor, and related services.",
 });
 
-const EffectiveDate = "March 26, 2026";
-const LastUpdated = "May 29, 2026";
+/**
+ * The revision scope, read from the facts the page prints above - one statement
+ * of each date, in the ledger the reader is handed, rather than the page's own
+ * copy of the same two strings beside it.
+ */
+const RevisedAt = Ledger.find((Row) => Row.key === "Last Updated:")?.value;
 ---
 
 <Base
 	Title={MetaTitle}
 	Description={MetaDescription}
 	Url={Astro.url.href}
-	lang="en">
+	Language="en">
 	<Header client:load Mode="functional" slot="Header" />
 	<div class="trust-page">
 		<Trail
@@ -60,12 +64,9 @@ const LastUpdated = "May 29, 2026";
 				>PRIVACY POLICY</p
 			>
 
-			<p>
-				<strong>Effective date:</strong>
-				{EffectiveDate}<br />
-				<strong>Last updated:</strong>
-				{LastUpdated}
-			</p>
+			{/* The two dates are the ledger's own rows above, at the facts strip's
+			    scale. This paragraph printed the same two facts a second time at
+			    the prose tier, so one screen stated its revision scope twice. */}
 
 			<TrustClause number="01" id="introduction">Introduction</TrustClause>
 
@@ -908,7 +909,7 @@ const LastUpdated = "May 29, 2026";
 					},
 				]}
 				figure={{ value: "18", unit: "CLAUSES" }}
-				asOf={LastUpdated}
+				asOf={RevisedAt}
 				source="SOURCE/PAGES/LEGAL/PRIVACY.ASTRO"
 			/>
 		</ReadingDocument>

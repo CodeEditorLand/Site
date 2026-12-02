@@ -108,7 +108,7 @@
 // before a press state could resolve. That is not a missing state; it is a
 // state with nowhere to be drawn.
 
-$Route: ":is(.record-archive__link, .record-entry__link, .record-ledger__link, .record-band__index-item, .record-trace__link, .status-board__link, .lexicon-entry__link, .onward__link, .trail__link, .doc-sidebar__link, .doc-contents__link, .doc-layer__link, .trust-contents__link, .surface-regions__link, .ShellRail__row:not(.ShellRail__row--statement), .ShellRail__foot-link, .Fold__Row, .detail-leader__row, .detail-see__row, .doc-crate, .surface-links__item, .home-platform__anchor, .properties-filed__link, .contact-sale__route, .doc-layout__rust)";
+$Route: ":is(.record-archive__link, .record-entry__link, .record-ledger__link, .record-band__index-item, .record-trace__link, .status-board__link, .lexicon-entry__link, .onward__link, .trail__link, .doc-sidebar__link, .doc-contents__link, .doc-layer__link, .trust-contents__link, .ShellRail__row:not(.ShellRail__row--statement), .ShellRail__foot-link, .Fold__Row, .detail-leader__row, .detail-see__row, .doc-crate, .surface-links__item, .home-platform__anchor, .properties-filed__link, .contact-sale__route, .doc-layout__rust)";
 
 // `#{$NotJellyBody}` (`State/_Button.scss`) is the exception: `.home-platform__anchor`
 // is on this list, and it holds a Jelly control. The press field there belongs to

@@ -32,6 +32,14 @@ import type { TFunction } from "i18next";
 
 import type { FieldRecordElement } from "../../Component/Brand/FieldRecordSeal.js";
 
+import { ChannelOf } from "../../Component/Brand/Evidence.js";
+
+import type {
+	LedgerRow,
+	MatrixColumn,
+	MatrixRow,
+} from "../../Component/Record/Type.js";
+
 import { Row } from "../../Component/Surface/State.js";
 
 import type { SurfaceState as StateRow } from "../../Component/Surface/State.js";
@@ -166,17 +174,17 @@ export interface PortalSurface {
 	/** `TARGET:` / `LICENSE:` / `SIGNAL:`. */
 	readonly metadata: readonly PortalMetadataRow[];
 
-	/** The evidence panel's image and its crop. */
-	readonly evidence: {
-		readonly src: string;
-
-		readonly alt: string;
-
-		readonly position: string;
-	};
+	/** The evidence panel's image, its crop, and the provenance it prints. */
+	readonly evidence: PortalEvidence;
 
 	/** The four tiers, in the order the grid prints them. */
 	readonly tiers: readonly PortalTier[];
+
+	/**
+	 * The same four tiers read as an audit: what each one means, the facts all
+	 * four state, and the token that reaches each.
+	 */
+	readonly audit: PortalAudit;
 
 	/** The two credit lines the page closes on, em-quad separated. */
 	readonly credits: readonly string[];
@@ -187,6 +195,160 @@ export interface PortalSurface {
 	/** `/` - where that link goes. */
 	readonly returnHref: string;
 }
+
+/** The hero's evidence: the capture, its crop, and the channel it prints. */
+export interface PortalEvidence {
+	/** The asset the frame loads: `/Evidence/Land/NightGlass-01.png`. */
+	readonly src: string;
+
+	/** The description a reader who cannot see the frame is given. */
+	readonly alt: string;
+
+	/** The object position the frame crops to: `right`. */
+	readonly position: string;
+
+	/** `NightGlass-01` - the figure's own name, from the asset's file name. */
+	readonly figure: string;
+
+	/** `/Evidence/Land/NightGlass-01.png` - where the capture is filed. */
+	readonly source: string;
+
+	/** `right` - the crop the channel states: the position the frame acts on. */
+	readonly crop: string;
+}
+
+/**
+ * The hero's plate, resolved from the one thing the table knows: the asset it
+ * names.
+ *
+ * The channel's three facts are `Brand/Evidence.ts`'s `ChannelOf`, because the
+ * homepage's opening spread frames the same capture and the two heroes must not
+ * be able to state two different figure names for one file. The values are the
+ * real ones - the channel's display is the stylesheet's `text-transform`, so a
+ * reader who copies the path gets a path that resolves.
+ */
+const Evidence = (
+	Src: string,
+
+	Alt: string,
+
+	Position: string,
+): PortalEvidence => ({
+	src: Src,
+
+	alt: Alt,
+
+	position: Position,
+
+	...ChannelOf(Src, Position),
+});
+
+/** One tier audit, resolved: the ledger, the comparison, and the token well. */
+export interface PortalAudit {
+	/** The ledger's own name: the register above the rows reads `# TIERS / 04`. */
+	readonly scopeLabel: string;
+
+	/** What each connection tier means, one row per tier. */
+	readonly scope: readonly LedgerRow[];
+
+	/** The row-label column's head: `TIER`. */
+	readonly corner: string;
+
+	/** The facts all four tiers state, as columns. */
+	readonly columns: readonly MatrixColumn[];
+
+	/** The four tiers, read across those columns. */
+	readonly rows: readonly MatrixRow[];
+
+	/** The comparison's provenance, and what it deliberately does not compare. */
+	readonly caption: string;
+
+	/** The connection token: the route parameter that reaches each tier. */
+	readonly well: {
+		readonly label: string;
+
+		readonly language: string;
+
+		readonly lines: readonly string[];
+
+		readonly source: string;
+	};
+}
+
+/** A count in the register's own figure: `05`, never `5`. */
+const Figure = (Count: number): string => String(Count).padStart(2, "0");
+
+/** The well's column width: the longest entry href, so the arrows line up. */
+const WellWidth = 38;
+
+/**
+ * The tier audit: the same four records read as a check.
+ *
+ * ─── THE COLUMNS ARE THE FACTS ALL FOUR STATE ─────────────────────────────
+ * `SPEAKS`, `STATE`, `RECORDS`, `CAPABILITIES` and `ENTRY` are carried by every
+ * tier in this table, so a cell can never say `UNAVAILABLE` about a tier that
+ * simply declares the fact somewhere else. Two facts are deliberately NOT
+ * columns:
+ *
+ * - the **badge** - `ONLINE`, `OAUTH 2.0`, `LOCAL-FIRST` and `PLANNED` answer
+ *   different questions, so a column of them would be a column with four
+ *   meanings under one head. The badge stays on its record, where the tier's
+ *   own ink and seal read it;
+ * - the **feature names** - each tier names its own set (sync and backup
+ *   against Okta and SCIM), and inferring "this tier does not have that" from a
+ *   missing row is exactly the fabricated support this page must not print.
+ *   The set's SIZE is comparable and is what the column states.
+ *
+ * ─── THE WELL IS THE TOKEN, AND IT IS REAL ────────────────────────────────
+ * Every tier's action already carries its destination
+ * (`/Account/SignIn?connection=<tier>`), so the well prints the contract those
+ * four buttons implement rather than a command invented for the audit. That is
+ * what makes the check repeatable: a reader can reach any tier by its own
+ * parameter, and `STATUS: PREPARING` still says no connection is live.
+ */
+const Audit = (Tiers: readonly PortalTier[]): PortalAudit => ({
+	scopeLabel: "TIERS",
+
+	scope: Tiers.map((Tier) => ({
+		key: `${Tier.index}:`,
+		value: Tier.title,
+		note: `${Tier.protocol}${Quad}${Tier.status}`,
+	})),
+
+	corner: "TIER",
+
+	columns: [
+		{ label: "SPEAKS" },
+		{ label: "STATE" },
+		{ label: "RECORDS" },
+		{ label: "CAPABILITIES" },
+		{ label: "ENTRY" },
+	],
+
+	rows: Tiers.map((Tier) => ({
+		label: Tier.title,
+		cells: [
+			Tier.protocol,
+			Tier.status,
+			Figure(Tier.features.length),
+			Figure(Tier.capabilities.length),
+			Tier.action.label,
+		],
+	})),
+
+	caption:
+		"Four tiers read across the facts all four state. The badge each record prints is not one of these columns - ONLINE, OAUTH 2.0, LOCAL-FIRST and PLANNED answer different questions - and no feature name is compared, because each tier names its own set and a missing row is not a missing capability. Every state reads PREPARING: an entry link reaches the sign-in route, not a live connection.",
+
+	well: {
+		label: "THE CONNECTION TOKEN",
+		language: "http",
+		lines: Tiers.map(
+			(Tier) =>
+				`GET ${Tier.action.href.padEnd(WellWidth)} -> ${Tier.index}`,
+		),
+		source: "SOURCE: SOURCE/CONTENT/SURFACE/PORTAL.TS",
+	},
+});
 
 /** The marker a tier's record carries, keyed by the tier identifier. */
 const TierIndex: Record<string, string> = {
@@ -624,6 +786,10 @@ export const PortalPage = (T: TFunction): PortalSurface => {
 		]),
 	});
 
+	/* The four tiers, in the order the page prints them: the grid's order, the
+	   ledger's order, the matrix's order and the well's order are one list. */
+	const Tiers = [Cloud, Provider, LocalFirst, Enterprise];
+
 	return {
 		index: "PORTAL_01",
 
@@ -657,15 +823,17 @@ export const PortalPage = (T: TFunction): PortalSurface => {
 			{ label: "SIGNAL", value: "LOCAL-FIRST" },
 		],
 
-		evidence: {
-			src: "/Evidence/Land/NightGlass-01.png",
+		evidence: Evidence(
+			"/Evidence/Land/NightGlass-01.png",
 
-			alt: "Rain-speckled glass reflecting a green light at night",
+			"Rain-speckled glass reflecting a green light at night",
 
-			position: "right",
-		},
+			"right",
+		),
 
-		tiers: [Cloud, Provider, LocalFirst, Enterprise],
+		tiers: Tiers,
+
+		audit: Audit(Tiers),
 
 		credits: [
 			["CODEEDITORLAND PORTAL", "CC0 LICENSED"].join(Quad),

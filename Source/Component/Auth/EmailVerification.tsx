@@ -4,6 +4,10 @@ import { useTranslation } from "react-i18next";
 
 import { AuthReport } from "./Report";
 
+import { FailureOf } from "./Failure.js";
+
+import type { AuthFact } from "./Type.js";
+
 import { DynamicButton } from "../Dynamic/DynamicButton";
 
 import { DynamicInput } from "../Dynamic/DynamicInput";
@@ -58,6 +62,8 @@ const EmailVerification = ({
 
 	const [Email, SetEmail] = useState<string>(UserEmail || "");
 
+	const [Reason, SetReason] = useState<string | null>(null);
+
 	const [ErrorMessage, SetErrorMessage] = useState("");
 
 	const [ResendSuccess, SetResendSuccess] = useState(false);
@@ -73,41 +79,50 @@ const EmailVerification = ({
 			try {
 				const Success = OnVerify ? await OnVerify(VerifyToken) : true; // Mock success for demo
 
-				if (Success) {
-					SetState("success");
-				} else {
-					SetState("error");
-
-					SetErrorMessage(Content.Error.Description);
-				}
+				/* The provider ANSWERED: `false` is a refusal it knows about
+				   (an expired or already-used link), and the card prints
+				   `INTERRUPTED` with the provider's own sentence. */
+				SetState(Success ? "success" : "refused");
 			} catch {
-				SetState("error");
-
-				SetErrorMessage(
-					T("verify:errorGeneric", {
-						defaultValue:
-							"The check did not complete: the provider returned no answer for this token. Requesting a new link is the next step.",
-					}),
-				);
+				/* The provider did not answer. That is not a refusal: nothing
+				   was rejected, the check simply did not complete, and the
+				   vocabulary's word for it is `UNAVAILABLE`. */
+				SetState("unavailable");
 			}
 		},
 
-		[OnVerify, Content.Error.Description],
+		[OnVerify],
 	);
 
-	// Auto-verify if token in URL
+	/* The URL is the only place this route's two inputs live. The page is
+	   PRERENDERED, so `Token` and `Reason` reach it as `null` on every page the
+	   build ships - the card reads both itself, exactly as it already read the
+	   token. `Auth/Failure.ts` decides which adverse arm a `reason` names, so
+	   the page's word and this card's arm are one mapping.
+
+	   A token wins over a reason: a link that carries one is being exchanged,
+	   and the provider's answer is the fact - not the parameter the redirect
+	   brought with it. */
 	useEffect(() => {
-		const UrlToken =
-			PropToken ||
-			new URLSearchParams(window.location.search).get("token");
+		const Query = new URLSearchParams(window.location.search);
+
+		const UrlToken = PropToken || Query.get("token");
 
 		if (UrlToken) {
 			SetToken(UrlToken);
 
 			SetState("verifying");
 
-			HandleVerify(UrlToken);
+			void HandleVerify(UrlToken);
+
+			return;
 		}
+
+		const Arm = FailureOf(Query.get("reason"));
+
+		SetReason(Query.get("reason"));
+
+		if (Arm) SetState(Arm);
 	}, [PropToken, HandleVerify]);
 
 	const StartCooldown = () => {
@@ -158,6 +173,38 @@ const EmailVerification = ({
 			);
 		}
 	};
+
+	/* ─── THE RESULT'S SCOPE ────────────────────────────────────────────────
+	   The page states the KIND of record this route checks (`RECORD: EMAIL
+	   ADDRESS`), the window and the producer. The card is the only surface that
+	   knows the INSTANCE - which address was actually checked - so the report
+	   carries it. A reader who leaves with a success report leaves with the
+	   address it was about; an address the card does not have prints the
+	   vocabulary's word rather than a blank. */
+	const Scope: readonly AuthFact[] = [
+		{
+			key: "ADDRESS:",
+
+			value: Email || "UNAVAILABLE",
+
+			code: Boolean(Email),
+		},
+	];
+
+	/* ─── WHY THIS ARM, IN THE REGISTER'S WORDS ─────────────────────────────
+	   `refused` means the provider answered and said no; `unavailable` means it
+	   did not answer, or the link's own window closed before it could. The
+	   cause is the fact that distinguishes them, and it is derived from the
+	   input that produced the arm - never guessed from how bad it looks. */
+	const Cause = (Arm: "refused" | "unavailable"): AuthFact => ({
+		key: "CAUSE:",
+		value:
+			Arm === "refused"
+				? "THE PROVIDER REFUSED THE TOKEN"
+				: Reason === "expired"
+					? "THE 24-HOUR WINDOW CLOSED"
+					: "NO ANSWER FROM THE PROVIDER",
+	});
 
 	const RenderPending = () => (
 		<AuthReport
@@ -257,6 +304,7 @@ const EmailVerification = ({
 			Title={Content.Success.Title}
 			Sentence={Content.Success.Description}
 			Glyph="check"
+			Facts={Scope}
 		>
 			<DynamicButton
 				Content={{
@@ -270,7 +318,9 @@ const EmailVerification = ({
 		</AuthReport>
 	);
 
-	const RenderError = () => (
+	/* The provider answered and refused the token. `INTERRUPTED` - an incident
+	   it knows about - with the provider's own sentence and the cause. */
+	const RenderRefused = () => (
 		<AuthReport
 			State={T("verify:auth.failedStatus", {
 				defaultValue: StateLabel.Interrupted,
@@ -279,6 +329,43 @@ const EmailVerification = ({
 			Sentence={ErrorMessage || Content.Error.Description}
 			Glyph="alert"
 			Role="alert"
+			Facts={[...Scope, Cause("refused")]}
+		>
+			<DynamicButton
+				Content={{
+					...Content.Error.BackToSignInButton,
+					FullWidth: true,
+					Variant: "default",
+					ClassName: "auth-shell__primary",
+					Href: "/Account/SignIn",
+				}}
+			/>
+		</AuthReport>
+	);
+
+	/* The check did not complete: no answer came back, or the link's window had
+	   already closed. `UNAVAILABLE` - the register does not know - and the
+	   sentence is the one that belongs to the cause: the file's own
+	   `error.description` already names the closed window, and `errorGeneric`
+	   names the missing answer. The STATE and the CAUSE carry the difference;
+	   a second title would say the same thing twice. */
+	const RenderUnavailable = () => (
+		<AuthReport
+			State={T("verify:auth.expiredStatus", {
+				defaultValue: StateLabel.Unavailable,
+			})}
+			Title={Content.Error.Title}
+			Sentence={
+				Reason === "expired"
+					? Content.Error.Description
+					: T("verify:errorGeneric", {
+							defaultValue:
+								"The check did not complete: the provider returned no answer for this token. Requesting a new link is the next step.",
+						})
+			}
+			Glyph="alert"
+			Role="alert"
+			Facts={[...Scope, Cause("unavailable")]}
 		>
 			<DynamicButton
 				Content={{
@@ -297,7 +384,8 @@ const EmailVerification = ({
 			{State === "pending" && RenderPending()}
 			{State === "verifying" && RenderVerifying()}
 			{State === "success" && RenderSuccess()}
-			{State === "error" && RenderError()}
+			{State === "refused" && RenderRefused()}
+			{State === "unavailable" && RenderUnavailable()}
 		</>
 	);
 };

@@ -1,11 +1,11 @@
 ---
 /**
- * DocArticle - the reading shell every documentation surface shares: the
- * page-level breadcrumb, then kicker, the page's only `h1`, standfirst, the
+ * DocArticle - the reading shell every documentation surface shares: the site's
+ * route line (`Route/Trail`), then kicker, the page's only `h1`, standfirst, the
  * metadata strip, then the body.
  *
- * That is the whole sequence: breadcrumb, kicker, the page's only `h1`,
- * standfirst, the metadata strip, then the body.
+ * That is the whole sequence: trail, kicker, the page's only `h1`, standfirst,
+ * the metadata strip, then the body.
  *
  * Three things the shell owns so no page re-decides them:
  *
@@ -56,8 +56,11 @@ import type { DocStripItem, DocToc } from "./Type.js";
 import DocContents from "./DocContents.astro";
 
 import RecordPlate from "../Record/RecordPlate.astro";
+import Trail from "../Route/Trail.astro";
+import { TrailOf } from "../Route/Trail.js";
 
 import type { Plate } from "../Record/Type.js";
+import type { TrailItem } from "../Route/Type.js";
 
 interface Props {
 	/** The section's name, e.g. `Deep Dive`. Printed verbatim; upper-cased in CSS. */
@@ -107,10 +110,22 @@ interface Props {
 	/**
 	 * The page's position, as a page-level nav. Position is the kicker's job
 	 * inside a band (LAYER-MAP §4), so this is the one place the documentation
-	 * surfaces carry a breadcrumb: rendered by the shell, never retyped per page.
-	 * The last crumb is the current page and renders as text, not a link.
+	 * surfaces carry a breadcrumb.
+	 *
+	 * The crumbs are the page's OWN WORDS - `Home` out of i18n, the collection's
+	 * `title` - and `TrailOf` (`Route/Trail.ts`) writes them into the site's one
+	 * route grammar: one leading slash, upper case. The shell used to print its
+	 * own list here, with a `/` DRAWN between the crumbs, which is the one thing
+	 * the grammar forbids (the leading slash inside each label is the only
+	 * separator, so a second one prints the grammar twice). That made the manual
+	 * the last surface on the superseded grammar, on eighty-one pages, while
+	 * every other reading surface had moved to `Route/Trail`.
+	 *
+	 * The last crumb is the page the reader is on: `Trail` prints it as text
+	 * with `aria-current="page"`, and a caller's `href` on it is dropped rather
+	 * than honoured.
 	 */
-	crumbs?: readonly { label: string; href?: string }[];
+	crumbs?: readonly TrailItem[];
 
 	/**
 	 * The file the page was set from, declared on the body for the wells.
@@ -174,29 +189,7 @@ const LoadingKeys = keys ?? ["SECTION", "HEADING", "BLOCK"];
 
 <article class:list={["doc-article", Class]}>
 	{crumbs?.length ? (
-		<nav class="doc-article__crumbs" aria-label="Breadcrumb">
-			<ol class="doc-article__crumb-list">
-				{crumbs.map((Crumb) => (
-					<li class="doc-article__crumb">
-						{Crumb.href ? (
-							<a
-								class="doc-article__crumb-link"
-								href={Crumb.href}
-							>
-								{Crumb.label}
-							</a>
-						) : (
-							<span
-								class="doc-article__crumb-current"
-								aria-current="page"
-							>
-								{Crumb.label}
-							</span>
-						)}
-					</li>
-				))}
-			</ol>
-		</nav>
+		<Trail trail={TrailOf(crumbs)} class="doc-article__crumbs" />
 	) : null}
 	<header class="doc-article__header">
 		{kicker ? <p class="doc-article__kicker">{kicker}</p> : null}

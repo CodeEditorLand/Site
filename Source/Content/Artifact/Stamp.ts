@@ -5,11 +5,15 @@
  * only worth printing if its authority is a real place a reader can check. Both
  * marks below name one:
  *
- * - **`ReleaseStamp`** (`/Download`) - the edition mark. Its authority is
- *   `/Verify`, the page that prints a checksum and a signature for every artifact
- *   the release ships; the release ships none today, so the mark is `PREPARING`
- *   and says in its note that it authenticates the record rather than an
- *   artifact.
+ * - **`ReleaseStamp`** (`/Download`) - the edition mark. Its authority is the
+ *   release's own field table (`Content/Artifact/Manifest.ts`), the table the
+ *   record's targets and verification rows are read from, and its action points
+ *   at the `/VERIFY` region of the same record - the place that prints the
+ *   checksum and signature fields a published artifact will be held to. It is
+ *   NOT `/Verify`: that route verifies an email address, and a mark that named it
+ *   would be pointing a reader at a different audit. The release ships no
+ *   artifact today, so the mark is `PREPARING` and says in its note that it
+ *   authenticates the record rather than an artifact.
  * - **`DocumentStamp`** (`/Contents`) - the document's own mark. Its authority is
  *   `Source/Script/Register.ts`, the generator every figure on the index is read
  *   from, so the stamp authenticates the *reading* rather than the prose. Its
@@ -17,7 +21,7 @@
  *   stamp cannot drift from the table it marks.
  *
  * ─── THE CONTAINMENT MARK ─────────────────────────────────────────────────
- * Both marks are written U+3008 … U+3009 - the angle brackets, not the
+ * Both marks are written U+3008 ... U+3009 - the angle brackets, not the
  * parentheses and not the single guillemets (`U+2039/U+203A`, which are the
  * FOLD mark, `--mark-fold`). IBM Plex Mono carries neither bracket, so the
  * pair used to be drawn by the visitor's substitute, at a face, weight and
@@ -79,7 +83,13 @@ export const ReleaseStamp: Stamp = {
 	],
 
 	authority:
-		"/VERIFY - THE PAGE PRINTS A CHECKSUM AND A SIGNATURE FOR EVERY ARTIFACT THE RELEASE SHIPS, AND CHECKS THE TEMPLATE IT WOULD USE.",
+		"CONTENT/ARTIFACT/MANIFEST.TS - THE RECORD'S MANIFEST, ITS TARGETS AND ITS VERIFICATION FIELDS ARE READ FROM THE RELEASE'S OWN FIELD TABLE, AND THE /VERIFY REGION OF THIS RECORD NAMES THE CHECK A PUBLISHED ARTIFACT WILL BE HELD TO.",
+
+	verify: {
+		label: "THE VERIFICATION RECORD",
+
+		href: "#release-verify",
+	},
 
 	state: "preparing",
 

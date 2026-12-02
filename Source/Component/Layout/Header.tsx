@@ -11,12 +11,13 @@ import { Rail } from "./Frame/Rail";
 import { RunningHead } from "./Frame/RunningHead";
 
 import {
-	HeaderLinkAttributes,
 	HeaderLinkState,
 	HeaderSections,
 	HeaderStatus,
 	HeaderView,
 } from "./Header/Data.js";
+
+import { Attributes, SecondTab } from "../../Function/Route/External.js";
 
 import type { HeaderAction, HeaderContent } from "./Header/Type.js";
 
@@ -37,11 +38,13 @@ const PlainVariant: ReadonlySet<string> = new Set(["ghost", "link"]);
  * Where an action sends the reader. The Jelly path has no anchor to carry the
  * href, so the destination is honoured here instead: an off-site action opens in
  * the second tab its `Target` asks for, and everything else replaces the page
- * the way the anchor would have.
+ * the way the anchor would have. The features string is
+ * `Function/Route/External`'s `SecondTab`, the same two names the anchors in
+ * this bar and in the footer carry as attributes.
  */
 const Navigate = (Action: HeaderAction): void => {
 	if (Action.Target === "blank") {
-		window.open(Action.Href, "_blank", "noopener,noreferrer");
+		window.open(Action.Href, "_blank", SecondTab);
 
 		return;
 	}
@@ -244,7 +247,9 @@ const Header = ({ Content, AuthSlot, Mode = "minimal" }: HeaderProps) => {
 				<a
 					className="HeaderLogo"
 					href="/"
-					aria-label={`${View.Logo} - Go to homepage`}
+					aria-label={`${View.Logo} - ${T("homeLabel", {
+						defaultValue: "Go to homepage",
+					})}`}
 				>
 					<span className="HeaderLogoGlyph" aria-hidden="true">
 						<img
@@ -258,12 +263,25 @@ const Header = ({ Content, AuthSlot, Mode = "minimal" }: HeaderProps) => {
 					<span className="HeaderLogoText">{View.Logo}</span>
 				</a>
 
+				{/*
+				 * The panel's toggle names the state it is in, not the panel it
+				 * opens: `En/Header.json` has carried a `close` key since the
+				 * bar was built and nothing read it, so an open panel kept
+				 * announcing "Menu" while the control's job was to shut it. The
+				 * mark follows the name - three rules for a menu, two for a
+				 * close - because a control whose icon contradicts its spoken
+				 * name is read twice.
+				 */}
 				<button
 					type="button"
 					className="HeaderToggle"
 					aria-controls="HeaderPanel"
 					aria-expanded={Open}
-					aria-label={T("menu", { defaultValue: "Menu" })}
+					aria-label={
+						Open
+							? T("close", { defaultValue: "Close" })
+							: T("menu", { defaultValue: "Menu" })
+					}
 					onClick={() => SetOpen(!Open)}
 				>
 					<svg
@@ -278,9 +296,18 @@ const Header = ({ Content, AuthSlot, Mode = "minimal" }: HeaderProps) => {
 						aria-hidden="true"
 						focusable="false"
 					>
-						<path d="M4 5h16" />
-						<path d="M4 12h16" />
-						<path d="M4 19h16" />
+						{Open ? (
+							<>
+								<path d="M6 6l12 12" />
+								<path d="M18 6L6 18" />
+							</>
+						) : (
+							<>
+								<path d="M4 5h16" />
+								<path d="M4 12h16" />
+								<path d="M4 19h16" />
+							</>
+						)}
 					</svg>
 				</button>
 
@@ -288,7 +315,9 @@ const Header = ({ Content, AuthSlot, Mode = "minimal" }: HeaderProps) => {
 					<nav
 						className="HeaderNav"
 						id="HeaderNav"
-						aria-label="Main navigation"
+						aria-label={T("navLabel", {
+							defaultValue: "Main navigation",
+						})}
 					>
 						{View.Links.map((Link) => {
 							const State = HeaderLinkState(Link, Path, Section);
@@ -301,7 +330,7 @@ const Header = ({ Content, AuthSlot, Mode = "minimal" }: HeaderProps) => {
 									aria-current={
 										State === "active" ? "page" : undefined
 									}
-									{...HeaderLinkAttributes(Link.Target)}
+									{...Attributes(Link.Target)}
 									onClick={() => SetOpen(false)}
 								>
 									<span className="HeaderLinkLabel">
@@ -334,9 +363,7 @@ const Header = ({ Content, AuthSlot, Mode = "minimal" }: HeaderProps) => {
 									>
 										<a
 											href={Action.Href}
-											{...HeaderLinkAttributes(
-												Action.Target,
-											)}
+											{...Attributes(Action.Target)}
 											onClick={() => SetOpen(false)}
 										>
 											{/*

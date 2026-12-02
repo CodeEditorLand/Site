@@ -8,6 +8,8 @@ import { useState } from "react";
 
 import type { CSSProperties } from "react";
 
+import { Refusal } from "../../Library/Contact/Refusal.js";
+
 import {
 	BuildEmailBody,
 	BuildMailtoHref,
@@ -17,9 +19,13 @@ import {
 
 import { InstanceID } from "../../Function/Identity/Instance.js";
 
-import Auth0Provider from "../Provider/Auth0Provider.js";
+import Auth0Provider, { TenantConfigured } from "../Provider/Auth0Provider.js";
+
+import { ProviderOf } from "../../Library/Identity/Provider.js";
 
 import { Action } from "../Contact/Form/Action";
+
+import { Handoff } from "../Contact/Form/Handoff";
 
 import { Receipt } from "../Contact/Form/Receipt";
 
@@ -33,6 +39,39 @@ import { Field as FieldFrame, FieldChoice, FieldSet } from "../UI/Field";
 
 // ── Exported wrapper (Auth0 context) ──────────────────────────────────────
 
+/**
+ * The identity the form prefills from: the subset of the provider's user the
+ * request schema names. `undefined` is a reader who is not signed in - and a
+ * build with no tenant, which prefills nothing rather than failing.
+ */
+interface Identity {
+	name?: string;
+
+	nickname?: string;
+
+	email?: string;
+
+	sub?: string;
+}
+
+/**
+ * The form with the reader's identity, when there is a provider to ask.
+ *
+ * `useAuth0()` is `useContext(Auth0Context)` and nothing more: with no provider
+ * above it the context is `undefined`, so a component that destructures it
+ * throws and takes its island down. `Auth0Provider` renders its children
+ * unwrapped when the environment carries no tenant - its own header states that
+ * as the unconfigured arm - which is exactly the build a fork, a preview or a
+ * CI run is. So the read lives here, behind the provider, and the form takes
+ * the identity as a value: with no tenant the request route still prints, still
+ * validates and still hands the reader a message; it prefills nothing.
+ */
+const AuthenticatedContactForm = ({ Config }: { Config: RequestConfig }) => {
+	const { user: User } = useAuth0();
+
+	return <ContactFormInner Config={Config} User={User} />;
+};
+
 export default ({
 	Config,
 	Domain,
@@ -45,33 +84,19 @@ export default ({
 	ClientIdentifier?: string;
 }) => (
 	<Auth0Provider
-		Children={<ContactFormInner Config={Config} />}
+		Children={
+			TenantConfigured(Domain, ClientIdentifier) ? (
+				<AuthenticatedContactForm Config={Config} />
+			) : (
+				<ContactFormInner Config={Config} />
+			)
+		}
 		{...(Domain ? { Domain } : {})}
 		{...(ClientIdentifier ? { ClientIdentifier } : {})}
 	/>
 );
 
-// ── Provider label helper ─────────────────────────────────────────────────
-
-const ProviderLabel = (Sub?: string): string => {
-	if (!Sub) return "Email / Password";
-
-	if (Sub.startsWith("google-oauth2|")) return "Google";
-
-	if (Sub.startsWith("github|")) return "GitHub";
-
-	if (Sub.startsWith("gitlab|")) return "GitLab";
-
-	if (Sub.startsWith("okta|")) return "Okta SSO";
-
-	if (Sub.startsWith("samlp|")) return "SAML SSO";
-
-	if (Sub.startsWith("waad|")) return "Azure AD";
-
-	return "Auth0";
-};
-
-// ── The form's surface ────────────────────────────────────────────────────
+// ── The form's surface ───────────────────────────────────────────────────────
 
 /**
  * The form's own surface: the white information box on the creme field, square,
@@ -113,14 +138,20 @@ const Surface = {
  * ─── THE FORM'S PARTS ARE THE SITE'S NOW ─────────────────────────────────
  * A field is `UI/Field` (`FieldSet` for a set), a choice inside a set is
  * `UI/FieldChoice`, a way to send is `Contact/Form/Action`, the clipboard's
- * receipt is `Contact/Form/Receipt` over `useCopyReceipt`, and the three ways
- * to send are arranged by `UI/ActionRail`. This file owns the request: its
- * schema, its values, its validation, its payload and the pair reference. It
- * owns no box, no row and no receipt of its own.
+ * receipt is `Contact/Form/Receipt` over `useCopyReceipt`, the mail client's is
+ * `Contact/Form/Handoff`, and the three ways to send are arranged by
+ * `UI/ActionRail`. This file owns the request: its schema, its values, its
+ * validation, its payload, the pair reference, and the one fact only it knows -
+ * that the request has been handed to a mail client. It owns no box and no row.
  */
-const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
-	const { user: User } = useAuth0();
+const ContactFormInner = ({
+	Config,
+	User,
+}: {
+	Config: RequestConfig;
 
+	User?: Identity | undefined;
+}) => {
 	const Year = new Date().getFullYear();
 
 	// Build initial values - prefill from Auth0 where possible
@@ -133,7 +164,8 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 			else if (Field.prefill === "email") V[Field.id] = User?.email || "";
 			else if (Field.prefill === "sub") V[Field.id] = User?.sub || "";
 			else if (Field.prefill === "provider")
-				V[Field.id] = ProviderLabel(User?.sub);
+				V[Field.id] =
+					ProviderOf(User?.sub)?.Label ?? "Email / Password";
 			else if (Field.type === "checkboxes") V[Field.id] = [];
 			else V[Field.id] = "";
 		}
@@ -150,6 +182,18 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 		useState<Record<string, string | string[]>>(InitialValues);
 
 	const [Errors, SetErrors] = useState<Record<string, string>>({});
+
+	/**
+	 * Whether the request has been handed to the reader's mail client.
+	 *
+	 * The page cannot send, and it cannot know that a message was sent: the
+	 * `mailto:` hand-off leaves the site entirely, and a mail client that opens
+	 * is not a delivery. So the form records the one fact it does know - the
+	 * hand-off happened - and `Handoff` states the rest as a distinction rather
+	 * than as a success. It is cleared on the first edit, because the message
+	 * the mail client holds is no longer the message on the page.
+	 */
+	const [HandedOff, SetHandedOff] = useState<boolean>(false);
 
 	/** The subject and the reference every way to send quotes. */
 	const Subject = `[${Config.Code}-${PairId}] ${Config.Title} Request`;
@@ -197,9 +241,12 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 		 * longer matches the form, so the receipt that says it does has to go.
 		 * This is the only thing that clears it - the receipt stays on the page
 		 * until it stops being true, rather than leaving after a few seconds the
-		 * way a toast does.
+		 * way a toast does. The same edit clears the hand-off for the same
+		 * reason: the message the mail client holds is no longer this form.
 		 */
 		ResetCopy();
+
+		SetHandedOff(false);
 	};
 
 	const HandleCheckboxGroup = (Id: string, Option: string) => {
@@ -220,6 +267,11 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 	 * lets the primary action decide whether to arm itself, explain itself, or
 	 * open the mail client, and lets the error receipt name the first field to
 	 * fix without a second pass over the rules.
+	 *
+	 * The three sentences are `Library/Contact/Refusal.ts`'s, not this file's:
+	 * the refusal is a published artifact (`UI/FormSummary`), and the lab's proof
+	 * of it reads the same words, so neither can describe the refusal differently
+	 * from the form that produced it.
 	 */
 	const ComputeErrors = (): Record<string, string> => {
 		const NewErrors: Record<string, string> = {};
@@ -230,18 +282,18 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 			const Value = Values[Field.id];
 
 			if (Field.type === "checkbox" && Value !== "true") {
-				NewErrors[Field.id] = "This confirmation is required.";
+				NewErrors[Field.id] = Refusal.Confirmation;
 			} else if (
 				Field.type === "checkboxes" &&
 				(Value as string[]).length === 0
 			) {
-				NewErrors[Field.id] = "Select at least one option.";
+				NewErrors[Field.id] = Refusal.Selection;
 			} else if (
 				Field.type !== "checkbox" &&
 				Field.type !== "checkboxes" &&
 				(!Value || (Value as string).trim() === "")
 			) {
-				NewErrors[Field.id] = "This field is required.";
+				NewErrors[Field.id] = Refusal.Required;
 			}
 		}
 
@@ -296,12 +348,19 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 	 * `Action` renders that state as the command arm - a destination that cannot
 	 * be followed yet loses its `href`, so nothing on the page offers the reader
 	 * a `mailto:` that would open an empty message.
+	 *
+	 * The armed press also records the hand-off. The anchor still follows its
+	 * `mailto:` - the browser owns that - and the form states the one thing it
+	 * can: the request is with the reader's mail client, not with the desk.
+	 * Nothing here claims a send, and nothing here can.
 	 */
 	const HandlePrimary = (Event: React.MouseEvent<HTMLElement>): void => {
 		const Next = ComputeErrors();
 
 		if (Object.keys(Next).length === 0) {
 			SetErrors({});
+
+			SetHandedOff(true);
 
 			return;
 		}
@@ -810,6 +869,19 @@ const ContactFormInner = ({ Config }: { Config: RequestConfig }) => {
 						/>
 					)}
 				</ActionRail>
+
+				{/*
+				 * The hand-off receipt, above the clipboard's: the primary
+				 * action's outcome is the first thing under the actions,
+				 * and it states the distinction this page must not blur -
+				 * a mail client that opened is not a request that was
+				 * sent. The clipboard's receipt follows, because a reader
+				 * who copied after handing off asked a second question.
+				 */}
+				<Handoff
+					State={HandedOff ? "handed" : "idle"}
+					Reference={Reference}
+				/>
 
 				{/*
 				 * The receipt: what the clipboard did, and the reference it was

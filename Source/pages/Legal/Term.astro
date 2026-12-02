@@ -22,15 +22,23 @@ const MetaDescription = T("meta.legal.terms.description", {
 		"Terms of Service for Code Editor Land - Governing your use of our open-source code editor and related services.",
 });
 
-const EffectiveDate = "March 26, 2026";
-const LastUpdated = "May 29, 2026";
+/**
+ * The revision scope, read from the facts the page prints above.
+ *
+ * The two dates were typed here AND in `Library/Document/Term/Data.ts` - four
+ * strings for two facts, in two files - and the body then printed them a second
+ * time under a document title that already had them in the facts strip beside
+ * it. The ledger is what the page prints, so the ledger is where they live; the
+ * folio's as-of is the same value, read once.
+ */
+const RevisedAt = Ledger.find((Row) => Row.key === "Last Updated:")?.value;
 ---
 
 <Base
 	Title={MetaTitle}
 	Description={MetaDescription}
 	Url={Astro.url.href}
-	lang="en">
+	Language="en">
 	<Header client:load Mode="functional" slot="Header" />
 	<div class="trust-page">
 		<Trail
@@ -60,12 +68,10 @@ const LastUpdated = "May 29, 2026";
 				>TERMS OF SERVICE</p
 			>
 
-			<p>
-				<strong>Effective date:</strong>
-				{EffectiveDate}<br />
-				<strong>Last updated:</strong>
-				{LastUpdated}
-			</p>
+			{/* The effective and revised dates are the ledger's two rows above, at
+			    the facts strip's own scale. They were printed a second time here as
+			    a body paragraph, so one screen stated the same two facts twice and
+			    the metadata read at the prose tier it is not set at. */}
 
 			<TrustClause number="01" id="introduction">Introduction</TrustClause>
 
@@ -953,7 +959,7 @@ const LastUpdated = "May 29, 2026";
 					},
 				]}
 				figure={{ value: "26", unit: "CLAUSES" }}
-				asOf={LastUpdated}
+				asOf={RevisedAt}
 				source="SOURCE/PAGES/LEGAL/TERM.ASTRO"
 			/>
 		</ReadingDocument>

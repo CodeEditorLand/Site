@@ -459,7 +459,8 @@
    each other, and it is the one transition allowed to move `color`. Reduced
    motion loses the fade and keeps the check and its ink, which is the state. */
 
-jelly-icon-button[data-copy] > svg {
+jelly-icon-button[data-copy] > svg,
+jelly-icon-button[data-record-well-copy] > svg {
 	@include motion-resolve;
 }
 
@@ -470,8 +471,48 @@ jelly-icon-button[data-copy] > svg {
    rule - however specific - loses to it. The important declaration is scoped to
    the transient Copied state (1800ms, user-initiated) and touches one property,
    the same way the radius pins in `_Global.scss` outrank Jelly's `:host`. */
-jelly-icon-button[data-copy][label="Copied"] {
+jelly-icon-button[data-copy][label="Copied"],
+jelly-icon-button[data-record-well-copy][label="Copied"] {
 	--jelly-label: var(--Accent) !important;
+}
+
+/* ─── AND THE WELL'S COPY CONTROL ──────────────────────────────────────────
+ * The binding list above named `jelly-icon-button[data-copy]`, and the copy
+ * control inside `RecordWell` is deliberately NOT that selector: the sitewide
+ * `WireCopyButtons()` would claim it and resolve its source as the title bar's
+ * label instead of the command. The consequence was the one copy affordance on
+ * the site that SNAPPED instead of resolving - the same event, treated two
+ * ways, decided by an attribute name. The two rules above now name both
+ * carriers, so the resolve belongs to the occasion rather than to the selector
+ * that happened to exist first.
+ *
+ * The refusal is the other half. `WireWells` sets `aria-invalid="true"` when
+ * the clipboard refuses, and the interrupt relationship is bound below to form
+ * fields only - a field being corrected is not a button that was just refused.
+ * A press leaves a button focused, so the `:not(:focus)` guard would suppress
+ * the one moment this control needs it; the arm therefore plays on the
+ * attribute itself, once, and `translate` is used instead of `transform`
+ * because the host is a Jelly element and may carry a transform of its own.
+ */
+
+@keyframes interrupt-shift {
+	0%,
+	100% {
+		translate: 0 0;
+	}
+
+	35% {
+		translate: var(--motion-interrupt-offset) 0;
+	}
+}
+
+jelly-icon-button[data-record-well-copy][aria-invalid="true"] {
+	animation: interrupt-shift var(--motion-interrupt-duration)
+		var(--motion-interrupt-easing) 1;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation: none;
+	}
 }
 
 /* ─── THE DISCLOSURE - THE REVEAL ────────────────────────────────────────── */

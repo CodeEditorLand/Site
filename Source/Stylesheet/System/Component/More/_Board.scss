@@ -5,10 +5,8 @@
 //   .status-board              the board shell
 //   .status-board__shelves     the columns' grid
 //   .status-board__column      one column: head, note, rows
-//   .status-board__head        the register head: `#`, label, count
-//   .status-board__mark        the `#`
-//   .status-board__label       the column's name, at 500
-//   .status-board__count       the column's figure
+//   .status-board__head        the register head's frame
+//   .status-board__register    the register line (the parts are `Type/_Register.scss`'s)
 //   .status-board__words       the vocabulary words the column groups
 //   .status-board__note        one line: what the column answers
 //   .status-board__rows        the rows
@@ -18,9 +16,12 @@
 //   .status-board__row-body    name and one line
 //   .status-board__row-name    the record's name
 //   .status-board__row-meta    what the record is
-//   .status-board__row-state   the state word, in its tone
+//   .status-board__row-state   the state word, in its tone, with its square
 //   .status-board__row-note    a qualification under the row
 //   .status-board__empty       the composed empty column
+//   .status-board__source      the shelf's citation: the modules its rows came from
+//   .status-board__foot        the board's own statement (observation + caption)
+//   .status-board__observed    when the board was read
 //   .status-board__caption     the provenance line
 //
 // ─── THE COLUMNS ARE SHELVES, NOT CARDS ───────────────────────────────────
@@ -77,21 +78,29 @@
 	padding-block-start: var(--space-tight);
 }
 
+// The head prints `Record/Register`'s four parts, so the block styles the parts
+// and never assembles them: the line's register, the name's tracking, and the
+// count's step. The count is a column of the shelf, not the last word of a
+// sentence - it takes the 18px S step and sits at the shelf's far edge, and the
+// separator's span (U+2001) is the track that stretches between the name and it.
 .status-board__register {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 0 0.4em;
 	margin: 0;
 	font-size: var(--type-meta);
 	line-height: var(--type-meta-line);
 }
 
-.status-board__mark {
+.status-board__register .register-line__printed {
+	display: grid;
+	grid-template-columns: auto auto minmax(0, 1fr) auto;
+	align-items: baseline;
+	column-gap: 0.4em;
+}
+
+.status-board__register .register-line__mark {
 	color: var(--Mark);
 }
 
-.status-board__label {
+.status-board__register .register-line__label {
 	@include track(var(--track-row));
 
 	color: var(--Foreground);
@@ -101,8 +110,7 @@
 // The column's figure. `--type-sub` is the 18px S step - a figure is a
 // different material from the label beside it, not a louder one, so it takes the
 // step and not a weight above 500.
-.status-board__count {
-	margin-inline-start: auto;
+.status-board__register .register-line__count {
 	font-size: var(--type-sub);
 	line-height: 1;
 	font-weight: 500;
@@ -251,14 +259,43 @@
 	color: var(--MuteForeground);
 }
 
+// The shelf's citation, under the rows it covers: the modules the shelf's own
+// rows were read out of. Mono and muted, like every other `SOURCE:` line on the
+// site, and one per shelf - four shelves that read three different modules
+// cannot be cited by one line at the band's foot.
+.status-board__source {
+	@include mono-meta;
+	@include track(var(--track-name));
+
+	margin: 0;
+	margin-block-start: var(--space-tight);
+	color: var(--MuteForeground);
+	overflow-wrap: anywhere;
+}
+
+// The board's own statement: the observation it was read at, and the caption
+// that says how to read an empty shelf. One rule above both, because the two are
+// one statement about the board rather than two paragraphs.
+.status-board__foot {
+	margin-block-start: var(--space-group);
+	padding-block-start: var(--space-tight);
+	border-block-start: 1px solid var(--Divider);
+}
+
+.status-board__observed {
+	@include mono-meta;
+	@include track(var(--track-name));
+
+	margin: 0;
+	color: var(--MuteForeground);
+}
+
 .status-board__caption {
 	font-size: var(--type-meta);
 	line-height: var(--type-meta-line);
 	color: var(--MuteForeground);
 	margin: 0;
-	margin-block-start: var(--space-group);
-	padding-block-start: var(--space-tight);
-	border-block-start: 1px solid var(--Divider);
+	margin-block-start: var(--space-tight);
 	max-inline-size: 82ch;
 	text-wrap: pretty;
 }

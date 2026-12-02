@@ -13,6 +13,12 @@ import { toast } from "sonner";
 
 import { AuthAPI as AuthAPIClass } from "../../Library/API/Authentication";
 
+import { SubjectOf } from "../../Library/Session/Read";
+
+import { WriteSession } from "../../Library/Session/Write";
+
+import { RememberLegacyUser } from "../../Library/Session/Legacy";
+
 import { Forgot } from "./Forgot";
 
 import { Reset } from "./Reset";
@@ -25,22 +31,21 @@ import type Property from "../Dynamic/Interface/Property/Page/Account.js";
 
 const Authentication = new AuthAPIClass();
 
+/**
+ * The site's own session, written by the one module that owns the hand-off.
+ *
+ * `Library/Session/Write` writes the three parts together - the `session`
+ * cookie, the `session_token` storage row, and the worker row the `/Dashboard`
+ * gate reads before it lets a navigation through. This function used to type
+ * the first two by hand and never wrote the third, so a reader who signed in
+ * here arrived at a gate that had no row for them.
+ *
+ * The receipt is not awaited: the form's job after a successful sign-in is to
+ * show the session and move on, and `WriteSession` never rejects - it reports
+ * what happened, and the surfaces that need to state the receipt read it.
+ */
 const SetSessionToken = (Token: string): void => {
-	try {
-		document.cookie = `session=${Token}; path=/; max-age=${7 * 24 * 60 * 60}; SameSite=Strict`;
-	} catch {
-		// Cookie API not available during SSR
-	}
-
-	localStorage.setItem("session_token", Token);
-};
-
-const SetCurrentUser = (CurrentUser: unknown): void => {
-	try {
-		localStorage.setItem("current_user", JSON.stringify(CurrentUser));
-	} catch {
-		// Not available during SSR
-	}
+	void WriteSession(Token, SubjectOf(Token));
 };
 
 const NavigateToPath = (Path: string): void => {
@@ -58,7 +63,21 @@ const Form = ({
 	OnResetPassword,
 	OnNavigate,
 }: Property) => {
-	const { SignIn, SignUp, ForgotPassword, ResetPassword } = Content;
+	/*
+	 * The content table's fields are named after the surfaces they fill, so
+	 * destructuring them under their own names shadows the components imported
+	 * above: `<SignIn>` resolved to `Content.SignIn` - an object - and React
+	 * refuses an object as an element type. Only the two entries that collide are
+	 * renamed; `ForgotPassword` and `ResetPassword` do not collide because their
+	 * components are `Forgot` and `Reset`.
+	 */
+	const {
+		SignIn: SignInContent,
+
+		SignUp: SignUpContent,
+		ForgotPassword,
+		ResetPassword,
+	} = Content;
 
 	const Navigate = OnNavigate || NavigateToPath;
 
@@ -98,7 +117,7 @@ const Form = ({
 
 			SetSessionToken(SessionData.token);
 
-			SetCurrentUser(UserData);
+			RememberLegacyUser(UserData);
 
 			toast.success(
 				UserData.username
@@ -156,7 +175,7 @@ const Form = ({
 
 			SetSessionToken(SessionData.token);
 
-			SetCurrentUser(UserData);
+			RememberLegacyUser(UserData);
 
 			toast.success(
 				"Account created successfully! Please verify your email.",
@@ -284,7 +303,7 @@ const Form = ({
 			// Fetch user profile with the new token
 			Authentication.GetSession()
 				.then((SessionResponse) => {
-					SetCurrentUser(SessionResponse.user);
+					RememberLegacyUser(SessionResponse.user);
 				})
 				.catch(() => {
 					// Session fetch failed but token is set:user can still proceed
@@ -298,7 +317,7 @@ const Form = ({
 		<div className={`auth-shell__form ${ClassName || ""}`}>
 			{Route === "signin" && (
 				<SignIn
-					Content={SignIn}
+					Content={SignInContent}
 
 					OnSubmit={HandleSignIn}
 
@@ -310,7 +329,7 @@ const Form = ({
 
 			{Route === "signup" && (
 				<SignUp
-					Content={SignUp}
+					Content={SignUpContent}
 
 					OnSubmit={HandleSignUp}
 

@@ -2,6 +2,10 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { CORNER_GEOMETRY } from "../Brand/CornerMarks/Data.js";
 
+import { HasSource } from "../Brand/Evidence.js";
+
+import type { EvidenceChannel } from "../Brand/Evidence.js";
+
 import { FieldRecordEvidence } from "../Brand/FieldRecordEvidence.js";
 
 import { FieldRecordSeal } from "../Brand/FieldRecordSeal.js";
@@ -55,8 +59,8 @@ import type Property from "./Interface/Property/Hero.js";
  *   │  [MAJOR BLANK BAND 15-25%] │                              │
  *   │  LAND:                     │                              │
  *   │  ↳EDITOR WITHOUT CHROMIUM  │                              │
- *   │  TARGET / LICENSE / SIGNAL │ caption ␁ provenance         │
- *   │  [BUILD FROM SOURCE] /READ │                              │
+ *   │  TARGET / LICENSE / SIGNAL │ caption                      │
+ *   │  [BUILD FROM SOURCE] /READ │ FIGURE / SOURCE / CROP       │
  *   └────────────────────────────┴──────────────────────────────┘
  *   RUNTIME PATH  01 MOUNTAIN ─ 02 COCOON ─ 03 SKY ─ 04 WIND
  *   TECH STACK    eight chips, one row
@@ -76,9 +80,16 @@ import type Property from "./Interface/Property/Hero.js";
  * 2. **The evidence panel** is the living counterweight: one image, full height,
  *    `object-fit: cover`, with no text on it - `FieldRecordEvidence` "rejects
  *    text overlays" because a picture with a caption over it is a poster, not
- *    evidence. The caption and the provenance sit *below* the frame, where the
- *    `RecordFigure` contract puts them, so the image stays text-free and the
- *    claim of what it is evidence *of* still survives.
+ *    evidence. What the picture is evidence *of* survives below the frame, in
+ *    the plate's own channel (`Record/_Plate.scss`, `pages/Portal.astro`): the
+ *    reading, and then the three facts a plate without provenance cannot state
+ *    - `FIGURE:`, the capture's own name; `SOURCE:`, the file it was read out
+ *    of; `CROP:`, the object position the frame acts on. All three come from
+ *    `Brand/Evidence.ts`'s `ChannelOf` reading the asset and the crop, so a
+ *    replaced capture cannot leave a caption citing the file it replaced and
+ *    this hero cannot name the figure differently from `/Portal`, which frames
+ *    the same capture. The channel is the composition's, not a second block's:
+ *    the facts have one owner and each surface arranges them at its own rank.
  *
  * The geometry is the documents', not this file's invention, and it lives in
  * `Stylesheet/System/Component/Dynamic/_Hero.scss` - this file names classes and
@@ -123,7 +134,7 @@ import type Property from "./Interface/Property/Hero.js";
  * claim it proves and two copies of one rail on one page is not a proof, it is a
  * habit. The steps are printed once.
  *
- * This stays a `.tsx` island because the page's `h1` and its record are one
+ * This stays a `.tsx` component because the page's `h1` and its record are one
  * artifact and an `.astro` block cannot be imported from a `.tsx` file: the
  * `Record*` blocks this record's ledger and evidence mount are `.astro`, and
  * splitting the hero across two files would split the two-panel pair the person
@@ -132,6 +143,15 @@ import type Property from "./Interface/Property/Hero.js";
  * props (the React renderer's own slot bridge). The route carries the imports;
  * this file places them. `FeatureBand` mounts the two blocks the hero's card
  * cannot hold.
+ *
+ * IT IS NOT AN ISLAND. Nothing here has state, an event handler, a ref or an
+ * effect - the band is a record and a photograph - so the route renders it with
+ * no `client:*` directive and the homepage ships no framework code to re-create
+ * markup the build already wrote. The Jelly surfaces it prints are custom
+ * elements the site's runtime upgrades wherever they appear; a `jelly-button`
+ * inside an anchor is a link on a rendered page, hydrated or not. The corner
+ * frame and the stack tiles are the same argument: geometry read from
+ * `CornerMarks/Data.ts` and icons from `lucide-react`, both static SVG.
  */
 
 /**
@@ -273,6 +293,24 @@ const FRAME = CORNERS.flatMap((Corner) =>
 	})),
 );
 
+/**
+ * The channel's rows, in the order a plate prints them.
+ *
+ * The values are `ChannelOf`'s - the figure's own name, the source line and the
+ * crop - and the order is the plate's, so this panel's channel reads like the
+ * one under `RecordPlate` and the one under `/Portal`'s hero. A table rather
+ * than three near-identical blocks: the three rows differ only in their key and
+ * their value.
+ */
+const ChannelRows = (Channel: EvidenceChannel) =>
+	[
+		{ key: "FIGURE", value: Channel.figure },
+
+		{ key: "SOURCE", value: Channel.source },
+
+		{ key: "CROP", value: Channel.crop },
+	] as const;
+
 /** The record panel's picture-frame crosshairs (C19). */
 const CornerFrame = () => (
 	<div
@@ -359,8 +397,7 @@ const DynamicHeroSection = ({
 	const Tracks = StackTracks(StackTiles);
 
 	/** Whether the record has an evidence plate to show at all. */
-	const HasPlate =
-		typeof Hero.plate.src === "string" && Hero.plate.src.trim().length > 0;
+	const HasPlate = HasSource(Hero.plate.src);
 
 	return (
 		<section
@@ -490,8 +527,9 @@ const DynamicHeroSection = ({
 							{/*
 							 * 11. The record's three metadata rows, mounted as
 							 * `RecordLedger` by the route (`slot="ledger"`):
-							 * the block is `.astro` and this island is `.tsx`,
-							 * so the page imports it and this file places it.
+							 * the block is `.astro` and this component is
+							 * `.tsx`, so the page imports it and this file
+							 * places it.
 							 *
 							 * The slot arrives wrapped in `<astro-slot>`, an
 							 * inline zero-height element: left as a direct
@@ -499,6 +537,17 @@ const DynamicHeroSection = ({
 							 * the action rides over the facts. The wrapper
 							 * below is a real block, so the ledger's height is
 							 * the height the record reserves for it.
+							 *
+							 * THE FALLBACK IS THE PLAIN-ROW ARM AND NOTHING
+							 * MORE. `Record/LedgerRow.astro` owns the row's
+							 * grammar - `lead`, `note`, `state`/`asOf`, the
+							 * marked key - and this island cannot import it. So
+							 * the arm below prints the plain row the grammar
+							 * reduces to (a `dt`/`dd` pair in the ledger's own
+							 * classes) for a caller that renders the hero alone;
+							 * a band that needs a richer row hands its
+							 * `RecordLedger` in through the slot, which is what
+							 * both of this band's real callers do.
 							 */}
 							<div className="hero-band__ledger">
 								{ledger ?? (
@@ -570,23 +619,54 @@ const DynamicHeroSection = ({
 					 * `exactOptionalPropertyTypes`, where `src={undefined}` is not
 					 * the same fact as omitting `src` - and omitting it is what
 					 * asks `FieldRecordEvidence` for its absent arm.
+					 *
+					 * The crop is the channel's own value rather than a literal
+					 * here: the frame and the `CROP:` row under it state one fact,
+					 * and a literal in this file could not be the one the channel
+					 * prints.
 					 */}
 					<FieldRecordEvidence
 						alt={Hero.plate.alt}
 						className="hero-band__plate"
-						position="right"
 						{...(Hero.plate.src === undefined
 							? {}
 							: { src: Hero.plate.src })}
 						{...(Hero.plate.state === undefined
 							? {}
 							: { state: Hero.plate.state })}
+						{...(Hero.plate.channel === undefined
+							? {}
+							: { position: Hero.plate.channel.crop })}
 					/>
 
-					<figcaption className="type-meta hero-band__caption">
-						<span>{Hero.plate.caption}</span>
+					{/*
+					 * The channel: the reading first, then the three facts a plate
+					 * without provenance cannot state. The rows are the
+					 * composition's arrangement of `ChannelOf`'s answer, so this
+					 * panel prints the plate's grammar at the hero's rank instead
+					 * of owning a second set of facts about one capture.
+					 */}
+					<figcaption className="hero-band__channel">
+						<p className="type-meta hero-band__caption">
+							{Hero.plate.caption}
+						</p>
 
-						<span>{Hero.plate.provenance}</span>
+						{Hero.plate.channel
+							? ChannelRows(Hero.plate.channel).map((Row) => (
+									<p
+										className="hero-band__channel-row"
+										key={Row.key}
+									>
+										<span className="hero-band__channel-key">
+											{`${Row.key}:`}
+										</span>
+
+										<span className="hero-band__channel-value">
+											{Row.value}
+										</span>
+									</p>
+								))
+							: null}
 					</figcaption>
 				</figure>
 			</div>

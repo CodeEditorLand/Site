@@ -86,6 +86,15 @@ const {
 interface Props {
 	Title?: string;
 	Description?: string;
+
+	/**
+	 * The document's language, written to `<html lang>`.
+	 *
+	 * It is `Language`, not the attribute's own name: the frame's props are the
+	 * frame's names, and fourteen pages that wrote `lang="en"` were stating a
+	 * language nothing read - the `en` default rendered, so the miss was
+	 * invisible until a page needed a second one.
+	 */
 	Language?: string;
 	Direction?: string;
 	Image?: string;

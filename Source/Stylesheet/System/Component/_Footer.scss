@@ -23,11 +23,11 @@
 //   .FooterLedger        the facts, as RecordLedger
 //   .FooterColophonLedger the making, as RecordLedger
 //   .FooterRows          the labelled link register
-//   .FooterRow           one labelled line (`ROUTES:`, `LEGAL:`)
-//   .FooterQuickLinks    /DOCS, /DOWNLOAD, /GITHUB, /CONTACT, /BLOG
+//   .FooterRow           one labelled line (`ROUTES:`, `COMMUNITY:`, `LEGAL:`)
+//   .FooterQuickLinks    a row of destinations - /DOCS ... /BLOG, then the community set
 //   .FooterQuickLink     one of them
-//   .FooterLegal         Privacy, Terms, License, Contributing, Issues, Blog, Enterprise
-//   .FooterLegalLink     one of them
+//   .FooterLegal         the legal documents: Privacy, Terms, License
+//   .FooterLegalLink     one of them - the quiet ink, because a document is not a route
 //   .FooterBottom        copyright, the top control and the runtime badge
 //   .FooterCopyright     the copyright line
 //   .FooterTop           `Back to top ↑`
@@ -125,8 +125,15 @@
 
 // ─── Link rows ────────────────────────────────────────────────────────────
 // Each row is a labelled ledger line, not a run of links: `ROUTES:` then the
-// destinations, `LEGAL:` then the legal set. The hairline belongs to the row, so
-// the two registers are divided the way the ledgers above them are.
+// site's own doors, `COMMUNITY:` then the three the locale files file under
+// `columns.company`, `LEGAL:` then the documents and only them. The hairline
+// belongs to the row, so the registers are divided the way the ledgers above
+// them are.
+//
+// The two inks are the register's meaning and not a hierarchy of importance: a
+// destination is a route and takes the record's foreground ink, a document is a
+// reference and takes the quiet one. The legal row used to hold both kinds under
+// one label, which is why it read as a longer list of the same thing.
 
 .FooterRows {
 	display: flex;

@@ -339,25 +339,10 @@ export const RegisterEmpty =
 /**
  * The trail's crumbs, written into the site's one grammar.
  *
- * A trail prints its label EXACTLY as the caller wrote it - that is the
- * component's contract, and it is what stops a route statement from being
- * re-cased by whichever surface happens to render it. The blog's pages hand in
- * their labels from i18n (`Home`, `Blog`), so the grammar has to be written
- * somewhere between the page and the trail.
- *
- * It is written here rather than by `Contact/ContactBreadcrumb.astro`, the
- * absorbed bridge: a Contact-named adapter is the last thing the blog should
- * reach through for the site's breadcrumb, since a bridge outlives the thing it
- * bridged. Both blog surfaces import `Route/Trail` directly and write their own
- * crumbs.
- *
- * One leading slash, upper case, nothing else - the trail's one grammar, so the
- * rendered trail is the same string on every page that hands in a label.
+ * The rule moved to `Component/Route/Trail.ts`, beside the component it feeds:
+ * a rule every surface obeys cannot be owned by the first surface that needed
+ * it, and the manual's labels come from i18n and from the collection just as the
+ * blog's do. This module re-exports it so the two blog surfaces that import
+ * `TrailOf` from here keep working unchanged.
  */
-export const TrailOf = (
-	Crumbs: readonly { readonly label: string; readonly href?: string }[],
-): readonly { readonly label: string; readonly href?: string }[] =>
-	Crumbs.map((Crumb) => ({
-		...Crumb,
-		label: `/${Crumb.label.replace(/^\/+/, "").toUpperCase()}`,
-	}));
+export { TrailOf } from "../Route/Trail.js";

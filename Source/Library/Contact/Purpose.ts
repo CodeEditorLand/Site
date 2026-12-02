@@ -40,6 +40,60 @@
 import { Requests, type IncomeCode } from "./Request.js";
 
 /**
+ * The desk's own figures, and the one sentence that states them.
+ *
+ * ─── WHY THE HUB'S SENTENCE IS HERE ─────────────────────────────────────────
+ * This module's contract is that a route's `Purpose` is the sentence the route's
+ * own page prints - every other entry reads it out of `Requests`. The hub was
+ * the exception: its sentence was written by hand here, typed again as the page's
+ * `defaultValue`, and typed a third time in `Library/I18n/Locale/En/Common.json`
+ * with both figures spelled out. This copy is the one `Function/Route/Registry`
+ * hands the hub's share card, and it had no statutory clause at all - so the card
+ * described the hub with a different sentence from the page, and the two figures
+ * were typed in three places.
+ *
+ * ─── THE TWO FIGURES ────────────────────────────────────────────────────────
+ * Both are counted from the registry that owns the routes, so a route added
+ * there renumbers the sentence in every locale at once:
+ *
+ *   Routes     the thirteen income codes, plus the SALE page - which is a route
+ *              and not a code, so it is not in `Requests`.
+ *   Statutory  the requests that name the article they answer under.
+ *
+ * `Sentence` is the template the i18n layer fills; `Fill` below is the same
+ * sentence with this build's figures in it, so `Register.Purpose` and the page
+ * cannot disagree about the desk they describe.
+ */
+const Codes = Object.values(Requests);
+
+export const ContactDesk = {
+	/** The records the hub prints: the thirteen income codes and the SALE page. */
+	Routes: Codes.length + 1,
+
+	/** The requests that name the article they answer under. */
+	Statutory: Codes.filter((Config) => Config.Article !== undefined).length,
+
+	/**
+	 * The hub's standfirst, as the i18n layer's template.
+	 *
+	 * The page passes `{{routes}}` and `{{statutory}}` from the two figures
+	 * above, and `En/Common.json` carries the same template, so a translation
+	 * keeps its placeholders and a route added to the registry renumbers the
+	 * sentence without anyone editing a string.
+	 */
+	Sentence:
+		"{{routes}} routes, one register: data requests, technical support, legal and enterprise. Each prints its five-letter code and the window it answers in; the {{statutory}} statutory routes name the article they answer under.",
+} as const;
+
+/** The desk's sentence, with this build's two figures in it. */
+const Fill = (Sentence: string): string =>
+	Sentence.replace("{{routes}}", String(ContactDesk.Routes)).replace(
+		"{{statutory}}",
+
+		String(ContactDesk.Statutory),
+	);
+
+/**
  * The closed vocabulary of reasons a reader arrives at the desk.
  *
  * One word per purpose, and no synonyms: a page that wants "contact us" asks for
@@ -199,11 +253,9 @@ const Register: ContactPurpose = {
 
 	Title: "Contact",
 
-	Purpose:
-		"Fourteen routes, one register: data requests, technical support, legal and enterprise. Each prints its five-letter code and the window it answers in.",
+	Purpose: Fill(ContactDesk.Sentence),
 
-	Audience:
-		"a reader who does not yet know which of the fourteen requests is theirs",
+	Audience: `a reader who does not yet know which of the ${ContactDesk.Routes} requests is theirs`,
 
 	Label: "Contact - the register of routes",
 

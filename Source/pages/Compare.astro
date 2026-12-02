@@ -62,8 +62,8 @@ import {
 	Check,
 	Columns,
 	MeasureColumns,
-	Measured,
 	Measurements,
+	MeasureTotal,
 	Rail,
 	Record,
 	Rows,
@@ -82,11 +82,25 @@ const RowCells = Rows.map((Row) => ({
 	cells: [Row.land, Row.other],
 }));
 
-/** The measured matrix: the measure, this site, the alternative, the source. */
-const MeasureCells = Measurements.map((Row) => ({
-	label: Row.measure,
-	cells: [Row.land, Row.other, Row.source],
-}));
+/**
+ * The measured matrix: the measure, this site, the alternative, the source - and
+ * the set's tally as its total row.
+ *
+ * The three cells are the three columns `MeasureColumns` names, in that order.
+ * The label is the matrix's `corner` (`MEASURE`), not a column: a fourth entry
+ * in the columns list was a head one field wider than the body, and every value
+ * printed under the wrong name.
+ *
+ * The total goes last because a total sums what is above it, and it is the
+ * table's own rank for `1 OF 5` rather than a sentence in the caption.
+ */
+const MeasureCells = [
+	...Measurements.map((Row) => ({
+		label: Row.measure,
+		cells: [Row.land, Row.other, Row.source],
+	})),
+	MeasureTotal,
+];
 
 /** The one row's date, as the stale state prints it. */
 const Dated =
@@ -142,7 +156,6 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 				Facets={SubstitutionFacets}
 				Name="THE SUBSTITUTION"
 				Total={RowCells.length}
-				PageSize={6}
 			/>
 			<RecordMatrix
 				id="substitution-matrix"
@@ -170,14 +183,24 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 			the three documents that answer it. The drawer holds the command.
 
 			The two are stacked rather than set beside each other, and the
-			measure is why: at a 1280 window the panes' container is 768px, so a
-			7fr track gave the compare's five stops 83px each and a 5fr track
-			gave the trace's paths 42px - five characters a line for a 41-
-			character path. Neither block could lay itself out: `RecordCompare`
-			and `RecordTrace` read the *window* (their wide rules are 768px media
-			queries), not the box they sit in. Stacked, each takes the
-			container's full 768px, which is the width both blocks' wide rules
-			were drawn for.
+			measure is why. Both blocks now choose their layout from their OWN
+			box - `RecordCompare` declares `container: compare` and opens its
+			one-line rail at 61.5rem (984px: five stops of 196px), and
+			`RecordTrace` declares `container: trace` and opens its note column
+			at 36.25rem (580px) - so the question is which shape gives each
+			block the width its own rule asks for.
+
+			The band body's measure at the site's top rung is 816px:
+			`--ContainerSixExtraLarge` 72rem (1152px) less two `--Gutter` 2.5rem
+			is the shell's 1072px, less the workspace rail's 14rem and one
+			`--space-group`. Stacked, the trace clears its 580px wide arm and
+			the compare rail rotates, because 816 is 168px short of its 984.
+			Split 5/7, the wider cell is 438px - 816 less two `--space-group`
+			and the 1px seam, at seven twelfths - which is under the trace's
+			580: the split would cost the trace its wide reading and would not
+			buy the compare its wide one, because 438 is nowhere near 984. So
+			the stack is the shape in which each block is as wide as this
+			composition can make it.
 
 			The workspace contract is still honoured - a rail, two panes and a
 			drawer - and the instrument is still the page's subject; it is
@@ -224,7 +247,7 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 				columns={MeasureColumns}
 				corner="MEASURE"
 				rows={MeasureCells}
-				caption={`${Measured} of ${Measurements.length} measures exist. The one that does is weighted coverage across the measured \`vscode.*\` namespaces; the four that do not are stated as \`UNAVAILABLE\` in both columns, because this site does not measure other people's software.`}
+				caption={`The one measure that exists is weighted coverage across the measured \`vscode.*\` namespaces; the four that do not are stated as \`UNAVAILABLE\` in both compared columns, because this site does not measure other people's software.`}
 			/>
 
 			<div class="more-states">

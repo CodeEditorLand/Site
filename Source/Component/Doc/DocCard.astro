@@ -50,6 +50,7 @@
  * No script and no hydration directive: the card is static.
  */
 import RecordEntry from "../Record/RecordEntry.astro";
+import Mark from "../Mark/Mark.astro";
 
 import type { DocLink } from "./Type.js";
 
@@ -140,9 +141,7 @@ const Marked = index !== undefined;
 							class="doc-card__note doc-card__note--absent"
 							data-state="empty"
 						>
-							<span class="doc-card__mark" aria-hidden="true">
-								◎
-							</span>
+							<Mark kind="fallback" />
 							{absent}
 						</p>
 					)}

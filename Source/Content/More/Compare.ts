@@ -38,6 +38,7 @@ import type {
 	Hero,
 	LedgerRow,
 	MatrixColumn,
+	MatrixRow,
 	Trace,
 	Well,
 } from "../../Component/Record/Type.js";
@@ -274,15 +275,24 @@ export const Measurements: readonly MeasureRow[] = [
 ];
 
 /**
- * The measured table's columns.
+ * The measured table's columns: the three the rows carry, and nothing else.
  *
  * `SOURCE` is a column rather than a footnote because the four absences have
  * four different reasons: one is unmeasured, one has no artifact to measure, one
  * is a policy decision. A single footnote would flatten them into one.
+ *
+ * THE ROW-LABEL COLUMN IS NOT IN THIS LIST. It is the matrix's `corner`
+ * (`MEASURE`), because `RecordMatrix` prints the corner as the head of the
+ * column the rows' labels stand in, and `MatrixRow.cells` holds the values
+ * BESIDE that label - `MeasureCells` carries three per row, `land`, `other` and
+ * `source`. A `MEASURE` column here made the head one field wider than the body:
+ * `88%` printed under `MEASURE`, `UNAVAILABLE` under `LAND`,
+ * `BLOG/VSCODE-COMPATIBILITY` under `VS CODE (ELECTRON)`, and the `SOURCE`
+ * column - which no row carries - printed the ragged-row guard's composed
+ * `UNAVAILABLE`. Every value in the page's honesty table sat under the wrong
+ * name, which is the one thing a comparison must not do.
  */
 export const MeasureColumns: readonly MatrixColumn[] = [
-	{ label: "MEASURE" },
-
 	{ label: "LAND", ink: "Accent" },
 
 	{ label: "VS CODE (ELECTRON)", ink: "MuteForeground" },
@@ -294,6 +304,28 @@ export const MeasureColumns: readonly MatrixColumn[] = [
 export const Measured = Measurements.filter(
 	(Row) => Row.land !== "UNAVAILABLE",
 ).length;
+
+/**
+ * The set's tally, as the measured table's total row.
+ *
+ * `1 OF 5` is the page's own figure - it is what `Measured` counts - and it had
+ * no rank of its own: it lived in the caption's sentence, in the band's
+ * standfirst and in the hero's metadata, but never in the table it describes.
+ * `MatrixRow.total` is that rank. `RecordMatrix` prints it under the divider at
+ * the sub role, and a total carrying ONE figure spans the value columns, because
+ * `1 OF 5` is the sum of the set rather than a sum of one column.
+ *
+ * The label reads MEASURED and not TOTAL because the figure counts measures that
+ * exist, not cells that add up: the other four cells are absences, and four
+ * absences do not sum to anything.
+ */
+export const MeasureTotal: MatrixRow = {
+	label: "MEASURED",
+
+	cells: [`${Measured} OF ${Measurements.length}`],
+
+	total: true,
+};
 
 /**
  * What carries over, as one axis.
@@ -573,7 +605,7 @@ export const Bands = {
 		standfirst:
 			"The table's two columns are the document's own, in its own words. The ledger under it reads the substitution: what each row changes for a reader, in four words each.",
 
-		footnote: `SOURCE: SOURCE/CONTENT/DOC/COCOON.MD${Quad}BOTH COLUMNS ARE QUOTED, NOT SUMMARISED`,
+		footnote: `WHAT CHANGES IS THIS PAGE'S READING${Quad}THE TWO CELLS BESIDE IT ARE THE DOCUMENT'S, VERBATIM`,
 
 		tone: "flush",
 	} satisfies Band,

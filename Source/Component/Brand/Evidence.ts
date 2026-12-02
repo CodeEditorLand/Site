@@ -186,3 +186,50 @@ export const EvidenceOf = (
 
 	return { arm: Arm, word: Word, tone: Tone(Word) ?? "ink" };
 };
+
+/**
+ * The three facts a plate's channel states, read off the one thing the caller
+ * knows: the asset it loaded and the crop it applied.
+ *
+ * ─── WHY THEY ARE READ AND NOT TYPED ──────────────────────────────────────
+ * The figure's name and the source line are derived from the path rather than
+ * written beside it, so a replaced capture cannot leave a channel citing the
+ * file it replaced - the failure a hand-typed provenance line invites. The crop
+ * is the object position the frame already acts on, so the channel states the
+ * fact the frame performs and never a second opinion about it.
+ *
+ * ─── AND WHY THEY ARE THE REAL VALUES ─────────────────────────────────────
+ * A file name, a path and a CSS keyword, never an uppercased copy of them. The
+ * channel's display is the stylesheet's `text-transform`, and a path uppercased
+ * in data is a path a reader cannot copy, a screen reader cannot spell and a
+ * case-sensitive server cannot serve. `/Portal` and the homepage's opening
+ * spread print this one answer for the one capture they share.
+ */
+export interface EvidenceChannel {
+	/** The capture's own name, from its file name: `NightGlass-01`. */
+	readonly figure: string;
+
+	/** Where the capture is filed: `/Evidence/Land/NightGlass-01.png`. */
+	readonly source: string;
+
+	/**
+	 * The object position the frame acts on - `right`, `50% 30%` - which is
+	 * also the crop the channel prints. One value with two consumers, because a
+	 * channel that named a crop the frame did not apply would be a caption
+	 * arguing with its own image.
+	 */
+	readonly crop: string;
+}
+
+/** The channel's three facts, from the asset and the crop that produced them. */
+export const ChannelOf = (Src: string, Position: string): EvidenceChannel => {
+	const Name = Src.split("/").pop() ?? Src;
+
+	return {
+		figure: Name.replace(/\.[^.]+$/, ""),
+
+		source: Src,
+
+		crop: Position,
+	};
+};

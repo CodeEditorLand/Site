@@ -29,6 +29,13 @@
  * (`DesignSystem-Components.md` §4.1): `navigator.clipboard.writeText`, the copy
  * icon swapped for a check, `label` / `aria-label` / `title` reading "Copied"
  * for 1800ms, then the original icon and label back.
+ *
+ * A REFUSED write is the other half of that contract, and it is not silence:
+ * the control states which refusal it met ("Copy denied" for a permission that
+ * will not come back this session, "Copy failed" for a write that might clear),
+ * carries `aria-invalid` while it says so - the same attribute the site's
+ * refused fields carry, and the one the motion layer binds the interrupt to -
+ * and returns to its own label on the same hold.
  */
 
 /** How long the confirmation stays before the control returns to its own label. */
@@ -36,6 +43,21 @@ const Hold = 1800;
 
 /** The word the control reads while the clipboard holds the payload. */
 const Feedback = "Copied";
+
+/** The permission is not coming back this session - the reader cannot retry. */
+const Denied = "Copy denied";
+
+/** The write failed for some other reason - it might clear. */
+const Failed = "Copy failed";
+
+/** One word, written to the three attributes the host reads its name from. */
+function Say(Button: HTMLElement, Word: string): void {
+	Button.setAttribute("label", Word);
+
+	Button.setAttribute("aria-label", Word);
+
+	Button.setAttribute("title", Word);
+}
 
 /** The glyph the control shows while the clipboard holds the payload. */
 const CheckMark = `<svg
@@ -79,27 +101,42 @@ function Bind(
 	Button.addEventListener("click", async () => {
 		try {
 			await Write(Button.dataset.copyPayload ?? "");
-		} catch {
-			// Clipboard refused or unavailable: leave the control as it was.
+		} catch (Failure) {
+			/* ─── THE RECEIPT FOR A REFUSED COPY ─────────────────────────────
+			   This arm used to be empty: the click did nothing, the control
+			   said nothing, and a reader whose browser refused the write
+			   pressed again and again. The refusal is a fact the control
+			   can state, and the two causes are different facts:
+
+			   `NotAllowedError` is the permission, and it is not coming back
+			   this session, so the word says DENIED; anything else may
+			   clear, so it says FAILED. `aria-invalid` carries the state to
+			   the motion layer, which plays the interrupt relationship once
+			   (`System/_Motion.scss`, the well's own arm) - the same
+			   attribute the site's refused fields carry. */
+			const Refusal = Failure instanceof Error ? Failure.name : "";
+
+			Say(Button, Refusal === "NotAllowedError" ? Denied : Failed);
+
+			Button.setAttribute("aria-invalid", "true");
+
+			setTimeout(() => {
+				Button.removeAttribute("aria-invalid");
+
+				Say(Button, Label);
+			}, Hold);
+
 			return;
 		}
 
 		Button.innerHTML = CheckMark;
 
-		Button.setAttribute("label", Feedback);
-
-		Button.setAttribute("aria-label", Feedback);
-
-		Button.setAttribute("title", Feedback);
+		Say(Button, Feedback);
 
 		setTimeout(() => {
 			Button.innerHTML = Icon;
 
-			Button.setAttribute("label", Label);
-
-			Button.setAttribute("aria-label", Label);
-
-			Button.setAttribute("title", Label);
+			Say(Button, Label);
 		}, Hold);
 	});
 

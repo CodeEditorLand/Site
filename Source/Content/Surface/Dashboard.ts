@@ -24,6 +24,10 @@
  */
 import type { TFunction } from "i18next";
 
+import { Erase, Rights, Support } from "../../Component/Dashboard/Data.js";
+
+import { Padded } from "../../Component/Record/RegisterLine.js";
+
 import type { BadgeTone } from "../../Component/Surface/Badge.js";
 
 /** The field-record separator: U+2001, never U+00B7. */
@@ -152,6 +156,34 @@ export interface QuickLink {
 	readonly href: string;
 }
 
+/**
+ * One region of the page: the rail's row and the region's own head, from one
+ * list.
+ *
+ * The page is ten regions on one rail, and before this table the rail and the
+ * heads were two statements of one list - a region could be added to the page
+ * and missing from the rail. They read this now, and `meta` is counted from the
+ * data the region prints rather than typed beside it, so a region that gains a
+ * row cannot leave the rail reporting the old figure.
+ */
+export interface DashboardRegion {
+	/** The region's id: its anchor, and the rail row's destination. */
+	readonly id: string;
+
+	/** `01` - the region's marker, printed by the head and the rail alike. */
+	readonly index: string;
+
+	/** The region's `h2`, and the rail row's label. */
+	readonly label: string;
+
+	/**
+	 * The rail row's value cell: what the region holds - a count read from the
+	 * region's own set, or the word the region states (`Not Connected` for the
+	 * editor it cannot reach, `AUTH0` for the session the island reads).
+	 */
+	readonly meta?: string;
+}
+
 /** The whole page, resolved. */
 export interface DashboardSurface {
 	/** The page's single `h1`. */
@@ -247,6 +279,12 @@ export interface DashboardSurface {
 
 		readonly rows: readonly SettingsRow[];
 	};
+
+	/**
+	 * The ten regions, in the order they are read. The rail, the region heads
+	 * and the page's own readout script all read this one list.
+	 */
+	readonly regions: readonly DashboardRegion[];
 }
 
 /** The page's copy, resolved once. */
@@ -327,7 +365,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 		ComingSoon: T("common.comingSoon", { defaultValue: "PLANNED" }),
 	};
 
-	return {
+	const Surface: Omit<DashboardSurface, "regions"> = {
 		title: Copy.Title,
 
 		standfirst: Copy.Subtitle,
@@ -686,4 +724,112 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 			],
 		},
 	};
+
+	/**
+	 * The ten regions, in the order they are read - the one list the rail, the
+	 * heads and the readout script share.
+	 *
+	 * Every figure is counted from the data the region prints, so the rail
+	 * cannot report a set the region no longer holds; the two rows that state a
+	 * word instead of a count state the region's own: `AUTH0` is the session the
+	 * account island reads, `Not Connected` is the editor badge the page prints,
+	 * and `/Download` is where the downloads region's one action goes.
+	 */
+	const Regions: readonly DashboardRegion[] = [
+		{ id: "account", index: "01", label: Copy.Account, meta: "AUTH0" },
+
+		{
+			id: "downloads",
+
+			index: "02",
+
+			label: Copy.Downloads,
+
+			meta: Surface.downloads.href,
+		},
+
+		{
+			id: "quick-links",
+
+			index: "03",
+
+			label: Copy.QuickLinks,
+
+			meta: `${Padded(Surface.quickLinks.length)} LINKS`,
+		},
+
+		{
+			id: "telemetry",
+
+			index: "04",
+
+			label: Surface.telemetry.heading,
+
+			meta: `${Padded(Surface.telemetry.paths.length)} PATHS`,
+		},
+
+		{
+			id: "build",
+
+			index: "05",
+
+			label: Surface.build.heading,
+
+			meta: `${Padded(Surface.build.cards.length)} COLUMNS`,
+		},
+
+		{
+			id: "tiers",
+
+			index: "06",
+
+			label: Surface.tiers.heading,
+
+			meta: `${Padded(Surface.tiers.cards.length)} TIERS`,
+		},
+
+		{
+			id: "editor",
+
+			index: "07",
+
+			label: Surface.editor.heading,
+
+			meta: Copy.EditorStatus,
+		},
+
+		{
+			id: "partners",
+
+			index: "08",
+
+			label: Surface.partners.heading,
+
+			meta: `${Padded(Surface.partners.cards.length)} PARTNERS`,
+		},
+
+		{
+			id: "privacy",
+
+			index: "09",
+
+			label: Surface.privacy.heading,
+
+			meta: `${Padded(
+				Rights.cards.length + Support.cards.length + (Erase ? 1 : 0),
+			)} ENTRIES`,
+		},
+
+		{
+			id: "settings",
+
+			index: "10",
+
+			label: Surface.settings.heading,
+
+			meta: `${Padded(Surface.settings.rows.length)} ROWS`,
+		},
+	];
+
+	return { ...Surface, regions: Regions };
 };

@@ -43,6 +43,18 @@
  * the `too-long` state under it, which says what was clipped and where the limit
  * is - an adverse state composed in the same band, not a placeholder.
  *
+ * ─── WHAT THE BUILD KNOWS, AND WHAT THE BROWSER DOES ──────────────────────
+ * The path is the one value on this page the build cannot have. This site is
+ * prerendered, so `Astro.url.pathname` here is `/404` - the route the build
+ * wrote - and the address that was asked for exists only in `window.location`.
+ * The three places that print it - the plate's trace field, the missing state's
+ * `WAS:` row, and the too-long arm - are marked `data-request-path` and filled
+ * by one inline script; the build writes `UNAVAILABLE` in each, so a reader
+ * whose script does not run meets the word for "not available" instead of a
+ * value that is merely wrong. The record's `TRACE:` line prints the channel
+ * rather than a value for the same reason: `REQUEST URL` is true before the
+ * script runs and after it.
+ *
  * Three decisions worth knowing before editing this file:
  *
  * - **The record is two panels, not a centred apology.** A data card beside an
@@ -115,18 +127,30 @@ const NotFoundCopy = T("common.error.pageNotFound", {
 const MetaDescription = NotFoundCopy;
 
 /**
- * The requested path the record's `TRACE:` line prints. The baseline printed
- * the route the reader asked for, so the line stays live rather than fixed.
+ * The address the reader asked for is NOT readable here.
+ *
+ * This site is prerendered, so `Astro.url.pathname` on this page is `/404` -
+ * the route the build wrote, not the path that was requested. Printing it in
+ * the record's `TRACE:` line, in the plate's trace field and in the missing
+ * state's `WAS:` row put the page's own address where the reader's belongs: a
+ * false fact on every 404, and the same defect the verify route's head refuses
+ * to make with its query string.
+ *
+ * So the build writes `UNAVAILABLE` in those three places and marks them
+ * `data-request-path`; the one inline script at the foot of the page fills them
+ * from `window.location.pathname`. The page still prints a fact before the
+ * script runs - the word that says the value is not available - rather than a
+ * value that is merely wrong.
  */
-const RequestedPath = Astro.url.pathname;
+const RequestedPath = "UNAVAILABLE";
 
 /**
- * Whether the path will not print on the plate's one line. The plate wraps it
- * either way - this only decides whether the page also prints the state that
- * says so, which is the difference between a layout that survives a long value
- * and a page that acknowledges one.
+ * The plate's one-line limit, in characters. The `too-long` state prints above
+ * it, and the comparison happens in the browser for the same reason: the build
+ * does not know the path it would be measuring. The arm is always rendered,
+ * hidden, so the capability is reachable rather than declared and unwired.
  */
-const IsLongPath = RequestedPath.length > 64;
+const TraceLimit = 64;
 
 /** The plate's and the states' copy, resolved from the route's own module. */
 const Copy = NotFoundPage(T);
@@ -140,7 +164,7 @@ const Copy = NotFoundPage(T);
 const Record: Hero = {
 	index: "ROUTE_404",
 	claim: "NOT FOUND",
-	route: `/TRACE:${RequestedPath}`,
+	route: "/TRACE:REQUEST URL",
 	status: { state: "interrupted", tone: "ink" },
 	seal: "Land",
 	metadata: [
@@ -176,23 +200,30 @@ const Record: Hero = {
 				mark: Copy.plate.mark,
 				value: RequestedPath,
 				note: Copy.plate.note,
+				live: true,
 			}}
 			bleed="viewport"
 			height="clamp(15rem, 32vh, 24rem)"
 		/>
 
-		{IsLongPath ? (
+		{/* Rendered always, hidden until the browser measures the path: the
+		    build cannot know how long the address is, and a state that can
+		    never print is a capability declared and unwired. `data-request-long`
+		    carries the limit the script compares against, so the threshold is
+		    stated once - in `TraceLimit` - and never repeated in the script. */}
+		<div hidden data-request-long={TraceLimit}>
 			<ShellState
 				kind="too-long"
 				index="TRACE / 01"
 				value={RequestedPath}
+				live
 				limit={Copy.tooLong.limit}
 				statement={Copy.tooLong.statement}
 				cause={Copy.tooLong.cause}
 				next={Copy.tooLong.next}
-				note={`CHARACTERS: ${RequestedPath.length}\u2001LIMIT: ${Copy.tooLong.limit}`}
+				note={`SOURCE: REQUEST URL\u2001LIMIT: ${Copy.tooLong.limit}`}
 			/>
-		) : null}
+		</div>
 
 		<ShellState
 			kind="missing"
@@ -201,7 +232,7 @@ const Record: Hero = {
 			cause={Copy.missing.cause}
 			next={Copy.missing.next}
 			rows={[
-				{ key: "WAS:", value: RequestedPath, code: true },
+				{ key: "WAS:", value: RequestedPath, code: true, live: "path" },
 				{ key: "TARGET:", value: "UNRESOLVED" },
 				{ key: "SIGNAL:", value: "ABSENT" },
 			]}
@@ -221,4 +252,46 @@ const Record: Hero = {
 		*/}
 		<Onward rows={NotFoundOnward} copy={NotFoundOnwardCopy} />
 	</PageShell>
+
+	{/* One script, one job: the three values this page cannot know at build
+	    time. `is:inline` because it is a handful of DOM writes, and a framework
+	    island would ship a runtime to read a string. Every node it touches
+	    carries the attribute the page marked it with, so the script names no
+	    class, no id and no component - and a page that stops printing one of the
+	    three loses nothing. */}
+	<script is:inline>
+		(() => {
+			const Path = window.location.pathname;
+
+			for (const Element of document.querySelectorAll(
+				"[data-request-path]",
+			)) {
+				Element.textContent = Path;
+			}
+
+			/* The `too-long` arm's value is clipped by the same rule the build
+			   applies - and the width comes from the element, so the threshold
+			   lives in `ShellState`'s `ClipWidth` and nowhere else. */
+			for (const Element of document.querySelectorAll(
+				"[data-request-clip]",
+			)) {
+				const Width = Number(Element.getAttribute("data-request-clip"));
+
+				Element.textContent =
+					Path.length > Width ? `${Path.slice(0, Width)}...` : Path;
+				Element.setAttribute("title", Path);
+			}
+
+			const Count = document.querySelector("[data-request-count]");
+
+			if (Count) Count.textContent = `${Path.length} CHARACTERS`;
+
+			const Long = document.querySelector("[data-request-long]");
+
+			if (Long) {
+				Long.hidden =
+					Path.length <= Number(Long.getAttribute("data-request-long"));
+			}
+		})();
+	</script>
 </Base>

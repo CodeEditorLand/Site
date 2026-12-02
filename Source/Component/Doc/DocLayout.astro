@@ -52,6 +52,7 @@
  */
 import { GetI18n } from "../../Library/I18n/Server";
 import { DynamicDocSidebar } from "../Dynamic/DynamicDocSidebar";
+import Mark from "../Mark/Mark.astro";
 
 import DocContents from "./DocContents.astro";
 
@@ -190,9 +191,7 @@ const SidebarEmpty = T("sidebar.empty", {
 						/>
 					) : (
 						<p class="doc-layout__absent" data-state="empty">
-							<span class="doc-layout__absent-mark" aria-hidden="true">
-								◎
-							</span>
+							<Mark kind="fallback" />
 							{SidebarEmpty}
 						</p>
 					)}
@@ -216,10 +215,11 @@ const SidebarEmpty = T("sidebar.empty", {
 					client:media="(max-width:1023.98px)"
 				/>
 			) : mobile ? (
-				<p class="doc-layout__absent doc-layout__absent--panel" data-state="empty">
-					<span class="doc-layout__absent-mark" aria-hidden="true">
-						◎
-					</span>
+				<p
+					class="doc-layout__absent doc-layout__absent--panel"
+					data-state="empty"
+				>
+					<Mark kind="fallback" />
 					{SidebarEmpty}
 				</p>
 			) : null}

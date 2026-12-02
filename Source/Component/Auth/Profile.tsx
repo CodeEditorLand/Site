@@ -10,13 +10,21 @@ import { useState, type ReactNode } from "react";
 
 import { useTranslation } from "react-i18next";
 
-import Auth0Provider from "../Provider/Auth0Provider";
+import Auth0Provider, { TenantConfigured } from "../Provider/Auth0Provider";
+
+import { EnterpriseOf, ProviderOf } from "../../Library/Identity/Provider";
+
+import { ClearSession } from "../../Library/Session/Clear";
+
+import Unconfigured from "./Unconfigured";
 
 import { Button } from "../UI/Button";
 
 import { Skeleton } from "../UI/Skeleton";
 
 import { DynamicStateReport, StateLabel } from "../Dynamic/DynamicStateReport";
+
+import { RememberReturn } from "../../Library/Session/Destination";
 
 // ── PII blur wrapper ────────────────────────────────────────────────────────
 
@@ -170,84 +178,19 @@ const Auth0Badge = () => (
 	</a>
 );
 
-// ── Provider helpers ────────────────────────────────────────────────────────
+// ── Tier ink ────────────────────────────────────────────────────────────────
 
-const DetectProviderLabel = (Sub?: string): string => {
-	if (!Sub) return "Email";
-
-	if (Sub.startsWith("github|")) return "GitHub";
-
-	if (Sub.startsWith("google-oauth2|")) return "Google";
-
-	if (Sub.startsWith("gitlab|")) return "GitLab";
-
-	if (Sub.startsWith("okta|")) return "Okta SSO";
-
-	if (Sub.startsWith("samlp|")) return "SAML SSO";
-
-	if (Sub.startsWith("waad|")) return "Azure AD";
-
-	return "Auth0";
-};
-
-const DetectProviderIcon = (Sub?: string): string | null => {
-	if (!Sub) return null;
-
-	if (Sub.startsWith("github|")) return "/Image/GitHub.svg";
-
-	if (Sub.startsWith("google-oauth2|")) return "/Image/Google.svg";
-
-	if (Sub.startsWith("gitlab|")) return "/Image/GitLab.svg";
-
-	if (Sub.startsWith("okta|")) return "/Image/Okta.svg";
-
-	if (Sub.startsWith("waad|")) return "/Image/Microsoft.svg";
-
-	return null;
-};
-
-const DetectProviderProfileUrl = (Sub?: string): string | null => {
-	if (!Sub) return null;
-
-	if (Sub.startsWith("github|")) return "https://github.com/settings/profile";
-
-	if (Sub.startsWith("google-oauth2|"))
-		return "https://myaccount.google.com/personal-info";
-
-	if (Sub.startsWith("gitlab|")) return "https://gitlab.com/-/profile";
-
-	return null;
-};
-
-const DetectPortalTier = (
-	Sub?: string,
-): "Cloud" | "Provider" | "LocalFirst" | "Enterprise" => {
-	if (!Sub) return "LocalFirst";
-
-	if (Sub.startsWith("github|")) return "Provider";
-
-	if (Sub.startsWith("google-oauth2|")) return "Provider";
-
-	if (Sub.startsWith("gitlab|")) return "Provider";
-
-	if (Sub.startsWith("okta|")) return "Enterprise";
-
-	if (Sub.startsWith("samlp|")) return "Enterprise";
-
-	if (Sub.startsWith("waad|")) return "Enterprise";
-
-	return "Cloud";
-};
-
-const IsEnterpriseUser = (Sub?: string): boolean => {
-	if (!Sub) return false;
-
-	return (
-		Sub.startsWith("okta|") ||
-		Sub.startsWith("samlp|") ||
-		Sub.startsWith("waad|")
-	);
-};
+/*
+ * Which provider a session came from is `Library/Identity/Provider`'s table:
+ * one row per connection, carrying the key the legacy bridge stores, the
+ * provider's name, its mark, its own profile page and the tier `/Portal` files
+ * it in. This file used to answer that question five times over, and
+ * `Dashboard/User` answered it five times again with different values.
+ *
+ * What stays here is the tier's ink: which colours the badge wears for each of
+ * the four tiers. That is this component's own presentation, not a fact about
+ * the provider.
+ */
 
 const TierColorMap: Record<
 	string,
@@ -306,47 +249,31 @@ export default ({
 }) => (
 	<Auth0Provider
 		Children={
-			<AccountProfileInner
-				Domain={Domain}
+			TenantConfigured(Domain, ClientIdentifier) ? (
+				<AccountProfileInner
+					Domain={Domain}
 
-				ClientIdentifier={ClientIdentifier}
-			/>
+					ClientIdentifier={ClientIdentifier}
+				/>
+			) : (
+				<Unconfigured />
+			)
 		}
 		{...(Domain ? { Domain } : {})}
 		{...(ClientIdentifier ? { ClientIdentifier } : {})}
 	/>
 );
 
-// ── Service worker / token helpers ──────────────────────────────────────────
+// ── Service worker / token helpers ───────────────────────────────────────────
 
-const ClearAuthFromServiceWorker = (): void => {
-	try {
-		if (
-			typeof navigator === "undefined" ||
-			!navigator.serviceWorker?.controller
-		)
-			return;
+/*
+ * Ending a session is `Library/Session/Clear`'s: the worker's row, the
+ * `session_token` storage row, the legacy `current_user` row and the `session`
+ * cookie, in that order. This file used to type two of those helpers by hand,
+ * verbatim from `Dashboard/User`.
+ */
 
-		navigator.serviceWorker.controller.postMessage({ Type: "Auth:Clear" });
-	} catch {
-		// ServiceWorker not available
-	}
-};
-
-const ClearLegacyTokens = (): void => {
-	try {
-		localStorage.removeItem("session_token");
-
-		localStorage.removeItem("current_user");
-
-		document.cookie =
-			"session=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
-	} catch {
-		// Storage not available
-	}
-};
-
-// ── Inner component ─────────────────────────────────────────────────────────
+// ── Inner component ──────────────────────────────────────────────────────────
 
 const AccountProfileInner = ({
 	Domain = "",
@@ -379,9 +306,7 @@ const AccountProfileInner = ({
 	>("idle");
 
 	const HandleSignOut = () => {
-		ClearAuthFromServiceWorker();
-
-		ClearLegacyTokens();
+		ClearSession();
 
 		Auth0Logout({ logoutParams: { returnTo: window.location.origin } });
 	};
@@ -518,13 +443,7 @@ const AccountProfileInner = ({
 					<button
 						type="button"
 						onClick={() => {
-							try {
-								sessionStorage.setItem(
-									"auth0_return_to",
-
-									window.location.pathname,
-								);
-							} catch {}
+							RememberReturn(window.location.pathname);
 
 							Login();
 						}}
@@ -551,22 +470,25 @@ const AccountProfileInner = ({
 			})
 		: "--";
 
-	const ProviderLabel = DetectProviderLabel(User.sub);
+	const Provider = ProviderOf(User.sub);
 
-	const ProviderIcon = DetectProviderIcon(User.sub);
+	const ProviderLabel = Provider?.Label ?? "Email";
 
-	const ProviderProfileUrl = DetectProviderProfileUrl(User.sub);
+	const ProviderIcon = Provider?.Icon ?? null;
 
-	const Tier = DetectPortalTier(User.sub);
+	const ProviderProfileUrl = Provider?.ProfileURL ?? null;
+
+	const Tier = Provider?.Tier ?? "LocalFirst";
 
 	const TierColor = TierColorMap[Tier] || TierColorMap["Cloud"]!;
 
-	const IsEnterprise = IsEnterpriseUser(User.sub);
+	const IsEnterprise = EnterpriseOf(User.sub);
 
-	const IsSocialUser =
-		User.sub !== undefined && !User.sub.startsWith("auth0|");
+	/* The provider authenticated this reader, rather than the tenant's own
+	   database: what the row's edit affordance and its profile link hang on. */
+	const IsFederated = Provider !== undefined && Provider.Tier !== "Cloud";
 
-	const IsEmailPasswordUser = User.sub?.startsWith("auth0|") === true;
+	const IsEmailPasswordUser = Provider?.Tier === "Cloud";
 
 	const OrganizationName = (User as Record<string, unknown>)["org_name"] as
 		string | undefined;
@@ -755,16 +677,16 @@ const AccountProfileInner = ({
 					<FieldRow
 						label="Display Name"
 						value={<Pii visible={PIIVisible}>{DisplayName}</Pii>}
-						source={IsSocialUser ? ProviderLabel : "Auth0"}
-						sourceIcon={IsSocialUser ? ProviderIcon : null}
-						editable={!IsSocialUser}
+						source={ProviderLabel}
+						sourceIcon={ProviderIcon}
+						editable={!IsFederated}
 						editHint={
-							IsSocialUser
+							IsFederated
 								? `Set by your ${ProviderLabel} account. To change it, update your profile at ${ProviderLabel}.`
 								: "Contact support to update your display name."
 						}
 						editHref={
-							IsSocialUser
+							IsFederated
 								? (ProviderProfileUrl ?? undefined)
 								: undefined
 						}
@@ -791,18 +713,18 @@ const AccountProfileInner = ({
 								)}
 							</span>
 						}
-						source={IsSocialUser ? ProviderLabel : "Auth0"}
-						sourceIcon={IsSocialUser ? ProviderIcon : null}
+						source={ProviderLabel}
+						sourceIcon={ProviderIcon}
 						editable={IsEmailPasswordUser}
 						editHint={
-							IsSocialUser
+							IsFederated
 								? `Email is tied to your ${ProviderLabel} account and cannot be changed here.`
 								: IsEmailPasswordUser
 									? "Email changes require re-verification. Contact support to initiate an email update."
 									: undefined
 						}
 						editHref={
-							IsSocialUser
+							IsFederated
 								? (ProviderProfileUrl ?? undefined)
 								: undefined
 						}
@@ -841,16 +763,16 @@ const AccountProfileInner = ({
 								</span>
 							)
 						}
-						source={IsSocialUser ? ProviderLabel : "Auth0"}
-						sourceIcon={IsSocialUser ? ProviderIcon : null}
+						source={ProviderLabel}
+						sourceIcon={ProviderIcon}
 						editable={false}
 						editHint={
-							IsSocialUser
+							IsFederated
 								? `Avatar is pulled from your ${ProviderLabel} account on each login.`
 								: "Profile picture URL can be updated via the Auth0 Management API. Contact support."
 						}
 						editHref={
-							IsSocialUser
+							IsFederated
 								? (ProviderProfileUrl ?? undefined)
 								: undefined
 						}
@@ -1002,7 +924,7 @@ const AccountProfileInner = ({
 					)}
 
 					{/* Social users - no password */}
-					{IsSocialUser && (
+					{IsFederated && (
 						<div className="px-6 py-4">
 							<div className="flex items-center gap-2 text-sm font-medium">
 								<Lock

@@ -1,0 +1,52 @@
+// User - the dashboard's account panel, as a surface.
+//
+// The panel is the island's own (`Dashboard/User.tsx`): its ledger rows are the
+// published `.record-ledger` anatomy, its actions are the surface registers, and
+// its layout is the island's own utility classes. This partial owns the one thing
+// no utility class can state - the CONCEALED value, which is a state the page
+// prints and which paper has to answer differently from screen.
+//
+// Publishes:
+//   .dashboard-user__value        one value that may be concealed
+//   .dashboard-user__value-text   the value itself
+//   .dashboard-user__value-word   the word paper prints in its place
+@use "../../Mixin" as *;
+
+/* ─── THE CONCEALED VALUE ────────────────────────────────────────────────────
+ *
+ * The account panel hides personal data until the reader asks for it. The
+ * concealment used to be a pair of utility classes with no name, so no
+ * stylesheet could state it - and on paper a 4px blur prints as a grey smear at
+ * best, or nothing at all when a print pipeline drops the filter. Neither is a
+ * concealment: one shows the value to anyone holding the sheet, the other shows
+ * a value-shaped hole.
+ *
+ * The state is `data-concealed` on the value, and the value carries both faces:
+ *
+ *   screen   the value, blurred; the word is not rendered
+ *   paper    the word, at the meta tier; the value is not rendered
+ *
+ * A screen reader reads the value in both, because the concealment is for the
+ * shoulder beside the reader and not for their assistive technology - which is
+ * why the word is `aria-hidden` and the value is not.
+ */
+.dashboard-user__value-word {
+	@include mono-meta;
+
+	display: none;
+}
+
+.dashboard-user__value[data-concealed] .dashboard-user__value-text {
+	filter: blur(4px);
+	user-select: none;
+}
+
+@media print {
+	.dashboard-user__value[data-concealed] .dashboard-user__value-text {
+		display: none;
+	}
+
+	.dashboard-user__value[data-concealed] .dashboard-user__value-word {
+		display: inline;
+	}
+}

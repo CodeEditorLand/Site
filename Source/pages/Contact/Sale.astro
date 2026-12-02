@@ -30,6 +30,7 @@
 import ContactPage from "../../Component/Contact/ContactPage.astro";
 import PageShell from "../../Component/Shell/PageShell.astro";
 import ShellRail from "../../Component/Shell/ShellRail.astro";
+import ShellRow from "../../Component/Shell/ShellRow.astro";
 import ShellState from "../../Component/Shell/ShellState.astro";
 import { GetI18n } from "../../Library/I18n/Server";
 import type { ContactTrailItem } from "../../Library/Contact/Data.js";
@@ -75,12 +76,14 @@ const OneLine = (Value: string): string => Value.replace(/\s*\n\s*/g, " ");
 
 const HomeLabel = T("common.breadcrumb.home", { defaultValue: "Home" });
 
-/* The site's one breadcrumb grammar (`DESIGN.md` §9 Q3): each crumb prints as
-   `/LABEL`, the leading slash the only separator. The labels stay translated -
-   the slash is added around the locale's word, never instead of it. */
+/* The site's one breadcrumb grammar (`DESIGN.md` §9 Q3). The labels are the
+   locale's own words and nothing else: `ContactHead` writes them into the
+   grammar through `Route/Trail.ts`'s `TrailOf`, so this page no longer types
+   `/${HomeLabel.toUpperCase()}` - the upper case and the leading slash are the
+   rule's, not a page's. */
 const Trail: readonly ContactTrailItem[] = [
-	{ label: `/${HomeLabel.toUpperCase()}`, href: "/" },
-	{ label: `/${PageTitle.toUpperCase()}` },
+	{ label: HomeLabel, href: "/" },
+	{ label: PageTitle },
 ];
 
 const BackToTop = T("common.button.backToTop", { defaultValue: "Back to top" });
@@ -286,7 +289,14 @@ const SaleRail = [
 				</div>
 			</div>
 
-			<div class="PageShell__row" style="--row-tracks:3">
+			{/* The row is `Shell/ShellRow`'s, at the ceiling the three cards are
+			    composed for. Its floor is not named here: the sale's 30rem is what
+			    `Contact/_Sale.scss` computes its own container query from, so the
+			    row says `floor="own"` and publishes no floor of its own. The page
+			    used to write `style="--row-tracks:3"` on a bare
+			    `.PageShell__row` - a number no stylesheet owned, which is the
+			    declaration the typed face exists to remove. */}
+			<ShellRow tracks={3} floor="own">
 				<div
 					class="contact-sale__card StaccatoBorderShimmer StaccatoCard"
 					id="includes"
@@ -343,7 +353,7 @@ const SaleRail = [
 
 					<p class="contact-sale__prose">{OpenSourceDescription}</p>
 				</div>
-			</div>
+			</ShellRow>
 
 			<div class="contact-sale__top">
 				<a class="StaccatoButton" href="#top">

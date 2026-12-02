@@ -1,5 +1,6 @@
 // Footer data - the record's closing facts, the destinations behind the linked
-// ones, and the two link rows the footer has always carried.
+// ones, and the three link rows the band carries: the site's own doors, the
+// community set and the legal documents.
 //
 // Keys are addressed with the `footer:` namespace prefix because the server
 // translator (`GetI18n`) resolves against the `common` namespace by default;
@@ -9,12 +10,9 @@
 //
 // No JSX, no DOM access, no i18n import (BRIDGE 2.2).
 
-import type {
-	FooterContent,
-	FooterLink,
-	FooterLinkTarget,
-	FooterTranslate,
-} from "./Type.js";
+import type { FooterContent, FooterLink, FooterTranslate } from "./Type.js";
+
+import { TargetOf } from "../../../Function/Route/External.js";
 
 import { FrameExtent } from "../Frame/Data.js";
 
@@ -38,11 +36,17 @@ const Quad = "\u2001";
  */
 const SheetsUnfiled = EdgeExtent === "00";
 
-/** An off-site destination: the reader leaves this site in a second tab. */
+/**
+ * An off-site destination: the reader leaves this site in a second tab.
+ *
+ * The tab is derived from the destination rather than typed beside it, so the
+ * one predicate `Function/Route/External` owns answers here exactly as it does
+ * in the bar above.
+ */
 const Offsite = (Label: string, Href: string): FooterLink => ({
 	Label,
 	Href,
-	Target: "blank",
+	Target: TargetOf(Href),
 });
 
 /**
@@ -300,6 +304,44 @@ export const FooterData = (
 		},
 	],
 
+	/**
+	 * The community set: the three destinations the locale files already file
+	 * under `columns.company` that are not the repository itself. `/GITHUB`
+	 * stands in ROUTES above, where it has always been - the same destination
+	 * twice in one band was the register's own defect, and the column title the
+	 * locale carries (`Community`) is the name this row now prints.
+	 */
+	Community: [
+		{
+			Label: T("footer:columns.company.contributing", {
+				defaultValue: "Contributing",
+			}),
+			Href: "/Contributing",
+		},
+
+		Offsite(
+			T("footer:columns.company.issues", { defaultValue: "Issues" }),
+
+			"https://github.com/CodeEditorLand/Land/issues",
+		),
+
+		{
+			Label: T("footer:columns.company.enterprise", {
+				defaultValue: "Enterprise",
+			}),
+			Href: "/Contact/Sale",
+		},
+	],
+
+	/**
+	 * The legal set, and only the legal set.
+	 *
+	 * It used to carry `Contributing`, `Issues`, `Blog` and `Enterprise` under
+	 * the `LEGAL:` field - a label naming documents over a row of destinations,
+	 * one of which (`Blog`) the ROUTES row above already printed. A reader
+	 * scanning for the terms of service had to read seven links to find three,
+	 * and the register said the same destination twice in two inks.
+	 */
 	Legal: [
 		{
 			Label: T("footer:columns.legal.privacy", {
@@ -318,31 +360,6 @@ export const FooterData = (
 				defaultValue: "License",
 			}),
 			Href: "/License",
-		},
-
-		{
-			Label: T("footer:columns.company.contributing", {
-				defaultValue: "Contributing",
-			}),
-			Href: "/Contributing",
-		},
-
-		Offsite(
-			T("footer:columns.company.issues", { defaultValue: "Issues" }),
-
-			"https://github.com/CodeEditorLand/Land/issues",
-		),
-
-		{
-			Label: T("footer:columns.product.blog", { defaultValue: "Blog" }),
-			Href: "/Blog",
-		},
-
-		{
-			Label: T("footer:columns.company.enterprise", {
-				defaultValue: "Enterprise",
-			}),
-			Href: "/Contact/Sale",
 		},
 	],
 
@@ -364,9 +381,3 @@ export const FooterData = (
 		},
 	],
 });
-
-/** The attributes an off-site link needs; a same-tab link needs none. */
-export const FooterLinkAttributes = (
-	Target: FooterLinkTarget | undefined,
-): Record<string, string> =>
-	Target === "blank" ? { target: "_blank", rel: "noopener noreferrer" } : {};

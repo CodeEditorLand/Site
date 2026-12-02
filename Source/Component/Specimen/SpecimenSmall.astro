@@ -72,6 +72,7 @@ import {
 	type Term,
 } from "../../Content/More/Glossary.js";
 import { NotFoundOnward, NotFoundOnwardCopy } from "../../Content/More/Page.js";
+import { ContactDesk } from "../../Library/Contact/Purpose.js";
 import { Row } from "../Surface/State.js";
 import type { AuthFrame } from "../Auth/Type.js";
 import type { ContactRecord } from "../Contact/Type.js";
@@ -555,7 +556,7 @@ const SkinClass = (Entry: Specimen): string => {
 									heading={Entry.variant === "hub" ? "Contact" : undefined}
 									standfirst={
 										Entry.variant === "hub"
-											? "Fourteen routes, one desk: each form files one request, with its income code in the subject line."
+											? `${ContactDesk.Routes} routes, one desk: each form files one request, with its income code in the subject line.`
 											: undefined
 									}
 									opening={Entry.variant === "hub" ? "page" : "trail"}

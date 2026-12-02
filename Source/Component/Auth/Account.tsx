@@ -1,8 +1,10 @@
 "use client";
 
-import Auth0Provider from "../Provider/Auth0Provider";
+import Auth0Provider, { TenantConfigured } from "../Provider/Auth0Provider";
 
 import Gate from "./Gate";
+
+import Unconfigured from "./Unconfigured";
 
 /**
  * Self-contained Auth0 account island for Astro pages.
@@ -35,15 +37,21 @@ export default ({
 }) => (
 	<Auth0Provider
 		Children={
-			<Gate
-				Route={Route}
+			TenantConfigured(Domain, ClientIdentifier) ? (
+				<Gate
+					Route={Route}
 
-				{...(Connection ? { Connection } : {})}
+					{...(Connection ? { Connection } : {})}
 
-				{...(Organization ? { Organization } : {})}
-			/>
+					{...(Organization ? { Organization } : {})}
+				/>
+			) : (
+				<Unconfigured />
+			)
 		}
+
 		{...(Domain ? { Domain } : {})}
+
 		{...(ClientIdentifier ? { ClientIdentifier } : {})}
 	/>
 );

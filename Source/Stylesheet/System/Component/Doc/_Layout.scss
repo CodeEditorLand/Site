@@ -25,11 +25,11 @@
 //
 // The shell reads:
 //
-//   rail    26ch, at the page's left edge, sticky
+//   rail    `--ShellRail` (26ch), at the page's left edge, sticky
 //   desk    `1fr` - real space, floored at `--Desk`
 //   paper   `--Paper` (the measure plus its two insets), the white card
 //   desk    `1fr`
-//   margin  18rem, at the page's right edge, sticky
+//   margin  `--ShellMargin` (16rem), at the page's right edge, sticky
 //
 // and the container is the reading desk (`--ContainerReading`, 120rem) rather
 // than the frame's 6XL. The paper is centred in what the rails leave, so the
@@ -47,13 +47,13 @@
 //   stacked (< 59rem)               a ruled section under the paper
 //
 // The bar is the interesting one. Below 84rem of desk there is no room for
-// 26ch + the plate at `--Paper` + 18rem of apparatus, and taking the apparatus
-// out of the plate is exactly the mistake this card repairs - so the apparatus
-// LEAVES THE FLOW instead of narrowing the page: it becomes a single row under
-// the header, its items laid inline as segments of the row, scrolling
-// horizontally when they do not fit. Nothing is hidden, nothing is abbreviated,
-// and nothing is duplicated: `DocLayout.astro` renders one aside, and this file
-// gives it three layouts.
+// `--ShellRail` + the plate at `--Paper` + `--ShellMargin` of apparatus, and
+// taking the apparatus out of the plate is exactly the mistake this card repairs
+// - so the apparatus LEAVES THE FLOW instead of narrowing the page: it becomes a
+// single row under the header, its items laid inline as segments of the row,
+// scrolling horizontally when they do not fit. Nothing is hidden, nothing is
+// abbreviated, and nothing is duplicated: `DocLayout.astro` renders one aside,
+// and this file gives it three layouts.
 //
 // The bar is pinned with `position: sticky` inside a WRAPPING FLEX row, not a
 // grid. A sticky grid item is confined to its own grid row, so a bar in row 1
@@ -84,9 +84,12 @@
 //   it is the collapsed panel the island draws above the content. That is the
 //   whole reason the page never scrolls horizontally on a narrow viewport.
 //
-// The rail's width is a `ch` value, not a container token: it has to hold
-// documentation labels ("Filesystem Footprint - User Dotfile"), so it is sized
-// in the type it holds rather than in a breakpoint guess.
+// The rail's width is the reading language's `tree` role (`$ReadingRailTree`,
+// `_Mixin.scss`), and it is a `ch` value on purpose: it has to hold documentation
+// labels ("Filesystem Footprint - User Dotfile"), so it is sized in the type it
+// holds rather than in a breakpoint guess. `DocLayout` publishes it as
+// `--ShellRail` - the property `PageShell` publishes for the same track - so the
+// manual's rail and the reading shell's rail are one measure stated once.
 @use "../../Mixin" as *;
 
 .doc-layout {
@@ -94,6 +97,15 @@
 	margin-inline: auto;
 	padding-inline: var(--Gutter);
 	padding-block: var(--space-group);
+
+	/* The two edge tracks are the reading language's, published here the way
+	   `PageShell` publishes them for its own grid: a role from the table in
+	   `_Mixin.scss` turned into a custom property, so the manual and the six other
+	   reading surfaces cannot state two widths for one track. The manual's rail
+	   holds the tree (`$ReadingRailTree`, 26ch - sized in the type it holds) and
+	   its apparatus is the language's one margin measure. */
+	--ShellRail: #{$ReadingRailTree};
+	--ShellMargin: #{$ReadingMargin};
 
 	/* The page's own query container: the margin's state is decided by the desk
 	   this page actually has, not by the window, so the same partial inside a
@@ -135,7 +147,16 @@
 // container terms (a 1024px window less its two gutters), and 84rem is where
 // the register can stand outside the plate. The rail's own `display` stays a
 // viewport query - it is the one the mobile panel's island hydrates on.
-@container doc (min-width: 59rem) and (max-width: 83.99rem) {
+//
+// 59rem is NOT `$ReadingTwoColumn`, and the difference is measured rather than
+// drift. The reading shell's two-column arm opens at 58rem because that is the
+// narrowest desk that shows a rail beside a plate; this shell's rail is an
+// island that hydrates on `(min-width:1024px)` - a VIEWPORT query it cannot
+// abandon without hydrating a 78-row tree that is not painted - so its grid has
+// to open at the container width that viewport query produces, which is
+// 1024px - 2 × `--Gutter` = 944px = 59rem. Opening at 58rem would give a 16px
+// band of windows (1008-1023px) a two-column grid whose rail is `display:none`.
+@container doc (min-width: 59rem) and (max-width: #{$ReadingThreeColumn - 0.01rem}) {
 	.doc-layout__shell {
 		display: flex;
 		flex-wrap: wrap;
@@ -143,7 +164,7 @@
 	}
 
 	.doc-layout__aside {
-		flex: 0 0 26ch;
+		flex: 0 0 var(--ShellRail);
 	}
 
 	.doc-layout__main {
@@ -227,20 +248,20 @@
 
 // ─── THE THREE-COLUMN FORM: both rails outside the plate ──────────────────
 // 84rem of desk is where the register gets a track of its own outside the plate:
-// the rail's 26ch, the plate at `--Paper`, the 18rem register and two `--Desk`
-// gaps are each given a track, and the plate is the one that yields when their
-// sum exceeds the desk. Below 84rem the register is the bar above.
-@container doc (min-width: 84rem) {
+// the rail's `--ShellRail`, the plate at `--Paper`, the `--ShellMargin` register
+// and two `--Desk` gaps are each given a track, and the plate is the one that
+// yields when their sum exceeds the desk. Below it the register is the bar above.
+@container doc (min-width: #{$ReadingThreeColumn}) {
 	// No margin: rail | desk | paper | desk. The register's track is added by
-	// the `:has()` rule below and not reserved here, because an empty 18rem
-	// column is a column of nothing holding the paper off-centre - the defect
-	// the shell's own head warns about. Thirty-four of the manual's pages hand
-	// in no apparatus.
+	// the `:has()` rule below and not reserved here, because an empty
+	// `--ShellMargin` column is a column of nothing holding the paper
+	// off-centre - the defect the shell's own head warns about. Thirty-four of
+	// the manual's pages hand in no apparatus.
 	.doc-layout__shell {
 		display: grid;
 		grid-template-columns:
-			minmax(0, 26ch) minmax(var(--Desk), 1fr) minmax(0, var(--Paper))
-			minmax(var(--Desk), 1fr);
+			minmax(0, var(--ShellRail)) minmax(var(--Desk), 1fr)
+			minmax(0, var(--Paper)) minmax(var(--Desk), 1fr);
 		grid-template-areas: "rail . paper .";
 		column-gap: 0;
 		row-gap: 0;
@@ -249,8 +270,9 @@
 
 	.doc-layout__shell:has(.doc-layout__margin) {
 		grid-template-columns:
-			minmax(0, 26ch) minmax(var(--Desk), 1fr) minmax(0, var(--Paper))
-			minmax(var(--Desk), 1fr) minmax(0, 18rem);
+			minmax(0, var(--ShellRail)) minmax(var(--Desk), 1fr)
+			minmax(0, var(--Paper)) minmax(var(--Desk), 1fr)
+			minmax(0, var(--ShellMargin));
 		grid-template-areas: "rail . paper . margin";
 	}
 
@@ -268,17 +290,18 @@
 	// that sticks under the header for as long as the document is read. Its rule
 	// is at its own left edge, so the desk between the rule and the paper is the
 	// page's - the same relationship the rail has on the left.
+	//
+	// The pin, the one-step rule on the paper-facing edge and the reading step
+	// are the language's (`_Mixin.scss`, `reading-margin`), stated once for every
+	// reading surface. This block states only what the bar and the stacked forms
+	// left behind.
 	.doc-layout__margin {
 		grid-area: margin;
 
-		position: sticky;
-		top: calc(var(--HeaderHeight) + var(--space-tight));
-		z-index: 1;
+		@include reading-margin;
 
 		padding-block: 0;
-		padding-inline-start: var(--space-reading);
 		border-block-start: 0;
-		border-inline-start: 1px solid var(--Divider);
 	}
 
 	// The rail is pinned under the header alone here: there is no bar above it.
@@ -395,7 +418,13 @@
 
 /* The rail with no tree. It keeps the tree's slot - the head above it, the foot
    below - so the rail still reads as a rail; what changes is that the register
-   states the absence instead of printing a label over nothing. */
+   states the absence instead of printing a label over nothing.
+
+   The mark is `Mark kind="fallback"`'s: the `◎`, its ink and the one gap after
+   it are the mark layer's (`Mark/_Adverse.scss`). This block used to print the
+   glyph in a span of its own and restate the ink and the gap beside it, which is
+   a second implementation of a mark - and the rule the mark layer exists to
+   remove. */
 .doc-layout__absent {
 	margin: 0;
 
@@ -405,12 +434,6 @@
 	color: var(--MuteForeground);
 
 	text-wrap: pretty;
-}
-
-.doc-layout__absent-mark {
-	color: var(--Mark);
-
-	margin-inline-end: var(--optical-mark-gap);
 }
 
 /* The narrow-viewport panel: the same sentence, at the panel's own inset, above

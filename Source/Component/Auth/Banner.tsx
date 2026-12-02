@@ -2,7 +2,7 @@
 
 import { Header, type HeaderContent } from "../Layout/Header";
 
-import Auth0Provider from "../Provider/Auth0Provider";
+import Auth0Provider, { TenantConfigured } from "../Provider/Auth0Provider";
 
 import Status from "./Status";
 
@@ -28,7 +28,16 @@ export default ({
 	Content?: HeaderContent;
 }) => (
 	<Auth0Provider
-		Children={<HeaderWithAuth {...(Content ? { Content } : {})} />}
+		Children={
+			/* With no tenant there is no session for `Status` to read, so the bar
+			   prints its own action row - which still points at `/Account`, where
+			   the unconfigured arm states why nothing can be signed in. */
+			TenantConfigured(Domain, ClientIdentifier) ? (
+				<HeaderWithAuth {...(Content ? { Content } : {})} />
+			) : (
+				<Header Mode="functional" {...(Content ? { Content } : {})} />
+			)
+		}
 		{...(Domain ? { Domain } : {})}
 		{...(ClientIdentifier ? { ClientIdentifier } : {})}
 	/>

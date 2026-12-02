@@ -12,9 +12,14 @@
  *    **COLOPHON** (TYPE, BUILD, FIELD, INK, EXTENT, EDITION - how this document
  *    was set). Both are `RecordLedger`, because a colophon is facts, not a second
  *    kind of widget.
- * 3. The labelled rows: `ROUTES:` the `/LABEL` destinations, `LEGAL:` the
- *    legal set, and `INDEX:` the one door back to `/Contents` - the document's
- *    own table of contents, which is not a route among the others.
+ * 3. The labelled rows: `ROUTES:` the `/LABEL` destinations the site opens on,
+ *    `COMMUNITY:` the three the locale files already file under `columns.company`
+ *    (Contributing, Issues, Enterprise), `LEGAL:` the three documents and only
+ *    them, and `INDEX:` the one door back to `/Contents` - the document's own
+ *    table of contents, which is not a route among the others. The sets are the
+ *    locale's own taxonomy: `columns.product`, `columns.company` and
+ *    `columns.legal` were declared in `Footer.json` long before the band printed
+ *    three of them flattened into one mislabelled row.
  * 4. The imprint: copyright, the baseline's own `Back to top ↑`, the runtime
  *    badge.
  *
@@ -34,7 +39,8 @@ import { EdgeBuildDate } from "../../Content/Edge/Copy.js";
 import { EdgeExtent } from "../../Content/Edge/Register.js";
 import Folio from "../Detail/Folio.astro";
 import RecordLedger from "../Record/RecordLedger.astro";
-import { FooterData, FooterLinkAttributes } from "./Footer/Data.js";
+import { FooterData } from "./Footer/Data.js";
+import { Attributes } from "../../Function/Route/External.js";
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import PrintRecord from "./Print/PrintRecord.astro";
 
@@ -50,7 +56,11 @@ const Copyright = T("footer:bottomBar.copyright", {
 });
 ---
 
-<footer class="Footer" role="contentinfo" aria-label="Site footer">
+<footer
+	class="Footer"
+	role="contentinfo"
+	aria-label={T("footer:aria.footer", { defaultValue: "Site footer" })}
+>
 	<div class="FooterRecord">
 		<div class="FooterRule" aria-hidden="true"></div>
 
@@ -103,12 +113,44 @@ const Copyright = T("footer:bottomBar.copyright", {
 					{T("footer:field.routes", { defaultValue: "ROUTES:" })}
 				</p>
 
-				<nav class="FooterQuickLinks" aria-label="Routes">
+				<nav
+					class="FooterQuickLinks"
+					aria-label={T("footer:aria.routes", {
+						defaultValue: "Routes",
+					})}
+				>
 					{Data.Quick.map((Link) => (
 						<a
 							class="FooterQuickLink"
 							href={Link.Href}
-							{...FooterLinkAttributes(Link.Target)}
+							{...Attributes(Link.Target)}
+						>
+							{Link.Label}
+						</a>
+					))}
+				</nav>
+			</div>
+
+			{/* The community set. It prints in the destination grammar - the
+			    foreground ink and the mono track a route takes - because its
+			    three rows are destinations, not documents; the legal set below
+			    keeps the quiet ink for exactly that reason. */}
+			<div class="FooterRow">
+				<p class="FooterField">
+					{T("footer:field.community", { defaultValue: "COMMUNITY:" })}
+				</p>
+
+				<nav
+					class="FooterQuickLinks"
+					aria-label={T("footer:aria.community", {
+						defaultValue: "Community",
+					})}
+				>
+					{Data.Community.map((Link) => (
+						<a
+							class="FooterQuickLink"
+							href={Link.Href}
+							{...Attributes(Link.Target)}
 						>
 							{Link.Label}
 						</a>
@@ -121,12 +163,17 @@ const Copyright = T("footer:bottomBar.copyright", {
 					{T("footer:field.legal", { defaultValue: "LEGAL:" })}
 				</p>
 
-				<nav class="FooterLegal" aria-label="Legal">
+				<nav
+					class="FooterLegal"
+					aria-label={T("footer:aria.legal", {
+						defaultValue: "Legal",
+					})}
+				>
 					{Data.Legal.map((Link) => (
 						<a
 							class="FooterLegalLink"
 							href={Link.Href}
-							{...FooterLinkAttributes(Link.Target)}
+							{...Attributes(Link.Target)}
 						>
 							{Link.Label}
 						</a>
@@ -135,18 +182,23 @@ const Copyright = T("footer:bottomBar.copyright", {
 			</div>
 
 			{/* The index closes the register: not a category of destination like
-			    the two rows above, but the page that lists them all. */}
+			    the rows above, but the page that lists them all. */}
 			<div class="FooterRow">
 				<p class="FooterField">
 					{T("footer:field.index", { defaultValue: "INDEX:" })}
 				</p>
 
-				<nav class="FooterQuickLinks" aria-label="Index">
+				<nav
+					class="FooterQuickLinks"
+					aria-label={T("footer:aria.index", {
+						defaultValue: "Index",
+					})}
+				>
 					{Data.Index.map((Link) => (
 						<a
 							class="FooterQuickLink"
 							href={Link.Href}
-							{...FooterLinkAttributes(Link.Target)}
+							{...Attributes(Link.Target)}
 						>
 							{Link.Label}
 						</a>

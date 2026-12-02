@@ -175,11 +175,12 @@
 		"errorExpired": "Your sign-in session expired.\n\nPlease try again.",
 		"errorProvider": "The OAuth provider returned an error.\n\nPlease try again.",
 		"errorNoToken": "No authentication token received. Please try again.",
+		"errorUnusable": "The callback carried a token, and that token is not a session.",
 		"backToSignIn": "Back to Sign In",
 		"goToDashboard": "Go to Dashboard",
 		"success": {
 			"title": "You're signed in",
-			"redirect": "Redirecting to your dashboard..."
+			"redirect": "The session lasts seven days. The dashboard is one action away."
 		}
 	},
 	"dashboard": {

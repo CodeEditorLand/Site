@@ -21,7 +21,7 @@
 				"RecordTrace",
 				"RecordFailure"
 			],
-			"Lines": 279,
+			"Lines": 283,
 			"NoIndex": false
 		},
 		{
@@ -29,7 +29,7 @@
 			"File": "pages/404.astro",
 			"Title": "404: No Record At This Address",
 			"Forms": ["RecordHero", "RecordLedger", "RecordFigure"],
-			"Lines": 225,
+			"Lines": 298,
 			"NoIndex": true
 		},
 		{
@@ -45,7 +45,7 @@
 			"File": "pages/Account/ForgotPassword.astro",
 			"Title": "Forgot Password - Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 43,
+			"Lines": 49,
 			"NoIndex": false
 		},
 		{
@@ -53,7 +53,7 @@
 			"File": "pages/Account/ResetPassword.astro",
 			"Title": "Reset Password - Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 43,
+			"Lines": 48,
 			"NoIndex": false
 		},
 		{
@@ -106,7 +106,7 @@
 				"RecordTrace",
 				"RecordWell"
 			],
-			"Lines": 277,
+			"Lines": 300,
 			"NoIndex": false
 		},
 		{
@@ -114,7 +114,7 @@
 			"File": "pages/Contact/index.astro",
 			"Title": "Contact | Code Editor Land",
 			"Forms": ["RecordStage", "RecordLedger"],
-			"Lines": 194,
+			"Lines": 212,
 			"NoIndex": false
 		},
 		{
@@ -278,7 +278,7 @@
 			"File": "pages/Contact/Sale.astro",
 			"Title": "Enterprise Inquiries | Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 357,
+			"Lines": 367,
 			"NoIndex": false
 		},
 		{
@@ -307,17 +307,18 @@
 				"RecordInstrument",
 				"RecordPlateSet",
 				"RecordLedger",
+				"RecordWell",
 				"RecordStamp"
 			],
-			"Lines": 597,
+			"Lines": 639,
 			"NoIndex": false
 		},
 		{
 			"Path": "/Contributing",
 			"File": "pages/Contributing.astro",
 			"Title": "Contributing | Code Editor Land",
-			"Forms": ["RecordLedger"],
-			"Lines": 681,
+			"Forms": ["RecordLedger", "RecordWell"],
+			"Lines": 670,
 			"NoIndex": false
 		},
 		{
@@ -325,7 +326,7 @@
 			"File": "pages/Dashboard.astro",
 			"Title": "Dashboard | Code Editor Land",
 			"Forms": ["RecordMatrix", "RecordLedger"],
-			"Lines": 647,
+			"Lines": 633,
 			"NoIndex": false
 		},
 		{
@@ -381,7 +382,7 @@
 				"RecordStamp",
 				"RecordTranscript"
 			],
-			"Lines": 248,
+			"Lines": 265,
 			"NoIndex": false
 		},
 		{
@@ -389,7 +390,7 @@
 			"File": "pages/Glossary.astro",
 			"Title": "Glossary | Code Editor Land",
 			"Forms": ["RecordBand", "RecordLedger", "RecordMargin"],
-			"Lines": 231,
+			"Lines": 239,
 			"NoIndex": false
 		},
 		{
@@ -397,7 +398,7 @@
 			"File": "pages/Legal/Privacy.astro",
 			"Title": "Privacy Policy | Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 922,
+			"Lines": 923,
 			"NoIndex": false
 		},
 		{
@@ -405,7 +406,7 @@
 			"File": "pages/Legal/Term.astro",
 			"Title": "Terms of Service | Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 999,
+			"Lines": 1005,
 			"NoIndex": false
 		},
 		{
@@ -413,7 +414,7 @@
 			"File": "pages/License.astro",
 			"Title": "License | Code Editor Land",
 			"Forms": ["RecordLedger", "RecordWell"],
-			"Lines": 465,
+			"Lines": 459,
 			"NoIndex": false
 		},
 		{
@@ -434,15 +435,15 @@
 			"File": "pages/OAuth/Success.astro",
 			"Title": "Authentication Successful - Code Editor Land",
 			"Forms": ["RecordLedger"],
-			"Lines": 352,
+			"Lines": 422,
 			"NoIndex": true
 		},
 		{
 			"Path": "/Portal",
 			"File": "pages/Portal.astro",
 			"Title": "Editor Portal | Code Editor Land",
-			"Forms": ["RecordLedger"],
-			"Lines": 250,
+			"Forms": ["RecordMatrix", "RecordLedger", "RecordWell"],
+			"Lines": 324,
 			"NoIndex": false
 		},
 		{
@@ -504,7 +505,7 @@
 				"RecordTrace",
 				"RecordWell"
 			],
-			"Lines": 309,
+			"Lines": 321,
 			"NoIndex": false
 		},
 		{
@@ -512,7 +513,7 @@
 			"File": "pages/Verify.astro",
 			"Title": "Verify Email - Code Editor Land",
 			"Forms": ["RecordMatrix", "RecordLedger", "RecordWell"],
-			"Lines": 239,
+			"Lines": 238,
 			"NoIndex": true
 		},
 		{
@@ -520,7 +521,7 @@
 			"File": "pages/Visit.astro",
 			"Title": "/Visit",
 			"Forms": [],
-			"Lines": 285,
+			"Lines": 292,
 			"NoIndex": false
 		}
 	],

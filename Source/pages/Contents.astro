@@ -11,18 +11,25 @@
  * a pile of chapters.
  *
  * ─── THE COMPOSITION ──────────────────────────────────────────────────────
- * Four questions, nine movements, and each movement is the form its question
- * asks for - which is the page's own argument, made by being it:
+ * A record head, then ten movements, and each movement is the form its question
+ * asks for - which is the page's own argument, made by being it. The movements
+ * are `Bands`' own order and the fold at the top is generated from that object,
+ * so this list and the printed contents cannot disagree about how many there
+ * are:
  *
- * 1. **The record** (`RecordHero`) - what this page asserts about itself. The
- *    claim, the state, the extent as a ledger, and the proposition. No evidence
- *    panel: an index has no picture of itself, and a figure invented to fill the
- *    second panel is the one thing this page argues against.
- * 2. **`/THE CHAPTERS`** (`Leader` + `BandFoot`) - the eight divisions of the
+ * **The record** (`RecordHero`, the head) - what this page asserts about itself.
+ * The claim, the state, the extent as a ledger, and the proposition. No evidence
+ * panel: an index has no picture of itself, and a figure invented to fill the
+ * second panel is the one thing this page argues against.
+ * 1. **`/THE CHAPTERS`** (`Leader` + `BandFoot`) - the eight divisions of the
  *    document as printed index entries, each with the count of addresses the
  *    build answers in it and the job the reader arrives with hung under the name.
  *    This is the table of contents in the form a table of contents takes; the
  *    archive further down files the addresses, and this files the subjects.
+ * 2. **`/THE INTERVALS`** (four `RecordLedger`s) - the rhythm the bands are set
+ *    in: the ladder of distances, the law a new band follows, the arms that pay
+ *    them, and the sequence every page that declares one takes. The one band in
+ *    the document whose subject is the document's own setting.
  * 3. **`/THE GRAMMAR`** (`RecordLedger`, two columns) - the eight marks. A legend
  *    is facts about one object, so it is a ledger and not a comparison.
  * 4. **`/THE FORMS`** (`RecordMatrix`) - every information type, its form, and
@@ -32,15 +39,21 @@
  *    the mark the index is issued under and the evidence the document does not
  *    have, cell by cell. A stamp authenticates the reading; a plate-set states
  *    what the build carries.
- * 6. **`/THE ROUTES`** (`RecordArchive`) - every address the build emits, filed by
+ * 6. **`/THE LANGUAGES`** (`RecordMatrix` + `RecordLedger`) - the five answers a
+ *    page can give - reading, workspace, audit, plate, and the record that gives
+ *    nothing - what each one hands a page, the entries filed under each, and the
+ *    declarations each asks for. The ENTRIES column is counted from
+ *    `Component/Shell/Language.ts`, so a language that gains a page gains a
+ *    figure.
+ * 7. **`/THE ROUTES`** (`RecordArchive`) - every address the build emits, filed by
  *    chapter, with the forms each route mounts in the marker column.
- * 7. **`/THE REGISTER`** (`RecordInstrument`) - the document's extent, every figure
+ * 8. **`/THE REGISTER`** (`RecordInstrument`) - the document's extent, every figure
  *    with the file it was counted in.
- * 8. **`/THE DECLARED`** (`RecordLedger`) - the modules nothing reads, each with
+ * 9. **`/THE DECLARED`** (`RecordLedger`) - the modules nothing reads, each with
  *    what it carries and why it exists. "Nothing unaccounted for" is a claim this
  *    band makes checkable.
- * 9. **`/THE RECORD`** (`RecordStage`) - how the page itself is made, in three
- *    steps: measure, write, read.
+ * 10. **`/THE RECORD`** (`RecordStage` + `RecordWell`) - how the page itself is
+ *    made: measure, write, read, and the one command that does the measuring.
  *
  * ─── THE LAW THIS PAGE KEEPS ──────────────────────────────────────────────
  * It counts nothing. Every figure arrives from `Source/Generated/Facts/`, written
@@ -67,8 +80,10 @@ import RecordPlateSet from "../Component/Record/RecordPlateSet.astro";
 import RecordStamp from "../Component/Record/RecordStamp.astro";
 import RecordStage from "../Component/Record/RecordStage.astro";
 import { RegisterOf } from "../Component/Record/RegisterLine.js";
+import RecordWell from "../Component/Record/RecordWell.astro";
 import Onward from "../Component/More/Onward.astro";
 import Trail from "../Component/Route/Trail.astro";
+import PageShell from "../Component/Shell/PageShell.astro";
 import { CountOf, Languages } from "../Component/Shell/Language.js";
 import Fold from "../Component/UI/Fold/Fold.astro";
 import MatrixControl from "../Component/UI/Matrix/MatrixControl.astro";
@@ -86,6 +101,7 @@ import {
 	IndexRecord,
 	Marks,
 	RecordRows,
+	RegisterWell,
 	RegistryFootnote,
 } from "../Content/Index/Page.js";
 import {
@@ -420,178 +436,204 @@ const FormFacets = FormColumns.map((Column, Index) => ({
 <Base Title={MetaTitle} Description={MetaDescription}>
 	<Header client:load Mode="functional" slot="Header" />
 
-	<div class="mx-auto max-w-5xl">
-		<div class="px-4 pt-6">
-			<Trail trail={TrailItems} />
+	{/* The index wears the audit's shell.
 
-			{/* The index's own contents. `wide` because this page has no rail at
-			    any width - a table of contents is the document's index, not a
-			    small-screen convenience, and the page about what is in the
-			    document is the last place to hide it. */}
-			<Fold
-				Items={Movements}
-				Name="ON THIS PAGE"
-				Wide
-				Empty="This page prints one subject and no sections, so there is nothing to list. Read it top to bottom - it is ten movements."
+	    `Language.ts` files this route `audit`, and it was the only audit in the
+	    build that mounted no shell: the page whose whole subject is "what shape
+	    does each kind of information take" printed no declaration of its own
+	    shape. The strip now reads `# LAYOUT / AUDIT  GIVES: LEDGER MATRIX WELLS`
+	    over a page that is a ledger, a matrix and a well - which is the page's
+	    own argument, made by being it.
+
+	    The trail, the contents fold and the record sit in the head, where
+	    `PageShell` puts a page's own opening; the ten movements are the main
+	    track. No rail: an index of ten movements is a fold, and the movement
+	    rows below are their own navigation. `PageShell--more` is the surface
+	    family's arm. */}
+	<PageShell index="# AUDIT_06" label="THE INDEX" class="PageShell--more">
+		<Trail slot="head" trail={TrailItems} />
+
+		{/* The index's own contents. `wide` because this page has no rail at
+		    any width - a table of contents is the document's index, not a
+		    small-screen convenience, and the page about what is in the
+		    document is the last place to hide it. */}
+		<Fold
+			slot="head"
+			Items={Movements}
+			Name="ON THIS PAGE"
+			Wide
+			Empty="This page prints one subject and no sections, so there is nothing to list. Read it top to bottom - it is ten movements."
+		/>
+
+		<RecordHero slot="head" {...Record} />
+
+		{/* The chapter index. This is the page's table of contents in its proper
+		    form - a printed leader per chapter, the route count at the end of the
+		    line, and the job the reader arrives with hanging under the name. Its copy
+		    lives in `Content/Index/Page.ts` with every other band's, because the
+		    interval register below reads each band's rung from the same object and a
+		    second copy would be a second place to forget. It opens the movements
+		    because a reader who has just read the record wants the index of subjects
+		    before the legend of marks. */}
+		<RecordBand band={{ ...Bands.Chapters, id: "chapters" }}>
+			<Leader
+				items={ChapterEntries}
+				register={ChaptersRegister}
+				columns={2}
 			/>
-		</div>
 
-		<RecordHero {...Record} />
-	</div>
+			<BandFoot
+				slot="foot"
+				index="08"
+				part="/THE INDEX"
+				see={ChapterSee}
+				figure={{ value: String(RouteGroups.length), unit: "CHAPTERS" }}
+				asOf={AsOf}
+				source="SOURCE/CONTENT/INDEX/CHAPTERS.TS"
+			/>
+		</RecordBand>
 
-	{/* The chapter index. This is the page's table of contents in its proper
-	    form - a printed leader per chapter, the route count at the end of the
-	    line, and the job the reader arrives with hanging under the name. Its copy
-	    lives in `Content/Index/Page.ts` with every other band's, because the
-	    interval register below reads each band's rung from the same object and a
-	    second copy would be a second place to forget. It opens the movements
-	    because a reader who has just read the record wants the index of subjects
-	    before the legend of marks. */}
-	<RecordBand band={{ ...Bands.Chapters, id: "chapters" }}>
-		<Leader
-			items={ChapterEntries}
-			register={ChaptersRegister}
-			columns={2}
-		/>
+		{/* The rhythm, printed. Four distances, the law a new band follows, and the
+		    sequence of every page that declares one - read from the bands themselves,
+		    so the register cannot disagree with the pages it describes. This is the
+		    one band in the document whose subject is the document's own setting. */}
+		<RecordBand band={{ ...Bands.Intervals, id: "intervals" }}>
+			<RecordLedger
+				rows={IntervalRows}
+				columns={2}
+				register={RegisterOf("THE LADDER", IntervalRows)}
+			/>
 
-		<BandFoot
-			slot="foot"
-			index="08"
-			part="/THE INDEX"
-			see={ChapterSee}
-			figure={{ value: String(RouteGroups.length), unit: "CHAPTERS" }}
-			asOf={AsOf}
-			source="SOURCE/CONTENT/INDEX/CHAPTERS.TS"
-		/>
-	</RecordBand>
+			<RecordLedger
+				rows={IntervalLaw}
+				register={RegisterOf("THE LAW", IntervalLaw)}
+			/>
 
-	{/* The rhythm, printed. Four distances, the law a new band follows, and the
-	    sequence of every page that declares one - read from the bands themselves,
-	    so the register cannot disagree with the pages it describes. This is the
-	    one band in the document whose subject is the document's own setting. */}
-	<RecordBand band={{ ...Bands.Intervals, id: "intervals" }}>
-		<RecordLedger
-			rows={IntervalRows}
-			columns={2}
-			register={RegisterOf("THE LADDER", IntervalRows)}
-		/>
+			<RecordLedger
+				rows={IntervalArms}
+				register={RegisterOf("THE ARMS", IntervalArms)}
+			/>
 
-		<RecordLedger
-			rows={IntervalLaw}
-			register={RegisterOf("THE LAW", IntervalLaw)}
-		/>
+			<RecordLedger
+				rows={SequenceRows}
+				columns={2}
+				register={RegisterOf("THE SEQUENCES", SequenceRows)}
+			/>
+		</RecordBand>
 
-		<RecordLedger
-			rows={IntervalArms}
-			register={RegisterOf("THE ARMS", IntervalArms)}
-		/>
+		<RecordBand band={{ ...Bands.Marks, id: BandIds.Marks }}>
+			<RecordLedger rows={Marks} columns={2} />
+		</RecordBand>
 
-		<RecordLedger
-			rows={SequenceRows}
-			columns={2}
-			register={RegisterOf("THE SEQUENCES", SequenceRows)}
-		/>
-	</RecordBand>
+		<RecordBand band={{ ...Bands.Forms, id: BandIds.Forms }}>
+			<MatrixControl
+				Target="forms-matrix"
+				Facets={FormFacets}
+				Name="THE FORMS"
+				Total={FormRows.length}
+			/>
+			<RecordMatrix
+				id="forms-matrix"
+				columns={FormColumns}
+				corner={FormCorner}
+				rows={FormRows}
+				caption={FormsCaption}
+			/>
+		</RecordBand>
 
-	<RecordBand band={{ ...Bands.Marks, id: BandIds.Marks }}>
-		<RecordLedger rows={Marks} columns={2} />
-	</RecordBand>
-
-	<RecordBand band={{ ...Bands.Forms, id: BandIds.Forms }}>
-		<MatrixControl
-			Target="forms-matrix"
-			Facets={FormFacets}
-			Name="THE FORMS"
-			Total={FormRows.length}
-		/>
-		<RecordMatrix
-			id="forms-matrix"
-			columns={FormColumns}
-			corner={FormCorner}
-			rows={FormRows}
-			caption={FormsCaption}
-		/>
-	</RecordBand>
-
-	{/* The stamped register: the mark the index is issued under, hanging in the
-	    left margin beside the set of plates the document does not have. A stamp
-	    and a set, one composition, no band inside a band. The frame around it is
-	    the composition's query container: the wide arm opens on the measure the
-	    composition has, not on the window, and the frame is a plain block, so no
-	    geometry moves. */}
-	<RecordBand band={{ ...Bands.Plates, id: BandIds.Plates }}>
-		<div class="record-stamped-frame">
-			<div class="record-stamped">
-				<div class="record-stamped__stamp">
-					<RecordStamp stamp={DocumentStamp(Totals, AsOf)} />
-				</div>
-				<div class="record-stamped__register">
-					<RecordPlateSet set={ElementPlateSet} />
+		{/* The stamped register: the mark the index is issued under, hanging in the
+		    left margin beside the set of plates the document does not have. A stamp
+		    and a set, one composition, no band inside a band. The frame around it is
+		    the composition's query container: the wide arm opens on the measure the
+		    composition has, not on the window, and the frame is a plain block, so no
+		    geometry moves. */}
+		<RecordBand band={{ ...Bands.Plates, id: BandIds.Plates }}>
+			<div class="record-stamped-frame">
+				<div class="record-stamped">
+					<div class="record-stamped__stamp">
+						<RecordStamp stamp={DocumentStamp(Totals, AsOf)} />
+					</div>
+					<div class="record-stamped__register">
+						<RecordPlateSet set={ElementPlateSet} />
+					</div>
 				</div>
 			</div>
-		</div>
-	</RecordBand>
+		</RecordBand>
 
-	<RecordBand band={{ ...Bands.Languages, id: "languages" }}>
-		<RecordMatrix
-			columns={LanguageColumns}
-			rows={LanguageRows}
-			caption={LanguageCaption}
-		/>
-		<RecordLedger rows={LanguageContract} columns={1} />
-	</RecordBand>
-
-	<RecordBand
-		band={{
-			...Bands.Routes,
-			id: BandIds.Routes,
-			footnote: RegistryFootnote(
-				Registry.Count,
-				Registry.Canonical,
-				Built,
-				Registry.Missing,
-				Lab,
-			),
-		}}
-	>
-		<RecordArchive entries={RouteEntries} index="ROUTES_01" />
-	</RecordBand>
-
-	<RecordBand band={{ ...Bands.Register, id: BandIds.Register }}>
-		<RecordInstrument
-			measures={Measures}
-			label="/THE EXTENT"
-			caption="Every figure was taken from the file named under it on the last run of the register. A figure this page could not measure would print UNAVAILABLE, never a zero."
-			empty="The register has not been run against this tree, so there are no figures to print. Run `node Source/Script/Register.ts` and rebuild - this page will not invent a number to fill the panel."
-		/>
-	</RecordBand>
-
-	<RecordBand band={{ ...Bands.Declared, id: BandIds.Declared }}>
-		{DeclaredRows.length > 0 ? (
-			<RecordLedger rows={DeclaredRows} />
-		) : (
-			<RecordLedger
-				rows={[
-					{
-						key: "◎",
-						value: "Every module outside the bulk trees is read by something. There is nothing on this page to explain, which is the state this band exists to reach.",
-					},
-				]}
+		<RecordBand band={{ ...Bands.Languages, id: "languages" }}>
+			<RecordMatrix
+				columns={LanguageColumns}
+				rows={LanguageRows}
+				caption={LanguageCaption}
 			/>
-		)}
-	</RecordBand>
+			<RecordLedger rows={LanguageContract} columns={1} />
+		</RecordBand>
 
-	<RecordBand band={{ ...Bands.Record, id: BandIds.Record }}>
-		<RecordStage stages={Stages} orientation="row" />
-		<RecordLedger
-			rows={RecordRows(Totals, AsOf, JellyUIVersion)}
-			columns={2}
-		/>
+		<RecordBand
+			band={{
+				...Bands.Routes,
+				id: BandIds.Routes,
+				footnote: RegistryFootnote(
+					Registry.Count,
+					Registry.Canonical,
+					Built,
+					Registry.Missing,
+					Lab,
+				),
+			}}
+		>
+			<RecordArchive entries={RouteEntries} index="ROUTES_01" />
+		</RecordBand>
 
-		<Onward
-			slot="foot"
-			rows={ContentsOnward.rows}
-			copy={ContentsOnward.copy}
-		/>
-	</RecordBand>
+		<RecordBand band={{ ...Bands.Register, id: BandIds.Register }}>
+			<RecordInstrument
+				measures={Measures}
+				label="/THE EXTENT"
+				caption="Every figure was taken from the file named under it on the last run of the register. A figure this page could not measure would print UNAVAILABLE, never a zero."
+				empty="The register has not been run against this tree, so there are no figures to print. Run `node Source/Script/Register.ts` and rebuild - this page will not invent a number to fill the panel."
+			/>
+		</RecordBand>
+
+		<RecordBand band={{ ...Bands.Declared, id: BandIds.Declared }}>
+			{DeclaredRows.length > 0 ? (
+				<RecordLedger rows={DeclaredRows} />
+			) : (
+				<RecordLedger
+					rows={[
+						{
+							key: "◎",
+							value: "Every module outside the bulk trees is read by something. There is nothing on this page to explain, which is the state this band exists to reach.",
+						},
+					]}
+				/>
+			)}
+		</RecordBand>
+
+		<RecordBand band={{ ...Bands.Record, id: BandIds.Record }}>
+			<RecordStage stages={Stages} orientation="row" />
+
+			{/* The audit's third track, and the only command this page has. The
+			    steps above say what the register does; the well is where a reader
+			    copies it. `RegisterWell` names `Source/Script/Register.ts` as its
+			    provenance, so the command can be checked against the file that
+			    writes the facts this page reads. */}
+			<RecordWell
+				label={RegisterWell.label}
+				language={RegisterWell.language}
+				lines={RegisterWell.lines}
+				source={RegisterWell.source}
+			/>
+
+			<RecordLedger
+				rows={RecordRows(Totals, AsOf, JellyUIVersion)}
+				columns={2}
+			/>
+
+			<Onward
+				slot="foot"
+				rows={ContentsOnward.rows}
+				copy={ContentsOnward.copy}
+			/>
+		</RecordBand>
+	</PageShell>
 </Base>

@@ -6,14 +6,20 @@
  *   one    the two-panel opening: the white data card (`# PORTAL_01`, the
  *          page's only `h1`, the `〈FOUR MODES〉` claim, the protocol line,
  *          the programme run, `STATUS: PREPARING`, the facts ledger) beside
- *          the evidence plate, one divider-ink gutter between them
+ *          the evidence plate and its provenance channel, one divider-ink
+ *          gutter between them
  *   two    the four tier bands, on the creme field, outlined and unfilled -
  *          the one place on the site a card is drawn without a white fill.
  *          The section is `Component/Portal/TierSet.astro` and one band is
  *          `Component/Portal/TierRecord.astro`: this page names the movement,
  *          anchors it and hands it the table, and no longer carries a tier's
  *          anatomy in its own template
- *   three  the credit strip, the page's only centred block
+ *   three  the same four tiers as an AUDIT (`# AUDIT_03`): the ledger of what
+ *          each tier means in the rail, the comparison of the facts all four
+ *          state in the matrix, and the connection token in the well. The page
+ *          has been filed `audit` in `Shell/Language.ts` since the register was
+ *          written; this is the shell that filing promised
+ *   four   the credit strip, the page's only centred block
  *
  * The two bands a rebuild added here (`CodeEditorLand Portal Roadmap`, `What
  * you can do from here`) are gone: they were additions, and the four tier
@@ -56,6 +62,11 @@ import Containment from "../Component/Mark/Containment.astro";
 import Mark from "../Component/Mark/Mark.astro";
 import Route from "../Component/Mark/Route.astro";
 import TierSet from "../Component/Portal/TierSet.astro";
+import RecordLedger from "../Component/Record/RecordLedger.astro";
+import RecordMatrix from "../Component/Record/RecordMatrix.astro";
+import RecordWell from "../Component/Record/RecordWell.astro";
+import { RegisterOf } from "../Component/Record/RegisterLine.js";
+import PageShell from "../Component/Shell/PageShell.astro";
 import SurfaceHead from "../Component/Surface/SurfaceHead.astro";
 import { SurfaceLives } from "../Content/Surface/Life.js";
 import { PortalPage } from "../Content/Surface/Portal.js";
@@ -194,14 +205,37 @@ const Plan = [{ key: "PLAN", value: "PLANNED" }];
 				style="background-color: var(--Divider);"
 			></div>
 
-			<div class="flex items-center justify-center flex-1">
+			<!-- The evidence panel: the keeper's plate, and now its channel. The
+			 frame is `FieldRecordEvidence`'s and keeps the crop the motion
+			 layer binds to (`.portal-hero__evidence img`); the caption under it
+			 is the CALLER's - the primitive prints no text on a photograph -
+			 and it states the three facts a plate without provenance cannot:
+			 which figure this is, the file it was read out of, and the crop the
+			 frame acts on. The values come from the asset's own path, so a
+			 replaced capture cannot leave a channel citing the one it
+			 replaced. -->
+			<figure class="portal-hero__plate">
 				<FieldRecordEvidence
 					src={Page.evidence.src}
 					alt={Page.evidence.alt}
 					position={Page.evidence.position}
 					className="portal-hero__evidence h-full w-full min-h-[40dvh]"
 				/>
-			</div>
+				<figcaption class="portal-hero__channel">
+					<p class="portal-hero__channel-row">
+						<span class="portal-hero__channel-key">FIGURE:</span>
+						<span class="portal-hero__channel-value">{Page.evidence.figure}</span>
+					</p>
+					<p class="portal-hero__channel-row">
+						<span class="portal-hero__channel-key">SOURCE:</span>
+						<span class="portal-hero__channel-value">{Page.evidence.source}</span>
+					</p>
+					<p class="portal-hero__channel-row">
+						<span class="portal-hero__channel-key">CROP:</span>
+						<span class="portal-hero__channel-value">{Page.evidence.crop}</span>
+					</p>
+				</figcaption>
+			</figure>
 		</div>
 	</section>
 
@@ -219,7 +253,47 @@ const Plan = [{ key: "PLAN", value: "PLANNED" }];
 		declarations={Plan}
 	/>
 
-	<!-- Movement three: the credits. The page's only centred block. -->
+	<!-- Movement three: the same four tiers read as an AUDIT. The page has
+	 declared `audit` in `Shell/Language.ts` since the register was written and
+	 never wore the shell - the declaration strip promised a ledger, a matrix
+	 and wells that the page did not print. This is that composition, and it
+	 adds to the bands rather than replacing them: the four outlines above are
+	 still the page's subject, and this is the check a reader runs on them.
+
+	 The ledger states what each tier MEANS (its marker, its plan, what it
+	 speaks and whether it is live); the matrix compares only the facts all four
+	 state, and its caption says which facts it refused to compare and why; the
+	 well prints the connection token the four ENTER buttons already implement,
+	 which is what makes the check repeatable. No tier is claimed live: every
+	 state reads `PREPARING`. -->
+	<PageShell
+		index="# AUDIT_03"
+		label="THE FOUR CONNECTION TIERS"
+		class="portal-audit"
+	>
+		<RecordLedger
+			slot="rail"
+			register={RegisterOf(Page.audit.scopeLabel, Page.audit.scope)}
+			rows={Page.audit.scope}
+			columns={1}
+		/>
+
+		<RecordMatrix
+			columns={Page.audit.columns}
+			corner={Page.audit.corner}
+			rows={Page.audit.rows}
+			caption={Page.audit.caption}
+		/>
+
+		<RecordWell
+			label={Page.audit.well.label}
+			language={Page.audit.well.language}
+			lines={Page.audit.well.lines}
+			source={Page.audit.well.source}
+		/>
+	</PageShell>
+
+	<!-- Movement four: the credits. The page's only centred block. -->
 	<section
 		id="portal-footer"
 		aria-label="Portal Credits"

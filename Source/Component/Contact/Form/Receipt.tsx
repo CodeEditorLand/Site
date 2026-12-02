@@ -2,6 +2,8 @@
 
 import { CopyCopy, type CopyState } from "../../UI/Copy/Data";
 
+import ReceiptRow from "./ReceiptRow";
+
 /**
  * Receipt - what the clipboard did, and the reference it was filed under.
  *
@@ -25,6 +27,10 @@ import { CopyCopy, type CopyState } from "../../UI/Copy/Data";
  * when the clipboard took the payload, and the reason when it did not. The note
  * is the next step in both cases, so a failure states a real alternative rather
  * than going quiet: the email action above does not use the clipboard.
+ *
+ * The row itself is `Contact/Form/ReceiptRow`'s - the mail client's receipt is
+ * the same line with the same cells - so this file is the clipboard's contract
+ * and nothing else: which words, which subject, which next step.
  */
 
 export interface ReceiptProps {
@@ -64,21 +70,13 @@ export const Receipt = ({ State, Reference }: ReceiptProps) => {
 	 * an early return - the block below is the receipt's only shape.
 	 */
 	return State === "idle" ? null : (
-		<p className="contact-form__receipt" data-state={State} role="status">
-			<span className="contact-form__receipt-mark" aria-hidden="true">
-				{Words.Mark}
-			</span>
-
-			<span className="contact-form__receipt-word">{Words.Label}</span>
-
-			{State === "copied" ? (
-				<span className="contact-form__receipt-ref">{Reference}</span>
-			) : Words.Meta ? (
-				<span className="contact-form__receipt-ref">{Words.Meta}</span>
-			) : null}
-
-			<span className="contact-form__receipt-note">{Notes[State]}</span>
-		</p>
+		<ReceiptRow
+			State={State}
+			Mark={Words.Mark}
+			Word={Words.Label}
+			Subject={State === "copied" ? Reference : Words.Meta || undefined}
+			Note={Notes[State]}
+		/>
 	);
 };
 

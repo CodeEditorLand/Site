@@ -160,7 +160,7 @@ export const DeclaredModules: readonly DeclaredModule[] = [
 		carries:
 			"The layer-three fallback: fetch `RouteMap.json`, redirect a variant to its canonical.",
 
-		reason: "Nothing mounts it. `Visit.astro` took over unknown paths at the edge, so the 404 no longer asks for the map - the capability is declared and unwired, and it is the reason a wrong address still lands on a record rather than a redirect.",
+		reason: "Nothing mounts it. `Visit.astro` is the only route that resolves a variant client-side, and it carries the map inlined at build time (`define:vars`) rather than fetching `RouteMap.json`; the 404 does not resolve at all, because its subject is the address that is not there. The capability is declared and unwired - a wrong address lands on a record rather than on a redirect.",
 	},
 
 	{

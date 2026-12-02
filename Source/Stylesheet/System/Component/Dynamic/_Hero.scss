@@ -40,7 +40,11 @@
 //   .hero-band__gutter          the 1px hairline between the panels
 //   .hero-band__evidence        the evidence panel (51 of the pair's 100)
 //   .hero-band__plate           the image filling that panel
-//   .hero-band__caption         the caption and the provenance below it
+//   .hero-band__channel         the channel below the frame: the reading and three facts
+//   .hero-band__caption         the reading - what to look for
+//   .hero-band__channel-row     one labelled fact, `FIGURE:` / `SOURCE:` / `CROP:`
+//   .hero-band__channel-key     the fact's label, in the muted ink
+//   .hero-band__channel-value   the fact itself, in the record ink
 //
 // The ratio is `design_system.md`'s ratio blueprint: data card 48.5-49.5% of
 // the pair, evidence image 50.5-51.5%, and a hairline between them. The pair is
@@ -511,11 +515,51 @@
 	}
 }
 
-.hero-band__caption {
+// ─── THE CHANNEL ──────────────────────────────────────────────────────────
+// The reading, then the plate's three facts: `FIGURE:`, `SOURCE:`, `CROP:`.
+// The grammar is `Record/_Plate.scss`'s and `pages/Portal.astro`'s; the
+// arrangement is this panel's, because the hero's channel hangs under a
+// full-height plate instead of standing in a 20-26ch column beside it.
+//
+// The values are the real ones - a file name, a path, a CSS keyword - and the
+// uppercase is this rule's `text-transform`, so the `SOURCE:` line is a path a
+// reader can copy and a screen reader can spell. The three facts are
+// `Brand/Evidence.ts`'s `ChannelOf`, the same answer `/Portal`'s hero prints for
+// the same capture.
+.hero-band__channel {
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: space-between;
-	gap: var(--space-tight);
+	align-items: baseline;
+	gap: var(--space-tight) var(--space-reading);
 	margin-block-start: var(--space-reading);
+}
+
+// The reading keeps the keeper's caption line and the keeper's ink. It takes the
+// row's whole width, so the three facts under it begin on one line together
+// rather than filling the space the sentence left.
+.hero-band__caption {
+	flex: 1 0 100%;
+	margin: 0;
 	color: var(--MuteForeground);
+}
+
+.hero-band__channel-row {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	margin: 0;
+	font-family: var(--FontMono);
+	font-size: var(--type-caption);
+	line-height: var(--type-caption-line);
+	letter-spacing: var(--track-rule);
+	text-transform: uppercase;
+}
+
+.hero-band__channel-key {
+	color: var(--MuteForeground);
+}
+
+.hero-band__channel-value {
+	color: var(--Foreground);
+	overflow-wrap: anywhere;
 }

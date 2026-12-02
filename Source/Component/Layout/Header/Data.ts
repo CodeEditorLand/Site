@@ -12,11 +12,12 @@ import type {
 	HeaderContentAction,
 	HeaderLink,
 	HeaderLinkActivity,
-	HeaderLinkTarget,
 	HeaderNavigationLink,
 	HeaderTranslate,
 	HeaderView as HeaderViewType,
 } from "./Type.js";
+
+import { TargetOf } from "../../../Function/Route/External.js";
 
 /**
  * The destinations the header has always carried, in the order they are read.
@@ -118,9 +119,12 @@ const ResolveActions = (T: HeaderTranslate): readonly HeaderAction[] =>
 		Label: T(Action.Key ?? Action.Label, { defaultValue: Action.Label }),
 	}));
 
-/** An href that leaves this site opens in a second tab. */
-const TargetOf = (Href: string): HeaderLinkTarget =>
-	Href.startsWith("http") ? "blank" : "self";
+/**
+ * An href that leaves this site opens in a second tab. The rule - and the
+ * attributes it produces - is `Function/Route/External`, because the footer
+ * prints the same destinations and a second copy of the predicate is a second
+ * answer to "does this link leave the site".
+ */
 
 /** The in-page anchor an href names, when it names one. */
 const SectionOf = (Href: string): string | undefined => {
@@ -218,9 +222,3 @@ export const HeaderLinkState = (
 
 	return Anchor === undefined || Anchor === Section ? "active" : "idle";
 };
-
-/** The attributes an off-site link needs; a same-tab link needs none. */
-export const HeaderLinkAttributes = (
-	Target: HeaderLinkTarget | undefined,
-): Record<string, string> =>
-	Target === "blank" ? { target: "_blank", rel: "noopener noreferrer" } : {};

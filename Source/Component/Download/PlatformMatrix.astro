@@ -1,7 +1,8 @@
 ---
 /**
  * PlatformMatrix - the record's platform ledger: three targets under the
- * architecture and the four artifact fields a public release fills in.
+ * architecture, the artifact fields a public release fills in, and the
+ * requirements each target brings.
  *
  * The comparison three separate platform cards cannot give: each card prints the
  * whole record again - index, seal, channel and six fields - so three cards read
@@ -15,10 +16,27 @@
  *
  * ABOVE IT IS THE REGION'S `RecordInstrument`. The page's claim is
  * `STATUS: NO PUBLIC ARTIFACTS`; the instrument is that claim as figures -
- * `ARTIFACTS: 0` and `TARGETS: 3` - each with the source it came from. A
- * status is a word and a count is a figure, and the reader deciding whether the
- * thing is real is owed both: the word in the record's head, the figures over
- * the table they can check them against.
+ * `ARTIFACTS` and `TARGETS` - each with the source it came from. A status is a
+ * word and a count is a figure, and the reader deciding whether the thing is
+ * real is owed both: the word in the record's head, the figures over the table
+ * they can check them against.
+ *
+ * ─── THE FIGURES ARE THE MANIFEST'S, NOT THE ROWS' ────────────────────────
+ * `TARGETS` is counted from the matrix this component is about to print, so the
+ * figure and the rows cannot disagree. `ARTIFACTS` is NOT a row count and is
+ * never derived from one: it is the length of the release's published-artifact
+ * table (`Content/Artifact/Manifest.ts`) - the files a reader can download - and
+ * a target row is a platform the release is *prepared for*.
+ *
+ * Today the table is empty and the figure is a known zero rather than an unknown
+ * one: the release exists, its artifacts do not.
+ *
+ * The signature is not a third figure here, deliberately: signing material is
+ * issued per artifact, so the matrix's `SIGNATURE` column states it per target,
+ * and the manifest types the published value (`VERIFIED` only when the signature
+ * checks). One release-level `SIGNED` count would flatten three states into one
+ * and print the masthead's `Signing Planned` as though it were a verified
+ * signature - the two facts this page exists to keep apart.
  *
  * A row label is plain text (`〈MACOS〉`), not `StampText`: a table cell cannot
  * carry the per-glyph inks. The stamp is not lost - each platform's run entry in
@@ -30,7 +48,11 @@
 import RecordInstrument from "../Record/RecordInstrument.astro";
 import RecordMatrix from "../Record/RecordMatrix.astro";
 
+import { ManifestSource } from "../../Content/Artifact/Manifest.js";
+
 import type { Instrument } from "../Record/Type.js";
+
+import type { PublishedArtifact } from "../../Content/Artifact/Manifest.js";
 
 import type { PlatformMatrix } from "./Type.js";
 
@@ -39,40 +61,34 @@ interface Props {
 	matrix: PlatformMatrix;
 
 	/**
-	 * The release manifest's published artifact count - a file that exists and
-	 * can be downloaded, not a target row. Omitted, the block prints `0`, which
-	 * is the manifest's own figure while no public release exists.
+	 * The release manifest's published artifacts - the rows of the table, not a
+	 * count of targets. Omitted, the instrument prints zero published files,
+	 * which is the manifest's own figure while no public release exists.
 	 */
-	artifacts?: number;
+	artifacts?: readonly PublishedArtifact[];
 }
 
-const { matrix, artifacts = 0 } = Astro.props;
+const { matrix, artifacts = [] } = Astro.props;
 
 /**
- * The region's figures. `TARGETS` is counted from the matrix this component is
- * about to print, so the figure and the rows cannot disagree. `ARTIFACTS` is
- * not a row count and is never derived from one: it is the release manifest's
- * published artifact count, passed in by the page that owns the manifest - a
- * target row is a platform the release is prepared for, and an artifact is a
- * file a reader can download. Today the manifest publishes none, and that is a
- * known zero rather than an unknown figure: the release exists, its artifacts
- * do not.
+ * The region's figures, each with the source it came from.
  *
- * Each figure names where it came from, so a reader can check `TARGETS` against
- * the table directly under it and `ARTIFACTS` against the manifest that
- * carries the release.
+ * `ARTIFACTS` leads because it is the page's claim as a number. Its provenance
+ * names the module the table lives in, so a reader can open the file the figure
+ * was counted from instead of trusting the sentence above it.
  */
 const Measured: Instrument = {
 	label: "/MEASURED",
+
 	measures: [
 		{
 			label: "ARTIFACTS",
-			value: String(artifacts),
+			value: String(artifacts.length),
 			unit: "PUBLISHED",
 			provenance:
-				artifacts === 0
-					? "NO PUBLIC RELEASE EXISTS; THE RELEASE MANIFEST CARRIES NONE"
-					: "THE RELEASE MANIFEST'S PUBLISHED ARTIFACT COUNT",
+				artifacts.length === 0
+					? `THE RELEASE MANIFEST CARRIES NONE (${ManifestSource})`
+					: `THE RELEASE MANIFEST'S PUBLISHED TABLE (${ManifestSource})`,
 			lead: true,
 		},
 		{
@@ -82,8 +98,9 @@ const Measured: Instrument = {
 			provenance: "THE MATRIX BELOW, ONE ROW PER TARGET",
 		},
 	],
+
 	caption:
-		"TARGETS is counted from the rows under it, so the figure and the rows cannot disagree. ARTIFACTS is the release manifest's published count - the files a reader can download - not a count of targets.",
+		"TARGETS is counted from the rows under it, so the figure and the rows cannot disagree. ARTIFACTS is the release manifest's published table - the files a reader can download - never a count of targets.",
 };
 ---
 
@@ -96,6 +113,7 @@ const Measured: Instrument = {
 	/>
 	<RecordMatrix
 		columns={matrix.columns}
+		corner={matrix.corner}
 		rows={matrix.rows}
 		caption={matrix.caption}
 	/>

@@ -26,6 +26,8 @@ import type Session from "./Interface/Session.js";
 
 import type User from "./Interface/User.js";
 
+import { ClearSession } from "./Session/Clear.js";
+
 const IsLocalhost = (): boolean => {
 	try {
 		return (
@@ -102,19 +104,13 @@ const PostAuthToServiceWorker = (Token: string, UserId: string): void => {
 	}
 };
 
-const ClearAuthFromServiceWorker = (): void => {
-	try {
-		if (
-			typeof navigator === "undefined" ||
-			!navigator.serviceWorker?.controller
-		)
-			return;
-
-		navigator.serviceWorker.controller.postMessage({ Type: "Auth:Clear" });
-	} catch {
-		// ServiceWorker not available
-	}
-};
+/**
+ * Ending a session is `Library/Session/Clear`'s: the worker's row, the
+ * `session_token` storage row, the legacy `current_user` row and the `session`
+ * cookie. This client used to clear two of the four and leave the legacy row
+ * behind, which is how `/Verify` could prefill an address the reader had
+ * already signed out of.
+ */
 
 export interface WorkersClient {
 	Authentication: {
@@ -575,16 +571,7 @@ function CreateWorkerClient(BaseURL: string): Partial<WorkersClient> {
 						method: "POST",
 					}),
 				).then((Result) => {
-					ClearAuthFromServiceWorker();
-
-					try {
-						localStorage.removeItem("session_token");
-
-						document.cookie =
-							"session=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
-					} catch {
-						// Storage not available
-					}
+					ClearSession();
 
 					return Result;
 				}),

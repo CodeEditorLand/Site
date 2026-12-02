@@ -62,8 +62,9 @@
 //
 // The row is decided by the COLUMN, not by the window: a `bp(768px)` query was
 // answering "three across" for a row that does not span the viewport. The index
-// sits in the reading shell's main track (26ch of rail out of a 72rem shell),
-// so its column is ~49.4rem (790px) wide at every desktop width. Measured,
+// sits in the reading shell's main track (a `--ShellRail` of rail out of the
+// reading desk, the plate at `--Paper`), so its column is ~49.4rem (790px) wide
+// at every desktop width. Measured,
 // three columns of 242px leave a feature card 178px of text, and "Report a Bug
 // or Request a Feature" (33 characters, L tier 3.25rem = 52px, 1ch = 0.6em =
 // 31.2px) needs six lines in it. The headings are the page's voice and they do
@@ -297,7 +298,11 @@ jelly-card.doc-card__surface {
    size and its measure - what changes is the ink (the fallback is not copy, it
    is a missing fact) and the mark that says so. A card that closed up would be
    the only card in its grid without a second line, and a set whose rows are not
-   the same height reads as damage. */
+   the same height reads as damage.
+
+   The mark is `Mark kind="fallback"`'s: the `◎`, its ink and the one gap after it
+   are the mark layer's (`Mark/_Adverse.scss`), not a span and two declarations
+   this block wrote for itself. */
 .doc-card__note--absent {
 	color: var(--MuteForeground);
 
@@ -305,12 +310,6 @@ jelly-card.doc-card__surface {
 	   vocabulary's word in the tracked meta voice. */
 	@include mono-meta;
 	@include track(var(--track-row));
-}
-
-.doc-card__mark {
-	color: var(--Mark);
-
-	margin-inline-end: var(--optical-mark-gap);
 }
 
 /* The three ways in are the page's one larger card: their title is the card's

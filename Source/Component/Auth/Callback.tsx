@@ -4,49 +4,33 @@ import { useAuth0 } from "@auth0/auth0-react";
 
 import { useEffect } from "react";
 
-import Auth0ProviderWrapper from "../Provider/Auth0Provider";
+import Auth0ProviderWrapper, {
+	TenantConfigured,
+} from "../Provider/Auth0Provider";
 
-const WriteAuthToServiceWorker = async (
-	Token: string,
+import { TakeReturn } from "../../Library/Session/Destination";
 
-	ExpiresAt: number,
+import Unconfigured from "./Unconfigured";
 
-	UserId: string,
-): Promise<void> => {
-	if (
-		typeof navigator === "undefined" ||
-		!navigator.serviceWorker?.controller
-	)
-		return;
+import { WriteWorkerSession } from "../../Library/Session/Write";
 
-	await new Promise<void>((Resolve) => {
-		const Timeout = setTimeout(Resolve, 5000);
-
-		const OnMessage = (Event: MessageEvent) => {
-			if (Event.data?.Type === "Auth:Written") {
-				clearTimeout(Timeout);
-
-				navigator.serviceWorker.removeEventListener(
-					"message",
-
-					OnMessage,
-				);
-
-				Resolve();
-			}
-		};
-
-		navigator.serviceWorker.addEventListener("message", OnMessage);
-
-		navigator.serviceWorker.controller!.postMessage({
-			Type: "Auth:Write",
-			Token,
-			ExpiresAt,
-			UserId,
-		});
-	});
-};
-
+/**
+ * The callback's React half: wait for the SPA SDK to settle the exchange, hand
+ * the access token to the worker that guards `/Dashboard`, then go back to the
+ * page the reader came from.
+ *
+ * The token never becomes the site's own cookie here. Auth0's SDK keeps the
+ * browser session on this route, and a second copy of "who is signed in" is a
+ * second answer to the question the gate asks - so the worker gets the row and
+ * the SDK keeps the session. Both mechanisms are `Library/Session/Write`'s:
+ * `WriteWorkerSession` is the one implementation of the `Auth:Write` /
+ * `Auth:Written` hand-off, which this file and `Auth/Gate` each used to type in
+ * full.
+ *
+ * The return destination is `Library/Session/Destination`'s too. The check it
+ * performs - a path on this origin, `//host` refused - is the same one the
+ * worker applies to `?next=`, and it was typed here and missing in `Auth/Gate`.
+ */
 const Handler = () => {
 	const { isLoading, isAuthenticated, error, getAccessTokenSilently, user } =
 		useAuth0();
@@ -75,34 +59,12 @@ const Handler = () => {
 				try {
 					const Token = await getAccessTokenSilently();
 
-					await WriteAuthToServiceWorker(
-						Token,
-
-						Date.now() + 3600_000,
-
-						user?.sub ?? "",
-					);
+					if (Token) await WriteWorkerSession(Token, user?.sub ?? "");
 				} catch {
 					// proceed even if SW sync fails
 				}
 
-				let ReturnTo = "/Dashboard";
-
-				try {
-					const Stored = sessionStorage.getItem("auth0_return_to");
-
-					if (
-						Stored &&
-						Stored.startsWith("/") &&
-						!Stored.startsWith("//")
-					) {
-						ReturnTo = Stored;
-
-						sessionStorage.removeItem("auth0_return_to");
-					}
-				} catch {}
-
-				window.location.replace(ReturnTo);
+				window.location.replace(TakeReturn("/Dashboard"));
 			})();
 		}
 	}, [isLoading, isAuthenticated, error]);
@@ -121,6 +83,15 @@ export default ({
 	<Auth0ProviderWrapper
 		Domain={Domain}
 		ClientIdentifier={ClientIdentifier}
-		Children={<Handler />}
+		Children={
+			TenantConfigured(Domain, ClientIdentifier) ? (
+				<Handler />
+			) : (
+				<Unconfigured
+					Sentence="This build carries no identity provider, so the hand-off this page completes has nothing to complete. Signing in is unavailable until one is configured."
+					Action={<a href="/Account/SignIn">Back to sign in</a>}
+				/>
+			)
+		}
 	/>
 );
