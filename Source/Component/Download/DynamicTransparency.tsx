@@ -17,35 +17,27 @@
  * records that the ref it reads is attached to no element, so the engine has
  * never been fetched at all.
  *
- * The markup, the centred heading, the three sub-blocks and the
+ * The markup, the centred heading, the policy cards and the
  * `Verify in source code` link are this file's content and are printed as
  * `Content` hands them over.
  *
- * **The Build Variants table is not this file's.** It was a hand-written
- * `<table>` with its own `overflow-x-auto` frame and its own cell classes; it is
- * now `UI/Table` - the same frame `RecordMatrix` and `DynamicTable` draw - with
- * `bordered` for the ledger's one hairline and `pinFirst` so the profile's name
- * stays attached to its row when the five columns are read in a narrow band.
- * The rich cells are this file's: a `Badge` in the tier and the status, the
- * feature column's own `wrap`. The frame brings the scroll container, so there
- * is exactly one here.
- *
- * **The verification claim was not.** The sentence said "Every combination
- * verified." over a table that records a tier, a workbench and a declared state
- * - no run, no result, and nothing in the content module that could carry one.
- * The line now says what the table is and what it does not state, and the
- * permutation figure is named as the manifest's declaration rather than a count
- * of these rows.
+ * **The build tables are not this file's any more.** The island used to print
+ * a Build Variants table and four Deployment Strategies records - build-path
+ * facts under a telemetry heading. They moved to `/BUILD`
+ * (`Component/Download/BuildPath.astro` and `BuildStrategies.tsx`), which owns
+ * the profile register and the four commands, and this island kept its own
+ * subject: what a build emits and what it does not. The table's verification
+ * sentence travelled with it; the claim it used to make - "Every combination
+ * verified." over rows that recorded no run and no result - is not repeated
+ * here.
  */
 import {
 	Code,
-	Cpu,
 	Eye,
 	EyeOff,
 	Layers,
 	Lock,
 	type LucideIcon,
-	Server,
 	Shield,
 	Zap,
 } from "lucide-react";
@@ -56,20 +48,7 @@ import { Badge, type BadgeTone } from "../UI/Badge";
 
 import { RichText } from "../UI/RichText";
 
-import {
-	Table,
-	TableBody,
-	TableCaption,
-	TableCell,
-	TableEmpty,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "../UI/Table";
-
 import type Property from "../Dynamic/Interface/Property/Transparency.js";
-
-import { StrategyRecord } from "./StrategyRecord";
 
 const TransparencyIconRegistry: Record<string, LucideIcon> = {
 	Shield: Shield,
@@ -79,12 +58,6 @@ const TransparencyIconRegistry: Record<string, LucideIcon> = {
 	EyeOff: EyeOff,
 
 	Lock: Lock,
-
-	Server: Server,
-
-	Cpu: Cpu,
-
-	Code: Code,
 
 	Layers: Layers,
 
@@ -110,78 +83,12 @@ const StatusTone: Record<string, BadgeTone> = {
 	Optional: "ipc",
 
 	Recommended: "accent",
-
-	Available: "grpc",
-
-	Legacy: "tcp",
-
-	Experimental: "wasm",
-
-	Ready: "grpc",
-
-	Preparing: "quiet",
-
-	Unavailable: "tcp",
-
-	Verified: "accent",
-};
-
-// The tier is its OWN vocabulary. `Debug`, `Release` and `Build` are the three
-// build profiles, not statuses, so reading them through `StatusTone` matched
-// nothing and every tier word fell through to `quiet` - a `--Mute` body on a
-// creme field is the canvas itself, and its `--MuteForeground` label is the
-// bare text the column printed. The tier now has an ink of its own from the
-// same palette the statuses use: development is the amber channel, the release
-// is the shipped green, a bundler artifact is the build blue.
-const TierTone: Record<string, BadgeTone> = {
-	Debug: "tcp",
-
-	Release: "grpc",
-
-	Build: "ipc",
-};
-
-const VariantStatusColor: Record<string, string> = {
-	Recommended: "bg-blue-500",
-
-	Available: "bg-green-500",
-
-	Legacy: "bg-yellow-500",
-
-	Experimental: "bg-purple-500",
-
-	Development: "bg-orange-500",
 };
 
 const DynamicTransparency = ({ Content, ClassName }: Property) => {
-	const {
-		Title,
-
-		Subtitle,
-
-		Policy,
-
-		Variant,
-
-		Strategy,
-
-		MatrixPermutation,
-
-		SourceURL,
-
-		Source,
-	} = Content;
+	const { Title, Subtitle, Policy, SourceURL } = Content;
 
 	const SectionReference = useRef<HTMLDivElement>(null);
-
-	/**
-	 * The register's count, padded the way every register on the site pads it.
-	 *
-	 * Hoisted rather than inlined: the formatter splits an inline `padStart(2,
-	 * "0")` across three lines inside the JSX attribute, and the register's
-	 * figure is a value the caption should read, not a call it should spell out.
-	 */
-	const VariantCount = String(Variant.length).padStart(2, "0");
 
 	useEffect(() => {
 		const Section = SectionReference.current;
@@ -392,194 +299,6 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 							);
 						})}
 					</div>
-				</div>
-
-				{/* Build Variants */}
-				<div className="mb-16">
-					<SubHeading className="mb-2 text-foreground">
-						Build Variants
-					</SubHeading>
-					<p className="mb-8 text-foreground opacity-70">
-						{Variant.length} named profiles across{" "}
-						{MatrixPermutation} declared permutations. Each row
-						carries the profile's tier, the workbench it targets and
-						its declared state; the table records no verification
-						result.
-					</p>
-
-					{/*
-					 * The table is `UI/Table`'s frame, not this file's markup.
-					 * The five columns are the schema the baseline printed and the
-					 * nine rows are `Content.Variant`, unchanged; what the frame
-					 * brings is the one scroll container (so there is no second
-					 * `overflow-x-auto` here), the hairline rules, the mono
-					 * register head and the print release.
-					 *
-					 * `bordered` is the frame's ledger treatment: a rule between
-					 * rows, the head in the register's mute, the card behind the
-					 * table - the same treatment the release manifest's own
-					 * matrix carries above this region.
-					 *
-					 * `pinFirst` keeps `Profile` attached to its cells while the
-					 * frame scrolls sideways: five columns in a narrow band are
-					 * read one row at a time, and a row without its name is a row
-					 * of unlabelled values.
-					 *
-					 * The rich cells are this file's: a `Badge` in `Tier` and in
-					 * `Status`, the status dot's ink taken from the row's own
-					 * data, and `wrap` on `Features` so the one free-text column
-					 * reflows instead of forcing the whole table wide.
-					 */}
-					<Table bordered pinFirst>
-						{/*
-						 * The caption is a REGISTER, not a paragraph with two copy
-						 * chips in it.
-						 *
-						 * Three unrelated facts were run together as one sentence
-						 * - what the rows are, which figure is the manifest's and
-						 * is not counted from them, and where it comes from - and
-						 * the provenance was a mono chip holding a repository path
-						 * a public reader cannot open. The grammar that answers it
-						 * already exists on this site, and this caption was the
-						 * only one in the tree that ignored it:
-						 *
-						 *   register  `TableRegister` names the set and counts it,
-						 *             the same line `SpecimenDisplay` prints
-						 *   facts     the record grammar's manifest row (`PlateFacts`
-						 *             classes, one `<dl>`): a label, a figure and
-						 *             the note that qualifies it
-						 *   source    the mark layer's relation arrow, then the
-						 *             citation as an anchor with a real `href` -
-						 *             never a copy chip, because a path and a
-						 *             type name are not commands
-						 *
-						 * The count is derived from `Variant.length`, so the
-						 * register and the rows cannot disagree. The register is
-						 * passed as DATA, not as a `TableRegister` node: the
-						 * caption prints the one wrapper itself, so this call site
-						 * cannot produce the two flex containers the composed
-						 * caption used to print around one register. The sentence
-						 * is the one thing only a sentence can say - how to read
-						 * the rows - and it prints in the caption's own sentence
-						 * slot, at the caption's ink.
-						 */}
-						<TableCaption
-							register={{
-								label: "BUILD PROFILES",
-								count: VariantCount,
-							}}
-							facts={[
-								{
-									label: "MATRIX PERMUTATION",
-									value: MatrixPermutation,
-									note: "MatrixPermutation is the manifest's declared figure and is not counted from these rows.",
-								},
-							]}
-							source={
-								Source === undefined
-									? undefined
-									: { label: Source.Label, href: Source.Href }
-							}
-						>
-							One row per named build profile.
-						</TableCaption>
-
-						<TableHeader>
-							<TableRow>
-								<TableHead>Profile</TableHead>
-								<TableHead>Tier</TableHead>
-								<TableHead>Workbench</TableHead>
-								<TableHead>Features</TableHead>
-								<TableHead>Status</TableHead>
-							</TableRow>
-						</TableHeader>
-
-						<TableBody>
-							{Variant.length === 0 ? (
-								<TableEmpty
-									colSpan={5}
-									statement="A named build profile would be listed here, with its tier, the workbench it targets and its state."
-									cause="The build manifest declares no profile, so the head above is the only part of this table that is still true."
-								/>
-							) : (
-								Variant.map((Item) => (
-									<TableRow key={Item.Identifier}>
-										<TableCell className="font-mono text-foreground">
-											{Item.Name}
-										</TableCell>
-										<TableCell>
-											<Badge
-												tone={
-													TierTone[Item.Tier] ??
-													"quiet"
-												}
-												className="StaccatoBadge"
-											>
-												{Item.Tier}
-											</Badge>
-										</TableCell>
-										<TableCell>{Item.Workbench}</TableCell>
-										<TableCell wrap className="opacity-70">
-											{Item.Feature}
-										</TableCell>
-										<TableCell>
-											<Badge className="StaccatoBadge">
-												{Item.Status}
-												{"\u2001"}
-												<span
-													className={`StaccatoDot flat h-2 w-2 ${VariantStatusColor[Item.Status]}`}
-													aria-hidden="true"
-												/>
-											</Badge>
-										</TableCell>
-									</TableRow>
-								))
-							)}
-						</TableBody>
-					</Table>
-				</div>
-				{/* Deployment Strategies */}
-				<div className="mb-16">
-					<SubHeading className="mb-2 text-foreground">
-						Deployment Strategies
-					</SubHeading>
-					<p className="mb-8 text-foreground opacity-70">
-						Four deployment modes from development to production.
-					</p>
-
-					{/*
-					 * Four records in one capacity row. `.PageShell__row` decides how
-					 * many fit from the box it is handed - `data-tracks` is the
-					 * ceiling, `data-floor` the width one record needs - so the set
-					 * is two across when there is room and one across in a narrow
-					 * pane. The viewport query this replaces (`md:grid-cols-2`)
-					 * forced two columns at 768px whatever the track could hold.
-					 *
-					 * The marker is the instruction's own order: development
-					 * first, the browser deployment last, which is the order a
-					 * reader moves through them. It is a position, not a rank.
-					 */}
-					<div
-						className="PageShell__row StrategySet"
-						data-tracks="2"
-						data-floor="card"
-					>
-						{Strategy.map((Item, Index) => (
-							<StrategyRecord
-								key={Item.Identifier}
-								strategy={Item}
-								index={String(Index + 1).padStart(2, "0")}
-								icon={GetIcon(Item.Icon)}
-								heading={CardHeading}
-							/>
-						))}
-					</div>
-
-					<p className="StrategySet__note">
-						Each command is the repository's own build script, named
-						by the path its source line prints; the paths are
-						relative to the repository root.
-					</p>
 				</div>
 
 				{/* Source Verification */}

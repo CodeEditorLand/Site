@@ -47,11 +47,14 @@ import type {
 	DocIndexData,
 	DocLink,
 	DocPath,
+	DocReading,
 	DocSection,
 	DocTranslate,
 } from "../../Component/Doc/Type.js";
 
 import { DocPaths } from "../../Content/Doc/Path.js";
+
+import { ReadingModes, ReadingOf } from "../../Content/Doc/Reading.js";
 
 import { Padded } from "../../Component/Record/RegisterLine.js";
 import type { Archive } from "../../Component/Record/Type.js";
@@ -178,6 +181,63 @@ const BuildPaths = (
 			};
 		}),
 	}));
+};
+
+/**
+ * The five readings, with the number of pages the collection files under each.
+ *
+ * `ReadingModes` owns the words and the clauses; this module counts. The count is
+ * the same `ReadingOf` the article's metadata strip calls, run over every entry,
+ * so the register's figure and the strip's word are one assignment: a page
+ * re-filed into another reading moves both in the same build.
+ *
+ * A reading with no page prints `00` rather than vanishing: the register is the
+ * manual's vocabulary, and a word that is currently unused is still one of the
+ * five - dropping the row would leave four words explaining a five-word strip.
+ */
+const BuildReadings = (Entries: CollectionEntry<"doc">[]): DocReading[] => {
+	const Counts = new Map<string, number>();
+
+	for (const Entry of Entries) {
+		const Mode = ReadingOf(Entry.id, Entry.data.section).Mode;
+
+		Counts.set(Mode, (Counts.get(Mode) ?? 0) + 1);
+	}
+
+	return ReadingModes.map((Reading) => ({
+		Name: Reading.Name,
+
+		Note: Reading.Note,
+
+		Count: Counts.get(Reading.Mode) ?? 0,
+	}));
+};
+
+/**
+ * The manual's entrance: the page a reader with no task in mind opens first.
+ *
+ * It is the collection's `introduction` - the `Start` section's order-zero page -
+ * and it is looked up by id rather than taken as the first entry, because the
+ * collection is sorted by `order` alone and two pages may share one: "whichever
+ * page sorted first" is not the manual's entrance. Absent, the index's opening
+ * chapter prints its readings register alone.
+ */
+const BuildEntrance = (
+	Entries: CollectionEntry<"doc">[],
+): DocLink | undefined => {
+	const Entry = Entries.find((Candidate) => Candidate.id === "introduction");
+
+	if (Entry === undefined) return undefined;
+
+	return Row(
+		Entry.id,
+
+		Entry.data.title,
+
+		`/Doc/${Entry.id}`,
+
+		Entry.data.description,
+	);
 };
 
 /**
@@ -331,7 +391,11 @@ const Chapter = (Appendix: AppendixSource, T: DocTranslate): DocAppendix => {
  * live deployments. Every row below existed on the page before this module did
  * - the hrefs, labels and descriptions are the page's own, moved into data.
  */
-const BuildAppendices = (T: DocTranslate): DocAppendix[] => {
+const BuildAppendices = (
+	T: DocTranslate,
+
+	Entries: CollectionEntry<"doc">[],
+): DocAppendix[] => {
 	const Workers = [
 		{
 			Id: "worker-auth",
@@ -611,7 +675,20 @@ const BuildAppendices = (T: DocTranslate): DocAppendix[] => {
 
 			Index: Element.map((Name) => ({
 				label: Name,
-				href: `/Doc/${Name.toLowerCase()}`,
+
+				/*
+				 * The badge names an element record, so its destination is the
+				 * page that record has. Fifteen of the sixteen are documented in
+				 * this manual and resolve to `/Doc/<slug>`; `Cache` has no manual
+				 * page - its own row in `element-dependency-map` says so - and
+				 * its record is the element dossier, which is where the manual's
+				 * dependency map sends a reader who wants it. The badge used to
+				 * build `/Doc/<lowercase name>` for all sixteen, so one of the
+				 * strip's links answered 404.
+				 */
+				href: Entries.some((Entry) => Entry.id === Name.toLowerCase())
+					? `/Doc/${Name.toLowerCase()}`
+					: `/Element/${Name.toLowerCase()}`,
 			})),
 
 			Rows: [
@@ -744,11 +821,15 @@ const BuildDocIndex = (
 	}));
 
 	return {
+		Entrance: BuildEntrance(Entries),
+
+		Readings: BuildReadings(Entries),
+
 		Paths: BuildPaths(Entries, T),
 
 		Sections,
 
-		Appendices: BuildAppendices(T),
+		Appendices: BuildAppendices(T, Entries),
 
 		Archive: BuildArchive(Sections, T),
 	};

@@ -18,11 +18,15 @@
  */
 import type TransparencyContent from "../Dynamic/Interface/Content/Transparency.js";
 
+import type DeploymentStrategyItem from "../Dynamic/Interface/Item/DeploymentStrategy.js";
+
 import type {
 	Aside,
 	Comparison,
+	Instrument,
 	LedgerRow,
 	MatrixColumn,
+	MatrixRow,
 	Well,
 } from "../Record/Type.js";
 
@@ -31,6 +35,7 @@ import type {
 	Mark,
 	PlatformMatrix,
 	PlatformTarget,
+	ProfileRegister,
 	Regions,
 	Release,
 	RequirementsPanel,
@@ -557,6 +562,12 @@ export function BuildSteps(T: Translate): readonly Well[] {
 
 				"export NODE_ENV=development",
 
+				"git fetch --all",
+
+				"git reset --hard Parent/main",
+
+				"git clean -dfx",
+
 				"npm install",
 
 				"npm run compile",
@@ -565,6 +576,13 @@ export function BuildSteps(T: Translate): readonly Well[] {
 			],
 
 			source: "Documentation/GitHub/Building.md - Step 1",
+
+			/* The document opens Step 1 by resetting the submodule and cleaning
+			   its built files, and those three lines are in the well because a
+			   reader following the document runs them. They are destructive, so
+			   the well says what they do in the slot a well has for what a
+			   command assumes - the note is not printed as a fourth command. */
+			note: "git reset --hard Parent/main discards local changes in the submodule and git clean -dfx removes its built files, as the document writes the step.",
 		},
 
 		{
@@ -586,6 +604,259 @@ export function BuildSteps(T: Translate): readonly Well[] {
 		},
 	];
 }
+
+// ─── The build path: which profile, and the four ways to run it ───────────
+// The register is `Maintain/Profile.sh list`'s own set, in its own order: five
+// debug profiles, three release profiles and three bundler profiles. The script
+// is the owner because it is the one place that declares the set. `Debug/Build.sh`
+// accepts fifteen debug profiles and `Release/Build.sh` thirteen release ones -
+// more than either script lists - so a page that printed a script's whole switch
+// would be printing an implementation detail the project never declared as the
+// choice. The commands below are the documented entries: `Building.md` Step 2
+// for the debug and release builds, and each script's own header for the two
+// entries Building.md does not walk through.
+
+/** One profile row: the name and the three facts the script gives it. */
+const Profile = (label: string, cells: readonly string[]): MatrixRow => ({
+	label,
+	cells,
+});
+
+/** One tier row: it names the run beneath it and carries no values. */
+const ProfileTier = (label: string): MatrixRow => ({ label, section: true });
+
+/**
+ * The build-profile register, as `Maintain/Profile.sh` declares it.
+ *
+ * The three tier rows are the matrix's `section` arm, so the register prints
+ * `DEBUG PROFILES`, `RELEASE PROFILES` and `BUNDLER PROFILES` as runs rather
+ * than repeating a tier word on every row. A blank cell is a fact the profile
+ * does not carry - the release and bundler entries declare no coverage - and it
+ * prints as nothing rather than as `UNAVAILABLE`, because the script did not
+ * say "unknown", it said nothing.
+ */
+export const BuildProfileRows: readonly MatrixRow[] = [
+	ProfileTier("DEBUG PROFILES"),
+
+	Profile("debug", ["Browser", "70-80%", "Default debug build"]),
+
+	Profile("debug-mountain", [
+		"Mountain",
+		"80-90%",
+		"Recommended for daily development",
+	]),
+
+	Profile("debug-electron", ["Electron", "95%+", "Full feature set"]),
+
+	Profile("debug-electron-compiled", [
+		"Electron",
+		"95%+",
+		"Single binary, embedded resources, debug symbols",
+	]),
+
+	Profile("debug-mountain-compiled", [
+		"Mountain",
+		"80-90%",
+		"Single binary, embedded resources, debug symbols",
+	]),
+
+	ProfileTier("RELEASE PROFILES"),
+
+	Profile("production", [
+		"Mountain",
+		"",
+		"Optimized release; the default Release.sh profile",
+	]),
+
+	Profile("release", [
+		"Mountain",
+		"",
+		"Full release with packaging and signing",
+	]),
+
+	Profile("web-browser", ["Browser", "", "Web deployment, no Tauri"]),
+
+	ProfileTier("BUNDLER PROFILES"),
+
+	Profile("bundler-preparation", [
+		"-",
+		"",
+		"Prepare for the SWC/OXC bundler",
+	]),
+
+	Profile("swc-bundle", ["-", "", "SWC bundler for fast compilation"]),
+
+	Profile("oxc-bundle", ["-", "", "OXC bundler for the next toolchain"]),
+];
+
+/**
+ * The permutation figure the build manifest declares.
+ *
+ * It is a DECLARATION, not a count of the register above and not a run: no
+ * test result in the repository backs the number, and the island's caption
+ * said so before this pass. The Dashboard's Test Matrix card reads it from
+ * here rather than typing its own 16, so the two surfaces cannot disagree -
+ * and neither of them calls it verified.
+ */
+export const BuildMatrixPermutation = 16;
+
+/**
+ * The register's figures, each with the source it came from.
+ *
+ * `PROFILES` is counted from the rows under it, so the figure and the table
+ * cannot disagree. `PERMUTATIONS` is not counted from anything: it is the build
+ * manifest's declared figure, and the caption says so - a number the register
+ * printed as its own count would be a measurement this page never took. The
+ * figure was the island's `MATRIX PERMUTATION` fact before the build tables
+ * moved, and it survives here rather than being dropped with the table.
+ */
+export function BuildMeasures(): Instrument {
+	return {
+		label: "/MEASURED",
+
+		measures: [
+			{
+				label: "PROFILES",
+				value: String(
+					BuildProfileRows.filter((Row) => !Row.section).length,
+				),
+				unit: "NAMED",
+				provenance: "THE REGISTER BELOW, ONE ROW PER PROFILE",
+				lead: true,
+			},
+			{
+				label: "PERMUTATIONS",
+				value: String(BuildMatrixPermutation),
+				unit: "DECLARED",
+				provenance:
+					"THE BUILD MANIFEST'S DECLARED FIGURE, NOT COUNTED FROM THESE ROWS",
+			},
+		],
+
+		caption:
+			"PROFILES is counted from the rows under it. PERMUTATIONS is the build manifest's declaration - the repository records no run that backs the number.",
+	};
+}
+
+export function BuildProfiles(T: Translate): ProfileRegister {
+	return {
+		columns: [
+			{ label: "WORKBENCH" },
+
+			{ label: "COVERAGE" },
+
+			{ label: "PURPOSE", ink: "MuteForeground" },
+		],
+
+		corner: "PROFILE",
+
+		rows: BuildProfileRows,
+
+		caption: T("download:build.register.caption", {
+			defaultValue:
+				"The profiles Maintain/Profile.sh names, with the workbench and coverage its own list prints. A blank coverage cell is a fact the profile does not declare. Maintain/Debug/Build.sh --help lists the fifteen debug profiles that script accepts; this register is the declared set, not the script's full switch.",
+		}),
+	};
+}
+
+/**
+ * The four ways the repository documents running Land, in the order a reader
+ * moves through them: the dev server, a debug build, a release build, and the
+ * browser deployment.
+ *
+ * These were the `/TRANSPARENCY` island's deployment cards. They are the build
+ * path, not a telemetry disclosure, so they moved here with their commands
+ * corrected against the scripts: `Building.md` Step 2 documents
+ * `sh Maintain/Release.sh --profile production`, and each script's header
+ * documents `sh`, not `bash`. The Debug card's "3 Profiles" was the switch's
+ * three workbenches; the register above is the set the project declares, and
+ * the card now counts it.
+ */
+export const BuildStrategies: readonly DeploymentStrategyItem[] = [
+	{
+		Identifier: "dev-hot-reload",
+
+		Name: "Development",
+
+		Description:
+			"Change a file, see it instantly. Hot-reload in Tauri with the Sky dev server. No manual rebuilds needed.",
+
+		Icon: "Zap",
+
+		Command: "sh Maintain/Dev-Mountain.sh",
+
+		Feature: [
+			"Hot Reload",
+
+			"Instant Preview",
+
+			"Development Server",
+
+			"No Bundling",
+		],
+	},
+
+	{
+		Identifier: "debug-build",
+
+		Name: "Debug Build",
+
+		Description:
+			"Full debug symbols for stepping through code. The register above lists the debug profiles; debug-mountain is the one the profile script recommends.",
+
+		Icon: "Code",
+
+		Command: "./Maintain/Debug/Build.sh --profile debug-mountain",
+
+		Feature: ["Debug Symbols", "15 Profiles", "Source Maps", "File Watch"],
+	},
+
+	{
+		Identifier: "production-release",
+
+		Name: "Release Build",
+
+		Description:
+			"Optimized release packaging path. Public signing and verification artifacts are still being prepared.",
+
+		Icon: "Server",
+
+		Command: "sh Maintain/Release.sh --profile production",
+
+		Feature: ["Optimized", "Signing Planned", "Clean Build", "Packaged"],
+	},
+
+	{
+		Identifier: "web-only",
+
+		Name: "Web Deployment",
+
+		Description:
+			"Run Land in the browser without installing anything. No native shell needed.",
+
+		Icon: "Layers",
+
+		Command: "sh Maintain/Release.sh --profile web-browser",
+
+		Feature: [
+			"No Install",
+			"Browser Only",
+			"Web Deploy",
+			"esbuild Bundled",
+		],
+	},
+];
+
+/**
+ * The build path's one qualifier, under the four records.
+ *
+ * Verbatim from the island's own `StrategySet__note`, which is the sentence the
+ * set has always printed: what the commands assume is a property of the set,
+ * and a note repeated under every record would be the same fact printed four
+ * times.
+ */
+export const BuildPathNote =
+	"Each command is the repository's own build script, named by the path its source line prints; the paths are relative to the repository root.";
 
 /**
  * The verification record: what the first installer will publish, and how it
@@ -730,9 +1001,9 @@ export function Ladder(): Comparison {
 			{
 				label: "BUILD",
 
-				value: "REPRODUCIBLE",
+				value: "DOCUMENTED",
 
-				note: "The two steps in /INSTALL produce a running application from it.",
+				note: "The two steps in /INSTALL produce a running application from a checkout; the build is documented, not verified by this page.",
 			},
 
 			{
@@ -847,15 +1118,21 @@ export const ModuleSource =
 	"https://github.com/CodeEditorLand/Site/blob/Current/Source/Component/Download/Data.ts";
 
 /**
- * The disclosure section's body: six telemetry policy items, nine named build
- * profiles, sixteen test permutations, four deployment strategies with their
- * commands, and the source URL.
+ * The disclosure section's body: six telemetry policy items and the source URL.
  *
  * `Title` and `Subtitle` are deliberately absent. They are the region's heading
  * and standfirst now (`Regions().Transparency`), so the island renders its body
  * without a second `h2` and the record keeps the page's only one. Every string
  * below is the copy the page has always carried - unchanged, including the
  * inline code terms the island's `RichText` turns into chips.
+ *
+ * ─── THE BUILD TABLES ARE NOT THIS SECTION'S ──────────────────────────────
+ * The island used to carry nine named build profiles, the declared permutation
+ * figure and four deployment strategies. They were build-path facts under a
+ * telemetry heading, so they moved to `/BUILD` with their commands corrected
+ * against the scripts (`BuildProfiles` and `BuildStrategies` above). The
+ * disclosure keeps its own subject - what the build does and does not emit -
+ * and `/BUILD` keeps the register of how it is built.
  */
 export function Transparency(): TransparencyContent {
 	return {
@@ -949,245 +1226,7 @@ export function Transparency(): TransparencyContent {
 			},
 		],
 
-		Variant: [
-			{
-				Identifier: "debug",
-
-				Name: "debug",
-
-				Tier: "Debug",
-
-				Workbench: "Browser",
-
-				Feature: "Browser UI",
-
-				Status: "Available",
-			},
-
-			{
-				Identifier: "debug-mountain",
-
-				Name: "debug-mountain",
-
-				Tier: "Debug",
-
-				Workbench: "Mountain",
-
-				Feature: "Mountain UI",
-
-				Status: "Recommended",
-			},
-
-			{
-				Identifier: "debug-electron",
-
-				Name: "debug-electron",
-
-				Tier: "Debug",
-
-				Workbench: "Electron",
-
-				Feature: "Legacy Check",
-
-				Status: "Legacy",
-			},
-
-			{
-				Identifier: "production",
-
-				Name: "production",
-
-				Tier: "Release",
-
-				Workbench: "Mountain",
-
-				Feature: "Release Path",
-
-				Status: "Recommended",
-			},
-
-			{
-				Identifier: "release",
-
-				Name: "release",
-
-				Tier: "Release",
-
-				Workbench: "Mountain",
-
-				Feature: "Bundle Path",
-
-				Status: "Available",
-			},
-
-			{
-				Identifier: "web-browser",
-
-				Name: "web-browser",
-
-				Tier: "Release",
-
-				Workbench: "Browser",
-
-				Feature: "Web Path",
-
-				Status: "Available",
-			},
-
-			{
-				Identifier: "bundler-preparation",
-
-				Name: "bundler-preparation",
-
-				Tier: "Build",
-
-				Workbench: "-",
-
-				Feature: "-",
-
-				Status: "Available",
-			},
-
-			{
-				Identifier: "swc-bundle",
-
-				Name: "swc-bundle",
-
-				Tier: "Build",
-
-				Workbench: "-",
-
-				Feature: "-",
-
-				Status: "Experimental",
-			},
-
-			{
-				Identifier: "oxc-bundle",
-
-				Name: "oxc-bundle",
-
-				Tier: "Build",
-
-				Workbench: "-",
-
-				Feature: "-",
-
-				Status: "Experimental",
-			},
-		],
-
-		Strategy: [
-			{
-				Identifier: "dev-hot-reload",
-
-				Name: "Development",
-
-				Description:
-					"Change a file, see it instantly. Hot-reload in Tauri with the Sky dev server. No manual rebuilds needed.",
-
-				Icon: "Zap",
-
-				Command: "bash Maintain/Dev-Mountain.sh",
-
-				Feature: [
-					"Hot Reload",
-
-					"Instant Preview",
-
-					"Development Server",
-
-					"No Bundling",
-				],
-			},
-
-			{
-				Identifier: "debug-build",
-
-				Name: "Debug Build",
-
-				Description:
-					"Full debug symbols for stepping through code. Three profiles: Browser, Mountain, and Electron.",
-
-				Icon: "Code",
-
-				Command:
-					"bash Maintain/Debug/Build.sh --profile debug-mountain",
-
-				Feature: [
-					"Debug Symbols",
-
-					"3 Profiles",
-
-					"Source Maps",
-
-					"File Watch",
-				],
-			},
-
-			{
-				Identifier: "production-release",
-
-				Name: "Release Build",
-
-				Description:
-					"Optimized release packaging path. Public signing and verification artifacts are still being prepared.",
-
-				Icon: "Server",
-
-				Command: "bash Maintain/Release/Build.sh --profile production",
-
-				Feature: [
-					"Optimized",
-
-					"Signing Planned",
-
-					"Clean Build",
-
-					"Packaged",
-				],
-			},
-
-			{
-				Identifier: "web-only",
-
-				Name: "Web Deployment",
-
-				Description:
-					"Run Land in the browser without installing anything. No native shell needed.",
-
-				Icon: "Layers",
-
-				Command: "bash Maintain/Release.sh --profile web-browser",
-
-				Feature: [
-					"No Install",
-
-					"Browser Only",
-
-					"Web Deploy",
-
-					"OXC Bundled",
-				],
-			},
-		],
-
-		MatrixPermutation: 16,
-
 		SourceURL: "https://github.com/CodeEditorLand/Land",
-
-		/*
-		 * The Build Variants table's rows and its declared permutation figure
-		 * are written in this file, and its caption says so. The citation is a
-		 * destination, not a copy chip: a repository path on a public page is a
-		 * path the reader cannot open, and the one thing a provenance line owes
-		 * the reader is somewhere to go.
-		 */
-		Source: {
-			Label: "SOURCE: Transparency() in Component/Download/Data.ts",
-
-			Href: ModuleSource,
-		},
 	};
 }
 
@@ -1358,9 +1397,10 @@ export const ReleaseCaption =
 // fact; appending one row moves every figure that counts one.
 
 // ─── The record's regions ─────────────────────────────────────────────────
-// The `# RELEASE_01` artifact continues past its own head into these six
-// regions, in the order a sceptic asks: what the platforms are, what a build
-// needs, how it is built and run, how it is verified, what the build discloses,
+// The `# RELEASE_01` artifact continues past its own head into these nine
+// regions, in the order a sceptic asks: what the platforms are, how far the
+// release has got, what evidence it carries, what a build needs, which build to
+// run, how it is built and run, how it is verified, what the build discloses,
 // and what shipped before it. Each one is a region of the record - a `/LABEL`,
 // an `h3` and a body - not a chapter of the page, so they separate at
 // `--space-group` and none of them paints a boundary or a fill.
@@ -1456,6 +1496,28 @@ export function Regions(T: Translate): Regions {
 			}),
 		},
 
+		Build: {
+			id: "release-build",
+
+			kicker: T("download:build.kicker", {
+				defaultValue: "/BUILD",
+			}),
+
+			heading: T("download:build.heading", {
+				defaultValue: "Three questions decide which build to run.",
+			}),
+
+			standfirst: T("download:build.standfirst", {
+				defaultValue:
+					"Which workbench, which packaging, which tier: the register answers the first, the four commands answer the rest, and the install region below walks through the one build the building document names step by step.",
+			}),
+
+			footnote: T("download:build.footnote", {
+				defaultValue:
+					"The register is Maintain/Profile.sh's declared set, with the workbench and coverage its own list prints. The commands are Documentation/GitHub/Building.md's Step 2 and the scripts' own headers; none is invented here, and none replaces the debug-electron-bundled build the install region walks through.",
+			}),
+		},
+
 		Install: {
 			id: "release-install",
 
@@ -1514,7 +1576,7 @@ export function Regions(T: Translate): Regions {
 
 			standfirst: T("download:transparency.subtitle", {
 				defaultValue:
-					"Telemetry and tracing are behind named Rust feature gates in the native layer. Nothing is emitted by default. Each build profile explicitly lists which paths are compiled in.",
+					"Telemetry and tracing are behind named Rust feature gates in the native layer. Nothing is emitted by default. The profile a build runs decides which paths are compiled in, and /BUILD prints the register of profiles.",
 			}),
 		},
 

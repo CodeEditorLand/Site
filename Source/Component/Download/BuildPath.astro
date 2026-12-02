@@ -1,0 +1,94 @@
+---
+/**
+ * BuildPath - the `/BUILD` region's body: the profile register, then the four
+ * documented ways to run the editor.
+ *
+ * The region answers the question the install region assumes: *which* build.
+ * It prints two sub-blocks under the region's `h3`:
+ *
+ *   BUILD PROFILES          the register `Maintain/Profile.sh list` declares -
+ *                           eleven profiles in three runs, each with the
+ *                           workbench and coverage the script gives it
+ *   DEPLOYMENT STRATEGIES   the four commands the repository documents -
+ *                           development, debug, release, browser - each as a
+ *                           record with its own well and receipt
+ *
+ * The order is the reader's: the register is the reference, the four commands
+ * are the choice. A reader who already knows the profile reads the table; a
+ * reader who does not reads the four cards first. Neither is a chapter, so the
+ * two sub-blocks separate at `--space-group` and neither paints a boundary.
+ *
+ * ─── THE LEVELS ───────────────────────────────────────────────────────────
+ * The region publishes the `/BUILD` `h3` (`Download/Region.astro`), so each
+ * sub-block's label is an `h4` and a strategy card's name is an `h5`. The
+ * ladder gives `h3`-`h6` the same S step, so the level moved and the type did
+ * not: a card title is not a sibling of the heading that introduces its set.
+ *
+ * ─── WHAT THIS BLOCK DOES NOT DO ──────────────────────────────────────────
+ * It derives nothing. The register arrives resolved from `Download/Data.ts`,
+ * the four strategies arrive as data, and the note is the set's own qualifier.
+ * The island is `BuildStrategies`'s - this file mounts it and nothing else - and
+ * `client:visible` is the narrowest directive the set can carry: the server
+ * prints every row and every card, so the region is complete before the island
+ * hydrates, and the island exists only for the copy receipt's state machine.
+ */
+import BuildStrategies from "./BuildStrategies";
+
+import RecordInstrument from "../Record/RecordInstrument.astro";
+import RecordMatrix from "../Record/RecordMatrix.astro";
+
+import type StrategyItem from "../Dynamic/Interface/Item/DeploymentStrategy.js";
+
+import type { Instrument } from "../Record/Type.js";
+
+import type { ProfileRegister } from "./Type.js";
+
+interface Props {
+	/** The register's figures: the profile count and the declared permutations. */
+	measures: Instrument;
+
+	/** The build-profile register, resolved: columns, rows and provenance. */
+	profiles: ProfileRegister;
+
+	/** The four documented commands, in the order the set prints them. */
+	strategies: readonly StrategyItem[];
+
+	/** The set's one qualifier, under the four records. */
+	note: string;
+
+	/** The register's own sub-heading, at the region's heading level - one. */
+	profilesLabel: string;
+
+	/** The strategies' own sub-heading, at the register's level. */
+	strategiesLabel: string;
+}
+
+const { measures, profiles, strategies, note, profilesLabel, strategiesLabel } =
+	Astro.props;
+---
+
+<div class="download-build">
+	<div class="download-build__block">
+		<h4 class="download-build__label">{profilesLabel}</h4>
+		<RecordInstrument
+			measures={measures.measures}
+			label={measures.label}
+			caption={measures.caption}
+			class="download-build__measured"
+		/>
+		<RecordMatrix
+			columns={profiles.columns}
+			corner={profiles.corner}
+			rows={profiles.rows}
+			caption={profiles.caption}
+			density="dense"
+			class="download-build__register"
+		/>
+	</div>
+
+	<div class="download-build__block">
+		<h4 class="download-build__label">{strategiesLabel}</h4>
+		<BuildStrategies strategies={strategies} client:visible />
+		<p class="StrategySet__note">{note}</p>
+	</div>
+</div>

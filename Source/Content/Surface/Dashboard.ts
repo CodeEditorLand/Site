@@ -27,7 +27,10 @@
  */
 import type { TFunction } from "i18next";
 
-import { Transparency } from "../../Component/Download/Data.js";
+import {
+	BuildMatrixPermutation,
+	BuildProfileRows,
+} from "../../Component/Download/Data.js";
 
 import { Targets } from "../Artifact/Manifest.js";
 
@@ -40,19 +43,19 @@ import type { BadgeTone } from "../../Component/Surface/Badge.js";
 /** The field-record separator: U+2001, never U+00B7. */
 const Quad = "\u2001";
 
-/**
+/*
  * The release's own build table, read once.
  *
  * The Dashboard's build region is a compact summary of the build facts the
- * release already states in full on `/Download`'s `/TRANSPARENCY` region
- * (`Component/Download/Data.ts`, `Transparency()`). The profile count, the
- * permutation count and the badge that names it are read from that table, so
- * the summary cannot say `16 verified` about a release that publishes a
- * different number. The two rows that describe the active profile and its
- * deployment stay this page's own: they are the current build's, not the
- * release's catalogue.
+ * release states in full on `/Download`'s `/BUILD` region
+ * (`Component/Download/Data.ts`). The profile count and the permutation figure
+ * are read from that module's register, so the summary cannot say `16` about a
+ * release that declares a different number. The permutation is a DECLARATION -
+ * the register's caption says so - and this card no longer calls it verified:
+ * no test result in the repository backs that word. The two rows that describe
+ * the active profile and its deployment stay this page's own: they are the
+ * current build's, not the release's catalogue.
  */
-const Release = Transparency();
 
 /** A state word and the tint it carries. */
 export interface DashboardBadge {
@@ -546,14 +549,14 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 					title: "Test Matrix",
 
 					badge: {
-						label: `${Release.MatrixPermutation} Permutations`,
+						label: `${BuildMatrixPermutation} Permutations`,
 						tone: "mute",
 					},
 
 					rows: [
 						{
 							key: "Profiles",
-							value: `${Release.Variant.length} named`,
+							value: `${BuildProfileRows.filter((Row) => !Row.section).length} named`,
 						},
 
 						{ key: "Workbenches", value: "5 variants" },
@@ -563,7 +566,7 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 						{
 							key: "Permutations",
 
-							value: `${Release.MatrixPermutation} verified`,
+							value: `${BuildMatrixPermutation} declared`,
 
 							strong: true,
 						},

@@ -22,6 +22,9 @@
  *   /EVIDENCE       what the release has a picture of: one verified plate beside
  *                   the three screens the manual documents and does not photograph
  *   /REQUIREMENTS   what a build needs, minimum and recommended, plus the toolchain
+ *   /BUILD          which build to run: the profile register Maintain/Profile.sh
+ *                   declares, then the four documented commands - the decision
+ *                   the install region below assumes
  *   /INSTALL        the only install path that exists: two build wells, the run
  *                   command each platform documents, the one action - and the
  *                   build session as a transcript
@@ -62,8 +65,14 @@
  * region's body rather than a second chapter. The page hands it the
  * `download-transparency` class so `Download/_Page.scss` can take off the
  * padding it gives itself - the record's own rhythm owns the distance.
+ *
+ * The island's build tables moved out of it in this pass: the nine-profile
+ * table and the four deployment cards were build-path facts under a telemetry
+ * heading, and `/BUILD` owns that subject now. The island is the policy cards
+ * and the source link; the register and the commands are the record's.
  */
 import DownloadMasthead from "../Component/Download/DownloadMasthead.astro";
+import BuildPath from "../Component/Download/BuildPath.astro";
 import Install from "../Component/Download/Install.astro";
 import PlatformMatrix from "../Component/Download/PlatformMatrix.astro";
 import PreviousReleases from "../Component/Download/PreviousReleases.astro";
@@ -84,6 +93,10 @@ import { BuildSession } from "../Content/Artifact/Session.js";
 import { ReleaseStamp } from "../Content/Artifact/Stamp.js";
 import { DynamicTransparency } from "../Component/Download/DynamicTransparency";
 import {
+	BuildMeasures,
+	BuildPathNote,
+	BuildProfiles,
+	BuildStrategies,
 	BuildSteps,
 	InstallAction,
 	Ladder,
@@ -193,6 +206,29 @@ const MetaDescription = T("meta.downloads.description", {
 					})}
 				/>
 				<RecordAside aside={SourceAssumptions} />
+			</Region>
+
+			{/* The build path: which profile, and the four commands that run one.
+			    The studies put the decision before the procedure, and it belongs
+			    there - a reader who does not know which profile to build cannot
+			    use the two steps below. The register is `Maintain/Profile.sh`'s
+			    declared set; the four records are the scripts' documented
+			    commands, moved out of `/TRANSPARENCY` where they sat under a
+			    telemetry heading. The install region still walks through the one
+			    build the building document names line by line. */}
+			<Region region={RegionCopy.Build}>
+				<BuildPath
+					measures={BuildMeasures()}
+					profiles={BuildProfiles(T)}
+					strategies={BuildStrategies}
+					note={BuildPathNote}
+					profilesLabel={T("download:build.profiles", {
+						defaultValue: "Build Profiles",
+					})}
+					strategiesLabel={T("download:build.strategies", {
+						defaultValue: "Deployment Strategies",
+					})}
+				/>
 			</Region>
 
 			<Region region={RegionCopy.Install}>

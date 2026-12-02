@@ -5,6 +5,7 @@ import DocAppendix from "../Component/Doc/DocAppendix.astro";
 import DocArticle from "../Component/Doc/DocArticle.astro";
 import DocIndex from "../Component/Doc/DocIndex.astro";
 import DocLayout from "../Component/Doc/DocLayout.astro";
+import DocLead from "../Component/Doc/DocLead.astro";
 import PathSet from "../Component/Doc/PathSet.astro";
 import { Header } from "../Component/Layout/Header";
 import RecordArchive from "../Component/Record/RecordArchive.astro";
@@ -26,18 +27,24 @@ const T = GetI18n();
  * 2. **The metadata strip** - the five §5 fields plus `PAGES:` and `SECTIONS:`.
  *    It is the page's compact source extent: the layer, the source and the two
  *    counts, in one line above the chapter that spends them.
- * 3. **The four reading paths** - `PathSet`: start/build, understand,
+ * 3. **The manual's opening** - `DocLead`: the entrance card, and the register
+ *    of the five readings every article's strip prints as `READING:`. It opens
+ *    the page because a reader with no task in mind needs one page named as the
+ *    first to open, and because the five words the strip uses are explained
+ *    nowhere else in the manual. It is not a second directory: it names no
+ *    section and links no page but the entrance.
+ * 4. **The four reading paths** - `PathSet`: start/build, understand,
  *    develop/integrate, look a fact up. This is the page's job. The index used to
  *    open on three large cards - the README, the issue tracker and the rustdoc
  *    workspace - which are destinations OUTSIDE the manual, and a reader who
  *    arrived wanting to build something had to scan eighty-one cards filed in ten
  *    sections to find the installation page. A path is a task, one sentence and
  *    the pages to walk, in reading order.
- * 4. **The ten sections** - one `DocIndex` each: the section name as its `h2`,
+ * 5. **The ten sections** - one `DocIndex` each: the section name as its `h2`,
  *    then one card per page in a grid whose column count is the column's, not the
  *    window's. This is the full directory, unchanged: every page, its own title,
  *    its own description, its own position in the chapter.
- * 5. **The closing artifacts** - one `DocAppendix` each: outside the manual (the
+ * 6. **The closing artifacts** - one `DocAppendix` each: outside the manual (the
  *    three ways in, compact), the architecture summary, the four backend workers,
  *    the twelve live deployments. The three ways in moved here from the masthead
  *    because the appendix is where every destination the manual links but does
@@ -46,13 +53,13 @@ const T = GetI18n();
  *    (`/OUTSIDE␁03␁DESTINATIONS`, then an `h2` at the chapter tier): they are
  *    chapters of this page, not a footnote to it, and the count each kicker
  *    prints is the set its own panel holds.
- * 6. **The archive** - `RecordArchive`: one row per section, its size in the
+ * 7. **The archive** - `RecordArchive`: one row per section, its size in the
  *    marker column, its anchor as the destination. It is kept because it states
  *    something no other block can: the ten sections' extent as ONE object. Each
  *    chapter's kicker counts its own pages, scattered over ten screens; the
  *    archive is the manual's distribution in one screen, and every row jumps to
  *    the grid it counts.
- * 7. **Back to top** - the baseline's last row.
+ * 8. **Back to top** - the baseline's last row.
  *
  * Every card is built in `Function/Doc/BuildDocIndex.ts` and every path in
  * `Content/Doc/Path.ts`; this page maps components over arrays and decides
@@ -71,6 +78,15 @@ const SidebarSections = BuildDocSidebar(DocEntries);
 const Index = BuildDocIndex(DocEntries, T);
 
 const PageTitle = T("common.docs.pageTitle", { defaultValue: "Documentation" });
+
+/**
+ * The opening chapter's heading, read from the same key `DocLead` reads.
+ *
+ * The page needs the words for its own contents register and the block needs
+ * them for its `h2`; one key read in two places is one string, and the row and
+ * the band it links cannot disagree about what the chapter is called.
+ */
+const LeadHeading = T("lead.heading", { ns: "doc", defaultValue: "The manual" });
 
 /**
  * The index's metadata strip: the five fields §5 requires plus the two counts a
@@ -122,7 +138,7 @@ const MetaDescription = T("meta.docs.description", {
  */
 const PageStandfirst = T("common.docs.pageSubtitle", {
 	defaultValue:
-		"The manual's landing: four reading paths by task, then every page the collection carries, filed by section in the order the sidebar walks it, then the artifacts that close it - the ways out, the architecture, the backend services and the live deployments. Each card is one page with its own description, the article behind it names the file its code blocks were set from, and the strip under this sentence prints the layer, the source and the counts.",
+		"The manual's landing: the entrance to open first and the five readings every page is filed under, then four reading paths by task, then every page the collection carries, filed by section in the order the sidebar walks it, then the artifacts that close it - the ways out, the architecture, the backend services and the live deployments. Each card is one page with its own description, the article behind it names the file its code blocks were set from, and the strip under this sentence prints the layer, the source and the counts.",
 });
 
 /**
@@ -136,6 +152,10 @@ const PageStandfirst = T("common.docs.pageSubtitle", {
 const Contents = {
 	Label: T("article.toc", { ns: "doc", defaultValue: "On this page" }),
 	Items: [
+		{
+			Label: LeadHeading,
+			Href: "#manual",
+		},
 		...Index.Paths.map((Path) => ({
 			Label: Path.Name,
 			Href: `#${Path.Id}`,
@@ -174,6 +194,8 @@ const BackToTop = T("common.button.backToTop", {
 			crumbs={[{ label: Home, href: "/" }, { label: PageTitle }]}
 			measure={false}
 		>
+			<DocLead entrance={Index.Entrance} readings={Index.Readings} />
+
 			<PathSet paths={Index.Paths} />
 
 			{Index.Sections.map((Section) => (

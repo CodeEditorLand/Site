@@ -162,8 +162,43 @@ export interface DocAppendix {
 	Index?: readonly { readonly label: string; readonly href: string }[];
 }
 
-/** The whole index, as the page receives it: paths, sections, appendices. */
+/**
+ * One of the manual's five readings, as the index's opening register prints it.
+ *
+ * The word and the clause are `Content/Doc/Reading.ts`'s (`ReadingModes`); the
+ * count is this page's - the number of pages the collection files under that
+ * reading, derived in `BuildDocIndex` from the same `ReadingOf` the article's
+ * strip calls. The register therefore states the manual's own distribution and
+ * cannot disagree with the strip on any page.
+ */
+export interface DocReading {
+	/** The word the metadata strip prints - `PROCEDURE`, `REFERENCE`. */
+	readonly Name: string;
+
+	/** One clause: what the reader leaves with after this reading. */
+	readonly Note: string;
+
+	/** How many pages of the collection are filed under this reading. */
+	readonly Count: number;
+}
+
+/** The whole index, as the page receives it: the entrance, readings, paths, sections, appendices. */
 export interface DocIndexData {
+	/**
+	 * The manual's entrance - the page a reader with no task in mind opens first.
+	 *
+	 * Absent when the collection files no such page; the index's opening chapter
+	 * then prints the readings register alone, because a card to a page that does
+	 * not exist is the one destination the landing page may not carry.
+	 */
+	Entrance?: DocLink;
+
+	/**
+	 * The five readings, in the atlas's order - the words every article's strip
+	 * prints as `READING:`, with the pages filed under each.
+	 */
+	Readings: readonly DocReading[];
+
 	/**
 	 * The four reading paths, in print order - the page's opening chapter.
 	 *

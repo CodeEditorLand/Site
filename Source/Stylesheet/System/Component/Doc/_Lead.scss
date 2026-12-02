@@ -1,0 +1,62 @@
+// DocLead - the documentation index's opening subject: the manual's entrance
+// and the five readings every page in it is filed under.
+//
+// Publishes:
+//   .doc-lead             the chapter's own distance from the strip above it
+//   .doc-lead__split      the seam-and-two-tracks composition (`Shell/Split`'s)
+//   .doc-lead__register   the leading cell: the counted line and the five rows
+//                         (the ledger itself is `Record/RecordLedger`'s)
+//   .doc-lead__entrance   the trailing cell: the card to the manual's entrance
+//   .doc-lead__cards      the single-item list the card sits in
+//
+// ─── THE CELLS ARE THE SPLIT'S, THE CONTENT IS THIS FILE'S ────────────────
+// `Shell/Split` owns the geometry - the two tracks, the seam, the threshold, the
+// stack below it and the document order - so this partial declares no grid and
+// no breakpoint. What it owns is the distance from the strip, and the two cells'
+// own box rules: a register cell that may shrink (`min-inline-size: 0`, or a
+// long reading clause pushes the track wider than its share), and an entrance
+// cell that is a column so the card's surface and anything added under it stack
+// without a second margin.
+//
+// ─── THE REGISTER IS THE LEADING CELL, AT EVERY WIDTH ─────────────────────
+// `Split` prints the cells in the order the caller authored them, and the
+// caller authors the register first: the five words that explain the article's
+// `READING:` strip come before the page a reader opens. Below the split's
+// threshold the same order becomes the stack, so the reading order never flips
+// with the width - one DOM body, one reading order, no `order` in CSS.
+//
+// ─── THE CARD KEEPS ITS OWN FACE ──────────────────────────────────────────
+// The entrance is a `DocCard` at its marked rank: the jelly surface, the anchor
+// that fills it, the marker column and the description are the card's
+// (`Doc/_Index.scss`), and none of them is restated here. This file only gives
+// the list its reset, because a `<ul>` that prints bullets beside a card is a
+// list the card did not ask for.
+@use "../../Mixin" as *;
+
+/* The chapter after the header's strip. The paths below pay their own opening
+   step, so this only has to separate the lead from the strip. */
+.doc-lead {
+	margin-block-start: var(--space-reading);
+}
+
+.doc-lead__register {
+	min-inline-size: 0;
+}
+
+/* The entrance: one cell, one card. It is a column so the card and the sentence
+   a future caller adds under it share the cell's gap rather than two margins. */
+.doc-lead__entrance {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-reading);
+
+	min-inline-size: 0;
+}
+
+/* A single-item list: the card's own rules own everything inside it. */
+.doc-lead__cards {
+	list-style: none;
+
+	margin: 0;
+	padding: 0;
+}

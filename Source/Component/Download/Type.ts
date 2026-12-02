@@ -17,7 +17,12 @@
  * data it is handed and never sorts, splices or pushes it.
  */
 
-import type { LedgerRow, MatrixColumn, Well } from "../Record/Type.js";
+import type {
+	LedgerRow,
+	MatrixColumn,
+	MatrixRow,
+	Well,
+} from "../Record/Type.js";
 
 import type { PlatformName } from "../../Content/Artifact/Manifest.js";
 
@@ -227,6 +232,8 @@ export interface Regions {
 
 	readonly Requirements: Region;
 
+	readonly Build: Region;
+
 	readonly Install: Region;
 
 	readonly Verify: Region;
@@ -306,5 +313,29 @@ export interface PlatformMatrix {
 	}[];
 
 	/** The provenance line under the table. */
+	readonly caption: string;
+}
+
+/**
+ * The build-profile register: the profiles the Land repository's own
+ * `Maintain/Profile.sh list` names, read as one comparison.
+ *
+ * It is the same shape a matrix renders - columns, a named corner, rows, a
+ * provenance caption - because the reader's question is a comparison: which
+ * profile targets which workbench at which coverage. The rows are
+ * `Record/Type.js`'s `MatrixRow`, and the three tier rows are its `section`
+ * arm, so the register prints `DEBUG PROFILES`, `RELEASE PROFILES` and
+ * `BUNDLER PROFILES` as runs rather than inventing a tier column that repeats
+ * the same word four times.
+ */
+export interface ProfileRegister {
+	readonly columns: readonly MatrixColumn[];
+
+	/** The row-label column's own head: the rows are profiles, so it says so. */
+	readonly corner: string;
+
+	readonly rows: readonly MatrixRow[];
+
+	/** Where the rows were read, and what the table does not state. */
 	readonly caption: string;
 }

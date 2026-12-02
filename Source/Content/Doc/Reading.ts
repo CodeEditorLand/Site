@@ -185,6 +185,72 @@ const Names: Readonly<Record<ReadingMode, string>> = {
 };
 
 /**
+ * One reading, as the index's register prints it: the word the article strip
+ * prints, and the anatomy a reader leaves with.
+ *
+ * The `Note` is the atlas's own anatomy for that job, compressed to one clause.
+ * It states what the reading gives a reader, never what the software does - a
+ * reading is a fact about the manual's filing, and the index is the one page
+ * that can state it without claiming anything about Land.
+ */
+export interface ReadingModeRow {
+	/** The task, as the atlas names it. */
+	readonly Mode: ReadingMode;
+
+	/** The word the metadata strip prints - `PROCEDURE`, `REFERENCE`. */
+	readonly Name: string;
+
+	/** One clause: what the reader leaves with after this reading. */
+	readonly Note: string;
+}
+
+/**
+ * The five readings, in the atlas's order.
+ *
+ * This is the register the documentation index opens on. It exists because the
+ * article's strip prints `READING: PROCEDURE` on every page and nothing anywhere
+ * said what the five words mean; the index is the manual's landing, so the
+ * vocabulary is explained there, once, with the number of pages filed under each
+ * word (`Function/Doc/BuildDocIndex.ts` counts the collection).
+ *
+ * The order is the atlas's - explanation, procedure, architecture, reference,
+ * decision - and it is not sorted by anything: it is the order the anatomies are
+ * documented in, and a register that re-sorted itself by count would move every
+ * row whenever a page was filed.
+ */
+export const ReadingModes: readonly ReadingModeRow[] = [
+	{
+		Mode: "explanation",
+		Name: Names.explanation,
+		Note: "The reader leaves with something to understand: a title, an abstract, one measured explanation, and the evidence it cites.",
+	},
+
+	{
+		Mode: "procedure",
+		Name: Names.procedure,
+		Note: "The reader leaves with something to do: an outcome, its prerequisites, the ordered stages, and the commands that run.",
+	},
+
+	{
+		Mode: "architecture",
+		Name: Names.architecture,
+		Note: "The reader leaves with a system to map: its identity, its components, the trace through them, and the source that proves it.",
+	},
+
+	{
+		Mode: "reference",
+		Name: Names.reference,
+		Note: "The reader leaves with a fact to look up: the scope, the local index, the tables, and the definitions.",
+	},
+
+	{
+		Mode: "decision",
+		Name: Names.decision,
+		Note: "The reader leaves with a choice to make: the question, the constraints, the real alternatives, and the trade.",
+	},
+];
+
+/**
  * The reading task a page is for.
  *
  * `Slug` is the collection id (`deep-dive-air`), `Section` the frontmatter's

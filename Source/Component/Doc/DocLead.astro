@@ -1,0 +1,163 @@
+---
+/**
+ * DocLead - the documentation index's opening subject: the manual's entrance,
+ * and the five readings every page in it is filed under.
+ *
+ * ─── WHY THE INDEX OPENS ON THIS AND NOT ON THE PATHS ─────────────────────
+ * The four reading paths are the page's ROUTE: a reader who arrives knowing what
+ * they want to do - build, understand, develop, look up - walks one of them.
+ * They are not an entrance. A reader who arrives with no task at all used to
+ * meet a standfirst, a metadata strip, and then four routes asking them to
+ * choose, with no page named as the first one to open. This chapter is that
+ * page: one card to the manual's own opening (its `Start` section, order zero)
+ * and the five words the metadata strip on every article prints as `READING:`.
+ *
+ * ─── THE FIVE READINGS ARE THE MANUAL'S OWN FILING ────────────────────────
+ * `Content/Doc/Reading.ts` owns which of the five tasks each page is for, and
+ * the article's strip prints that word on every page - `READING: PROCEDURE` -
+ * with nothing anywhere saying what the five words mean. So the register prints
+ * all five, in the atlas's order, with the number of pages filed under each:
+ * the count is derived from the collection (`Function/Doc/BuildDocIndex.ts`),
+ * never typed, and the clauses are the atlas's own anatomies, read through
+ * `ReadingModes`. A register of five terms and their extents is a `<dl>`, which
+ * is `RecordLedger`'s, and the counted line above it is `RegisterOf`'s.
+ *
+ * ─── WHAT THIS CHAPTER IS NOT ─────────────────────────────────────────────
+ * It is not a second directory and not a second table of contents: it names no
+ * section, links no page except the entrance, and counts readings rather than
+ * pages. The ten section grids below it stay the complete directory, and the
+ * archive at the foot stays the one map of the manual's extent.
+ *
+ * It carries no plate. The study that proposes this chapter also proposes an
+ * architectural plate beside the lead card; the site may not print a fictional
+ * illustration of the editor, and the build carries no approved art for the
+ * manual's opening, so the entrance card stands where the plate would - the
+ * content wins over the arrangement.
+ *
+ * ─── THE CARD IS THE LINK ─────────────────────────────────────────────────
+ * `DocCard` at its marked rank is the entrance: the whole card is the anchor,
+ * so the study's "Begin reading" button would be a second control inside a
+ * card that is already one. The card's own arrow says where it goes.
+ *
+ * Its marker is `01`, printed verbatim: the entrance is the manual's first
+ * reading, and the number says so. It is not a chapter position - the card is
+ * not in one of the ten section grids - and the register beside it is what
+ * counts readings, so nothing on this chapter states a position it does not
+ * hold.
+ *
+ * One DOM body at every width: `Split` stacks the register over the card below
+ * its own threshold, and the register prints first in the document either way -
+ * the words that explain the strip come before the page the reader opens.
+ *
+ * No script and no hydration: the chapter is static.
+ */
+import { GetI18n } from "../../Library/I18n/Server";
+
+import DocCard from "./DocCard.astro";
+import RecordBand from "../Record/RecordBand.astro";
+import RecordLedger from "../Record/RecordLedger.astro";
+import { Padded, RegisterOf } from "../Record/RegisterLine.js";
+import Split from "../Shell/Split.astro";
+
+import type { LedgerRow } from "../Record/Type.js";
+import type { DocLink, DocReading } from "./Type.js";
+
+interface Props {
+	/**
+	 * The manual's entrance - the page a reader with no task in mind opens
+	 * first. Absent when the collection files no such page, and then the
+	 * chapter prints the readings register alone: never an empty card.
+	 */
+	entrance?: DocLink;
+
+	/** The five readings, in print order, each with the pages filed under it. */
+	readings: readonly DocReading[];
+}
+
+const { entrance, readings } = Astro.props;
+
+const T = GetI18n();
+
+const Pages = T("archive.pages", { ns: "doc", defaultValue: "PAGES" });
+
+/**
+ * One row per reading: the word the strip prints, the pages filed under it, and
+ * the anatomy the reader leaves with. The count is padded to the register's own
+ * two-digit step, so the five rows align down the column and the figure is the
+ * same form the chapter kickers above and below it print.
+ */
+const Rows: LedgerRow[] = readings.map((Reading) => ({
+	key: Reading.Name,
+
+	value: `${Padded(Reading.Count)} ${Pages}`,
+
+	note: Reading.Note,
+}));
+
+/**
+ * The counted line above the rows. `RegisterOf` takes the rows, so the figure on
+ * the line is the register's own length - five - and cannot outlive the rows it
+ * counts.
+ */
+const ReadingsRegister = RegisterOf(
+	T("lead.readings", {
+		ns: "doc",
+		defaultValue: "THE FIVE READINGS",
+	}),
+
+	Rows,
+);
+
+/**
+ * The chapter's opening. The kicker is the `/LABEL` voice with no figure: this
+ * band opens the page's subject rather than counting a set, and the register
+ * inside it carries the one count the chapter has.
+ */
+const Kicker = `/${T("lead.kicker", {
+	ns: "doc",
+	defaultValue: "THE MANUAL",
+})}`;
+
+const Heading = T("lead.heading", { ns: "doc", defaultValue: "The manual" });
+
+/**
+ * One sentence, at most two lines. It states what the manual IS - five readings,
+ * filed by the job the reader arrives with - and where the entrance is, because
+ * that is the orientation the standfirst above the strip cannot give: the page's
+ * own standfirst says what the index is for, and this says how the manual is
+ * built.
+ */
+const Standfirst = T("lead.standfirst", {
+	ns: "doc",
+	defaultValue:
+		"Every page here is one of five readings - something to do, to understand, to map, to look up, or to decide - and the entrance beside the register is the page to open first.",
+});
+---
+
+<div class="doc-lead">
+	<RecordBand
+		band={{
+			kicker: Kicker,
+			heading: Heading,
+			standfirst: Standfirst,
+			tone: "bare",
+			id: "manual",
+		}}
+	>
+		<Split ratio="4/8" threshold="pane" class="doc-lead__split">
+			<div slot="leading" class="doc-lead__register">
+				<RecordLedger rows={Rows} register={ReadingsRegister} />
+			</div>
+
+			{
+				entrance ? (
+					<div slot="trailing" class="doc-lead__entrance">
+						<ul class="doc-lead__cards">
+							<DocCard card={entrance} index="01" />
+						</ul>
+					</div>
+				) : null
+			}
+		</Split>
+	</RecordBand>
+</div>

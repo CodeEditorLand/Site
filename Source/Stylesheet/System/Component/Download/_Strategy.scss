@@ -1,13 +1,14 @@
-// StrategyRecord - one deployment strategy of the Download page's disclosure.
+// StrategyRecord - one deployment strategy of the Download page's build path.
 //
-// The record is the island's (`Component/Download/StrategyRecord.tsx`); this
-// sheet owns what a React renderer cannot: the head's three parts at the record
-// grammar's own weights, the card's internal interval, and the set's note.
+// The record is the island's (`Component/Download/StrategyRecord.tsx`, mounted
+// by `BuildStrategies.tsx`); this sheet owns what a React renderer cannot: the
+// head's three parts at the record grammar's own weights, the card's internal
+// interval, and the set's note.
 //
 // ─── GRAMMAR ─────────────────────────────────────────────────────────────
 // INFORMATION TYPE  one strategy: its marker, its name, what it does, the
 //                   command that runs it and the marks it claims.
-// RANK              leaf, inside the `/TRANSPARENCY` region's body.
+// RANK              leaf, inside the `/BUILD` region's body.
 // MAY HOLD          a description, one command well, one row of feature marks.
 // MAY NOT HOLD      a second well, a table, or its own chapter head - the
 //                   region publishes the `h3` that introduces the set.

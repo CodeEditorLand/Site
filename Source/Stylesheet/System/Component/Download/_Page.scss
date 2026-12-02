@@ -13,6 +13,10 @@
 //   .download-install__command  the run well, in the entry's right column
 //   .download-install__absence  the `↳` line a platform with no documented command prints
 //   .download-install__action   the record's one ink-filled control (an `ActionRail`)
+//   .download-build             the build region's body: the register, then the four commands
+//   .download-build__block      one sub-block: its `h4` and what it introduces
+//   .download-build__label      the sub-block's own `h4`, under the region's `h3`
+//   .download-build__register   the profile register, full width
 //   .download-verify            the verification region's body: the record, then the check
 //   .download-verify__ledger    the six verification fields
 //   .download-verify__well      the check, as a template
@@ -28,8 +32,8 @@
 // at `py-20`, and the record's column already separates its regions at
 // `--space-group`, so that padding would print a chapter inside a region. The
 // page zeroes it and hands the island the record's rhythm. It keeps its body,
-// its three sub-blocks and its `#Transparency` anchor; its heading and
-// standfirst are the region's now.
+// its policy cards and its `#Transparency` anchor; its heading and standfirst
+// are the region's now, and its build tables are `/BUILD`'s.
 
 @use "../../Mixin" as *;
 
@@ -143,6 +147,46 @@
 // also carried `margin: 0` to cancel the paragraph's own interval inside this
 // region's flex column; the rail states that as `space="none"`, once.
 
+// ─── /BUILD ───────────────────────────────────────────────────────────────
+// Two sub-blocks under the region's `h3`: the register, then the four commands.
+// They are parts of one subject - which build to run - so they separate at
+// `--space-group`, and each block's own parts at `--space-reading`.
+//
+// The sub-block's `h4` is a heading, not a label: the island's three sub-blocks
+// printed their titles at the S step and the register's caption is the table's
+// own sentence, so a heading here is the thing that tells the reader where one
+// sub-block ends. It takes the mono face because the register's rows are mono
+// and the four records' names are mono: the two sub-blocks are one voice.
+
+.download-build {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-group);
+	min-inline-size: 0;
+}
+
+.download-build__block {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-reading);
+	min-inline-size: 0;
+}
+
+.download-build__label {
+	margin: 0;
+
+	font-family: var(--FontMono);
+	font-size: var(--type-heading);
+	font-weight: 500;
+	line-height: var(--type-heading-line);
+
+	color: var(--Foreground);
+}
+
+.download-build__register {
+	inline-size: 100%;
+}
+
 // ─── /VERIFY ──────────────────────────────────────────────────────────────
 
 .download-verify {
@@ -191,9 +235,9 @@
 //    is not.
 //
 // The island's words and its body are its own: this surface hands it four things
-// and writes no rule over its markup. What changed inside it - the Build Variants
-// table moving onto `UI/Table`'s frame, and the sub-blocks taking the level the
-// region's `h3` leaves them - is the island's own composition, not a page rule.
+// and writes no rule over its markup. What changed inside it - its build tables
+// leaving for `/BUILD`, and its one remaining sub-block taking the level the
+// region's `h3` leaves it - is the island's own composition, not a page rule.
 
 .download-transparency {
 	padding-block: 0;
