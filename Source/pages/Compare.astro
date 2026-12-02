@@ -57,17 +57,22 @@ import MatrixControl from "../Component/UI/Matrix/MatrixControl.astro";
 
 import {
 	Bands,
+	Carried,
 	Carries,
 	Changes,
 	Check,
 	Columns,
+	CoverageDate,
+	CoverageFigure,
 	MeasureColumns,
 	Measurements,
+	MeasureSource,
 	MeasureTotal,
 	Rail,
 	Record,
 	Rows,
 	Show,
+	SubstitutionSource,
 } from "../Content/More/Compare.js";
 import { CompareOnward } from "../Content/More/Page.js";
 
@@ -101,10 +106,6 @@ const MeasureCells = [
 	})),
 	MeasureTotal,
 ];
-
-/** The one row's date, as the stale state prints it. */
-const Dated =
-	Measurements.find((Row) => Row.asOf !== undefined)?.asOf ?? "UNAVAILABLE";
 
 /**
  * The register above the substitution's reading: `# WHAT CHANGES / 08`. The mark
@@ -162,7 +163,7 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 				columns={Columns}
 				corner="ASPECT"
 				rows={RowCells}
-				caption="SOURCE: SOURCE/CONTENT/DOC/COCOON.MD. Both columns are that document's table, verbatim."
+				caption={SubstitutionSource}
 			/>
 
 			<RecordLedger
@@ -213,8 +214,8 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 				primary={{
 					mark: "# PANE_01",
 					label: "WHAT CARRIES OVER",
-					meta: `1 OF ${Carries.stops.length}`,
-					note: "One claim with a source. The other four are not stated anywhere in this tree, and the rail prints that rather than a verdict.",
+					meta: `${Carried} OF ${Carries.stops.length}`,
+					note: "Five stops, from the extensions a reader already has to the account they would have to rebuild - the order is the axis's own.",
 				}}
 				secondary={{
 					mark: "# PANE_02",
@@ -247,7 +248,7 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 				columns={MeasureColumns}
 				corner="MEASURE"
 				rows={MeasureCells}
-				caption={`The one measure that exists is weighted coverage across the measured \`vscode.*\` namespaces; the four that do not are stated as \`UNAVAILABLE\` in both compared columns, because this site does not measure other people's software.`}
+				caption={MeasureSource}
 			/>
 
 			<div class="more-states">
@@ -256,10 +257,13 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 					index="MEASURE / 01"
 					statement="The one figure on this page was measured in May 2026, and the document that states it has not been re-run since."
 					cause="A coverage figure ages with the API surface, not with the page."
-					asOf={Dated}
+					asOf={CoverageDate}
 					age="THE DOCUMENT'S OWN DATE"
 					rows={[
-						{ key: "FIGURE:", value: "88% WEIGHTED COVERAGE" },
+						{
+							key: "FIGURE:",
+							value: `${CoverageFigure} WEIGHTED COVERAGE`,
+						},
 						{
 							key: "DOCUMENT:",
 							value: "/BLOG/VSCODE-COMPATIBILITY",

@@ -19,7 +19,7 @@
  *   ledger   the scope: four facts at the head of the main track (records,
  *            columns, vocabulary, as-of), each one read from the board below it
  *   matrix   the board - a set read across four columns of one state each
- *   wells    the command that re-reads the board, in the reading band
+ *   wells    the command that re-reads the board, in the shell's foot
  *
  * The rail is not used, and that is a measured decision rather than an omission:
  * four shelves need the page's full measure, and the audit's nineteen-rem rail
@@ -53,6 +53,7 @@ import RecordLedger from "../Component/Record/RecordLedger.astro";
 import RecordStage from "../Component/Record/RecordStage.astro";
 import RecordTrace from "../Component/Record/RecordTrace.astro";
 import RecordWell from "../Component/Record/RecordWell.astro";
+import Fold from "../Component/UI/Fold/Fold.astro";
 import { Padded, RegisterOf } from "../Component/Record/RegisterLine.js";
 import Trail from "../Component/Route/Trail.astro";
 import PageShell from "../Component/Shell/PageShell.astro";
@@ -195,7 +196,8 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 		/>
 
 		{/*
-			THE LEDGER, THEN THE MATRIX, THEN THE WELL.
+			THE LEDGER, THEN THE MATRIX, THEN THE WELL - AND THE WELL IN THE
+			TRACK THE LANGUAGE KEEPS FOR IT.
 
 			The audit's three parts are on the page; the rail is not. A board of
 			four shelves needs roughly a thousand pixels - four columns of a
@@ -204,8 +206,15 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 			So the ledger that scopes the audit sits at the head of the main
 			track, and the four columns are reachable from the band's own index
 			strip, which is the site's navigation grammar rather than a second
-			rail. The declaration strip still prints `LEDGER MATRIX WELLS`, and
-			all three are below it.
+			rail.
+
+			The well is the third track, and the strip's `TRACKS:` counts the
+			tracks this shell actually gave: the matrix (this track) and the
+			wells (the shell's foot, below). The well used to stand inside the
+			reading band, which left the strip counting `WELLS` over the onward
+			links and left the page's one command unattributed. The ledger stays
+			in the matrix track rather than in the rail, because the rail is the
+			sidebar this table cannot afford.
 		*/}
 		<RecordLedger register={ScopeRegister} rows={Scope} columns={2} />
 
@@ -252,7 +261,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 		<RecordBand band={Bands.Figures}>
 			<RecordInstrument
 				measures={Measures(AsOf)}
-				caption="Every figure is computed from the rows on this page, and every figure names the file it was counted in. A figure the page could not compute would print UNAVAILABLE, never a zero."
+				caption="RECORDS leads because it is the board's own extent; the four columns beside it are the words the board files, WORDS USED counts how many of the eight the board states, and AS OF is the build, not a count."
 				empty="The board has no rows, so there is nothing to count. That is a state this page cannot reach while the element records exist, and it is stated rather than left as an empty panel."
 			/>
 		</RecordBand>
@@ -260,12 +269,6 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 		<RecordBand band={Bands.Reading}>
 			<RecordTrace trace={Reading} />
 			<RecordStage stages={Stages} orientation="row" />
-			<RecordWell
-				label={Check.label}
-				language={Check.language}
-				lines={Check.lines}
-				source={Check.source}
-			/>
 		</RecordBand>
 
 		<RecordBand band={Bands.Limits}>
@@ -314,8 +317,31 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/STATUS" }];
 					note={`SOURCE: SOURCE/${ManifestSource}`}
 				/>
 			</div>
+
+			<Onward slot="foot" rows={StatusOnward.rows} copy={StatusOnward.copy} />
 		</RecordBand>
 
-		<Onward slot="foot" rows={StatusOnward.rows} copy={StatusOnward.copy} />
+		{/* The audit's third track, in the track the language keeps for it: the
+		    command that re-reads the board. A fold, because a command is
+		    consulted rather than read, and `Open`, because the well's copy
+		    control is a Jelly host - a host that upgrades inside a hidden box is
+		    inert for the rest of the visit. */}
+		<Fold
+			slot="foot"
+			Name="THE COMMAND"
+			Count={Check.lines.length}
+			Wide
+			Open
+			Empty="No command is filed: the board is read from its modules at build time, so there is nothing to re-run."
+		>
+			<Fragment slot="Body">
+				<RecordWell
+					label={Check.label}
+					language={Check.language}
+					lines={Check.lines}
+					source={Check.source}
+				/>
+			</Fragment>
+		</Fold>
 	</PageShell>
 </Base>

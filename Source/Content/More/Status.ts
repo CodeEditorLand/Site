@@ -851,7 +851,7 @@ export const Bands = {
 		heading: "Where each state comes from",
 
 		standfirst:
-			"Four modules, in the order a reader would check them. The board is a reading of these files, and the files are the record.",
+			"Four modules in the order a reader would check them, and the three steps that turn them into the columns above: the board is a reading of these files, and the files are the record.",
 
 		tone: "paper",
 	} satisfies Band,

@@ -32,6 +32,8 @@
  *
  * The separator is U+2001, the site's only one.
  */
+import { ManifestSource } from "../Artifact/Manifest.js";
+
 import type {
 	Band,
 	Comparison,
@@ -177,6 +179,33 @@ export const Rows: readonly CompareRow[] = [
 ];
 
 /**
+ * The documents the eight rows were read out of, in the order the rows print
+ * them.
+ *
+ * Each row already carries the file its two cells were quoted from, and the
+ * table's caption used to spell one path by hand beside them - so a row moved to
+ * another document would have left the caption naming the old one. The caption
+ * is derived from these, which is why it cannot name a file the rows do not.
+ */
+const RowSources: readonly string[] = [
+	...new Set(Rows.map((Row) => Row.source)),
+];
+
+/**
+ * The substitution table's caption: where the rows were read from, and the one
+ * guarantee the table makes about them.
+ *
+ * The path is derived from the rows, so a row moved to another document cannot
+ * leave the caption naming the old one; the sentence after it is the table's own
+ * claim - the two columns are the document's, verbatim - and it is the caption's
+ * because the caption is the part of a table that speaks for the whole set. The
+ * band's footnote states the other rule instead (what the ledger under it is),
+ * so one claim is not made twice in one band, and the exact count of the set is
+ * the register the control above prints.
+ */
+export const SubstitutionSource = `SOURCE: ${RowSources.join(Quad)}. Both columns are that document's table, verbatim.`;
+
+/**
  * The comparison's two columns: this site, and the pattern it replaces.
  *
  * The reading of the substitution - what each row changes - is a `RecordLedger`
@@ -270,9 +299,25 @@ export const Measurements: readonly MeasureRow[] = [
 
 		other: "UNAVAILABLE",
 
-		source: "DOWNLOAD/DATA.TS",
+		source: ManifestSource,
 	},
 ];
+
+/**
+ * The one measure that exists, as the table's own row.
+ *
+ * The band's footnote typed `88%` and `2026-05-23` beside a table that carries
+ * both, so the figure and its date lived twice and could drift in one edit. The
+ * footnote reads this row now; the sentence around them stays the page's own
+ * claim about what the absence means.
+ */
+const Coverage = Measurements.find((Row) => Row.asOf !== undefined);
+
+/** The figure the one measure states: `88%`, or the vocabulary's word. */
+export const CoverageFigure = Coverage?.land ?? "UNAVAILABLE";
+
+/** The date the one measure was taken: the document's own, or the word. */
+export const CoverageDate = Coverage?.asOf ?? "UNAVAILABLE";
 
 /**
  * The measured table's columns: the three the rows carry, and nothing else.
@@ -299,6 +344,19 @@ export const MeasureColumns: readonly MatrixColumn[] = [
 
 	{ label: "SOURCE", ink: "MuteForeground" },
 ];
+
+/**
+ * The measured table's caption: the module that composed the set, then the
+ * sentence the table already carried.
+ *
+ * The rows each carry their own `SOURCE:` column - a blog post, the words `NOT
+ * MEASURED` and `NO ARTIFACT`, the manifest - because the four absences have
+ * four different reasons. What no column can say is where the table itself was
+ * written, so the caption names that module; naming one of the four would
+ * attribute the whole set to one of its rows.
+ */
+export const MeasureSource =
+	"SOURCE: SOURCE/CONTENT/MORE/COMPARE.TS. The one measure that exists is weighted coverage across the measured `vscode.*` namespaces; the four that do not are stated as `UNAVAILABLE` in both compared columns, because this site does not measure other people's software.";
 
 /** How many of the five measures exist: the figure the band prints. */
 export const Measured = Measurements.filter(
@@ -401,6 +459,19 @@ export const Carries: Comparison = {
 };
 
 /**
+ * How many of the five carry a documented claim.
+ *
+ * A stop with no `state` is a stop this tree can cite, and the four absences
+ * already carry `state: "unavailable"` - so the figure is the stops' own rather
+ * than a `1` typed beside them. The hero printed `1 OF 5` from a literal, which
+ * is the one place a fifth documented stop would have been added without moving
+ * the number above it.
+ */
+export const Carried = Carries.stops.filter(
+	(Stop) => Stop.state === undefined,
+).length;
+
+/**
  * The head: what this page asserts about itself.
  *
  * No evidence panel. A comparison has no picture of itself, and a figure
@@ -448,7 +519,7 @@ export const Record: Hero = {
 		{
 			key: "CARRIES:",
 
-			value: `1 OF ${Carries.stops.length}`,
+			value: `${Carried} OF ${Carries.stops.length}`,
 
 			note: "with a documented claim",
 		},
@@ -605,7 +676,7 @@ export const Bands = {
 		standfirst:
 			"The table's two columns are the document's own, in its own words. The ledger under it reads the substitution: what each row changes for a reader, in four words each.",
 
-		footnote: `WHAT CHANGES IS THIS PAGE'S READING${Quad}THE TWO CELLS BESIDE IT ARE THE DOCUMENT'S, VERBATIM`,
+		footnote: `WHAT CHANGES IS THIS PAGE'S READING${Quad}EVERY LINE IS A CONSEQUENCE OF THE TWO CELLS BESIDE IT, NEVER A NEW CLAIM`,
 
 		tone: "flush",
 	} satisfies Band,
@@ -620,7 +691,7 @@ export const Bands = {
 		standfirst:
 			"Four of the five figures a reader wants before switching do not exist on this site, and the fifth is approximate. The table prints that rather than a verdict.",
 
-		footnote: `88% IS WEIGHTED COVERAGE ACROSS THE MEASURED vscode.* NAMESPACES, AS OF 2026-05-23${Quad}NO PUBLIC VALIDATION MATRIX EXISTS`,
+		footnote: `${CoverageFigure} IS WEIGHTED COVERAGE ACROSS THE MEASURED vscode.* NAMESPACES, AS OF ${CoverageDate}${Quad}NO PUBLIC VALIDATION MATRIX EXISTS`,
 
 		tone: "paper",
 	} satisfies Band,
