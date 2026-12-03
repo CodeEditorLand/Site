@@ -468,6 +468,7 @@ export const ElementCards = (T: HomeTranslate): readonly ElementCard[] =>
  */
 export const ElementCardOf = (
 	T: HomeTranslate,
+
 	Id: string,
 ): ElementCard | undefined => ElementCards(T).find((Card) => Card.Id === Id);
 
@@ -481,6 +482,7 @@ export const ElementCardOf = (
  */
 export const ElementGroupOf = (
 	T: HomeTranslate,
+
 	Id: string,
 ): ElementGroup | undefined =>
 	ElementGroups(T).find((Group) =>

@@ -190,16 +190,19 @@ export const StackRows: readonly MatrixRow[] = [
 
 	{
 		label: "WORKBENCH SERVICES",
+
 		cells: ["WIND (EFFECT-TS)", "VS/WORKBENCH (TS)"],
 	},
 
 	{
 		label: "EXTENSION HOST",
+
 		cells: ["COCOON (NODE)", "EXTENSION HOST (NODE)"],
 	},
 
 	{
 		label: "NATIVE CAPABILITY",
+
 		cells: ["MOUNTAIN (RUST)", "MAIN PROCESS (NODE)"],
 	},
 
@@ -209,6 +212,7 @@ export const StackRows: readonly MatrixRow[] = [
 
 	{
 		label: "EXTENSION API",
+
 		cells: ["VSCODE.D.TS (KEPT)", "VSCODE.D.TS"],
 	},
 ];

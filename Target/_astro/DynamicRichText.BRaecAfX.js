@@ -1,1 +1,0 @@
-import{t as r}from"./RichText.CrOKnHPI.js";import{Ln as t}from"./Vendor/React.CpcJv4lL.js";var a=t(),o=t=>(0,a.jsx)(r,{...t});export{o as DynamicRichText,o as default};

@@ -507,11 +507,13 @@ export const FamilyRows: readonly MatrixRow[] = [
 
 	{
 		label: "Initialization",
+
 		cells: ["2", "InitialHandshake, InitExtensionHost"],
 	},
 
 	{
 		label: "Commands",
+
 		cells: [
 			"3",
 			"RegisterCommand, ExecuteContributedCommand, UnregisterCommand",
@@ -520,6 +522,7 @@ export const FamilyRows: readonly MatrixRow[] = [
 
 	{
 		label: "Language Features",
+
 		cells: [
 			"10",
 			"RegisterHoverProvider, ProvideHover, RegisterCompletionItemProvider",
@@ -537,6 +540,7 @@ export const FamilyRows: readonly MatrixRow[] = [
 
 	{
 		label: "Window Operations",
+
 		cells: [
 			"9",
 			"ShowTextDocument, ShowInformationMessage, ShowWarningMessage",
@@ -545,6 +549,7 @@ export const FamilyRows: readonly MatrixRow[] = [
 
 	{
 		label: "Window Operations (Extended)",
+
 		cells: ["7", "ShowQuickPick, ShowInputBox, ShowProgress"],
 	},
 
@@ -552,16 +557,19 @@ export const FamilyRows: readonly MatrixRow[] = [
 
 	{
 		label: "File System (Extended)",
+
 		cells: ["4", "DeleteFile, RenameFile, CopyFile"],
 	},
 
 	{
 		label: "Workspace Operations",
+
 		cells: ["7", "FindFiles, FindTextInFiles, OpenDocument"],
 	},
 
 	{
 		label: "Terminal",
+
 		cells: ["7", "OpenTerminal, TerminalInput, CloseTerminal"],
 	},
 
@@ -569,16 +577,19 @@ export const FamilyRows: readonly MatrixRow[] = [
 
 	{
 		label: "Output Channels",
+
 		cells: ["5", "CreateOutputChannel, AppendOutput, ClearOutput"],
 	},
 
 	{
 		label: "Tasks",
+
 		cells: ["3", "RegisterTaskProvider, ExecuteTask, TerminateTask"],
 	},
 
 	{
 		label: "Authentication",
+
 		cells: [
 			"2",
 			"GetAuthenticationSession, RegisterAuthenticationProvider",
@@ -587,16 +598,19 @@ export const FamilyRows: readonly MatrixRow[] = [
 
 	{
 		label: "Secret Storage",
+
 		cells: ["3", "GetSecret, StoreSecret, DeleteSecret"],
 	},
 
 	{
 		label: "SCM",
+
 		cells: ["3", "RegisterSCMProvider, UpdateSCMGroup, GitExec"],
 	},
 
 	{
 		label: "Tree View",
+
 		cells: ["2", "RegisterTreeViewProvider, GetTreeChildren"],
 	},
 

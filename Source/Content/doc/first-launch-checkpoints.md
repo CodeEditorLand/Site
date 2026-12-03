@@ -23,12 +23,12 @@ this page walks.
 
 ## Before You Launch 🚦
 
-| Check | Where | Source |
-| --- | --- | --- |
-| The native binary exists | `Element/Mountain/Target/debug/Mountain` | Installation, Artifact Paths |
-| The macOS bundle exists | `Element/Mountain/Target/debug/bundle/macos/` | Installation, Artifact Paths |
-| The extension host entry point exists | `Element/Cocoon/Target/Main.js` | Installation, Artifact Paths |
-| A bundled profile's workbench assets exist | `Element/Sky/Target/Static/Bundled/` | Installation, Artifact Paths |
+| Check                                      | Where                                         | Source                       |
+| ------------------------------------------ | --------------------------------------------- | ---------------------------- |
+| The native binary exists                   | `Element/Mountain/Target/debug/Mountain`      | Installation, Artifact Paths |
+| The macOS bundle exists                    | `Element/Mountain/Target/debug/bundle/macos/` | Installation, Artifact Paths |
+| The extension host entry point exists      | `Element/Cocoon/Target/Main.js`               | Installation, Artifact Paths |
+| A bundled profile's workbench assets exist | `Element/Sky/Target/Static/Bundled/`          | Installation, Artifact Paths |
 
 Launch the binary directly, or use the development launcher:
 
@@ -123,15 +123,15 @@ terminal; their pages state the sequence and the failure modes.
 Stop at the first checkpoint that never arrives. This table names the first check and the
 page that owns the recovery.
 
-| Symptom | Where the sequence broke | First check | Recovery |
-| --- | --- | --- | --- |
-| No window, process exits immediately | Phase 1 | The binary and the `.app` bundle exist; macOS code signing | [Troubleshooting](/Doc/troubleshooting), Code Signing Issues |
-| Window opens, workbench stays blank | Phase 3 - the workbench never painted | Whether `[Cocoon] gRPC services started successfully` and `[Cocoon] Readiness signaled to Mountain` printed | [Troubleshooting](/Doc/troubleshooting), Blank workbench |
-| `[Cocoon] gRPC services started successfully` never prints | Phase 2 - the gRPC server or the Mountain client failed | `lsof -i :50051 -i :50052` for an orphaned Cocoon; the `[Cocoon] Failed to start gRPC services:` line | [Troubleshooting](/Doc/troubleshooting), Blank workbench |
-| Crash during extension-host initialization | Phase 3 - the initialization payload was incomplete | `dataFolderName` in the initialization data | [Troubleshooting](/Doc/troubleshooting), `dataFolderName` crash |
-| Chrome paints, extension contributions missing | Phase 3 - activation stream stalled | The `activatedExtension` events | [Troubleshooting](/Doc/troubleshooting), Extension not loading |
-| First launch is slow, later launches are not | Phase 1, extension scan - the pre-baked manifest was absent | Whether `extensions.manifest.json` exists | [Troubleshooting](/Doc/troubleshooting) |
-| Cocoon survives Mountain's exit | Phase 1 - the child was not tied to the parent | `VSCODE_PARENT_PID` in the spawned environment | [Troubleshooting](/Doc/troubleshooting) |
+| Symptom                                                    | Where the sequence broke                                    | First check                                                                                                 | Recovery                                                        |
+| ---------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| No window, process exits immediately                       | Phase 1                                                     | The binary and the `.app` bundle exist; macOS code signing                                                  | [Troubleshooting](/Doc/troubleshooting), Code Signing Issues    |
+| Window opens, workbench stays blank                        | Phase 3 - the workbench never painted                       | Whether `[Cocoon] gRPC services started successfully` and `[Cocoon] Readiness signaled to Mountain` printed | [Troubleshooting](/Doc/troubleshooting), Blank workbench        |
+| `[Cocoon] gRPC services started successfully` never prints | Phase 2 - the gRPC server or the Mountain client failed     | `lsof -i :50051 -i :50052` for an orphaned Cocoon; the `[Cocoon] Failed to start gRPC services:` line       | [Troubleshooting](/Doc/troubleshooting), Blank workbench        |
+| Crash during extension-host initialization                 | Phase 3 - the initialization payload was incomplete         | `dataFolderName` in the initialization data                                                                 | [Troubleshooting](/Doc/troubleshooting), `dataFolderName` crash |
+| Chrome paints, extension contributions missing             | Phase 3 - activation stream stalled                         | The `activatedExtension` events                                                                             | [Troubleshooting](/Doc/troubleshooting), Extension not loading  |
+| First launch is slow, later launches are not               | Phase 1, extension scan - the pre-baked manifest was absent | Whether `extensions.manifest.json` exists                                                                   | [Troubleshooting](/Doc/troubleshooting)                         |
+| Cocoon survives Mountain's exit                            | Phase 1 - the child was not tied to the parent              | `VSCODE_PARENT_PID` in the spawned environment                                                              | [Troubleshooting](/Doc/troubleshooting)                         |
 
 ## What Is Not Evidence ⚠️
 

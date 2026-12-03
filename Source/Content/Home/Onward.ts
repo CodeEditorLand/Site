@@ -93,6 +93,7 @@ const Rows: readonly OnwardRow[] = [
 /** The register, as `More/Onward` takes it. */
 export const HomeOnward: {
 	readonly rows: readonly OnwardRow[];
+
 	readonly copy: OnwardCopy;
 } = {
 	rows: Rows,

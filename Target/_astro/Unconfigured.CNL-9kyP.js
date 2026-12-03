@@ -1,0 +1,1 @@
+import{n as e,t as n}from"./DynamicStateReport.BHK6EjWr.js";import{Ln as o}from"./Vendor/React.bbHkLqRW.js";var t=o(),i=({Sentence:o,Action:i})=>(0,t.jsx)(n,{Role:"alert",Label:e.Unavailable,Sentence:o??"This build carries no identity provider, so there is no session to read here. Nothing can be signed in or out until one is configured.",...i?{Action:i}:{}});export{i as t};

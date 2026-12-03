@@ -185,5 +185,6 @@ export const AccountCrumbs = (T: Translate): readonly TrailItem[] => [
  */
 export const AuthCrumbs = (
 	T: Translate,
+
 	Kicker: string,
 ): readonly TrailItem[] => [HomeCrumb(T), AccountCrumb(T), { label: Kicker }];

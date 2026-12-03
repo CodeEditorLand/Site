@@ -121,9 +121,9 @@ export default ({
 	 * at all - a failure before the worker was asked, which is why it is not
 	 * one of the receipt's four arms.
 	 */
-	const [Handoff, SetHandoff] = useState<
-		SessionReceipt | "no-token" | null
-	>(null);
+	const [Handoff, SetHandoff] = useState<SessionReceipt | "no-token" | null>(
+		null,
+	);
 
 	/** Re-runs the hand-off when the reader asks for it. */
 	const [Attempt, SetAttempt] = useState(0);

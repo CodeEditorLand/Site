@@ -1,0 +1,1 @@
+import{t}from"./RichText.DpveVTq8.js";export{t as RichText,t as default};

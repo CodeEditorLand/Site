@@ -57,7 +57,7 @@ import { GetI18n } from "../../Library/I18n/Server";
 import type { ElementCard, BandHead } from "../../Content/Home/Type.js";
 
 export function getStaticPaths() {
-	return ElementIds.map((Slug) => ({ params: { Slug } }));
+	return ElementIds.map((Slug) => ({ params: { Slug }, props: { Slug } }));
 }
 
 interface Props {

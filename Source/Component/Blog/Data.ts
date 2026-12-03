@@ -14,6 +14,7 @@
  * not this module's.
  */
 import type { Aside, LedgerRow, MarginNote } from "../Record/Type.js";
+
 import type { OnwardRow } from "../../Content/More/Page.js";
 
 import type { BlogRelated, BlogRow, BlogToc, BlogTocItem } from "./Type.js";
@@ -375,6 +376,7 @@ const Quad = "\u2001";
 
 export const RelatedOf = (
 	Entry: BlogEntry,
+
 	Entries: readonly BlogEntry[],
 ): BlogRelated | null => {
 	const Own = new Set(Entry.data.tags);
