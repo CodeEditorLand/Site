@@ -199,7 +199,9 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 
 			{
 				Index: "03",
+
 				Path: "Source/Library.rs",
+
 				Note: "WHAT THE CRATE EXPORTS",
 			},
 		],

@@ -799,7 +799,9 @@ export const RailRows: readonly RailRow[] = [
 	   would promise a completeness the page is careful to deny. */
 	{
 		mark: "/",
+
 		label: "THE LIMITS",
+
 		href: "#limits",
 	},
 ];

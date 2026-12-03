@@ -1,1 +1,0 @@
-import{t}from"./RichText.CrOKnHPI.js";export{t as RichText,t as default};

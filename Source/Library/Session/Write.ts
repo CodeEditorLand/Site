@@ -221,6 +221,7 @@ const PostWorker = (
 
 				Registration.removeEventListener(
 					"controllerchange",
+
 					OnControllerChange,
 				);
 			}
@@ -271,9 +272,17 @@ const PostWorker = (
 		if (Listens) {
 			Registration.addEventListener("message", OnMessage);
 
-			Registration.addEventListener("controllerchange", OnControllerChange);
+			Registration.addEventListener(
+				"controllerchange",
 
-			Timeout = window.setTimeout(() => Settle("pending"), ReceiptTimeout);
+				OnControllerChange,
+			);
+
+			Timeout = window.setTimeout(
+				() => Settle("pending"),
+
+				ReceiptTimeout,
+			);
 		}
 
 		try {

@@ -467,7 +467,9 @@ const Wrap = (Block: HTMLPreElement, Ordinal: number, Total: number): void => {
 
 	Figure.append(
 		Bar,
+
 		Block,
+
 		Provenance(SourceOf(Block), Ordinal, Total, Section),
 	);
 

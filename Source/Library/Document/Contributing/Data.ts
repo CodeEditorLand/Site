@@ -217,13 +217,17 @@ export const Elements: readonly ElementRoute[] = [
 	{ name: "Air", glyph: "\uD83E\uDE81", role: "Background daemon" },
 	{
 		name: "Cache",
+
 		glyph: "\uD83D\uDCE6",
+
 		role: "Asset and path cache",
 	},
 	{ name: "Echo", glyph: "\uD83D\uDCE3", role: "Work-stealing scheduler" },
 	{
 		name: "Common",
+
 		glyph: "\uD83D\uDC68\uD83C\uDFFB\u200D\uD83C\uDFED",
+
 		role: "Traits & DTOs",
 	},
 	{ name: "Vine", glyph: "\uD83C\uDF3F", role: "gRPC protocol" },
@@ -233,13 +237,17 @@ export const Elements: readonly ElementRoute[] = [
 	{ name: "Grove", glyph: "\uD83C\uDF33", role: "WASM sandbox" },
 	{
 		name: "SideCar",
+
 		glyph: "\uD83D\uDE83",
+
 		role: "Node.js binary distributor",
 	},
 	{ name: "Worker", glyph: "\uD83C\uDF69", role: "Web Worker pool" },
 	{
 		name: "Maintain",
+
 		glyph: "\uD83D\uDCAA\uD83C\uDFFB",
+
 		role: "Build orchestrator",
 	},
 ].map((Element) => ({ ...Element, repo: RepoOf(Element.name) }));

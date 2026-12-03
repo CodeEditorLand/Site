@@ -19,14 +19,14 @@ for the reader who is not yet sure which of those is theirs.
 
 ## The Supported Distribution 📋
 
-| Fact | State | Source |
-| --- | --- | --- |
-| Channel | `PUBLIC` | Download record, `Manifest()` |
-| Published artifacts | None | `Content/Artifact/Manifest.ts`, `Published` is empty |
-| macOS | `SOURCE ACTIVE` | Download record, `Platforms()` |
-| Windows | `RELEASE PREPARATION` | Download record, `Platforms()` |
-| Linux | `RELEASE PREPARATION` | Download record, `Platforms()` |
-| Installer, checksum, signature, size | Not published | `Content/Artifact/Manifest.ts`, `ArtifactStateOf()` |
+| Fact                                 | State                 | Source                                               |
+| ------------------------------------ | --------------------- | ---------------------------------------------------- |
+| Channel                              | `PUBLIC`              | Download record, `Manifest()`                        |
+| Published artifacts                  | None                  | `Content/Artifact/Manifest.ts`, `Published` is empty |
+| macOS                                | `SOURCE ACTIVE`       | Download record, `Platforms()`                       |
+| Windows                              | `RELEASE PREPARATION` | Download record, `Platforms()`                       |
+| Linux                                | `RELEASE PREPARATION` | Download record, `Platforms()`                       |
+| Installer, checksum, signature, size | Not published         | `Content/Artifact/Manifest.ts`, `ArtifactStateOf()`  |
 
 A target named in the manifest is not an artifact. The record lists three platforms it is
 prepared for; the table of files a reader can download is empty, which is why every install
@@ -37,12 +37,12 @@ states the vocabulary itself.
 
 ## Which Path Is Yours 🧭
 
-| If this is your situation | Open | What it gives you |
-| --- | --- | --- |
-| First build; you want the expected result and the recovery at each step | [Getting Started](/Doc/getting-started) | The guided walkthrough, with checkpoints and failure recovery |
-| You know the repository and want one copyable sequence | [Quickstart](/Doc/quickstart) | The same flow as condensed commands |
-| You need the authoritative environment, checkout and artifact reference | [Installation](/Doc/installation) | Prerequisites, the element clone, both build steps, the artifact tree and signing |
-| You are not sure the platform you are on is supported | this page, then Installation | The distribution record above, then the requirements table |
+| If this is your situation                                               | Open                                    | What it gives you                                                                 |
+| ----------------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------- |
+| First build; you want the expected result and the recovery at each step | [Getting Started](/Doc/getting-started) | The guided walkthrough, with checkpoints and failure recovery                     |
+| You know the repository and want one copyable sequence                  | [Quickstart](/Doc/quickstart)           | The same flow as condensed commands                                               |
+| You need the authoritative environment, checkout and artifact reference | [Installation](/Doc/installation)       | Prerequisites, the element clone, both build steps, the artifact tree and signing |
+| You are not sure the platform you are on is supported                   | this page, then Installation            | The distribution record above, then the requirements table                        |
 
 Platform is the first prerequisite. macOS is the only platform the Download record marks
 `SOURCE ACTIVE`; Windows and Linux are in `RELEASE PREPARATION`, and
@@ -58,14 +58,14 @@ wrong script exits with `Unknown profile`.
 
 ## What Every Path Assumes 🧰
 
-| Requirement | Value | Source |
-| --- | --- | --- |
-| Rust | 1.95.0+ (workspace MSRV) | `Documentation/GitHub/Building.md`; `Cargo.toml` |
-| Node.js | 24; `24.22.1` pinned in the Editor submodule | `Dependency/Microsoft/Dependency/Editor/.nvmrc` |
-| pnpm | Installed globally | `Documentation/GitHub/Building.md` |
-| Git | With LFS support | `Documentation/GitHub/Building.md` |
-| Network | Required; both npm install and the extension build fetch | Download record, `SourceAssumptions` |
-| Offline build | No offline path today | Download record, `SourceAssumptions` |
+| Requirement   | Value                                                    | Source                                           |
+| ------------- | -------------------------------------------------------- | ------------------------------------------------ |
+| Rust          | 1.95.0+ (workspace MSRV)                                 | `Documentation/GitHub/Building.md`; `Cargo.toml` |
+| Node.js       | 24; `24.22.1` pinned in the Editor submodule             | `Dependency/Microsoft/Dependency/Editor/.nvmrc`  |
+| pnpm          | Installed globally                                       | `Documentation/GitHub/Building.md`               |
+| Git           | With LFS support                                         | `Documentation/GitHub/Building.md`               |
+| Network       | Required; both npm install and the extension build fetch | Download record, `SourceAssumptions`             |
+| Offline build | No offline path today                                    | Download record, `SourceAssumptions`             |
 
 The source build is a browser-sized TypeScript tree plus a Rust workspace; the toolchain
 above is what the scripts expect, and the build guide is where each command is stated. Do

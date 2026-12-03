@@ -642,7 +642,9 @@ export const BuildProfileRows: readonly MatrixRow[] = [
 
 	Profile("debug-mountain", [
 		"Mountain",
+
 		"80-90%",
+
 		"Recommended for daily development",
 	]),
 
@@ -650,13 +652,17 @@ export const BuildProfileRows: readonly MatrixRow[] = [
 
 	Profile("debug-electron-compiled", [
 		"Electron",
+
 		"95%+",
+
 		"Single binary, embedded resources, debug symbols",
 	]),
 
 	Profile("debug-mountain-compiled", [
 		"Mountain",
+
 		"80-90%",
+
 		"Single binary, embedded resources, debug symbols",
 	]),
 
@@ -664,13 +670,17 @@ export const BuildProfileRows: readonly MatrixRow[] = [
 
 	Profile("production", [
 		"Mountain",
+
 		"",
+
 		"Optimized release; the default Release.sh profile",
 	]),
 
 	Profile("release", [
 		"Mountain",
+
 		"",
+
 		"Full release with packaging and signing",
 	]),
 
@@ -680,7 +690,9 @@ export const BuildProfileRows: readonly MatrixRow[] = [
 
 	Profile("bundler-preparation", [
 		"-",
+
 		"",
+
 		"Prepare for the SWC/OXC bundler",
 	]),
 
@@ -717,17 +729,24 @@ export function BuildMeasures(): Instrument {
 		measures: [
 			{
 				label: "PROFILES",
+
 				value: String(
 					BuildProfileRows.filter((Row) => !Row.section).length,
 				),
+
 				unit: "NAMED",
+
 				provenance: "THE REGISTER BELOW, ONE ROW PER PROFILE",
+
 				lead: true,
 			},
 			{
 				label: "PERMUTATIONS",
+
 				value: String(BuildMatrixPermutation),
+
 				unit: "DECLARED",
+
 				provenance:
 					"THE BUILD MANIFEST'S DECLARED FIGURE, NOT COUNTED FROM THESE ROWS",
 			},

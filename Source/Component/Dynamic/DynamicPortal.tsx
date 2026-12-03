@@ -1,9 +1,6 @@
 import { ThemeImage } from "@Library/Theme";
 
-import {
-	Continues,
-	WriteWorkerSession,
-} from "@Library/Session/Write";
+import { Continues, WriteWorkerSession } from "@Library/Session/Write";
 
 import * as lucide from "lucide-react";
 
@@ -1056,18 +1053,21 @@ const PortalTierRow = ({
 										// wait on any `Auth:Written`, so an
 										// answer belonging to another write could
 										// settle it.
-										const Receipt = await WriteWorkerSession(
-											"local-first",
-											"local-first",
-											3_600_000,
-										);
+										const Receipt =
+											await WriteWorkerSession(
+												"local-first",
+												"local-first",
+												3_600_000,
+											);
 
 										// A worker that refused the row would
 										// refuse the dashboard with it, so a
 										// refusal goes to the one place that can
 										// issue a session rather than into a gate
 										// that bounces the reader back.
-										window.location.href = Continues(Receipt)
+										window.location.href = Continues(
+											Receipt,
+										)
 											? "/Dashboard?mode=local"
 											: "/Account/SignIn";
 									}}
