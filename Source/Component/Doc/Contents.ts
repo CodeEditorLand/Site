@@ -86,9 +86,10 @@ const BodyFor = (Root: HTMLElement): HTMLElement | null => {
 
 	/* A register inside its own article - the shell's standalone arm - is
 	   answered by that article and nothing else. */
-	const ArticleBody = Root.closest(".doc-article")?.querySelector<HTMLElement>(
-		".doc-article__body",
-	);
+	const ArticleBody =
+		Root.closest(".doc-article")?.querySelector<HTMLElement>(
+			".doc-article__body",
+		);
 
 	if (ArticleBody) return ArticleBody;
 

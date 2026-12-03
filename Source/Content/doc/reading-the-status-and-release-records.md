@@ -19,12 +19,12 @@ states how to read both records without turning one into the other.
 
 ## Read the Scope Before the Count 🔢
 
-| Figure | Value today | What it counts | Source |
-| --- | --- | --- | --- |
-| `TARGETS` | 3 | The platform table's length | `Content/Artifact/Manifest.ts`, `Targets` |
-| `ARTIFACTS` | 0 | The published-artifact table's length | `Content/Artifact/Manifest.ts`, `Published` |
-| `RECORDS` | the board's row count | Every record filed with a state | `Content/More/Status.ts`, `TotalRows` |
-| `VOCABULARY` | 8 | The closed state vocabulary | `Content/More/Status.ts`, `Vocabulary` |
+| Figure       | Value today           | What it counts                        | Source                                      |
+| ------------ | --------------------- | ------------------------------------- | ------------------------------------------- |
+| `TARGETS`    | 3                     | The platform table's length           | `Content/Artifact/Manifest.ts`, `Targets`   |
+| `ARTIFACTS`  | 0                     | The published-artifact table's length | `Content/Artifact/Manifest.ts`, `Published` |
+| `RECORDS`    | the board's row count | Every record filed with a state       | `Content/More/Status.ts`, `TotalRows`       |
+| `VOCABULARY` | 8                     | The closed state vocabulary           | `Content/More/Status.ts`, `Vocabulary`      |
 
 `ARTIFACTS: 0` is a known zero: the set exists and contains no published items. It is not
 `UNAVAILABLE`, which the vocabulary defines as a fact that exists and is empty - "never a
@@ -33,10 +33,10 @@ page that printed one where the other belongs would be lying about what it measu
 
 ## The Two Records 🗂️
 
-| Record | Question it answers | What it reads | Route |
-| --- | --- | --- | --- |
-| Download | What is the distribution, and what can I install? | `Component/Download/Data.ts`; `Content/Artifact/Manifest.ts` | [/Download](/Download) |
-| Status | What is live, what is on the way, what is retired, what is not measured? | `Content/More/Status.ts`; the record modules it reads | [/Status](/Status) |
+| Record   | Question it answers                                                      | What it reads                                                | Route                  |
+| -------- | ------------------------------------------------------------------------ | ------------------------------------------------------------ | ---------------------- |
+| Download | What is the distribution, and what can I install?                        | `Component/Download/Data.ts`; `Content/Artifact/Manifest.ts` | [/Download](/Download) |
+| Status   | What is live, what is on the way, what is retired, what is not measured? | `Content/More/Status.ts`; the record modules it reads        | [/Status](/Status)     |
 
 Download's manifest carries a release index, a channel and a per-platform status. It carries
 no published version, release date, release commit or artifact size until a public installer
@@ -46,16 +46,16 @@ of them.
 
 ## The Eight-Word Vocabulary 🔤
 
-| Word | Meaning | Column |
-| --- | --- | --- |
-| `READY` | The action can be taken now. Used of a surface, never of an element. | none today |
-| `ACTIVE` | The record exists and is being worked on. The site's ordinary live state. | IN FORCE |
-| `LOADING` | The thing is arriving and has not arrived. Used of a release in flight. | ON THE WAY |
-| `PREPARING` | The thing is announced and not yet started. Used of a target with no artifact. | ON THE WAY |
-| `VERIFIED` | The claim was checked against something outside this site. Rare on purpose. | IN FORCE |
-| `UNAVAILABLE` | The fact exists and is empty. Never a zero: a zero is a measurement. | NOT MEASURED |
-| `INTERRUPTED` | An action failed. Always printed with its cause and its next step. | none today |
-| `ARCHIVED` | The record existed and does not now. It keeps its address and its facts. | RETIRED |
+| Word          | Meaning                                                                        | Column       |
+| ------------- | ------------------------------------------------------------------------------ | ------------ |
+| `READY`       | The action can be taken now. Used of a surface, never of an element.           | none today   |
+| `ACTIVE`      | The record exists and is being worked on. The site's ordinary live state.      | IN FORCE     |
+| `LOADING`     | The thing is arriving and has not arrived. Used of a release in flight.        | ON THE WAY   |
+| `PREPARING`   | The thing is announced and not yet started. Used of a target with no artifact. | ON THE WAY   |
+| `VERIFIED`    | The claim was checked against something outside this site. Rare on purpose.    | IN FORCE     |
+| `UNAVAILABLE` | The fact exists and is empty. Never a zero: a zero is a measurement.           | NOT MEASURED |
+| `INTERRUPTED` | An action failed. Always printed with its cause and its next step.             | none today   |
+| `ARCHIVED`    | The record existed and does not now. It keeps its address and its facts.       | RETIRED      |
 
 The four columns are the four questions a reader arrives with: IN FORCE (`ACTIVE`,
 `VERIFIED`), ON THE WAY (`PREPARING`, `LOADING`), RETIRED (`ARCHIVED`) and NOT MEASURED
@@ -79,12 +79,12 @@ Read the row's artifact columns before reading its status word.
 
 ## Known Zero, Unavailable, Preparing ⚖️
 
-| State | What it means | Example today |
-| --- | --- | --- |
-| Known zero | The set was measured and contains no members | `ARTIFACTS: 0`; `Published` is empty |
-| `UNAVAILABLE` | The fact exists and is empty; not a measurement of zero | Release date, version, build, commit, checksum, size |
-| `PREPARING` | The thing is announced and not yet started | Each platform's installer before publication |
-| `NOT PUBLISHED` | A position on the publication ladder that has not been reached | Installer, checksum and signature |
+| State           | What it means                                                  | Example today                                        |
+| --------------- | -------------------------------------------------------------- | ---------------------------------------------------- |
+| Known zero      | The set was measured and contains no members                   | `ARTIFACTS: 0`; `Published` is empty                 |
+| `UNAVAILABLE`   | The fact exists and is empty; not a measurement of zero        | Release date, version, build, commit, checksum, size |
+| `PREPARING`     | The thing is announced and not yet started                     | Each platform's installer before publication         |
+| `NOT PUBLISHED` | A position on the publication ladder that has not been reached | Installer, checksum and signature                    |
 
 The distinction matters because each one licenses a different sentence. "No artifact has
 published" is a statement about the table; "the checksum is unavailable" is a statement

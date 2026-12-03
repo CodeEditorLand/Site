@@ -70,19 +70,24 @@ export interface DocPathSource {
 export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 	{
 		Id: "path-start",
+
 		Mark: "# PATH_01",
+
 		Name: T("path.start.name", {
 			ns: "doc",
 			defaultValue: "Start and build",
 		}),
+
 		Note: T("path.start.note", {
 			ns: "doc",
 			defaultValue:
 				"From a first checkout to a running editor: the requirements, the two-step build, and what to do when a step does not produce the result it promises.",
 		}),
+
 		Steps: [
 			{
 				Id: "installation",
+
 				Line: T("path.start.installation", {
 					ns: "doc",
 					defaultValue:
@@ -91,6 +96,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "quickstart",
+
 				Line: T("path.start.quickstart", {
 					ns: "doc",
 					defaultValue:
@@ -99,6 +105,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "getting-started",
+
 				Line: T("path.start.gettingStarted", {
 					ns: "doc",
 					defaultValue:
@@ -107,6 +114,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "troubleshooting",
+
 				Line: T("path.start.troubleshooting", {
 					ns: "doc",
 					defaultValue:
@@ -118,19 +126,24 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 
 	{
 		Id: "path-understand",
+
 		Mark: "# PATH_02",
+
 		Name: T("path.understand.name", {
 			ns: "doc",
 			defaultValue: "Understand the system",
 		}),
+
 		Note: T("path.understand.note", {
 			ns: "doc",
 			defaultValue:
 				"What Land is, how the elements divide the work, and where each part lives in the tree. The element records themselves are filed under Elements, in the directory below.",
 		}),
+
 		Steps: [
 			{
 				Id: "introduction",
+
 				Line: T("path.understand.introduction", {
 					ns: "doc",
 					defaultValue:
@@ -139,6 +152,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "architecture",
+
 				Line: T("path.understand.architecture", {
 					ns: "doc",
 					defaultValue:
@@ -147,6 +161,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "project-structure",
+
 				Line: T("path.understand.projectStructure", {
 					ns: "doc",
 					defaultValue:
@@ -155,6 +170,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "workflow-overview",
+
 				Line: T("path.understand.workflowOverview", {
 					ns: "doc",
 					defaultValue:
@@ -166,19 +182,24 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 
 	{
 		Id: "path-develop",
+
 		Mark: "# PATH_03",
+
 		Name: T("path.develop.name", {
 			ns: "doc",
 			defaultValue: "Develop and integrate",
 		}),
+
 		Note: T("path.develop.note", {
 			ns: "doc",
 			defaultValue:
 				"The contribution path, the extension surface, the dependency rules, and the protocols one component speaks to reach another.",
 		}),
+
 		Steps: [
 			{
 				Id: "contributing",
+
 				Line: T("path.develop.contributing", {
 					ns: "doc",
 					defaultValue:
@@ -187,6 +208,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "extension-development",
+
 				Line: T("path.develop.extensionDevelopment", {
 					ns: "doc",
 					defaultValue:
@@ -195,6 +217,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "dependency-management",
+
 				Line: T("path.develop.dependencyManagement", {
 					ns: "doc",
 					defaultValue:
@@ -203,6 +226,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "api-reference",
+
 				Line: T("path.develop.apiReference", {
 					ns: "doc",
 					defaultValue:
@@ -214,19 +238,24 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 
 	{
 		Id: "path-reference",
+
 		Mark: "# PATH_04",
+
 		Name: T("path.reference.name", {
 			ns: "doc",
 			defaultValue: "Look a fact up",
 		}),
+
 		Note: T("path.reference.note", {
 			ns: "doc",
 			defaultValue:
 				"The reference shelf: what the editor writes to disk, which build variants exist, and which extension API surfaces are implemented.",
 		}),
+
 		Steps: [
 			{
 				Id: "filesystem-footprint",
+
 				Line: T("path.reference.filesystemFootprint", {
 					ns: "doc",
 					defaultValue:
@@ -235,6 +264,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "build-matrix",
+
 				Line: T("path.reference.buildMatrix", {
 					ns: "doc",
 					defaultValue:
@@ -243,6 +273,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "vscode-api-coverage",
+
 				Line: T("path.reference.vscodeApiCoverage", {
 					ns: "doc",
 					defaultValue:
@@ -251,6 +282,7 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 			},
 			{
 				Id: "low-level-shim",
+
 				Line: T("path.reference.lowLevelShim", {
 					ns: "doc",
 					defaultValue: "the runtime-layer hooks beneath the API",

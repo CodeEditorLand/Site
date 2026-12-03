@@ -256,8 +256,19 @@ select {
 		"Android Emoji", "EmojiSymbols", sans-serif;
 }
 
+/* A FLOOR, NOT A CAP.
+   `h-full` made the body exactly one screen tall, and the sticky running head
+   inside it is bounded by its containing block: the head therefore stopped
+   travelling after the first screen of every page, while every box pinned under
+   `--HeaderHeight` (the rails, the apparatus bar, the register) kept going - so
+   the page's chrome was left behind and the registers floated over the content
+   with nothing above them. The body is a column that is AT LEAST one screen
+   tall: `main` grows into the difference, so a short page still puts the footer
+   on the floor, and a long page lets its head travel the whole document. */
 body {
-	@apply flex h-full flex-grow flex-col tabular-nums antialiased sm:subpixel-antialiased;
+	@apply flex flex-grow flex-col tabular-nums antialiased sm:subpixel-antialiased;
+
+	min-block-size: 100dvh;
 }
 
 /* Prevent whitespace layout shift in <picture> elements with multiple <source>/<img> */

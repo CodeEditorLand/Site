@@ -155,32 +155,44 @@ export const Rhythms: Readonly<Record<PageRhythm, Rhythm>> = {
 		steps: [
 			{
 				movement: "open",
+
 				density: "open",
+
 				what: "the claim and its evidence, at the page's loudest",
 			},
 			{
 				movement: "field",
+
 				density: "measured",
+
 				what: "one proposition on the field, with no box drawn around it",
 			},
 			{
 				movement: "records",
+
 				density: "dense",
+
 				what: "the supporting records, read as a set",
 			},
 			{
 				movement: "field",
+
 				density: "measured",
+
 				what: "the broad chapter the records are evidence for",
 			},
 			{
 				movement: "ledger",
+
 				density: "dense",
+
 				what: "the apparatus as a 2:1 pair: the reading beside its facts",
 			},
 			{
 				movement: "close",
+
 				density: "quiet",
+
 				what: "the onward register, at the rest interval",
 			},
 		],
@@ -195,32 +207,44 @@ export const Rhythms: Readonly<Record<PageRhythm, Rhythm>> = {
 		steps: [
 			{
 				movement: "open",
+
 				density: "open",
+
 				what: "the claim, and the table it is about named under it",
 			},
 			{
 				movement: "instrument",
+
 				density: "dense",
+
 				what: "the wide measured table: the chapter is the instrument",
 			},
 			{
 				movement: "ledger",
+
 				density: "measured",
+
 				what: "the context the table needs, at the reading measure",
 			},
 			{
 				movement: "instrument",
+
 				density: "dense",
+
 				what: "the reference the table is checked against",
 			},
 			{
 				movement: "records",
+
 				density: "dense",
+
 				what: "the records that follow it, read as a set",
 			},
 			{
 				movement: "close",
+
 				density: "quiet",
+
 				what: "the onward register",
 			},
 		],
@@ -235,32 +259,44 @@ export const Rhythms: Readonly<Record<PageRhythm, Rhythm>> = {
 		steps: [
 			{
 				movement: "open",
+
 				density: "open",
+
 				what: "the subject, and the one line that says what it is",
 			},
 			{
 				movement: "register",
+
 				density: "measured",
+
 				what: "the local index, so a reader can jump rather than scroll",
 			},
 			{
 				movement: "register",
+
 				density: "dense",
+
 				what: "the wide schema or record the page exists to print",
 			},
 			{
 				movement: "field",
+
 				density: "measured",
+
 				what: "the explanation, kept distinct from the facts",
 			},
 			{
 				movement: "trace",
+
 				density: "dense",
+
 				what: "the reference and the source beside it",
 			},
 			{
 				movement: "close",
+
 				density: "quiet",
+
 				what: "the onward register",
 			},
 		],
@@ -275,32 +311,44 @@ export const Rhythms: Readonly<Record<PageRhythm, Rhythm>> = {
 		steps: [
 			{
 				movement: "open",
+
 				density: "open",
+
 				what: "the identity of the thing being operated",
 			},
 			{
 				movement: "ledger",
+
 				density: "measured",
+
 				what: "the context the operation needs, before it is asked for",
 			},
 			{
 				movement: "action",
+
 				density: "dense",
+
 				what: "the task itself, as the real control",
 			},
 			{
 				movement: "action",
+
 				density: "dense",
+
 				what: "the process, in the order it runs",
 			},
 			{
 				movement: "register",
+
 				density: "quiet",
+
 				what: "the receipt: one live state, printed once",
 			},
 			{
 				movement: "close",
+
 				density: "quiet",
+
 				what: "the onward register",
 			},
 		],
@@ -315,27 +363,37 @@ export const Rhythms: Readonly<Record<PageRhythm, Rhythm>> = {
 		steps: [
 			{
 				movement: "open",
+
 				density: "open",
+
 				what: "the claim the evidence is evidence for",
 			},
 			{
 				movement: "plate",
+
 				density: "open",
+
 				what: "the plate at its own scale, with its caption channel",
 			},
 			{
 				movement: "records",
+
 				density: "dense",
+
 				what: "the related captures, read as a set",
 			},
 			{
 				movement: "field",
+
 				density: "measured",
+
 				what: "the scope the evidence covers, and what it does not",
 			},
 			{
 				movement: "ledger",
+
 				density: "dense",
+
 				what: "the source, beside the limitation",
 			},
 		],
@@ -350,32 +408,44 @@ export const Rhythms: Readonly<Record<PageRhythm, Rhythm>> = {
 		steps: [
 			{
 				movement: "open",
+
 				density: "open",
+
 				what: "the head, and the count the directory actually holds",
 			},
 			{
 				movement: "records",
+
 				density: "dense",
+
 				what: "the lead records, at the rank the reader needs first",
 			},
 			{
 				movement: "ledger",
+
 				density: "measured",
+
 				what: "the lead read against its support",
 			},
 			{
 				movement: "register",
+
 				density: "dense",
+
 				what: "the groups, so a reader can find a run rather than an item",
 			},
 			{
 				movement: "register",
+
 				density: "dense",
+
 				what: "the complete register, printed once",
 			},
 			{
 				movement: "records",
+
 				density: "quiet",
+
 				what: "the related destinations, as references rather than repeats",
 			},
 		],

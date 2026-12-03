@@ -163,8 +163,15 @@
 		align-items: flex-start;
 	}
 
+	// The rail's column is the ROW's height, not its own content's. A sticky
+	// box is bounded by its containing block, and the rail's pin lives on
+	// `.doc-layout__sticky`, one level in: a start-aligned item is exactly as
+	// tall as the box it holds, which leaves the pin zero travel - the rail
+	// scrolled away with the paper instead of standing beside it. Stretching
+	// the column gives the pin the paper's height to travel.
 	.doc-layout__aside {
 		flex: 0 0 var(--ShellRail);
+		align-self: stretch;
 	}
 
 	.doc-layout__main {
@@ -278,6 +285,11 @@
 
 	.doc-layout__aside {
 		grid-area: rail;
+
+		/* The same stretch as the bar state: `align-items: start` on the shell
+		   would size this column to the rail's own content, and the rail's pin
+		   would have nowhere to travel. */
+		align-self: stretch;
 	}
 
 	.doc-layout__main {

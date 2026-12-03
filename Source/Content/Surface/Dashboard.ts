@@ -550,12 +550,14 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 
 					badge: {
 						label: `${BuildMatrixPermutation} Permutations`,
+
 						tone: "mute",
 					},
 
 					rows: [
 						{
 							key: "Profiles",
+
 							value: `${BuildProfileRows.filter((Row) => !Row.section).length} named`,
 						},
 

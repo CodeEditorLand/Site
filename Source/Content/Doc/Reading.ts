@@ -221,31 +221,41 @@ export interface ReadingModeRow {
 export const ReadingModes: readonly ReadingModeRow[] = [
 	{
 		Mode: "explanation",
+
 		Name: Names.explanation,
+
 		Note: "The reader leaves with something to understand: a title, an abstract, one measured explanation, and the evidence it cites.",
 	},
 
 	{
 		Mode: "procedure",
+
 		Name: Names.procedure,
+
 		Note: "The reader leaves with something to do: an outcome, its prerequisites, the ordered stages, and the commands that run.",
 	},
 
 	{
 		Mode: "architecture",
+
 		Name: Names.architecture,
+
 		Note: "The reader leaves with a system to map: its identity, its components, the trace through them, and the source that proves it.",
 	},
 
 	{
 		Mode: "reference",
+
 		Name: Names.reference,
+
 		Note: "The reader leaves with a fact to look up: the scope, the local index, the tables, and the definitions.",
 	},
 
 	{
 		Mode: "decision",
+
 		Name: Names.decision,
+
 		Note: "The reader leaves with a choice to make: the question, the constraints, the real alternatives, and the trade.",
 	},
 ];
@@ -317,8 +327,11 @@ const Spellings = (Record: FieldRecord): readonly string[] => [
  */
 const ElementRelated = (
 	Slug: string,
+
 	Record: FieldRecord,
+
 	Pages: readonly PageRef[],
+
 	Body: string,
 ): RelatedClose | null => {
 	const Sibling = Spellings(Record)
@@ -378,7 +391,9 @@ const ElementRelated = (
  */
 const BuildTask: readonly {
 	readonly Slug: string;
+
 	readonly Want: string;
+
 	readonly Note: string;
 }[] = [
 	{
@@ -415,7 +430,9 @@ const BuildTask: readonly {
  */
 const BuildRelated = (
 	Slug: string,
+
 	Pages: readonly PageRef[],
+
 	Body: string,
 ): RelatedClose | null => {
 	if (!BuildTask.some((Depth) => Depth.Slug === Slug)) return null;
@@ -471,8 +488,11 @@ const BuildRelated = (
  */
 export const RelatedOf = (
 	Slug: string,
+
 	Record: FieldRecord | undefined,
+
 	Pages: readonly PageRef[],
+
 	Body: string,
 ): RelatedClose | null =>
 	Record !== undefined

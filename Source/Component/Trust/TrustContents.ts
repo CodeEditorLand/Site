@@ -79,10 +79,15 @@ const HeaderHeight = (): number => {
  */
 interface Register {
 	Root: HTMLElement;
+
 	Links: Map<string, HTMLAnchorElement[]>;
+
 	Targets: HTMLElement[];
+
 	Figures: HTMLElement[];
+
 	Offsets: number[];
+
 	Marked: string | null;
 }
 
@@ -171,8 +176,7 @@ export const WireTrustContents = (): void => {
 
 		for (const Register of Registers) {
 			Register.Offsets = Register.Targets.map(
-				(Target) =>
-					Target.getBoundingClientRect().top + window.scrollY,
+				(Target) => Target.getBoundingClientRect().top + window.scrollY,
 			);
 
 			/* A re-measure can land the reader in a different clause; the next
@@ -211,6 +215,7 @@ export const WireTrustContents = (): void => {
 				for (const Link of Found) {
 					Link.classList.toggle(
 						"trust-contents__link--current",
+
 						IsCurrent,
 					);
 

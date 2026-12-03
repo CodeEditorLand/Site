@@ -57,6 +57,7 @@ import { DocPaths } from "../../Content/Doc/Path.js";
 import { ReadingModes, ReadingOf } from "../../Content/Doc/Reading.js";
 
 import { Padded } from "../../Component/Record/RegisterLine.js";
+
 import type { Archive } from "../../Component/Record/Type.js";
 
 import { SectionOrder, Slugify } from "./BuildDocSidebar.js";
@@ -349,6 +350,7 @@ const AppendixNoun: Record<
 
 	deployments: {
 		Key: "appendix.count.destinations",
+
 		Default: "DESTINATIONS",
 	},
 };

@@ -1,0 +1,1 @@
+import{t}from"./LocaleSwitcher.Db8kmKId.js";export{t as LocaleSwitcher,t as default};

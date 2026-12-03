@@ -1,0 +1,1 @@
+var a={idle:{Mark:"→",Label:"COPY",Meta:""},copied:{Mark:"✓",Label:"COPIED",Meta:""},denied:{Mark:"◎",Label:"DENIED",Meta:"CLIPBOARD UNAVAILABLE"},error:{Mark:"◎",Label:"INTERRUPTED",Meta:"TRY AGAIN"},empty:{Mark:"◎",Label:"NOTHING TO COPY",Meta:""}},e=8e3,r=1800;export{e as n,a as r,r as t};
