@@ -46,7 +46,7 @@
 		"@astrojs/react": "7.1.9",
 		"@astrojs/sitemap": "3.7.6",
 		"@astrojs/ts-plugin": "1.11.0",
-		"@auth0/auth0-react": "~2.30.0",
+		"@auth0/auth0-react": "~2.31.0",
 		"@playform/build": "0.3.6",
 		"@playform/compress": "0.2.6",
 		"@playform/inline": "0.1.4",
