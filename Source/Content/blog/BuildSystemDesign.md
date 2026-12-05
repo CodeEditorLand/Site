@@ -134,7 +134,7 @@ is defined in [`.vscode/land-config.json`](https://github.com/CodeEditorLand/Lan
 [`Maintain/Debug/Build.sh --help`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Debug/Build.sh).
 
 To launch the built application without rebuilding, use [`Maintain/Debug/Run.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Debug/Run.sh)
-(or `Maintain run --profile <name>`).
+(or `Maintain Run --Profile <name>`).
 
 ## Environment Variable System
 

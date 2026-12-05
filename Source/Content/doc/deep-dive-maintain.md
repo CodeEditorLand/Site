@@ -4,104 +4,85 @@ navTitle: "Maintain"
 section: "Deep Dive"
 order: 5
 description:
-    "Architecture overview of the Maintain build orchestrator: Rust binary
-    and library, Rhai scripting engine, TOML/JSON5 config editing, data flow,
-    integration points, and CLI configuration."
+    "The Maintain ARRT tree: the 19 contexts, the PascalCase CLI, the
+    build/run/eliminate pipeline, and the verification matrix."
 ---
 
 <a id="maintain---deep-dive"></a>
 
-[Maintain](https://github.com/CodeEditorLand/Maintain) is the build orchestrator for [Land](https://github.com/CodeEditorLand/Land). It covers the internals of
-the [Maintain](https://github.com/CodeEditorLand/Maintain) Rust binary: its architecture, module layout, data flow,
-integration with other [Land](https://github.com/CodeEditorLand/Land) elements, and configuration options.
+[Maintain](https://github.com/CodeEditorLand/Maintain) is the Rust maintenance
+toolkit for [Land](https://github.com/CodeEditorLand/Land). Its source is an
+Atomic Reverse-Relational Taxonomy (ARRT): one independent definition per file,
+addressed by `Source/[Context]/[Operation]/[Relation...]/Subject.rs`, with the
+kind named by the export.
 
----
+Every file's `//!` doc states its contract; the path grammar and the module
+docs are the architecture.
 
-## Architecture 🏗
+## Contexts
 
-Maintain is a Rust binary and library. The CLI layer accepts subcommands and
-delegates to the Rhai scripting engine or direct build functions. Configuration
-editing is performed through `toml_edit` and `json5` for structured, non-lossy
-modifications to project configuration files.
+| Context | Owns |
+| --- | --- |
+| `Runtime/` | The `Error` enum, the one process seam (`Command`), `Root/Resolve`. |
+| `Configuration/` | `LandConfig`, `Profile`, `Templates`, `Workbench`, the CLI config, `Load`, `Parse`, `Output/Format`. |
+| `Policy/` | The resolved policy, its sections, `Fallback`, `Load`, `Describe`, `Scope/Show`. |
+| `Manifest/` | Declared dependency files, entries, `Kind`, `Lock`/`Bare`/`Cargo`/`NPM`, `Write`. |
+| `Update/` | `Verb`, `Run`/`Plan`/`Apply`/`Install`/`Pin`/`Verify`/`Tools`/`Refuse`/`Workspace`/`Ecosystem`/`Show`, `Require`. |
+| `Repository/` | `Verb`, `Struct`, `Change`, `Report`, `Submodule`, the git operations. |
+| `Format/` | `Kind`, `Target`, `Outcome`, `Report`, the six passes. |
+| `Codegen/` | `Verb`, `Emit`, `Product`, `Identity`, `Route`, the four generators. |
+| `Script/` | `Verb`, `Action`, the six scripts. |
+| `Release/` | `Struct`, `Member`, `Plan`/`Bump`/`Notes`. |
+| `Integration/` | `Plan`. |
+| `Inventory/` | `Row`, `Manifests`. |
+| `Test/` | `Run`. |
+| `Transfer/` | `Struct`, `File`, `Copy`. |
+| `Debug/` | `Dump`. |
+| `Build/` | `Run`, `Argument`, `Fallback`, `Error`, `Log`, `Process/`, `Rhai/`, `Edit/`, `Target/`, `Text/`. |
+| `Run/` | `Execute`, `Argument`, `Fallback`, `Error`, `Log`, `Process/`, `Environment/`, `Profile/`. |
+| `Eliminate/` | `Run`, `Options`, `Fallback`, `Error`, `Log`, `Process/`, `Transform/`. |
+| `CLI/` | The one PascalCase parser and dispatch. |
 
-<img src="/Mermaid/0be4b3c23f1e8a2c.svg" alt="Mermaid diagram" />
+## CLI
 
----
+Every command, long flag and value-enum spelling is PascalCase. The build/run
+verbs keep their subcommands (`Build`, `ListProfiles`, `ShowProfile`,
+`ValidateProfile`, `Resolve`) and the global flags (`Profile`, `Config`,
+`Workbench`, `NodeVersion`, `Environment`, `Dependency`, `Env`, `DryRun`,
+`Verbose`, `MergeEnv`, `HotReload`, `Watch`, `LiveReloadPort`).
 
-## Key Modules 🔌
+```bash
+Maintain Policy
+Maintain Scopes
+Maintain Repository Status --DryRun
+Maintain Update --Mode Outdated --Ecosystem Cargo --DryRun
+Maintain Format --Only Rust,Markdown --DryRun
+Maintain Codegen Route --DryRun
+Maintain Script Profile List
+Maintain Release --Version 0.0.2 --DryRun
+Maintain Integration
+Maintain List
+Maintain Test --Check
+Maintain Transfer --Source A --Destination B --DryRun
+Maintain Debug
+Maintain Build --Profile debug-mountain
+Maintain Run --Profile debug-mountain
+Maintain Eliminate --Path ./Source --Glob '**/*.rs' --DryRun
+```
 
-| Path                                                                                                                                           | Description                                                                                                     |
-| :--------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| [`Source/main.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/main.rs)                                                     | Binary entry point; dispatches to `Build`, `Run`, `Eliminate` or `Architecture`                                 |
-| [`Source/Library.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Library.rs)                                               | Library root; re-exports the four modules                                                                       |
-| [`Source/Architecture.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Architecture.rs)                                     | Emits the workspace architecture description                                                                    |
-| `Source/Build/CLI/`                                                                                                                            | `clap` CLI: `Cli.rs`, `Commands.rs`, `GetAllProfiles.rs`, `OutputFormat.rs`                                     |
-| [`Source/Build/Definition.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Definition.rs)                             | Build group definitions: which elements to build, in what order                                                 |
-| [`Source/Build/Fn.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Fn.rs)                                             | Core build function dispatch: clean, compile, link, post-process                                                |
-| `Source/Build/Process/`                                                                                                                        | Child process spawning (`Process.rs`) and plist environment assembly (`BuildPlistEnvironment.rs`)               |
-| [`Source/Build/TomlEdit.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/TomlEdit.rs)                                 | Non-lossy TOML editing for `Cargo.toml` version bumps and dependency changes                                    |
-| [`Source/Build/JsonEdit.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/JsonEdit.rs)                                 | JSON5-aware configuration editing for `package.json` and `.json5` files                                         |
-| [`Source/Build/PlistEdit.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/PlistEdit.rs)                               | Editing of macOS `Info.plist` values during bundling                                                            |
-| [`Source/Build/Pascalize.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Pascalize.rs)                               | PascalCase ↔ words conversion utilities for naming convention enforcement                                       |
-| [`Source/Build/WordsFromPascal.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/WordsFromPascal.rs)                   | The inverse conversion, used by naming checks                                                                   |
-| [`Source/Build/GetTauriTargetTriple.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/GetTauriTargetTriple.rs)         | Detects current Rust target triple for [SideCar](https://github.com/CodeEditorLand/SideCar) binary selection    |
-| `Source/Build/EnvironmentResolver.rs`                                                                                                          | Resolves environment variables with fallbacks for build-time configuration                                      |
-| `Source/Build/Constant.rs`                                                                                                                     | Shared build constants                                                                                          |
-| [`Source/Build/Logger.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Logger.rs)                                     | Colored terminal output using the `colored` crate                                                               |
-| [`Source/Build/Error.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Error.rs)                                       | Unified error type for build failures                                                                           |
-| [`Source/Build/Rhai/ConfigLoader.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Rhai/ConfigLoader.rs)               | Loads and parses Rhai build configuration scripts                                                               |
-| [`Source/Build/Rhai/ScriptRunner.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Rhai/ScriptRunner.rs)               | Executes Rhai scripts within the build context with [Land](https://github.com/CodeEditorLand/Land) API bindings |
-| [`Source/Build/Rhai/EnvironmentResolver.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Rhai/EnvironmentResolver.rs) | Exposes environment variable resolution to Rhai scripts                                                         |
-| `Source/Run/`                                                                                                                                  | The run pipeline: start an element or the editor from a built tree, with its own `CLI.rs` and `Fn.rs`           |
-| `Source/Eliminate/`                                                                                                                            | The elimination pass: `Transform/` and the configuration pruning it drives                                      |
+External contracts are pinned, not renamed: `Policy.json` keys, environment
+variables, external tool arguments and file paths keep their shipped spelling.
 
----
+## Verification
 
-## Data Flow 🔄
+```sh
+cargo fmt -p Maintain -- --check
+cargo check -p Maintain --all-targets
+cargo test -p Maintain
+cargo clippy -p Maintain --all-targets -- -D warnings
+```
 
-<img src="/Mermaid/5becfbd1ececd232.svg" alt="Mermaid diagram" />
-
----
-
-## Integration Points 🔗
-
-| Connecting Element                                                                                | Direction     | Mechanism                            | Description                                                                                                                                                     |
-| :------------------------------------------------------------------------------------------------ | :------------ | :----------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **[Mountain](https://github.com/CodeEditorLand/Mountain)**                                        | Build target  | `cargo build` subprocess             | [Maintain](https://github.com/CodeEditorLand/Maintain) compiles [Mountain](https://github.com/CodeEditorLand/Mountain) as part of the debug/release build group |
-| **[Air](https://github.com/CodeEditorLand/Air)**                                                  | Build target  | `cargo build` subprocess             | Air daemon compiled alongside [Mountain](https://github.com/CodeEditorLand/Mountain)                                                                            |
-| **[Echo](https://github.com/CodeEditorLand/Echo)**                                                | Build target  | `cargo build` subprocess             | Echo scheduler compiled as a dependency of [Mountain](https://github.com/CodeEditorLand/Mountain)                                                               |
-| **[Rest](https://github.com/CodeEditorLand/Rest)**                                                | Build target  | `cargo build` subprocess             | Rest compiler binary built for use by [Output](https://github.com/CodeEditorLand/Output)                                                                        |
-| **[SideCar](https://github.com/CodeEditorLand/SideCar)**                                          | Build target  | `cargo build` subprocess             | SideCar Download tool compiled and run as part of setup                                                                                                         |
-| **[Output](https://github.com/CodeEditorLand/Output)**                                            | Build trigger | `pnpm run prepublishOnly` subprocess | [Maintain](https://github.com/CodeEditorLand/Maintain) triggers TypeScript builds via pnpm                                                                      |
-| **[Wind](https://github.com/CodeEditorLand/Wind) / [Sky](https://github.com/CodeEditorLand/Sky)** | Build trigger | `pnpm run prepublishOnly` subprocess | Frontend packages built through Turborepo via [Maintain](https://github.com/CodeEditorLand/Maintain)                                                            |
-
----
-
-## Configuration 🛠
-
-| Option         | CLI Flag                       | Description                                              |
-| :------------- | :----------------------------- | :------------------------------------------------------- |
-| Build mode     | `debug` / `release` subcommand | Controls `--release` flag and optimization level         |
-| Target triple  | `--target`                     | Rust target triple for cross-compilation                 |
-| Element filter | `--element`                    | Build only a specific element rather than the full group |
-| Script path    | `--script`                     | Override the default Rhai build configuration script     |
-| Verbosity      | `--verbose`                    | Enable detailed subprocess output logging                |
-
-### Shell Script Entry Points
-
-| Script                                                                                            | Purpose                                                                                |
-| :------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------- |
-| [`Debug.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Debug.sh)               | Full debug build of all elements                                                       |
-| [`Dev-Mountain.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Dev-Mountain.sh) | Hot-reload development mode for [Mountain](https://github.com/CodeEditorLand/Mountain) |
-| [`Release.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Release.sh)           | Optimized release build with all elements                                              |
-| [`Profile.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Profile.sh)           | Release build with profiling instrumentation                                           |
-| [`Debug/All.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Debug/All.sh)       | Debug all components including frontend                                                |
-| `Debug/Wind.sh`                                                                                   | Debug [Wind](https://github.com/CodeEditorLand/Wind) TypeScript service layer only     |
-
----
-
-## Related Documentation 📖
+## Related Documentation
 
 - [Maintain element overview](/Doc/maintain)
-- [Mountain deep dive](/Doc/deep-dive-mountain)
-- [Architecture overview](/Doc/architecture)
+- [Land architecture](/Doc/architecture)
