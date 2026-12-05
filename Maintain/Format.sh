@@ -196,11 +196,16 @@ FormatPrettier() {
 	# `|| :` prevents file-level errors from aborting the pipeline. (`|| 	rue`
 	# looks equivalent, but shfmt rewrites the escape to `rue` - a missing
 	# command, which `set -e` then turns into a dead Format run.)
+	# The .bin shim is a symlink whose target is not always executable; the
+	# real entry point is used when the shim is dead, or the pass silently skips.
 	if [ -x "$Root/node_modules/.bin/prettier" ]; then
 		"$Root/node_modules/.bin/prettier" --write . \
 			--ignore-path ".prettierignore" || :
+	elif [ -f "$Root/node_modules/prettier/bin/prettier.cjs" ]; then
+		node "$Root/node_modules/prettier/bin/prettier.cjs" --write . \
+			--ignore-path ".prettierignore" || :
 	else
-		\echo "Prettier not found in node_modules/.bin - skipping."
+		\echo "Prettier not found in node_modules - skipping."
 		\echo "Run: pnpm install"
 	fi
 
