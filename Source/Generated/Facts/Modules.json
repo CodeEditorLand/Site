@@ -5149,7 +5149,7 @@
 		{
 			"Path": "Function/Markdown/CodeMentions.ts",
 			"Kind": "function",
-			"Carries": "The AST-level code-mention pass for markdown content - the Aphrodite/Site pattern wired as a remark plugin (alongside Callout.ts / Mermaid.ts in this directory).",
+			"Carries": "The AST-level code-mention pass for markdown content - the code-mention pattern wired as a remark plugin (alongside Callout.ts / Mermaid.ts in this directory).",
 			"Lines": 220,
 			"Readers": 2,
 			"ReadBy": ["Test/Markdown/CodeMentions.test.ts", "astro.config.ts"],
@@ -5630,7 +5630,7 @@
 		{
 			"Path": "Library/CodeMentions.ts",
 			"Kind": "library",
-			"Carries": "The code-mention pass for the CodeEditorLand site - the Aphrodite/Site pattern applied to the link registry (Source/Library/Links.ts).",
+			"Carries": "The code-mention pass for the CodeEditorLand site - the code-mention pattern applied to the link registry (Source/Library/Links.ts).",
 			"Lines": 126,
 			"Readers": 2,
 			"ReadBy": ["pages/Contributing.astro", "pages/Doc/Rust.astro"],

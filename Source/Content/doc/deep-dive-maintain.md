@@ -4,17 +4,17 @@ navTitle: "Maintain"
 section: "Deep Dive"
 order: 5
 description:
-    "The Maintain ARRT tree: the 19 contexts, the PascalCase CLI, the
+    "The Maintain source tree: the 19 contexts, the PascalCase CLI, the
     build/run/eliminate pipeline, and the verification matrix."
 ---
 
 <a id="maintain---deep-dive"></a>
 
 [Maintain](https://github.com/CodeEditorLand/Maintain) is the Rust maintenance
-toolkit for [Land](https://github.com/CodeEditorLand/Land). Its source is an
-Atomic Reverse-Relational Taxonomy (ARRT): one independent definition per file,
-addressed by `Source/[Context]/[Operation]/[Relation...]/Subject.rs`, with the
-kind named by the export.
+toolkit for [Land](https://github.com/CodeEditorLand/Land). Its source is
+atomic: one independent definition per file, addressed by
+`Source/[Context]/[Operation]/[Relation...]/Subject.rs`, with the kind named by
+the export.
 
 Every file's `//!` doc states its contract; the path grammar and the module
 docs are the architecture.

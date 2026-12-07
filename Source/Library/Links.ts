@@ -1,8 +1,8 @@
 /**
  * The canonical link registry for the CodeEditorLand site - the single
- * source for every internal route and external URL the pages emit. Adapted
- * from the Aphrodite/Site pattern (typed Link lists + ExternalLinks +
- * Repo/Link() composition with the branch pin in one place).
+ * source for every internal route and external URL the pages emit. The
+ * pattern: typed Link lists + ExternalLinks + Repo/Link() composition with
+ * the branch pin in one place.
  *
  * Submodule rule (gitlinks): paths under Land/Element/<Name>/ and
  * Land/Dependency/<...>/ are SUBMODULES - GitHub does not render files

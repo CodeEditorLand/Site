@@ -3,7 +3,7 @@
 //
 // The docs embed diagrams as <img src="/Mermaid/<hash>.svg">, which Astro
 // serves from publicDir (./Public) at the site root. The render pipeline
-// (.hermes/scripts/render-mermaid-svgs.py) writes the canonical SVGs into
+// (the workspace render pipeline) writes the canonical SVGs into
 // Source/Content/Mermaid/ (which IS tracked in git) and previously also
 // mirrored them into Public/Mermaid/. To keep the deployed site correct
 // WITHOUT having to commit a generated mirror, this script regenerates

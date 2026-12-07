@@ -11,8 +11,8 @@ import { resolve } from "node:path";
  * The SVGs are vendored inside this repo (not read from a sibling
  * directory) so a standalone clone/deploy of WebSite renders diagrams
  * without depending on anything outside this repository. Regenerate them
- * with `.hermes/scripts/extract-mermaid.py` in the monorepo checkout, then
- * copy the referenced hashes into Source/Content/Mermaid/.
+ * with the workspace mermaid renderer, then copy the referenced hashes into
+ * Source/Content/Mermaid/.
  */
 export default function remarkMermaid() {
 	const SvgDir = resolve(process.cwd(), "Source/Content/Mermaid");

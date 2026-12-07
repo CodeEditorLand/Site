@@ -69,9 +69,9 @@ FormatLineEndings() {
 	# Vendor/ is a git submodule: its formatting belongs to the vendor repo, and
 	# a pass over it dirties the submodule and rewrites its tsconfig.
 	CR=$(\printf '\r')
-	List="$Root/.hermes/tmp/format-crlf.txt"
+	List="$Root/.cache/format-crlf.txt"
 
-	\mkdir -p "$Root/.hermes/tmp"
+	\mkdir -p "$Root/.cache"
 
 	# shellcheck disable=SC2038
 	\find . -type f \
@@ -86,7 +86,6 @@ FormatLineEndings() {
 		-not -path "*/docs/*" \
 		-not -path "*/Public/Asset/*" \
 		-not -path "./Vendor/*" \
-		-not -path "./.hermes/*" \
 		-print0 |
 		\xargs -0 \grep -lI -e "$CR$" -- 2>/dev/null >"$List" || true
 
@@ -104,7 +103,7 @@ FormatLineEndings() {
 
 	# Routed tree: staged outside Source/, renamed in. Never a temp inside
 	# Source/pages/ - that is the directory Astro's route manifest walks.
-	Stage="$Root/.hermes/tmp/format-stage"
+	Stage="$Root/.cache/format-stage"
 	\mkdir -p "$Stage"
 
 	\grep '^\./Source/pages/' "$List" 2>/dev/null | while IFS= \read -r Page; do
@@ -158,8 +157,7 @@ FormatShell() {
 		-not -path "*/dist/*" \
 		-not -path "*/.turbo/*" \
 		-not -path "*/.cache/*" \
-		-not -path "./Vendor/*" \
-		-not -path "./.hermes/*" |
+		-not -path "./Vendor/*" |
 		\xargs \shfmt -w
 
 	\echo ""

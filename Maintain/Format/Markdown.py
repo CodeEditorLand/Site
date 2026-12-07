@@ -64,7 +64,6 @@ Exclude = frozenset(
         "Generated",
         # Vendored submodule - its formatting belongs to the vendor repo.
         "Vendor",
-        ".hermes",
     }
 )
 

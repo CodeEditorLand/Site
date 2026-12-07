@@ -13,6 +13,10 @@ lychee-report.md
 
 .astro
 
+# Formatter scratch (Maintain/Format.sh stages files here so no transient entry
+# ever lands in Source/pages/)
+.cache/
+
 # Built by Maintain/Script/BuildJellyUIVendor.sh from Vendor/JellyUI
 # (git submodule) - never hand-edit, never commit.
 Public/Vendor/JellyUI/

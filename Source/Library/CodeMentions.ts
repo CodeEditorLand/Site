@@ -1,6 +1,6 @@
 /**
- * The code-mention pass for the CodeEditorLand site - the Aphrodite/Site
- * pattern applied to the link registry (Source/Library/Links.ts).
+ * The code-mention pass for the CodeEditorLand site, applied to the link
+ * registry (Source/Library/Links.ts).
  *
  * Given a prose string, whole-word mentions of the mapped terms resolve to
  * their registry URLs: the product "Land" (ExternalLinks.Repository), the

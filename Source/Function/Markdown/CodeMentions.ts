@@ -1,7 +1,6 @@
 /**
- * The AST-level code-mention pass for markdown content - the Aphrodite/Site
- * pattern wired as a remark plugin (alongside Callout.ts / Mermaid.ts in
- * this directory). astro.config.ts wires it into BOTH markdown.remarkPlugins
+ * The AST-level code-mention pass for markdown content, wired as a remark
+ * plugin (alongside Callout.ts / Mermaid.ts in this directory). astro.config.ts wires it into BOTH markdown.remarkPlugins
  * and the @astrojs/mdx remarkPlugins.
  *
  * Walks the mdast tree and links mapped terms at render time - the .md

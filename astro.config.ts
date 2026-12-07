@@ -477,7 +477,7 @@ export default (await import("astro/config")).defineConfig({
 			// Every atomic writer opens that window: a tool that writes "page"
 			// through "page.<temp>" in the same directory and renames it into
 			// place - dos2unix (d2utmpXXXXXX, fixed in Maintain/Format.sh), an
-			// editor save, or Hermes' own .hermes-tmp.* write. Dot-prefixing the
+			// editor save, or an agent's own dot-prefixed tmp write. Dot-prefixing the
 			// temp does NOT help: the dot skip in create-manifest.js runs AFTER
 			// the stat. So the dev server tolerates exactly that one rejection
 			// and nothing else.

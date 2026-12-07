@@ -170,7 +170,6 @@ Exclude = frozenset(
 		"build",
 		# Vendored submodule - its formatting belongs to the vendor repo.
 		"Vendor",
-		".hermes",
 		# Generated caches. `.astro/content.d.ts` in particular is written by the
 		# dev server, so formatting it only ever makes work for the next build.
 		".astro",

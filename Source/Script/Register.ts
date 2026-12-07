@@ -21,7 +21,7 @@
  *    nothing at all.
  * 2. **Every file names its source.** Each JSON destination carries a
  *    `_Generated` block naming this script, the tree it read, the transform and
- *    the rule for changing a fact (Aphrodite's `Generated/Facts` pattern).
+ *    the rule for changing a fact (the `Generated/Facts` pattern).
  * 3. **Nothing is deleted.** The script writes; it never removes. A module that
  *    loses its reader is reported in `Modules.Orphans` for a human to decide on,
  *    because a generator that deletes is a generator that can reduce the site.
@@ -30,8 +30,7 @@
  *
  *     node Source/Script/Register.ts
  *
- * The output is checked in, so the site builds without running this - the same
- * arrangement the generated area of Aphrodite's site uses.
+ * The output is checked in, so the site builds without running this.
  */
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 

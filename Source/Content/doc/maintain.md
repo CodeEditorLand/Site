@@ -3,9 +3,9 @@ title: Maintain
 section: "Elements"
 order: 5
 description:
-    Maintain is the Rust maintenance toolkit for Land: an Atomic
-    Reverse-Relational Taxonomy (ARRT) source tree and a PascalCase CLI for
-    policy, update, format, codegen, release, build, run and eliminate.
+    Maintain is the Rust maintenance toolkit for Land: an atomic source tree of
+    one definition per file, and a PascalCase CLI for policy, update, format,
+    codegen, release, build, run and eliminate.
 ---
 
 <a id="maintain-build-orchestrator"></a>
@@ -16,11 +16,11 @@ the single entry point for the policy, the repositories, the manifests, the
 dependency update, format, codegen, script, release, integration, inventory,
 test, transfer, debug, build, run and eliminate passes.
 
-The source tree is an **Atomic Reverse-Relational Taxonomy** (ARRT): one
-independent definition per file, addressed by
+The source tree is **atomic**: one independent definition per file, addressed by
 `Source/[Context]/[Operation]/[Relation...]/Subject.rs`, with the kind named by
-the export (`Fn`, `Struct`, `Enum`, `Const`, `Trait`, `Type`). Every file's `//!` doc states its contract, so the path grammar and the
-module docs are the architecture.
+the export (`Fn`, `Struct`, `Enum`, `Const`, `Trait`, `Type`). Every file's
+`//!` doc states its contract, so the path grammar and the module docs are the
+architecture.
 
 ## CLI
 
