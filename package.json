@@ -115,7 +115,7 @@
 		"postcss-reporter": "7.1.0",
 		"postcss-url": "10.1.4",
 		"react": "19.3.1",
-		"react-day-picker": "10.0.2",
+		"react-day-picker": "10.0.3",
 		"react-dom": "19.3.1",
 		"react-is": "19.3.1",
 		"react-hook-form": "7.93.0",
