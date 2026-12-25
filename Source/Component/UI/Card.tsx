@@ -86,7 +86,7 @@ const CardTitle = React.forwardRef<
 		<h3
 			ref={ref}
 			className={cn(
-				"font-mono text-sm font-medium leading-snug tracking-tight",
+				"font-mono text-sm leading-snug font-medium tracking-tight",
 				className,
 			)}
 			{...props}
@@ -103,7 +103,7 @@ const CardDescription = React.forwardRef<
 	return (
 		<p
 			ref={ref}
-			className={cn("text-sm text-card-foreground opacity-70", className)}
+			className={cn("text-card-foreground text-sm opacity-70", className)}
 			{...props}
 		/>
 	);

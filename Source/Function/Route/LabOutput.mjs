@@ -32,7 +32,7 @@
  */
 import { existsSync, rmSync } from "node:fs";
 
-import { join, resolve } from "node:path";
+import { join, resolve, sep } from "node:path";
 
 import { Lab, LabRoute } from "../Configuration/Lab.mjs";
 
@@ -89,7 +89,7 @@ export const RemoveLabOutput = (Output) => {
 		for (const Directory of DirectoriesOf(Root, Route)) {
 			// A guard, not a formality: the switch is data, and a route that
 			// resolved outside the output tree would delete the source.
-			if (!Directory.startsWith(Root + "/")) {
+			if (!Directory.startsWith(Root + sep)) {
 				throw new Error(
 					`[LabOutput] Refusing to remove ${Directory}: outside ${Root}.`,
 				);

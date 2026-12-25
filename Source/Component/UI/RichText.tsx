@@ -342,7 +342,7 @@ const CopyInlineButton = ({ Code }: { Code: string }) => {
 			aria-invalid={Refused ? true : undefined}
 			aria-label={Title}
 			title={Title}
-			className="RichTextCopyButton flat ml-1 inline-flex h-[1.1em] w-[1.1em] shrink-0 items-center justify-center opacity-50 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--Ring)]"
+			className="RichTextCopyButton flat ml-1 inline-flex h-[1.1em] w-[1.1em] shrink-0 items-center justify-center opacity-50 transition-opacity hover:opacity-100 focus-visible:ring-1 focus-visible:ring-[var(--Ring)] focus-visible:outline-hidden"
 		>
 			{State === "copied" ? (
 				<lucide.Check
@@ -502,13 +502,13 @@ const LineNode = ({
 				{Items.map((Item, Index) => (
 					<span key={Item} className="inline-flex items-center">
 						{Index > 0 && (
-							<span className="mx-1 text-muted-foreground">
+							<span className="text-muted-foreground mx-1">
 								,
 							</span>
 						)}
 						{ShowTerms && TermDictionary.has(Item) ? (
 							<span
-								className={`flat inline-flex items-center border px-1.5 py-0.5 align-middle font-mono font-medium leading-normal ${CategoryStyle[TermDictionary.get(Item)!]}`}
+								className={`flat inline-flex items-center border px-1.5 py-0.5 align-middle font-mono leading-normal font-medium ${CategoryStyle[TermDictionary.get(Item)!]}`}
 								title={`${CategoryLabel[TermDictionary.get(Item)!]}: ${Item}`}
 							>
 								{Item}
@@ -540,13 +540,13 @@ const LineNode = ({
 				{Items.map((Item, Index) => (
 					<span key={Item} className="inline-flex items-center">
 						{Index > 0 && (
-							<span className="mx-1 text-muted-foreground">
+							<span className="text-muted-foreground mx-1">
 								,
 							</span>
 						)}
 						{ShowTerms && TermDictionary.has(Item) ? (
 							<span
-								className={`flat inline-flex items-center border px-1.5 py-0.5 align-middle font-mono font-medium leading-normal ${CategoryStyle[TermDictionary.get(Item)!]}`}
+								className={`flat inline-flex items-center border px-1.5 py-0.5 align-middle font-mono leading-normal font-medium ${CategoryStyle[TermDictionary.get(Item)!]}`}
 								title={`${CategoryLabel[TermDictionary.get(Item)!]}: ${Item}`}
 							>
 								{Item}

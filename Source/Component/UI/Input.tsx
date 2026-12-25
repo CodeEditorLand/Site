@@ -37,7 +37,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 				type={type}
 				data-slot="input"
 				className={cn(
-					"bg-mute px-3 py-2 ring-offset-[var(--Background)] file:border-0 file:bg-transparent file:font-medium placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--Ring)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+					"bg-mute placeholder:text-muted px-3 py-2 ring-offset-[var(--Background)] file:border-0 file:bg-transparent file:font-medium focus-visible:ring-2 focus-visible:ring-[var(--Ring)] focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
 					className,
 				)}
 				{...props}

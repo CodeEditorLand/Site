@@ -226,7 +226,7 @@ const IconTooltip = ({
 							return (
 								<p
 									key={Index}
-									className="StaccatoCard flat w-fit bg-primary px-3 py-1 text-primary-foreground"
+									className="StaccatoCard flat bg-primary text-primary-foreground w-fit px-3 py-1"
 									style={
 										{
 											"--StaccatoSeed": Seed,

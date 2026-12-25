@@ -92,7 +92,7 @@ const AvatarFallback = React.forwardRef<
 		data-slot="avatar-fallback"
 		data-empty={empty ? "true" : undefined}
 		className={cn(
-			"flat flex size-full items-center justify-center bg-muted",
+			"flat bg-muted flex size-full items-center justify-center",
 			className,
 		)}
 		{...props}

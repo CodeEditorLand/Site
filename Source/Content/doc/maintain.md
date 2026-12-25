@@ -3,9 +3,9 @@ title: Maintain
 section: "Elements"
 order: 5
 description:
-    Maintain is the Rust maintenance toolkit for Land: an atomic source tree of
+    "Maintain is the Rust maintenance toolkit for Land: an atomic source tree of
     one definition per file, and a PascalCase CLI for policy, update, format,
-    codegen, release, build, run and eliminate.
+    codegen, release, build, run and eliminate."
 ---
 
 <a id="maintain-build-orchestrator"></a>
@@ -26,24 +26,24 @@ architecture.
 
 Every command, long flag and value-enum spelling is **PascalCase**. The verbs:
 
-| Verb | What it does |
-| --- | --- |
-| `Policy` | Print the resolved policy. |
-| `Scopes` | List the manifests the policy lets the pass see. |
-| `Repository <Operation>` | Inspect or repair the tree's git repositories (`Status`, `Hooks`, `Sync`, `Absorb`, `Garbage`, `CommitGraph`, `PruneRemote`). |
-| `Update [Operation]` | Plan, apply or inspect the dependency update (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`). |
-| `Format [--Only]` | Format the tree: line endings, Markdown tables and the four language passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`). |
-| `Codegen <Operation>` | Run a generator (`Product`, `Identity`, `Route`, `Sync`). |
-| `Script <Operation> [Action]` | Run an environment or release script (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`). |
-| `Release --Version` | Plan or write a release. |
-| `Integration [--Apply]` | Print the branch state every integration decision reads. |
-| `List` | List every crate and package. |
-| `Test [--Check]` | Run the crate's tests, or check it, through cargo. |
-| `Transfer --Source --Destination` | Copy one tree into another, only the files that differ. |
-| `Debug` | Print the resolved policy, the repositories and the manifests. |
-| `Build <Command>` | Run the configuration-driven build (`Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile`, `Resolve`). |
-| `Run <Command>` | Run the configuration-driven development server. |
-| `Eliminate` | Inline single-use Rust `let` bindings across a file or tree. |
+| Verb                              | What it does                                                                                                                                 |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Policy`                          | Print the resolved policy.                                                                                                                   |
+| `Scopes`                          | List the manifests the policy lets the pass see.                                                                                             |
+| `Repository <Operation>`          | Inspect or repair the tree's git repositories (`Status`, `Hooks`, `Sync`, `Absorb`, `Garbage`, `CommitGraph`, `PruneRemote`).                |
+| `Update [Operation]`              | Plan, apply or inspect the dependency update (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                               |
+| `Format [--Only]`                 | Format the tree: line endings, Markdown tables and the four language passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`). |
+| `Codegen <Operation>`             | Run a generator (`Product`, `Identity`, `Route`, `Sync`).                                                                                    |
+| `Script <Operation> [Action]`     | Run an environment or release script (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`).                                       |
+| `Release --Version`               | Plan or write a release.                                                                                                                     |
+| `Integration [--Apply]`           | Print the branch state every integration decision reads.                                                                                     |
+| `List`                            | List every crate and package.                                                                                                                |
+| `Test [--Check]`                  | Run the crate's tests, or check it, through cargo.                                                                                           |
+| `Transfer --Source --Destination` | Copy one tree into another, only the files that differ.                                                                                      |
+| `Debug`                           | Print the resolved policy, the repositories and the manifests.                                                                               |
+| `Build <Command>`                 | Run the configuration-driven build (`Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile`, `Resolve`).                                   |
+| `Run <Command>`                   | Run the configuration-driven development server.                                                                                             |
+| `Eliminate`                       | Inline single-use Rust `let` bindings across a file or tree.                                                                                 |
 
 ```bash
 # Format the tree; print the per-pass counts and change nothing.
@@ -77,11 +77,11 @@ The `package.json` scripts `Format` and `Update` call `Maintain Format` and
 
 The build/run/eliminate trio:
 
-| Context | Role |
-| --- | --- |
-| `Source/Build/` | The configuration-driven build: profiles, Tauri invocation, TOML/JSON/plist editing, the Rhai engine, target detection. |
-| `Source/Run/` | The development run: the dev server, environment merge, profile resolution, process handling. |
-| `Source/Eliminate/` | The AST inliner: `syn` + `prettyplease`, the span-splice path and the safety predicates. |
+| Context             | Role                                                                                                                    |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `Source/Build/`     | The configuration-driven build: profiles, Tauri invocation, TOML/JSON/plist editing, the Rhai engine, target detection. |
+| `Source/Run/`       | The development run: the dev server, environment merge, profile resolution, process handling.                           |
+| `Source/Eliminate/` | The AST inliner: `syn` + `prettyplease`, the span-splice path and the safety predicates.                                |
 
 The `Configuration` context owns `.vscode/land-config.json` (the profile,
 workbench, feature and environment model); `Policy` owns `Policy.json`; the

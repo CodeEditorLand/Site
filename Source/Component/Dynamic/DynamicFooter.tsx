@@ -94,7 +94,7 @@ const DynamicFooter = ({ Content, ClassName }: Property) => {
 							{Brand.Name}
 						</h3>
 						{Brand.Description && (
-							<div className="mb-4 text-muted-foreground">
+							<div className="text-muted-foreground mb-4">
 								<RichText Text={Brand.Description} />
 							</div>
 						)}
@@ -116,7 +116,7 @@ const DynamicFooter = ({ Content, ClassName }: Property) => {
 												href={Href}
 												target="_blank"
 												rel="noopener noreferrer"
-												className="inline-flex items-center text-muted-foreground transition-colors hover:text-foreground"
+												className="text-muted-foreground hover:text-foreground inline-flex items-center transition-colors"
 												aria-label={Label}
 											>
 												{"\u2001"}
@@ -135,7 +135,7 @@ const DynamicFooter = ({ Content, ClassName }: Property) => {
 					{/* Dynamic Columns */}
 					{Columns.map((Column, ColumnIndex) => (
 						<div key={ColumnIndex}>
-							<h4 className="mb-4 font-mono text-sm font-medium uppercase tracking-wider text-muted-foreground">
+							<h4 className="text-muted-foreground mb-4 font-mono text-sm font-medium tracking-wider uppercase">
 								{Column.Title}
 							</h4>
 							<ul className="space-y-2">
@@ -144,7 +144,7 @@ const DynamicFooter = ({ Content, ClassName }: Property) => {
 										<a
 											href={Link.Href}
 
-											className="text-muted-foreground transition-colors hover:text-foreground"
+											className="text-muted-foreground hover:text-foreground transition-colors"
 										>
 											{Link.Label}
 										</a>

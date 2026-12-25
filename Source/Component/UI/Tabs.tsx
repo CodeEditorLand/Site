@@ -150,7 +150,7 @@ const TabsList = React.forwardRef<
 				aria-label={label}
 				onFocusCapture={Reveal}
 				className={cn(
-					"flat flex inline-flex h-9 w-fit items-center justify-center bg-muted p-1 text-muted-foreground",
+					"flat bg-muted text-muted-foreground flex inline-flex h-9 w-fit items-center justify-center p-1",
 					className,
 				)}
 				{...props}
@@ -183,7 +183,7 @@ function TabsTrigger({
 		<TabsPrimitive.Trigger
 			data-slot="tabs-trigger"
 			className={cn(
-				"h-[calc(100% - 1px)] flat inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap border border-transparent px-2 py-1 font-medium text-foreground transition-[color,box-shadow] focus-visible:border-ring focus-visible:outline-1 focus-visible:outline-ring focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--Ring)_50%,transparent)] disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-card [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+				"h-[calc(100% - 1px)] flat text-foreground focus-visible:border-ring focus-visible:outline-ring data-[state=active]:bg-card inline-flex flex-1 items-center justify-center gap-2 border border-transparent px-2 py-1 font-medium whitespace-nowrap transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--Ring)_50%,transparent)] focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 				className,
 			)}
 			{...props}
@@ -210,7 +210,7 @@ const TabsContent = React.forwardRef<
 		ref={Ref}
 		data-slot="tabs-content"
 		data-label={label}
-		className={cn("flex-1 outline-none", className)}
+		className={cn("flex-1 outline-hidden", className)}
 		{...props}
 	/>
 ));

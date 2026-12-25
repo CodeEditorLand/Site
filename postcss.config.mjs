@@ -1,19 +1,23 @@
-import autoprefixer from "autoprefixer";
+import tailwindcss from "@tailwindcss/postcss";
 import cssnano from "cssnano";
-import cssnanoPresetAdvanced from "cssnano-preset-advanced";
+import cssnanoPresetAdvanced from "cssnano/presets/advanced";
 import postcssCombineDuplicatedSelectors from "postcss-combine-duplicated-selectors";
 import postcssCombineMediaQuery from "postcss-combine-media-query";
-import postcssImport from "postcss-import";
 import postcssReporter from "postcss-reporter";
 import postcssUrl from "postcss-url";
-import tailwindcss from "tailwindcss";
-import tailwindcssNesting from "tailwindcss/nesting/index.js";
+import evenlab from "./Source/Library/Evenlab/PostCSS.ts";
 
 const buildId = new Date().getTime();
 
 export default {
 	plugins: [
-		postcssImport(),
+		// Evenlab runs first: its Once pass expands @theme --name-* declarations
+		// into static variables before Tailwind reads the theme.
+		evenlab(),
+
+		// Tailwind v4 handles imports, nesting and vendor prefixing itself, so
+		// postcss-import, tailwindcss/nesting and autoprefixer are gone.
+		tailwindcss(),
 
 		postcssUrl([
 			{
@@ -28,18 +32,12 @@ export default {
 			},
 		]),
 
-		tailwindcssNesting(),
-
-		tailwindcss("./tailwind.config.js"),
-
 		postcssCombineMediaQuery(),
 
 		postcssCombineDuplicatedSelectors({
 			removeDuplicatedProperties: true,
 			removeDuplicatedValues: false,
 		}),
-
-		autoprefixer(),
 
 		cssnano({
 			// discardUnused's fontFace check only sees literal font-family
@@ -48,18 +46,8 @@ export default {
 			// @font-face rule as "unused". Keep font-face pruning off;
 			// leave the rest of discardUnused (keyframes, counter-style,
 			// namespace) at its default.
-			//
-			// The preset is the imported function, not the string
-			// "advanced": cssnano resolves the string to the installed
-			// `cssnano-preset-advanced` anyway and says so on every build
-			// (`[CSSNANO_INSTALLED_PRESET] Warning`), which is noise
-			// standing where a real CSS warning should be. The imported
-			// function is the same preset, byte-identical output, one
-			// line of log less.
-			preset: [
-				cssnanoPresetAdvanced,
-				{ discardUnused: { fontFace: false } },
-			],
+			preset: cssnanoPresetAdvanced,
+			options: { discardUnused: { fontFace: false } },
 		}),
 
 		postcssReporter(),

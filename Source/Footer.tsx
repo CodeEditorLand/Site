@@ -43,11 +43,11 @@ const Footer: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
 				</li>
 			</ul>
 
-			<div className="flex flex-col items-center gap-2 py-4 text-muted-foreground sm:flex-row sm:gap-4">
+			<div className="text-muted-foreground flex flex-col items-center gap-2 py-4 sm:flex-row sm:gap-4">
 				<span className="hidden sm:inline" aria-hidden="true">
 					&#x2001;
 				</span>
-				<a href="/" className="transition-colors hover:text-foreground">
+				<a href="/" className="hover:text-foreground transition-colors">
 					CodeEditorLand
 				</a>
 				<span className="hidden sm:inline" aria-hidden="true">
@@ -57,7 +57,7 @@ const Footer: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
 					href="https://PlayForm.Cloud"
 					target="_blank"
 					rel="noopener noreferrer"
-					className="transition-colors hover:text-foreground"
+					className="hover:text-foreground transition-colors"
 				>
 					PlayForm
 				</a>

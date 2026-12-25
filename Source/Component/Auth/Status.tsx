@@ -63,7 +63,7 @@ export default ({
 		return (
 			<a
 				href={SignInHref}
-				className="inline-flex items-center font-medium text-foreground hover:underline"
+				className="text-foreground inline-flex items-center font-medium hover:underline"
 				aria-label={T("actions.signIn", { defaultValue: "Sign In" })}
 			>
 				{/*
@@ -98,7 +98,7 @@ export default ({
 			<DropdownMenuTrigger asChild>
 				<button
 					type="button"
-					className="flat flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+					className="flat focus-visible:ring-ring flex items-center gap-2 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden"
 					aria-label={T("user.avatarAlt", {
 						defaultValue: "User menu",
 					})}

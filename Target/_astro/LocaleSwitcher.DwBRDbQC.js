@@ -1,0 +1,1 @@
+import{t}from"./LocaleSwitcher.DOyDLOC3.js";export{t as LocaleSwitcher,t as default};

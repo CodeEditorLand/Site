@@ -117,7 +117,7 @@ const FieldRecordStatus: React.FC<FieldRecordStatusProps> = ({
 	return (
 		<span
 			className={cn(
-				"text-field-s font-mono uppercase tracking-wider",
+				"text-field-s font-mono tracking-wider uppercase",
 				className,
 			)}
 		>

@@ -88,7 +88,7 @@ const Progress = React.forwardRef<
 			>
 				<ProgressPrimitive.Indicator
 					data-slot="progress-indicator"
-					className="h-full w-full flex-1 bg-primary transition-all"
+					className="bg-primary h-full w-full flex-1 transition-all"
 					// A job whose total is not known has no proportion to draw: `loading`
 					// and `partial` leave the fill to the stylesheet, which draws it as a
 					// third of the track. Every other state draws its own fraction.

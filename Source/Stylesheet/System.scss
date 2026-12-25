@@ -1,4 +1,3 @@
-@use "System/Tailwind";
 @use "System/Token";
 // The face loads with the token block, immediately after it, because the two are
 // one promise read in two places: `_Token.scss` names the family in `--FontMono`
@@ -74,3 +73,10 @@
 // before moving this line - and note that the layer is inert on screen: every
 // rule in it is inside `@media print`.
 @use "System/Print/Index" as Print;
+
+// Tailwind v4 processes every stylesheet on its own, so @apply in the system
+// partials needs reference context. Only core utilities are applied here, so
+// reference Tailwind itself rather than Tailwind.css: @reference reads the
+// referenced file without running Evenlab, which cannot evaluate the raw
+// evenlab-shades()/evenlab-chart() values in Tailwind.css's @theme.
+@reference "tailwindcss";

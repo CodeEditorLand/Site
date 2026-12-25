@@ -226,7 +226,7 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 						)}
 
 						{Subtitle && (
-							<div className="mx-auto max-w-3xl text-lg text-muted-foreground opacity-70">
+							<div className="text-muted-foreground mx-auto max-w-3xl text-lg opacity-70">
 								<RichText Text={Subtitle} />
 							</div>
 						)}
@@ -235,10 +235,10 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 
 				{/* Telemetry Policy */}
 				<div className="mb-16">
-					<SubHeading className="mb-2 text-foreground">
+					<SubHeading className="text-foreground mb-2">
 						Telemetry Policy
 					</SubHeading>
-					<p className="mb-8 text-muted-foreground">
+					<p className="text-muted-foreground mb-8">
 						Full disclosure on what Land collects - and what it does
 						not.
 					</p>
@@ -249,10 +249,10 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 							return (
 								<div
 									key={Item.Identifier}
-									className="TransparencyCard StaccatoCard StaccatoBorderShimmer flat flex flex-col space-y-4 bg-card p-6"
+									className="TransparencyCard StaccatoCard StaccatoBorderShimmer flat bg-card flex flex-col space-y-4 p-6"
 								>
 									<div className="flex items-start justify-between">
-										<CardHeading className="font-mono text-sm font-medium text-card-foreground">
+										<CardHeading className="text-card-foreground font-mono text-sm font-medium">
 											{Item.Title}
 										</CardHeading>
 										<div className="ml-4 flex items-center gap-3">
@@ -272,7 +272,7 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 											</Badge>
 											{Icon && (
 												<div
-													className="flat flex h-10 w-10 shrink-0 items-center justify-center bg-secondary"
+													className="flat bg-secondary flex h-10 w-10 shrink-0 items-center justify-center"
 													aria-hidden="true"
 												>
 													<Icon
@@ -309,7 +309,7 @@ const DynamicTransparency = ({ Content, ClassName }: Property) => {
 
 							target="_blank"
 							rel="noopener noreferrer"
-							className="inline-flex items-center text-foreground underline underline-offset-4 opacity-70 hover:opacity-100"
+							className="text-foreground inline-flex items-center underline underline-offset-4 opacity-70 hover:opacity-100"
 						>
 							Verify in source code
 							<span className="InlineSeparator">

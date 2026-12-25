@@ -71,7 +71,7 @@ const SpecimenLabel: React.FC<SpecimenLabelProps> = ({
 		<div className={cn("flex flex-col", className)}>
 			{showHeader && (
 				<div className="flex items-start justify-between gap-3">
-					<span className="font-mono text-sm font-medium uppercase tracking-rule text-card-foreground">
+					<span className="tracking-rule text-card-foreground font-mono text-sm font-medium uppercase">
 						# {Index}
 					</span>
 					<FieldRecordSeal
@@ -85,12 +85,12 @@ const SpecimenLabel: React.FC<SpecimenLabelProps> = ({
 			)}
 
 			{record.Stamp?.length ? (
-				<div className="mt-3 border-t border-border pt-3">
+				<div className="border-border mt-3 border-t pt-3">
 					{record.Stamp.map((Line) => (
 						<p
 							key={Line}
 
-							className="font-mono text-sm font-medium uppercase leading-none tracking-rule text-card-foreground"
+							className="tracking-rule text-card-foreground font-mono text-sm leading-none font-medium uppercase"
 						>
 							<StampText Line={Line} />
 						</p>
@@ -99,12 +99,12 @@ const SpecimenLabel: React.FC<SpecimenLabelProps> = ({
 			) : null}
 
 			{record.Route?.length ? (
-				<div className="mt-3 border-t border-border pt-3">
+				<div className="border-border mt-3 border-t pt-3">
 					{record.Route.map((Line) => (
 						<p
 							key={Line}
 
-							className="font-mono text-sm uppercase leading-none tracking-rule"
+							className="tracking-rule font-mono text-sm leading-none uppercase"
 						>
 							<RouteText Line={Line} />
 						</p>
@@ -113,22 +113,22 @@ const SpecimenLabel: React.FC<SpecimenLabelProps> = ({
 			) : null}
 
 			{record.Program?.length ? (
-				<div className="mt-3 border-t border-border pt-3">
-					<p className="font-mono text-meta uppercase tracking-rule text-card-foreground opacity-60">
+				<div className="border-border mt-3 border-t pt-3">
+					<p className="text-meta tracking-rule text-card-foreground font-mono uppercase opacity-60">
 						{record.Program.join("\u2001")}
 					</p>
 				</div>
 			) : null}
 
 			{showTitle && (
-				<div className="mt-3 border-t border-border pt-3">
+				<div className="border-border mt-3 border-t pt-3">
 					{record.Href ? (
 						<a
 							href={record.Href}
 
 							target="_blank"
 							rel="noopener noreferrer"
-							className="inline-flex items-center gap-1.5 font-mono text-lg font-medium uppercase leading-tight tracking-row text-card-foreground hover:underline"
+							className="tracking-row text-card-foreground inline-flex items-center gap-1.5 font-mono text-lg leading-tight font-medium uppercase hover:underline"
 						>
 							{record.Title}:
 							<ExternalLink
@@ -137,14 +137,14 @@ const SpecimenLabel: React.FC<SpecimenLabelProps> = ({
 							/>
 						</a>
 					) : (
-						<p className="font-mono text-lg font-medium uppercase leading-tight tracking-row text-card-foreground">
+						<p className="tracking-row text-card-foreground font-mono text-lg leading-tight font-medium uppercase">
 							{record.Title}
 							<span className="MarkColon" aria-hidden="true" />
 						</p>
 					)}
 
 					{record.Relation ? (
-						<p className="mt-1.5 font-mono text-sm leading-relaxed text-card-foreground opacity-70">
+						<p className="text-card-foreground mt-1.5 font-mono text-sm leading-relaxed opacity-70">
 							<span className="MarkRelation" aria-hidden="true" />
 							{record.Relation}
 						</p>
@@ -152,8 +152,8 @@ const SpecimenLabel: React.FC<SpecimenLabelProps> = ({
 				</div>
 			)}
 
-			<div className="mt-3 border-t border-border pt-3">
-				<p className="font-mono text-sm font-medium uppercase tracking-rule">
+			<div className="border-border mt-3 border-t pt-3">
+				<p className="tracking-rule font-mono text-sm font-medium uppercase">
 					<StatusText
 						value={record.Status.Value}
 						tone={record.Status.Tone}
@@ -162,13 +162,13 @@ const SpecimenLabel: React.FC<SpecimenLabelProps> = ({
 			</div>
 
 			{record.Metadata?.length ? (
-				<div className="mt-3 border-t border-border pt-3">
+				<div className="border-border mt-3 border-t pt-3">
 					{record.Metadata.map((Row) => (
 						<div key={Row.Label} className="flex gap-3 py-0.5">
-							<span className="w-28 shrink-0 whitespace-nowrap font-mono text-sm uppercase tracking-row text-card-foreground opacity-60">
+							<span className="tracking-row text-card-foreground w-28 shrink-0 font-mono text-sm whitespace-nowrap uppercase opacity-60">
 								{Row.Label}:
 							</span>
-							<span className="font-mono text-sm font-medium uppercase tracking-rule text-card-foreground">
+							<span className="tracking-rule text-card-foreground font-mono text-sm font-medium uppercase">
 								{Row.Value}
 							</span>
 						</div>
@@ -177,7 +177,7 @@ const SpecimenLabel: React.FC<SpecimenLabelProps> = ({
 			) : null}
 
 			{action ? (
-				<div className="mt-3 border-t border-border pt-3">{action}</div>
+				<div className="border-border mt-3 border-t pt-3">{action}</div>
 			) : null}
 		</div>
 	);

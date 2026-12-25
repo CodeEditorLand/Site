@@ -67,7 +67,7 @@ export class ErrorBoundary extends Component<
 
 			return (
 				<div className="flex min-h-[200px] items-center justify-center p-8">
-					<div className="w-full max-w-md border border-[var(--Destruct)] bg-card p-8">
+					<div className="bg-card w-full max-w-md border border-[var(--Destruct)] p-8">
 						{/*
 							The site's error state, in the record grammar: a register
 							head, a state word from the fixed vocabulary, and three
@@ -77,13 +77,13 @@ export class ErrorBoundary extends Component<
 							reader how to feel. `RETRY:` resets the boundary in place,
 							so the region comes back without a reload.
 						*/}
-						<h2 className="mb-4 font-mono text-[13px] font-medium uppercase tracking-[0.08em] text-card-foreground">
+						<h2 className="text-card-foreground mb-4 font-mono text-[13px] font-medium tracking-[0.08em] uppercase">
 							<span aria-hidden="true">#</span> FAILURE / 01
 							{"\u2001"}
 							<span aria-hidden="true">/</span>RUNTIME
 						</h2>
 
-						<p className="mb-4 flex items-center gap-2 font-mono text-[13px] uppercase tracking-[0.08em] text-card-foreground">
+						<p className="text-card-foreground mb-4 flex items-center gap-2 font-mono text-[13px] tracking-[0.08em] uppercase">
 							<span
 								aria-hidden="true"
 								className="bg-destruct inline-block h-2 w-2"
@@ -94,7 +94,7 @@ export class ErrorBoundary extends Component<
 
 						<dl className="space-y-3 text-left">
 							<div>
-								<dt className="font-mono text-[13px] uppercase tracking-[0.08em] text-muted">
+								<dt className="text-muted font-mono text-[13px] tracking-[0.08em] uppercase">
 									WHAT FAILED:
 								</dt>
 								<dd className="text-card-foreground">
@@ -104,7 +104,7 @@ export class ErrorBoundary extends Component<
 								</dd>
 							</div>
 							<div>
-								<dt className="font-mono text-[13px] uppercase tracking-[0.08em] text-muted">
+								<dt className="text-muted font-mono text-[13px] tracking-[0.08em] uppercase">
 									CAUSE:
 								</dt>
 								<dd className="text-card-foreground">
@@ -113,14 +113,14 @@ export class ErrorBoundary extends Component<
 								</dd>
 							</div>
 							<div>
-								<dt className="font-mono text-[13px] uppercase tracking-[0.08em] text-muted">
+								<dt className="text-muted font-mono text-[13px] tracking-[0.08em] uppercase">
 									RETRY:
 								</dt>
 								<dd>
 									<button
 										type="button"
 										onClick={this.HandleRetry}
-										className="text-destruct hover:bg-destruct hover:text-destruct-fg inline-flex h-9 items-center justify-center border border-[var(--Destruct)] bg-card px-4 py-2 font-mono text-[13px] uppercase tracking-[0.08em] transition-all"
+										className="text-destruct hover:bg-destruct hover:text-destruct-fg bg-card inline-flex h-9 items-center justify-center border border-[var(--Destruct)] px-4 py-2 font-mono text-[13px] tracking-[0.08em] uppercase transition-all"
 									>
 										RELOAD THE REGION{"\u2001"}
 										<span aria-hidden="true">&rarr;</span>
@@ -129,7 +129,7 @@ export class ErrorBoundary extends Component<
 							</div>
 						</dl>
 
-						<p className="mt-5 font-mono text-[13px] text-muted">
+						<p className="text-muted mt-5 font-mono text-[13px]">
 							SOURCE: BROWSER RUNTIME{"\u2001"}NOTHING WAS SENT
 						</p>
 					</div>

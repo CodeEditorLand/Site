@@ -3,8 +3,7 @@ title: "Maintain - Deep Dive"
 navTitle: "Maintain"
 section: "Deep Dive"
 order: 5
-description:
-    "The Maintain source tree: the 19 contexts, the PascalCase CLI, the
+description: "The Maintain source tree: the 19 contexts, the PascalCase CLI, the
     build/run/eliminate pipeline, and the verification matrix."
 ---
 
@@ -21,27 +20,27 @@ docs are the architecture.
 
 ## Contexts
 
-| Context | Owns |
-| --- | --- |
-| `Runtime/` | The `Error` enum, the one process seam (`Command`), `Root/Resolve`. |
-| `Configuration/` | `LandConfig`, `Profile`, `Templates`, `Workbench`, the CLI config, `Load`, `Parse`, `Output/Format`. |
-| `Policy/` | The resolved policy, its sections, `Fallback`, `Load`, `Describe`, `Scope/Show`. |
-| `Manifest/` | Declared dependency files, entries, `Kind`, `Lock`/`Bare`/`Cargo`/`NPM`, `Write`. |
-| `Update/` | `Verb`, `Run`/`Plan`/`Apply`/`Install`/`Pin`/`Verify`/`Tools`/`Refuse`/`Workspace`/`Ecosystem`/`Show`, `Require`. |
-| `Repository/` | `Verb`, `Struct`, `Change`, `Report`, `Submodule`, the git operations. |
-| `Format/` | `Kind`, `Target`, `Outcome`, `Report`, the six passes. |
-| `Codegen/` | `Verb`, `Emit`, `Product`, `Identity`, `Route`, the four generators. |
-| `Script/` | `Verb`, `Action`, the six scripts. |
-| `Release/` | `Struct`, `Member`, `Plan`/`Bump`/`Notes`. |
-| `Integration/` | `Plan`. |
-| `Inventory/` | `Row`, `Manifests`. |
-| `Test/` | `Run`. |
-| `Transfer/` | `Struct`, `File`, `Copy`. |
-| `Debug/` | `Dump`. |
-| `Build/` | `Run`, `Argument`, `Fallback`, `Error`, `Log`, `Process/`, `Rhai/`, `Edit/`, `Target/`, `Text/`. |
-| `Run/` | `Execute`, `Argument`, `Fallback`, `Error`, `Log`, `Process/`, `Environment/`, `Profile/`. |
-| `Eliminate/` | `Run`, `Options`, `Fallback`, `Error`, `Log`, `Process/`, `Transform/`. |
-| `CLI/` | The one PascalCase parser and dispatch. |
+| Context          | Owns                                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `Runtime/`       | The `Error` enum, the one process seam (`Command`), `Root/Resolve`.                                               |
+| `Configuration/` | `LandConfig`, `Profile`, `Templates`, `Workbench`, the CLI config, `Load`, `Parse`, `Output/Format`.              |
+| `Policy/`        | The resolved policy, its sections, `Fallback`, `Load`, `Describe`, `Scope/Show`.                                  |
+| `Manifest/`      | Declared dependency files, entries, `Kind`, `Lock`/`Bare`/`Cargo`/`NPM`, `Write`.                                 |
+| `Update/`        | `Verb`, `Run`/`Plan`/`Apply`/`Install`/`Pin`/`Verify`/`Tools`/`Refuse`/`Workspace`/`Ecosystem`/`Show`, `Require`. |
+| `Repository/`    | `Verb`, `Struct`, `Change`, `Report`, `Submodule`, the git operations.                                            |
+| `Format/`        | `Kind`, `Target`, `Outcome`, `Report`, the six passes.                                                            |
+| `Codegen/`       | `Verb`, `Emit`, `Product`, `Identity`, `Route`, the four generators.                                              |
+| `Script/`        | `Verb`, `Action`, the six scripts.                                                                                |
+| `Release/`       | `Struct`, `Member`, `Plan`/`Bump`/`Notes`.                                                                        |
+| `Integration/`   | `Plan`.                                                                                                           |
+| `Inventory/`     | `Row`, `Manifests`.                                                                                               |
+| `Test/`          | `Run`.                                                                                                            |
+| `Transfer/`      | `Struct`, `File`, `Copy`.                                                                                         |
+| `Debug/`         | `Dump`.                                                                                                           |
+| `Build/`         | `Run`, `Argument`, `Fallback`, `Error`, `Log`, `Process/`, `Rhai/`, `Edit/`, `Target/`, `Text/`.                  |
+| `Run/`           | `Execute`, `Argument`, `Fallback`, `Error`, `Log`, `Process/`, `Environment/`, `Profile/`.                        |
+| `Eliminate/`     | `Run`, `Options`, `Fallback`, `Error`, `Log`, `Process/`, `Transform/`.                                           |
+| `CLI/`           | The one PascalCase parser and dispatch.                                                                           |
 
 ## CLI
 

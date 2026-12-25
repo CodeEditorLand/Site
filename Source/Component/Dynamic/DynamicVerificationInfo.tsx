@@ -62,12 +62,12 @@ const DynamicVerificationInfo = ({
 						{"\u2001"}
 
 						<Fingerprint
-							className="h-4 w-4 shrink-0 text-card-foreground"
+							className="text-card-foreground h-4 w-4 shrink-0"
 							aria-hidden="true"
 						/>
 					</div>
 					<div className="flex items-center gap-2 bg-[color-mix(in_srgb,var(--Mute)_50%,transparent)] p-3">
-						<code className="flex-1 truncate font-mono text-card-foreground">
+						<code className="text-card-foreground flex-1 truncate font-mono">
 							{Information.SHA256}
 						</code>
 						<button
@@ -101,12 +101,12 @@ const DynamicVerificationInfo = ({
 						{"\u2001"}
 
 						<Shield
-							className="h-4 w-4 shrink-0 text-card-foreground"
+							className="text-card-foreground h-4 w-4 shrink-0"
 							aria-hidden="true"
 						/>
 					</div>
 					<div className="flex items-center gap-2 bg-[color-mix(in_srgb,var(--Mute)_50%,transparent)] p-3">
-						<code className="flex-1 truncate font-mono text-card-foreground">
+						<code className="text-card-foreground flex-1 truncate font-mono">
 							{Information.PGPSignature}
 						</code>
 						<button
@@ -186,7 +186,7 @@ const DynamicVerificationInfo = ({
 							)}
 
 							{Description && (
-								<div className="mx-auto max-w-2xl text-lg text-muted-foreground">
+								<div className="text-muted-foreground mx-auto max-w-2xl text-lg">
 									<RichText Text={Description} />
 								</div>
 							)}
@@ -196,7 +196,7 @@ const DynamicVerificationInfo = ({
 					<div className="grid grid-cols-1 gap-8 md:grid-cols-2">
 						{/* Download Verification */}
 						<div className="StaccatoCard StaccatoBorderShimmer flat bg-card p-6">
-							<h3 className="mb-4 flex items-center font-mono text-sm font-medium text-card-foreground">
+							<h3 className="text-card-foreground mb-4 flex items-center font-mono text-sm font-medium">
 								{T("labels.downloadVerification", {
 									defaultValue: "Download Verification",
 								})}
@@ -213,8 +213,8 @@ const DynamicVerificationInfo = ({
 						</div>
 
 						{/* Integrity Verification */}
-						<div className="StaccatoCard StaccatoBorderShimmer flat border border-primary bg-card p-6">
-							<h3 className="mb-4 flex items-center font-mono text-sm font-medium text-card-foreground">
+						<div className="StaccatoCard StaccatoBorderShimmer flat border-primary bg-card border p-6">
+							<h3 className="text-card-foreground mb-4 flex items-center font-mono text-sm font-medium">
 								{T("labels.integrityCheck", {
 									defaultValue: "Integrity Check",
 								})}

@@ -177,14 +177,14 @@ const AuthReport = ({
 					<div className="flat mx-auto mb-4 flex h-12 w-12 items-center justify-center bg-[color-mix(in_srgb,var(--Primary)_10%,transparent)]">
 						<Icon
 							aria-hidden="true"
-							className="h-6 w-6 text-primary"
+							className="text-primary h-6 w-6"
 						/>
 					</div>
 				) : null}
 
 				<HeadingTag className="type-heading">{Title}</HeadingTag>
 
-				<p className="text-sm text-card-foreground opacity-70">
+				<p className="text-card-foreground text-sm opacity-70">
 					{Sentence}
 				</p>
 

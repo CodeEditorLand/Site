@@ -266,7 +266,7 @@ select {
    tall: `main` grows into the difference, so a short page still puts the footer
    on the floor, and a long page lets its head travel the whole document. */
 body {
-	@apply flex flex-grow flex-col tabular-nums antialiased sm:subpixel-antialiased;
+	@apply flex grow flex-col tabular-nums antialiased sm:subpixel-antialiased;
 
 	min-block-size: 100dvh;
 }
@@ -386,7 +386,7 @@ body > astro-island {
 }
 
 img {
-	@apply inline-block select-none align-top outline-2 outline-offset-2 outline-transparent;
+	@apply inline-block align-top outline-2 outline-offset-2 outline-transparent select-none;
 }
 
 /* ─── Custom scrollbar - thin, transparent, cross-browser ─── */

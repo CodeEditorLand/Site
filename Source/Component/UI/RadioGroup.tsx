@@ -29,7 +29,7 @@ function RadioGroupItem({
 		<RadioGroupPrimitive.Item
 			data-slot="radio-group-item"
 			className={cn(
-				"aspect-square size-4 shrink-0 rounded-none border border-input text-primary outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--Ring)_50%,transparent)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[color-mix(in_srgb,var(--Destruct)_20%,transparent)]",
+				"border-input text-primary focus-visible:border-ring aria-invalid:border-destructive aspect-square size-4 shrink-0 rounded-none border outline-hidden transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:ring-[color-mix(in_srgb,var(--Ring)_50%,transparent)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:ring-[color-mix(in_srgb,var(--Destruct)_20%,transparent)]",
 				className,
 			)}
 			{...props}
@@ -38,7 +38,7 @@ function RadioGroupItem({
 				data-slot="radio-group-indicator"
 				className="relative flex items-center justify-center"
 			>
-				<lucide.Circle className="absolute left-1/2 top-1/2 size-2 -translate-x-1/2 -translate-y-1/2 fill-primary" />
+				<lucide.Circle className="fill-primary absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2" />
 			</RadioGroupPrimitive.Indicator>
 		</RadioGroupPrimitive.Item>
 	);

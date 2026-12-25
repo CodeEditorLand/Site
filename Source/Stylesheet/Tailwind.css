@@ -1,0 +1,92 @@
+/*
+ * Tailwind CSS v4 entry.
+ *
+ * Plain CSS on purpose: Tailwind v4 is not designed to run through Sass.
+ * Source/Stylesheet/System.scss keeps the Sass design system and references
+ * this file for @apply context. Imported before System.scss in
+ * Layout/Base.astro so preflight and utilities precede the system layers, as
+ * they did when @tailwind base/components/utilities lived in System.scss.
+ */
+@import "tailwindcss";
+
+/* Legacy JS theme/typography config (v4 no longer detects it automatically). */
+@config "../../tailwind.config.js";
+
+/* Content sources (v4 does not read `content` from the JS config). */
+@source "../../Public/**/*.html";
+@source "../**/*.{astro,js,jsx,ts,tsx,vue,svelte}";
+
+/*
+ * Evenlab: build-time color functions. evenlab() in postcss.config.mjs runs
+ * before @tailwindcss/postcss and expands the starred declarations into static
+ * --color-brand-50…950 / --color-chart-1…6 variables that Tailwind turns into
+ * utilities (bg-brand-600, text-chart-1, …).
+ */
+@theme static {
+	--color-brand-*: evenlab-shades(#1e742a);
+	--color-chart-*: evenlab-chart(6, #f2ede3);
+}
+
+/* v3 safelist parity: classes composed at runtime outside scanned literals. */
+@source inline("h-2 w-2");
+@source inline(
+	"bg-spine-{grpc,ipc,tcp,wasm} text-spine-{grpc,ipc,tcp,wasm} border-spine-{grpc,ipc,tcp,wasm}"
+);
+@source inline(
+	"bg-ext-{rust,tauri,effect-ts} text-ext-{rust,tauri,effect-ts} border-ext-{rust,tauri,effect-ts}"
+);
+@source inline(
+	"bg-platform-{web,desktop,mobile} text-platform-{web,desktop,mobile} border-platform-{web,desktop,mobile}"
+);
+
+/* v3 addVariant parity (formerly the JS config plugin). */
+@custom-variant aria-invalid (&[aria-invalid="true"]);
+
+/*
+ * v3 container parity: center: true plus the per-breakpoint max-widths v3
+ * generated. Tailwind v4's container has no configuration options.
+ */
+@utility container {
+	width: 100%;
+	margin-inline: auto;
+
+	@media (width >= 640px) {
+		max-width: 640px;
+	}
+
+	@media (width >= 768px) {
+		max-width: 768px;
+	}
+
+	@media (width >= 1024px) {
+		max-width: 1024px;
+	}
+
+	@media (width >= 1280px) {
+		max-width: 1280px;
+	}
+
+	@media (width >= 1536px) {
+		max-width: 1536px;
+	}
+}
+
+/*
+ * v3 default border color parity: tailwind.config.js set borderColor.DEFAULT
+ * to var(--Border); v4 defaults borders to currentColor.
+ */
+@layer base {
+	*,
+	::after,
+	::before,
+	::backdrop,
+	::file-selector-button {
+		border-color: var(--Border);
+	}
+
+	/* v3 preflight parity: v4 leaves buttons on the default cursor. */
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
+	}
+}

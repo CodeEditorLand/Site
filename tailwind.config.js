@@ -1,20 +1,10 @@
-import { fontFamily } from "tailwindcss/defaultTheme";
+import forms from "@tailwindcss/forms";
+
+import typography from "@tailwindcss/typography";
 
 /** @type {import('tailwindcss').Config} */
 export default {
-	content: [
-		"./Public/**/*.html",
-
-		"./Source/**/*.{astro,js,jsx,ts,tsx,vue,svelte}",
-
-		"./src/**/*.{astro,js,jsx,ts,tsx}",
-	],
-
 	theme: {
-		container: {
-			center: true,
-		},
-
 		extend: {
 			transitionTimingFunction: {
 				Ease: "cubic-bezier(0.21, 0.1, 0.21, 1)",
@@ -45,11 +35,38 @@ export default {
 			},
 
 			fontFamily: {
-				sans: ["var(--FontSans)", ...fontFamily.sans],
+				sans: [
+					"var(--FontSans)",
+					"ui-sans-serif",
+					"system-ui",
+					"sans-serif",
+					'"Apple Color Emoji"',
+					'"Segoe UI Emoji"',
+					'"Segoe UI Symbol"',
+					'"Noto Color Emoji"',
+				],
 
-				mono: ["var(--FontMono)", ...fontFamily.mono],
+				mono: [
+					"var(--FontMono)",
+					"ui-monospace",
+					"SFMono-Regular",
+					"Menlo",
+					"Monaco",
+					"Consolas",
+					'"Liberation Mono"',
+					'"Courier New"',
+					"monospace",
+				],
 
-				serif: ["var(--FontSans)", ...fontFamily.serif],
+				serif: [
+					"var(--FontSans)",
+					"ui-serif",
+					"Georgia",
+					"Cambria",
+					'"Times New Roman"',
+					"Times",
+					"serif",
+				],
 			},
 
 			/* Composition foundation (Source/Stylesheet/UtilityClasses.css).
@@ -283,10 +300,6 @@ export default {
 				},
 			},
 
-			borderColor: {
-				DEFAULT: "var(--Border)",
-			},
-
 			colors: {
 				/* Design system tokens - maps Tailwind utilities to CSS custom properties in Base.css */
 				background: "var(--Background)",
@@ -405,98 +418,5 @@ export default {
 		},
 	},
 
-	variants: {},
-
-	plugins: [
-		require("@tailwindcss/forms"),
-
-		require("@tailwindcss/typography"),
-
-		require("@tailwindcss/aspect-ratio"),
-
-		/* `aria-invalid:` - the state a control carries once its value has been
-		   rejected. Tailwind 3.4 ships `aria-checked`, `aria-disabled`,
-		   `aria-expanded`, `aria-hidden`, `aria-pressed`, `aria-readonly`,
-		   `aria-required` and `aria-selected` as variants and no other `aria-*`
-		   name, so every `aria-invalid:*` utility in `Source/Component/UI/`
-		   (`Checkbox`, `Textarea`, `RadioGroup`, `Select`, `InputOTP`) emitted
-		   no rule at all - measured in the compiled sheet, 0 selectors matching
-		   `aria-invalid`. The invalid state is therefore a state that never
-		   renders: the control looks exactly like a valid one while the form
-		   refuses it. One variant here generates all of them, which is the
-		   single decision rather than a class rename per component.
-		   The selector is the one Tailwind's own arbitrary form
-		   (`aria-[invalid=true]:`) expands to, so the two spellings agree. */
-		function ({ addVariant }) {
-			addVariant("aria-invalid", '&[aria-invalid="true"]');
-		},
-	],
-
-	// TODO: Link that to the dynamic components inside ./Source/Function/Scroll/Layout.astro
-	safelist: [
-		"h-2",
-
-		"w-2",
-
-		// Include badge color utilities
-		"bg-spine-grpc",
-
-		"text-spine-grpc",
-
-		"border-spine-grpc",
-
-		"bg-spine-ipc",
-
-		"text-spine-ipc",
-
-		"border-spine-ipc",
-
-		"bg-spine-tcp",
-
-		"text-spine-tcp",
-
-		"border-spine-tcp",
-
-		"bg-spine-wasm",
-
-		"text-spine-wasm",
-
-		"border-spine-wasm",
-
-		"bg-ext-rust",
-
-		"text-ext-rust",
-
-		"border-ext-rust",
-
-		"bg-ext-tauri",
-
-		"text-ext-tauri",
-
-		"border-ext-tauri",
-
-		"bg-ext-effect-ts",
-
-		"text-ext-effect-ts",
-
-		"border-ext-effect-ts",
-
-		"bg-platform-web",
-
-		"text-platform-web",
-
-		"border-platform-web",
-
-		"bg-platform-desktop",
-
-		"text-platform-desktop",
-
-		"border-platform-desktop",
-
-		"bg-platform-mobile",
-
-		"text-platform-mobile",
-
-		"border-platform-mobile",
-	],
+	plugins: [forms, typography],
 };

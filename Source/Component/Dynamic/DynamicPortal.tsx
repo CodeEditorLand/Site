@@ -686,7 +686,7 @@ const EnterpriseSSOForm = ({
 			</Button>
 
 			<div className="PortalTierDivider StaccatoSeparator" />
-			<p className="text-center text-card-foreground">
+			<p className="text-card-foreground text-center">
 				{T("portal.enterprise.note", {
 					defaultValue:
 						"OpenID Connect Discovery \u2001+\u2001 SAML 2.0 Assertion \u2001+\u2001 SCIM 2.0 User Provisioning",
@@ -1001,7 +1001,7 @@ const PortalTierRow = ({
 									</IconTooltip>
 								</Button>
 								<div className="PortalTierDivider StaccatoSeparator" />
-								<p className="text-center text-card-foreground">
+								<p className="text-card-foreground text-center">
 									{T("portal.provider.oauthNote", {
 										defaultValue:
 											"OAuth 2.0 \u2001 Profile + Email scope \u2001 PKCE code flow",
@@ -1021,7 +1021,7 @@ const PortalTierRow = ({
 											defaultValue: "Air Daemon",
 										})}
 									</span>
-									<span className="ml-auto text-muted-foreground">
+									<span className="text-muted-foreground ml-auto">
 										{T("portal.localfirst.daemonStatus", {
 											defaultValue: "Scanning...",
 										})}
@@ -1084,7 +1084,7 @@ const PortalTierRow = ({
 									/>
 								</Button>
 								<div className="PortalTierDivider StaccatoSeparator" />
-								<p className="text-center text-card-foreground">
+								<p className="text-card-foreground text-center">
 									{T("portal.localfirst.note", {
 										defaultValue:
 											"Zero cloud dependency \u2001 Local session tokens \u2001 mTLS",
@@ -1370,7 +1370,7 @@ const PortalTierRow = ({
 
 				{Content.Protocol && (
 					<div className="PortalTierProtocol">
-						<span className="font-medium text-muted-foreground">
+						<span className="text-muted-foreground font-medium">
 							{Labels?.Protocol ?? "Protocol:"}
 						</span>
 						<code

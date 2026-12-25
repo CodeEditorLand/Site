@@ -2,14 +2,13 @@
 	"$schema": "https://json.schemastore.org/jsconfig",
 	"compilerOptions": {
 		"ignoreDeprecations": "6.0",
-		"baseUrl": ".",
 		"paths": {
-			"@/*": ["Source/*"],
-			"@/Component": ["Source/Component"],
-			"@/Component/*": ["Source/Component/*"],
-			"@/utils": ["Source/Function/Utility/CN.ts"],
-			"@/Function": ["Source/Function"],
-			"@/Function/*": ["Source/Function/*"]
+			"@/*": ["./Source/*"],
+			"@/Component": ["./Source/Component"],
+			"@/Component/*": ["./Source/Component/*"],
+			"@/utils": ["./Source/Function/Utility/CN.ts"],
+			"@/Function": ["./Source/Function"],
+			"@/Function/*": ["./Source/Function/*"]
 		},
 		"emitDeclarationOnly": false,
 		"noEmit": true,

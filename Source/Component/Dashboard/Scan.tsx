@@ -209,7 +209,7 @@ const LocalFirstScanInner = () => {
 				/>
 				<div className="flex-1">
 					<div className="flex items-center gap-3">
-						<h3 className="font-medium text-card-foreground">
+						<h3 className="text-card-foreground font-medium">
 							{T("dashboard.localFirst.title", {
 								defaultValue: "Air Daemon",
 							})}
@@ -243,7 +243,7 @@ const LocalFirstScanInner = () => {
 							</span>
 						)}
 						{Status === "NotFound" && (
-							<span className="bg-mute inline-flex items-center px-2.5 py-0.5 font-medium text-muted-foreground">
+							<span className="bg-mute text-muted-foreground inline-flex items-center px-2.5 py-0.5 font-medium">
 								{T("dashboard.localFirst.notFound", {
 									defaultValue: "Not Detected",
 								})}
@@ -268,7 +268,7 @@ const LocalFirstScanInner = () => {
 									style={{ width: `${ScanProgress}%` }}
 								/>
 							</div>
-							<p className="mt-1 text-card-foreground opacity-70">
+							<p className="text-card-foreground mt-1 opacity-70">
 								{T("dashboard.localFirst.scanDescription", {
 									defaultValue:
 										"Checking ws://localhost:7979 and ws://localhost:7878",
@@ -285,7 +285,7 @@ const LocalFirstScanInner = () => {
 									defaultValue: "Connected to Air Daemon",
 								})}
 							</p>
-							<div className="flex flex-wrap gap-3 text-card-foreground opacity-70">
+							<div className="text-card-foreground flex flex-wrap gap-3 opacity-70">
 								<span className="flex items-center gap-1">
 									<span className="font-medium">
 										{T("dashboard.localFirst.portLabel", {
@@ -369,7 +369,7 @@ const LocalFirstScanInner = () => {
 									type="button"
 									onClick={() => window.location.reload()}
 
-									className="StaccatoButton inline-flex items-center justify-center bg-card px-4 py-2 font-medium transition-all hover:bg-secondary"
+									className="StaccatoButton bg-card hover:bg-secondary inline-flex items-center justify-center px-4 py-2 font-medium transition-all"
 								>
 									{T("dashboard.localFirst.retryButton", {
 										defaultValue: "Retry Scan",

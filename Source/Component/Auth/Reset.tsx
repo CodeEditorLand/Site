@@ -259,7 +259,7 @@ const Reset = ({
 			aria-label="Reset password form"
 		>
 			<div className="flex flex-col space-y-1 text-center">
-				<p className="text-sm text-card-foreground opacity-70">
+				<p className="text-card-foreground text-sm opacity-70">
 					{Content.Description}
 				</p>
 			</div>

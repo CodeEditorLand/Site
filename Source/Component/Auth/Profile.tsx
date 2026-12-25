@@ -38,7 +38,7 @@ const Pii = ({
 }) => (
 	<span
 		className={`transition-all duration-200 ${
-			visible ? "" : "select-none blur-sm"
+			visible ? "" : "blur-xs select-none"
 		}`}
 	>
 		{children}
@@ -55,7 +55,7 @@ const SourceBadge = ({
 
 	icon?: string | null;
 }) => (
-	<span className="bg-mute inline-flex items-center gap-1 px-1.5 py-0.5 font-mono text-sm text-muted-foreground">
+	<span className="bg-mute text-muted-foreground inline-flex items-center gap-1 px-1.5 py-0.5 font-mono text-sm">
 		{icon && (
 			<ThemeImage
 				src={icon}
@@ -109,18 +109,18 @@ const FieldRow = ({
 							Editable
 						</span>
 					) : (
-						<span className="bg-mute inline-flex items-center px-1.5 py-0 font-mono text-sm text-muted-foreground">
+						<span className="bg-mute text-muted-foreground inline-flex items-center px-1.5 py-0 font-mono text-sm">
 							Read-only
 						</span>
 					)}
 				</div>
-				<div className="mt-1 text-sm text-card-foreground opacity-70">
+				<div className="text-card-foreground mt-1 text-sm opacity-70">
 					{value}
 				</div>
 			</div>
 		</div>
 		{editHint && (
-			<p className="mt-1.5 text-sm text-card-foreground opacity-70">
+			<p className="text-card-foreground mt-1.5 text-sm opacity-70">
 				{editHint}
 
 				{editHref && (
@@ -503,7 +503,7 @@ const AccountProfileInner = ({
 			<div className="flex items-start gap-6">
 				<div
 					className={`shrink-0 transition-all duration-200 ${
-						PIIVisible ? "" : "blur-sm"
+						PIIVisible ? "" : "blur-xs"
 					}`}
 				>
 					{User.picture ? (
@@ -519,7 +519,7 @@ const AccountProfileInner = ({
 							className="flat h-20 w-20 object-cover"
 						/>
 					) : (
-						<div className="bg-mute flex h-20 w-20 items-center justify-center text-sub font-medium text-muted-foreground">
+						<div className="bg-mute text-sub text-muted-foreground flex h-20 w-20 items-center justify-center font-medium">
 							{DisplayName.slice(0, 2).toUpperCase()}
 						</div>
 					)}
@@ -529,7 +529,7 @@ const AccountProfileInner = ({
 						<Pii visible={PIIVisible}>{DisplayName}</Pii>
 					</h2>
 					<div className="mt-1 flex flex-wrap items-center gap-2">
-						<span className="text-sm text-muted-foreground">
+						<span className="text-muted-foreground text-sm">
 							<Pii visible={PIIVisible}>{User.email || "--"}</Pii>
 						</span>
 						{User.email_verified === true && (
@@ -559,7 +559,7 @@ const AccountProfileInner = ({
 							/>
 						</span>
 						{ProviderIcon ? (
-							<span className="bg-mute inline-flex items-center gap-1 px-2 py-0.5 text-sm font-medium text-muted-foreground">
+							<span className="bg-mute text-muted-foreground inline-flex items-center gap-1 px-2 py-0.5 text-sm font-medium">
 								<ThemeImage
 									src={ProviderIcon}
 
@@ -574,7 +574,7 @@ const AccountProfileInner = ({
 								<Pii visible={PIIVisible}>{ProviderLabel}</Pii>
 							</span>
 						) : (
-							<span className="bg-mute inline-flex items-center px-2 py-0.5 text-sm font-medium text-muted-foreground">
+							<span className="bg-mute text-muted-foreground inline-flex items-center px-2 py-0.5 text-sm font-medium">
 								<Pii visible={PIIVisible}>{ProviderLabel}</Pii>
 							</span>
 						)}
@@ -586,7 +586,7 @@ const AccountProfileInner = ({
 					aria-label={
 						PIIVisible ? "Hide personal data" : "Show personal data"
 					}
-					className="mt-1 shrink-0 text-muted-foreground transition-colors hover:text-foreground focus:outline-2 focus:outline-offset-2 focus:outline-[var(--Primary)]"
+					className="text-muted-foreground hover:text-foreground mt-1 shrink-0 transition-colors focus:outline-2 focus:outline-offset-2 focus:outline-[var(--Primary)]"
 				>
 					{PIIVisible ? (
 						<EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -640,7 +640,7 @@ const AccountProfileInner = ({
 			{/* ── Data storage notice ───────────────────────────────── */}
 			<div className="bg-mute flex items-start gap-4 border border-[var(--Border)] px-5 py-4">
 				<Lock
-					className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
+					className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0"
 					aria-hidden="true"
 				/>
 				<div className="flex-1 space-y-1">
@@ -650,7 +650,7 @@ const AccountProfileInner = ({
 						</span>
 						<Auth0Badge />
 					</div>
-					<p className="text-sm text-muted-foreground">
+					<p className="text-muted-foreground text-sm">
 						Authentication, profile data, and session tokens are
 						managed by Auth0 (by Okta) and stored on their EU
 						infrastructure. Code Editor Land does not store your
@@ -663,12 +663,12 @@ const AccountProfileInner = ({
 			{/* ── Profile fields ────────────────────────────────────── */}
 			<div className="StaccatoCard StaccatoBorderShimmer bg-card">
 				<div className="flex items-center justify-between border-b border-[var(--Border)] px-6 py-4">
-					<h3 className="font-medium text-card-foreground">
+					<h3 className="text-card-foreground font-medium">
 						{T("profileSection", {
 							defaultValue: "Profile Fields",
 						})}
 					</h3>
-					<span className="text-sm text-card-foreground">
+					<span className="text-card-foreground text-sm">
 						All data stored in Auth0
 					</span>
 				</div>
@@ -737,7 +737,7 @@ const AccountProfileInner = ({
 							User.picture ? (
 								<span className="flex items-center gap-2">
 									<span
-										className={`transition-all duration-200 ${PIIVisible ? "" : "blur-sm"}`}
+										className={`transition-all duration-200 ${PIIVisible ? "" : "blur-xs"}`}
 									>
 										<img
 											src={User.picture}
@@ -748,7 +748,7 @@ const AccountProfileInner = ({
 										/>
 									</span>
 									<Pii visible={PIIVisible}>
-										<span className="font-mono text-sm text-card-foreground opacity-70">
+										<span className="text-card-foreground font-mono text-sm opacity-70">
 											{User.picture
 												.split("/")
 												.pop()
@@ -867,7 +867,7 @@ const AccountProfileInner = ({
 			{/* ── Security ──────────────────────────────────────────── */}
 			<div className="StaccatoCard StaccatoBorderShimmer bg-card">
 				<div className="border-b border-[var(--Border)] px-6 py-4">
-					<h3 className="font-medium text-card-foreground">
+					<h3 className="text-card-foreground font-medium">
 						Security
 					</h3>
 				</div>
@@ -879,7 +879,7 @@ const AccountProfileInner = ({
 								<div>
 									<div className="flex items-center gap-2 text-sm font-medium">
 										<Lock
-											className="h-3.5 w-3.5 text-card-foreground opacity-70"
+											className="text-card-foreground h-3.5 w-3.5 opacity-70"
 											aria-hidden="true"
 										/>
 										Password
@@ -888,7 +888,7 @@ const AccountProfileInner = ({
 											Editable
 										</span>
 									</div>
-									<p className="mt-1 text-sm text-card-foreground opacity-70">
+									<p className="text-card-foreground mt-1 text-sm opacity-70">
 										A reset link is sent to your email. You
 										will not be signed out until you set a
 										new password.
@@ -898,13 +898,13 @@ const AccountProfileInner = ({
 									<button
 										type="button"
 										onClick={HandlePasswordReset}
-										className="StaccatoButton shrink-0 bg-card px-3 py-1.5 text-sm font-medium transition-all hover:bg-secondary"
+										className="StaccatoButton bg-card hover:bg-secondary shrink-0 px-3 py-1.5 text-sm font-medium transition-all"
 									>
 										Send Reset Email
 									</button>
 								)}
 								{PasswordResetState === "sending" && (
-									<span className="shrink-0 text-sm text-card-foreground opacity-70">
+									<span className="text-card-foreground shrink-0 text-sm opacity-70">
 										Sending...
 									</span>
 								)}
@@ -928,7 +928,7 @@ const AccountProfileInner = ({
 						<div className="px-6 py-4">
 							<div className="flex items-center gap-2 text-sm font-medium">
 								<Lock
-									className="h-3.5 w-3.5 text-card-foreground opacity-70"
+									className="text-card-foreground h-3.5 w-3.5 opacity-70"
 									aria-hidden="true"
 								/>
 								Password
@@ -936,11 +936,11 @@ const AccountProfileInner = ({
 									label={ProviderLabel}
 									icon={ProviderIcon}
 								/>
-								<span className="bg-mute inline-flex items-center px-1.5 py-0 font-mono text-sm text-muted-foreground">
+								<span className="bg-mute text-muted-foreground inline-flex items-center px-1.5 py-0 font-mono text-sm">
 									Not applicable
 								</span>
 							</div>
-							<p className="mt-1 text-sm text-card-foreground opacity-70">
+							<p className="text-card-foreground mt-1 text-sm opacity-70">
 								You signed in via {ProviderLabel}. Password
 								management is handled entirely by{" "}
 								{ProviderLabel} - Code Editor Land never
@@ -966,16 +966,16 @@ const AccountProfileInner = ({
 					<div className="px-6 py-4">
 						<div className="flex items-center gap-2 text-sm font-medium">
 							<ShieldCheck
-								className="h-3.5 w-3.5 text-card-foreground opacity-70"
+								className="text-card-foreground h-3.5 w-3.5 opacity-70"
 								aria-hidden="true"
 							/>
 							Active Session
 							<SourceBadge label="Auth0" />
-							<span className="bg-mute inline-flex items-center px-1.5 py-0 font-mono text-sm text-muted-foreground">
+							<span className="bg-mute text-muted-foreground inline-flex items-center px-1.5 py-0 font-mono text-sm">
 								Read-only
 							</span>
 						</div>
-						<p className="mt-1 text-sm text-card-foreground opacity-70">
+						<p className="text-card-foreground mt-1 text-sm opacity-70">
 							Session managed by Auth0. Signing out revokes the
 							session token on Auth0's servers and clears local
 							storage. Access token validity: 1 hour.
@@ -988,7 +988,7 @@ const AccountProfileInner = ({
 
 			<div className="StaccatoCard StaccatoBorderShimmer bg-card">
 				<div className="border-b border-[var(--Border)] px-6 py-4">
-					<h3 className="font-medium text-card-foreground">
+					<h3 className="text-card-foreground font-medium">
 						{T("actionsSection", {
 							defaultValue: "Account Actions",
 						})}
@@ -997,7 +997,7 @@ const AccountProfileInner = ({
 				<div className="space-y-3 px-6 py-4">
 					<a
 						href="/Dashboard"
-						className="StaccatoButton inline-flex w-full items-center justify-center bg-card px-4 py-2 font-medium transition-all hover:bg-secondary"
+						className="StaccatoButton bg-card hover:bg-secondary inline-flex w-full items-center justify-center px-4 py-2 font-medium transition-all"
 					>
 						{T("goToDashboard", {
 							defaultValue: "Go to Dashboard",
@@ -1009,7 +1009,7 @@ const AccountProfileInner = ({
 						type="button"
 						onClick={HandleSignOut}
 
-						className="StaccatoButton inline-flex w-full items-center justify-center border border-red-200 bg-card px-4 py-2 font-medium text-red-600 transition-all hover:bg-red-50"
+						className="StaccatoButton bg-card inline-flex w-full items-center justify-center border border-red-200 px-4 py-2 font-medium text-red-600 transition-all hover:bg-red-50"
 					>
 						{T("signOut", { defaultValue: "Sign Out" })}
 					</button>

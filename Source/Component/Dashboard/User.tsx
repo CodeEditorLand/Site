@@ -320,7 +320,7 @@ const DashboardUserInner = () => {
 					aria-label={
 						PIIVisible ? "Hide personal data" : "Show personal data"
 					}
-					className="text-card-foreground transition-colors hover:text-card-foreground focus:outline-2 focus:outline-offset-2 focus:outline-[var(--Primary)]"
+					className="text-card-foreground hover:text-card-foreground transition-colors focus:outline-2 focus:outline-offset-2 focus:outline-[var(--Primary)]"
 				>
 					{PIIVisible ? (
 						<EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -332,7 +332,7 @@ const DashboardUserInner = () => {
 
 			{/* Avatar */}
 			<div
-				className={`flex justify-center pb-2 transition-all duration-200 ${PIIVisible ? "" : "blur-sm"}`}
+				className={`flex justify-center pb-2 transition-all duration-200 ${PIIVisible ? "" : "blur-xs"}`}
 			>
 				{User.picture ? (
 					<img
@@ -358,7 +358,7 @@ const DashboardUserInner = () => {
 					/>
 				) : null}
 				<div
-					className={`${User.picture ? "hidden" : "flex"} flat bg-mute h-12 w-12 items-center justify-center text-lg font-medium text-foreground`}
+					className={`${User.picture ? "hidden" : "flex"} flat bg-mute text-foreground h-12 w-12 items-center justify-center text-lg font-medium`}
 					aria-hidden="true"
 				>
 					<Pii visible={PIIVisible}>
@@ -555,7 +555,7 @@ const DashboardUserInner = () => {
 			<div className="mt-3 flex gap-2">
 				<a
 					href="/Account"
-					className="StaccatoButton inline-flex flex-1 items-center justify-center bg-card px-3 py-1.5 font-medium transition-all hover:bg-secondary"
+					className="StaccatoButton bg-card hover:bg-secondary inline-flex flex-1 items-center justify-center px-3 py-1.5 font-medium transition-all"
 				>
 					{T("dashboard.account.manageButton", {
 						defaultValue: "Manage",
@@ -564,7 +564,7 @@ const DashboardUserInner = () => {
 				<button
 					type="button"
 					onClick={HandleSignOut}
-					className="StaccatoButton inline-flex flex-1 items-center justify-center bg-card px-3 py-1.5 font-medium text-red-600 transition-all hover:bg-red-50"
+					className="StaccatoButton bg-card inline-flex flex-1 items-center justify-center px-3 py-1.5 font-medium text-red-600 transition-all hover:bg-red-50"
 				>
 					{T("dashboard.account.signOutButton", {
 						defaultValue: "Sign Out",

@@ -190,12 +190,12 @@
  * keyframe set, which is `_Motion.scss`'s surface.)
  */
 
-/* `.aspect-square` / `.aspect-video` - Tailwind v3's named core ratios. The
-   `@tailwindcss/aspect-ratio` plugin in `tailwind.config.js` replaces
-   `theme.aspectRatio` with its numeric 1-16 scale, so the two names emit
-   nothing; its own `aspect-w-*` / `aspect-h-*` classes appear 0 times in
-   `Source/`. `aspect-square` is live: `UI/Avatar` on the Account index and the
-   dashboard. */
+/* `.aspect-square` / `.aspect-video` - the named core ratios. Tailwind v4
+   emits both itself; the unlayered copies stay so their cascade behaviour is
+   unchanged from v3 (where the old `@tailwindcss/aspect-ratio` plugin left
+   these names ungenerated). The plugin's own `aspect-w-*` / `aspect-h-*`
+   classes appear 0 times in `Source/`. `aspect-square` is live: `UI/Avatar` on
+   the Account index and the dashboard. */
 .aspect-square {
 	aspect-ratio: 1 / 1;
 }

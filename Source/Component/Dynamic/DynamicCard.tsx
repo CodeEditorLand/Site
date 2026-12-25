@@ -77,7 +77,7 @@ const DynamicCard = ({ Sections, ClassName, OnClick, Style }: Property) => {
 					)}
 
 					{BodySection.description && (
-						<div className="mb-4 text-card-foreground opacity-70">
+						<div className="text-card-foreground mb-4 opacity-70">
 							<RichText Text={BodySection.description} />
 						</div>
 					)}

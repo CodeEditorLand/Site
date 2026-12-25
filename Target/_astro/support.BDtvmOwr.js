@@ -1,0 +1,1 @@
+import{r as e}from"./entities.CVO-aWEP.js";function r(r){return r.includes("ﬂ")||r.includes("¶ß")?r.replace(/ﬂ°(?!°)(\w+)¶ß/g,(r,t)=>e(`&${t};`,0)?r:`#${t};`).replace(/ﬂ°°/g,"&#").replace(/ﬂ°/g,"&").replace(/¶ß/g,";"):r}var t=r=>r.includes("#")?r.replace(/#(\w+);/g,(r,t)=>{const c=/^\d+$/.test(t)?`&#${t};`:`&${t};`;return"#"===c[1]||e(c,0)?c:r}):r;export{r as n,t};
