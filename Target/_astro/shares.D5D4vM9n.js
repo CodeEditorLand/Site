@@ -1,1 +1,0 @@
-function t(t){let n=0,o=0;for(const u of t)n+=u,u>o&&(o=u);if(Number.isFinite(n))return{unit:1,sum:n};let r=0;for(const u of t)r+=u/o;return{unit:o,sum:r}}export{t};

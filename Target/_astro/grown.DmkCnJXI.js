@@ -1,1 +1,0 @@
-function h(h,t){const i=t&&t.width>h.width+.01?t.width:h.width,d=t&&t.height>h.height+.01?t.height:h.height;return{width:i,height:d,dx:(i-h.width)/2,dy:(d-h.height)/2}}export{h as t};

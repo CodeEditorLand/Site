@@ -1,1 +1,0 @@
-import{l as t}from"./style.lSAIjreq.js";function e(e){const o=e.themeVariables,r=new Set;if("object"!=typeof o||null===o)return r;for(const[n,s]of Object.entries(o))"string"==typeof s&&void 0!==t(s)&&r.add(n);return r}export{e as t};

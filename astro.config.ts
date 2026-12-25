@@ -28,6 +28,17 @@ const { default: remarkCodeMentions } =
 const { default: remarkHeading } =
 	await import("./Source/Function/Markdown/Heading.js");
 
+const { unified } = await import("@astrojs/markdown-remark");
+
+const MarkdownProcessor = unified({
+	remarkPlugins: [
+		remarkCallout,
+		remarkMermaid,
+		remarkCodeMentions,
+		remarkHeading,
+	],
+});
+
 export default (await import("astro/config")).defineConfig({
 	markdown: {
 		syntaxHighlight: "shiki",
@@ -36,12 +47,7 @@ export default (await import("astro/config")).defineConfig({
 			theme: "github-light",
 		},
 
-		remarkPlugins: [
-			remarkCallout,
-			remarkMermaid,
-			remarkCodeMentions,
-			remarkHeading,
-		],
+		processor: MarkdownProcessor,
 	},
 
 	srcDir: "./Source",
@@ -103,13 +109,6 @@ export default (await import("astro/config")).defineConfig({
 			shikiConfig: {
 				theme: "github-light",
 			},
-
-			remarkPlugins: [
-				remarkCallout,
-				remarkMermaid,
-				remarkCodeMentions,
-				remarkHeading,
-			],
 		}),
 
 		(await import("@astrojs/sitemap")).default({
@@ -424,9 +423,13 @@ export default (await import("astro/config")).defineConfig({
 			).default,
 		},
 
-		css: {
-			devSourcemap: Sourcemap,
+		dev: {
+			sourcemap: {
+				css: Sourcemap,
+			},
+		},
 
+		css: {
 			transformer: (
 				await import("./Source/Function/Configuration/CSSTransformer.js")
 			).default,

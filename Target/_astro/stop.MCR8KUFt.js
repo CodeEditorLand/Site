@@ -1,1 +1,0 @@
-var r=new class extends Error{};export{r as t};

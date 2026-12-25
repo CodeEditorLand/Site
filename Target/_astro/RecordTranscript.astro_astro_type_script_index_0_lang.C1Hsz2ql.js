@@ -1,1 +1,0 @@
-import{t as r}from"./WireWells.CjYzqGCM.js";r("[data-record-transcript-copy]");
