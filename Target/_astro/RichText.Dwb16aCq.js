@@ -1,0 +1,1 @@
+import{t}from"./RichText.Bx5O4Nqe.js";export{t as RichText,t as default};

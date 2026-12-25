@@ -1,0 +1,1 @@
+import{t as a}from"./Header.BenfmoOO.js";export{a as Header,a as default};

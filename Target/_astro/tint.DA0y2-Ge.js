@@ -1,0 +1,1 @@
+var r=(r,o=16)=>`slot(bkgColorArray, ${r}, mix(background, borderColorArray${r}, ${o}%))`,o=r=>`slot(borderColorArray, ${r}, nodeBorder)`;export{r as n,o as t};

@@ -1,0 +1,1 @@
+import{t as r}from"./RichText.Bx5O4Nqe.js";import{Ln as t}from"./Vendor/React.C5kVEaWN.js";var a=t(),o=t=>a.jsx(r,{...t});export{o as DynamicRichText,o as default};

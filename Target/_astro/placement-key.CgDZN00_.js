@@ -1,0 +1,1 @@
+function e(e,n,t){if("grid"!==n.layout)return e;const o=e=>{const n=t(e.id);return void 0===n||n===e.id?e:{...e,placement:{...e.placement,key:n}}};return{...e,nodes:e.nodes.map(o),groups:e.groups.map(o)}}export{e as t};

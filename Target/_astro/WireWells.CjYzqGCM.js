@@ -1,0 +1,1 @@
+import{t as o}from"./Control.DD9PynHs.js";var t="undefined"==typeof navigator?void 0:navigator.clipboard?.writeText?.bind(navigator.clipboard);function r(r="[data-record-well-copy]"){if(!t)return;const a=Array.from(document.querySelectorAll(r));for(const t of a)"true"!==t.dataset.copyWired&&(t.dataset.copyWired="true",o(t,()=>t.dataset.copyPayload??null))}export{r as t};

@@ -1,0 +1,1 @@
+import{d as t,i as e}from"./frontmatter.CgVhcAA5.js";function r(r,s){if(!r.startsWith("@{")||!r.endsWith("}"))return;const{value:i,diagnostics:n}=e(r.slice(1));return!n.some(t=>"error"===t.severity)&&t(i)&&1===Object.keys(i).length?s.find(t=>t===i.view):void 0}function s(t){return void 0!==r(t,["collapsed"])}export{s as n,r as t};

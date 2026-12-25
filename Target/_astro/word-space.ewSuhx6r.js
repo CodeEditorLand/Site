@@ -1,0 +1,1 @@
+function n(n){return n<128?32===n||n>=9&&n<=13:160===n||5760===n||n>=8192&&n<=8202||8232===n||8233===n||8239===n||8287===n||12288===n||65279===n}function r(n){return n>=48&&n<=57}function t(n){return n>=65&&n<=90||n>=97&&n<=122}function u(n){return t(n)||r(n)||95===n}function a(n){return 32===n||9===n}export{u as a,n as i,r as n,t as r,a as t};

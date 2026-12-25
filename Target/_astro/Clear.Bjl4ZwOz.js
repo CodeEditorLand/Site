@@ -1,0 +1,1 @@
+import{t as e}from"./Legacy.D5RlxrFV.js";var r=()=>{(()=>{try{if("undefined"==typeof navigator||!navigator.serviceWorker?.controller)return;navigator.serviceWorker.controller.postMessage({Type:"Auth:Clear"})}catch{}})(),(()=>{try{localStorage.removeItem("session_token"),e(),document.cookie="session=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/"}catch{}})()};export{r as t};
