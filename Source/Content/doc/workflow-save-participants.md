@@ -13,6 +13,17 @@ and collect their edits, then the merged edits are applied in-memory before the
 normal write path to [Mountain](https://github.com/CodeEditorLand/Mountain) executes. The extension author sees only a single
 `onWillSaveTextDocument` event; the IPC machinery is invisible.
 
+> [!NOTE]
+> **Historical mechanism note (verified 2026-12-27).** Current Cocoon hosts the
+> vanilla VS Code extension host in-process; the save-participant event and
+> `$participateInSave` are stock extension-host protocol calls relayed through
+> Mountain/Vine, not a hand-written Cocoon `ExtHostDocumentSaveParticipant`
+> service or `TypeConverter`. Wind is the renderer-side Electron → Tauri
+> compatibility layer (route/transport selection), not the old Effect-TS
+> `TauriDiskFileSystemProvider` layer. The phase sequence below remains the
+> conceptual save flow; names such as `TypeConverter` and `WriteFile Effect` are
+> historical.
+
 <img src="/Mermaid/5e843b98af5d6c71.svg" alt="Mermaid diagram" />
 
 ## Phase 1 - User action and save trigger ([Wind](https://github.com/CodeEditorLand/Wind)/[Sky](https://github.com/CodeEditorLand/Sky))
@@ -50,7 +61,7 @@ normal write path to [Mountain](https://github.com/CodeEditorLand/Mountain) exec
    `Promise<TextEdit[]>`.
 
 9. `ExtHostDocumentSaveParticipant` awaits all returned promises, collects the
-   `TextEdit` arrays, serialises them into DTOs via `TypeConverter`, and returns
+   `TextEdit` arrays, serialises them through the stock extension-host protocol, and returns
    the complete array to [Wind](https://github.com/CodeEditorLand/Wind) as the `$participateInSave` gRPC response.
 
 ## Phase 4 - Apply edits and write to disk ([Wind](https://github.com/CodeEditorLand/Wind) → [Mountain](https://github.com/CodeEditorLand/Mountain))
@@ -77,8 +88,9 @@ normal write path to [Mountain](https://github.com/CodeEditorLand/Mountain) exec
     `IFileService.writeFile()`.
 
 13. The write follows the same provider chain as reading: `IFileService` →
-    `TauriDiskFileSystemProvider` → `WriteFile` Effect →
-    `TauriInvoke("plugin:fs|WriteFile")` → [Mountain](https://github.com/CodeEditorLand/Mountain).
+    Wind's filesystem provider / route dispatch → [Mountain](https://github.com/CodeEditorLand/Mountain)
+    file handler. (The older `TauriDiskFileSystemProvider` → `WriteFile` Effect →
+    `TauriInvoke("plugin:fs|WriteFile")` names are historical.)
 
 14. [Mountain](https://github.com/CodeEditorLand/Mountain) executes:
 

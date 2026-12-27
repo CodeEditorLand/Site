@@ -56,6 +56,8 @@ import { DocPaths } from "../../Content/Doc/Path.js";
 
 import { ReadingModes, ReadingOf } from "../../Content/Doc/Reading.js";
 
+import { RustCrates } from "../../Component/Doc/Rust/Data.js";
+
 import { Padded } from "../../Component/Record/RegisterLine.js";
 
 import type { Archive } from "../../Component/Record/Type.js";
@@ -104,39 +106,41 @@ const ToCards = (Entries: CollectionEntry<"doc">[]): DocLink[] =>
 		),
 	);
 
-/** The sixteen elements, as the architecture panel's badge strip. */
+/** The seventeen elements, as the architecture panel's badge strip. */
 const Element = [
-	"Mountain",
-
-	"Cocoon",
-
-	"Wind",
-
-	"Sky",
-
 	"Air",
 
 	"Cache",
 
-	"Echo",
+	"Cocoon",
 
 	"Common",
 
-	"Vine",
+	"Echo",
 
-	"Mist",
-
-	"Rest",
-
-	"Output",
+	"Exchange",
 
 	"Grove",
 
-	"Worker",
+	"Maintain",
+
+	"Mist",
+
+	"Mountain",
+
+	"Rest",
 
 	"SideCar",
 
-	"Maintain",
+	"Sky",
+
+	"Vine",
+
+	"Water",
+
+	"Wind",
+
+	"Worker",
 ];
 
 /**
@@ -289,7 +293,7 @@ const BuildOutside = (T: DocTranslate): AppendixSource => ({
 
 			T("common.docs.gettingStarted.description", {
 				defaultValue:
-					"The README walks you through installation, first build, and the sixteen-element architecture. No prior Rust or Tauri knowledge required.",
+					"The README walks you through installation, first build, and the seventeen-element architecture. No prior Rust or Tauri knowledge required.",
 			}),
 
 			true,
@@ -323,7 +327,7 @@ const BuildOutside = (T: DocTranslate): AppendixSource => ({
 
 			T("common.docs.rustApi.description", {
 				defaultValue:
-					"Browse generated rustdoc output for Mountain, Echo, Air, and 7 more Rust crates.",
+					"Browse generated rustdoc output for the Element crates and the Land workspace aggregate, Substrate crates included.",
 			}),
 		),
 	],
@@ -336,7 +340,7 @@ const BuildOutside = (T: DocTranslate): AppendixSource => ({
  *
  * `outside` and `deployments` share `DESTINATIONS` because they print the same
  * kind of thing - somewhere to go - while `architecture` counts its badge strip
- * (the sixteen elements) and `backend` counts its four services.
+ * (the seventeen elements) and `backend` counts its four services.
  */
 const AppendixNoun: Record<
 	DocAppendixKind,
@@ -366,8 +370,8 @@ const AppendixNoun: Record<
  * that lets the closing four join it.
  *
  * The count is the artifact's OWN set: the rows for three kinds, and the badge
- * strip for the architecture panel - which prints sixteen elements beside a
- * single link out, so counting its rows would state `01` over sixteen.
+ * strip for the architecture panel - which prints seventeen elements beside a
+ * single link out, so counting its rows would state `01` over seventeen.
  */
 const Chapter = (Appendix: AppendixSource, T: DocTranslate): DocAppendix => {
 	const Noun = AppendixNoun[Appendix.Kind];
@@ -453,6 +457,50 @@ const BuildAppendices = (
 		Row(Worker.Id, Worker.Label, Worker.Href, Worker.Note, true),
 	);
 
+	/**
+	 * The rustdoc deployment cards, read from the same `RustCrates` array the
+	 * `/Doc/Rust` viewer uses, so the deployment list and the viewer cannot
+	 * drift. Existing hosts keep their locale label keys; hosts added with the
+	 * current workspace fall back to `Rust API: <label>`, and every note is the
+	 * crate row's own description.
+	 */
+	const RustdocLabelKey: Record<string, string> = {
+		Mountain: "common.docs.deployments.rustMountain",
+
+		Rest: "common.docs.deployments.rustRest",
+
+		Maintain: "common.docs.deployments.rustMaintain",
+
+		Common: "common.docs.deployments.rustCommon",
+
+		Echo: "common.docs.deployments.rustEcho",
+
+		Air: "common.docs.deployments.rustAir",
+
+		SideCar: "common.docs.deployments.rustSideCar",
+
+		Land: "common.docs.deployments.rustLand",
+	};
+
+	const RustdocDeployments = RustCrates.map((Crate) => ({
+		Id: `deployment-rust-${Crate.Id.toLowerCase()}`,
+
+		Label: T(
+			RustdocLabelKey[Crate.Id] ??
+				`common.docs.deployments.rust${Crate.Id}`,
+
+			{
+				defaultValue: `Rust API: ${Crate.Label}`,
+			},
+		),
+
+		Href: Crate.Url,
+
+		Note: Crate.Description,
+
+		Blank: true,
+	}));
+
 	const Deployment = [
 		{
 			Id: "deployment-website",
@@ -486,134 +534,7 @@ const BuildAppendices = (
 			Blank: true,
 		},
 
-		{
-			Id: "deployment-rust-mountain",
-
-			Label: T("common.docs.deployments.rustMountain", {
-				defaultValue: "Rust API: Mountain",
-			}),
-
-			Href: "https://Rust.Documentation.Mountain.editor.land",
-
-			Note: T("common.docs.deployments.rustMountain.description", {
-				defaultValue:
-					"rustdoc for Mountain, Echo, Common, Air, SideCar",
-			}),
-
-			Blank: true,
-		},
-
-		{
-			Id: "deployment-rust-rest",
-
-			Label: T("common.docs.deployments.rustRest", {
-				defaultValue: "Rust API: Rest",
-			}),
-
-			Href: "https://Rust.Documentation.Rest.editor.land",
-
-			Note: T("common.docs.deployments.rustRest.description", {
-				defaultValue: "rustdoc for OXC-powered TypeScript compiler",
-			}),
-
-			Blank: true,
-		},
-
-		{
-			Id: "deployment-rust-maintain",
-
-			Label: T("common.docs.deployments.rustMaintain", {
-				defaultValue: "Rust API: Maintain",
-			}),
-
-			Href: "https://Rust.Documentation.Maintain.editor.land",
-
-			Note: T("common.docs.deployments.rustMaintain.description", {
-				defaultValue: "rustdoc for build orchestrator",
-			}),
-
-			Blank: true,
-		},
-
-		{
-			Id: "deployment-rust-common",
-
-			Label: T("common.docs.deployments.rustCommon", {
-				defaultValue: "Rust API: Common",
-			}),
-
-			Href: "https://Rust.Documentation.Common.editor.land",
-
-			Note: T("common.docs.deployments.rustCommon.description", {
-				defaultValue: "rustdoc for abstract traits and DTOs",
-			}),
-
-			Blank: true,
-		},
-
-		{
-			Id: "deployment-rust-echo",
-
-			Label: T("common.docs.deployments.rustEcho", {
-				defaultValue: "Rust API: Echo",
-			}),
-
-			Href: "https://Rust.Documentation.Echo.editor.land",
-
-			Note: T("common.docs.deployments.rustEcho.description", {
-				defaultValue: "rustdoc for work-stealing scheduler",
-			}),
-
-			Blank: true,
-		},
-
-		{
-			Id: "deployment-rust-air",
-
-			Label: T("common.docs.deployments.rustAir", {
-				defaultValue: "Rust API: Air",
-			}),
-
-			Href: "https://Rust.Documentation.Air.editor.land",
-
-			Note: T("common.docs.deployments.rustAir.description", {
-				defaultValue: "rustdoc for background daemon",
-			}),
-
-			Blank: true,
-		},
-
-		{
-			Id: "deployment-rust-sidecar",
-
-			Label: T("common.docs.deployments.rustSideCar", {
-				defaultValue: "Rust API: SideCar",
-			}),
-
-			Href: "https://Rust.Documentation.SideCar.editor.land",
-
-			Note: T("common.docs.deployments.rustSideCar.description", {
-				defaultValue: "rustdoc for Node.js binary distribution",
-			}),
-
-			Blank: true,
-		},
-
-		{
-			Id: "deployment-rust-land",
-
-			Label: T("common.docs.deployments.rustLand", {
-				defaultValue: "Rust API: Land (Workspace)",
-			}),
-
-			Href: "https://Rust.Documentation.Land.editor.land",
-
-			Note: T("common.docs.deployments.rustLand.description", {
-				defaultValue: "rustdoc for the top-level workspace",
-			}),
-
-			Blank: true,
-		},
+		...RustdocDeployments,
 
 		{
 			Id: "deployment-knowledge",
@@ -680,7 +601,7 @@ const BuildAppendices = (
 
 				/*
 				 * The badge names an element record, so its destination is the
-				 * page that record has. All sixteen are documented in this
+				 * page that record has. All seventeen are documented in this
 				 * manual and resolve to `/Doc/<slug>`; the fallback to the
 				 * element dossier is kept for an element whose manual page has
 				 * not landed, because the badge used to build

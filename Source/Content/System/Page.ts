@@ -1,12 +1,12 @@
 /**
- * System - the boundaries between the sixteen elements, and who owns which
+ * System - the boundaries between the seventeen elements, and who owns which
  * capability on the far side of each one.
  *
  * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
  * Three pages already describe the system from three sides, and none of them
  * answers the question a reader arrives with when they want to *change*
  * something: which element owns this capability, and where is the seam I have to
- * cross to reach it? `/Elements` classifies the sixteen as records, `/Element/<id>`
+ * cross to reach it? `/Elements` classifies the seventeen as records, `/Element/<id>`
  * gives one of them its own working register, and `/Doc/architecture` narrates
  * the process model and walks one operation through it. This page is the fourth
  * reading: the responsibility table - a capability, the trait `Common` declares
@@ -36,11 +36,21 @@
  * own statement of what each element needs, and it is the only dependency claim
  * this page prints. It is not a build graph and not a runtime call graph: it is
  * the answer each element's manual gives to "what do you need to be here". The
- * counts below are derived from it, and the roots are the three elements whose
+ * counts below are derived from it, and the roots are the four elements whose
  * answer is `NONE`.
  *
+ * ─── THE SHARED SUBSTRATE IS NOT AN ELEMENT EDGE ──────────────────────────
+ * `Land/Cargo.toml` lists 63 workspace members: 38 `Element/*` paths and 25
+ * `Substrate/*` paths. `Substrate/Reactor` is one of those 25 domain-neutral
+ * crates, not an eighteenth Element and not an edge in the declared graph. The
+ * Reactor/Proactor work in Mountain is opt-in through `ReactorBackend` and its
+ * `Reactor*` leaves; `LAND_REACTOR_BUILD` is a separate build-cache switch that
+ * is on by default and enables no Cargo feature. The dependency register prints
+ * the workspace and the opt-in gate beside the Element graph rather than
+ * folding them into it.
+ *
  * ─── WHAT THE PAGE REFUSES TO DO ──────────────────────────────────────────
- * It prints no arrow diagram. A drawing of sixteen nodes is a picture of an
+ * It prints no arrow diagram. A drawing of seventeen nodes is a picture of an
  * adjacency list, and an adjacency list read as a picture is a claim about
  * runtime traffic that this tree does not make. It also prints no measured
  * latency, no throughput and no memory figure: there is no benchmark in the tree
@@ -71,10 +81,12 @@ const Working = "SOURCE/CONTENT/ELEMENT/WORKING.TS";
  *
  * Five, and the fifth is the one a reader does not expect: the crossings are
  * four, not two, because a call into `Mountain` and an event out of it are
- * different mechanisms with different guarantees. `MEMBERS` is the workspace
- * membership `Land/Cargo.toml` declares, and `ELEMENTS` is the sixteen gitlinks
- * `Land/Element/.gitmodules` names - two different sets, which is why the
- * difference between them is itself a figure a reader can check.
+ * different mechanisms with different guarantees. `RUST MEMBERS` is the Rust
+ * Element crates the workspace `Land/Cargo.toml` declares, and `ELEMENTS` is
+ * the seventeen gitlinks `Land/Element/.gitmodules` names - two different sets,
+ * which is why the difference between them is itself a figure a reader can
+ * check. The workspace has 63 members in total: 38 Element paths and 25
+ * Substrate paths.
  */
 export const Measures: readonly Measure[] = [
 	{
@@ -108,7 +120,7 @@ export const Measures: readonly Measure[] = [
 	{
 		label: "ELEMENTS",
 
-		value: "16",
+		value: "17",
 
 		provenance: "LAND/ELEMENT/.GITMODULES",
 	},
@@ -116,7 +128,9 @@ export const Measures: readonly Measure[] = [
 	{
 		label: "RUST MEMBERS",
 
-		value: "11",
+		value: "13",
+
+		unit: "OF 17",
 
 		provenance: "LAND/CARGO.TOML",
 	},
@@ -218,7 +232,7 @@ export const BenefitRows: readonly LedgerRow[] = [
 
 		value: "RUNTIMES",
 
-		note: "`Rust` in the host, `Node.js` in the extension host, `Astro` and `Effect-TS` in the renderer - three toolchains that do not have to agree",
+		note: "`Rust` in the host, `Node.js` in the extension host, `Astro` and `TypeScript` (Rest-compiled) in the renderer - three toolchains that do not have to agree",
 	},
 
 	{
@@ -383,29 +397,29 @@ export const ResponsibilityRows: readonly MatrixRow[] = [
 /**
  * The dependency roots, and the longest declared chain.
  *
- * Three elements answer `NONE` to "what do you need", and they are the three the
- * rest of the tree is built on: the caching primitives, the contract crate and
- * the compiler pipeline. The chain below them is the longest path the declared
- * edges make - six edges from the service worker to the contract crate - and it
- * is a fact about declarations, not about call order.
+ * Four elements answer `NONE` to "what do you need": the caching primitives,
+ * the contract crate, the Element-agnostic export plane and the compiler
+ * pipeline. The chain below them is the longest path the declared edges make -
+ * six edges from the service worker to the contract crate - and it is a fact
+ * about declarations, not about call order.
  */
 export const RootRows: readonly LedgerRow[] = [
 	{
 		key: "ROOTS:",
 
-		value: "CACHE, COMMON, REST",
+		value: "CACHE, COMMON, EXCHANGE, REST",
 
 		code: true,
 
-		note: "the three elements whose `DEPENDS ON` row is `NONE`",
+		note: "the four elements whose `DEPENDS ON` row is `NONE`",
 	},
 
 	{
 		key: "COMMON:",
 
-		value: "4 DEPENDENTS",
+		value: "5 DEPENDENTS",
 
-		note: "Echo, Grove, Mountain and Vine - the contract crate is the tree's most depended-on element",
+		note: "Echo, Grove, Mountain, Vine and Water - the contract crate is the tree's most depended-on element",
 	},
 
 	{
@@ -449,7 +463,59 @@ export const RootRows: readonly LedgerRow[] = [
 
 		value: "0",
 
-		note: "all sixteen elements carry a `DEPENDS ON` row, so no edge here is a guess",
+		note: "all seventeen elements carry a `DEPENDS ON` row, so no edge here is a guess",
+	},
+];
+
+/**
+ * The shared Substrate layer, beside the Element graph rather than inside it.
+ *
+ * `Land/Cargo.toml` declares 63 workspace members: 38 `Element/*` paths and 25
+ * `Substrate/*` paths. Thirteen of the seventeen Elements are Rust Element
+ * crates; Cocoon, Sky, Wind and Worker are TypeScript/Astro. Reactor is one of
+ * the 25 Substrate crates, so it has no `DEPENDS ON` row and adds no edge to
+ * the graph above. Its Mountain integration is opt-in; the build cache switch
+ * is separate and on by default.
+ */
+export const SubstrateRows: readonly LedgerRow[] = [
+	{
+		key: "WORKSPACE:",
+
+		value: "63 MEMBERS",
+
+		code: true,
+
+		note: "38 `Element/*` paths and 25 `Substrate/*` paths in `Land/Cargo.toml`",
+	},
+
+	{
+		key: "SUBSTRATE:",
+
+		value: "25 CRATES",
+
+		code: true,
+
+		note: "the domain-neutral layer beneath the Elements, including `Substrate/Reactor`",
+	},
+
+	{
+		key: "REACTOR:",
+
+		value: "OPT-IN",
+
+		code: true,
+
+		note: "`Substrate/Reactor` is a shared crate, not an Element; Mountain's `ReactorBackend` umbrella and its 43 leaves are off by default",
+	},
+
+	{
+		key: "BUILD CACHE:",
+
+		value: "ON BY DEFAULT",
+
+		code: true,
+
+		note: "`LAND_REACTOR_BUILD` is a cache/timing switch separate from the opt-in gates; it enables no Cargo feature, and `0` opts out",
 	},
 ];
 
@@ -553,7 +619,7 @@ export const SourceTrace: Trace = {
 		{
 			index: "03",
 
-			path: "Land/Element/Vine/Source/Server/Constants.rs",
+			path: "Land/Element/Vine/Configuration/Source/Server/Constants.rs",
 
 			note: "THE THREE PORTS AND THE TWO LIMITS",
 		},
@@ -563,7 +629,7 @@ export const SourceTrace: Trace = {
 
 			path: "Land/Cargo.toml",
 
-			note: "THE ELEVEN WORKSPACE MEMBERS",
+			note: "THE 63 WORKSPACE MEMBERS: 38 ELEMENT PATHS, 25 SUBSTRATE PATHS",
 		},
 	],
 
@@ -602,17 +668,17 @@ export const Record: Hero = {
 		{
 			key: "ELEMENTS:",
 
-			value: "16",
+			value: "17",
 
-			note: "eleven of them Rust workspace members",
+			note: "thirteen Rust Element crates; 63 workspace members include 25 Substrate paths",
 		},
 
 		{
 			key: "ROOTS:",
 
-			value: "3",
+			value: "4",
 
-			note: "Cache, Common and Rest depend on no other element",
+			note: "Cache, Common, Exchange and Rest depend on no other element",
 		},
 
 		{
@@ -689,7 +755,7 @@ export const Rail: readonly RailRow[] = [
 
 		href: "#dependencyHeading",
 
-		note: "The three roots, each element's dependents, the longest chain and the one build-only element",
+		note: "The four roots, each element's dependents, the longest chain, the one build-only element and the shared Substrate layer",
 	},
 
 	{
@@ -756,9 +822,9 @@ export const Bands = {
 		heading: "What each element says it needs",
 
 		standfirst:
-			"Every element's manual answers one question about the tree - what do you need to be here - and the answers make a graph with three roots and one very depended-on crate. It is a declaration rather than a call graph: an edge says an element needs another to exist, not that it calls it at runtime.",
+			"Every element's manual answers one question about the tree - what do you need to be here - and the answers make a graph with four roots and one very depended-on crate. It is a declaration rather than a call graph: an edge says an element needs another to exist, not that it calls it at runtime. The 25 shared Substrate crates, including the opt-in Reactor core, sit beneath the Elements and are not edges in that graph.",
 
-		footnote: `SOURCE: ${Working}${Quad}A DECLARED EDGE IS NOT A MEASURED CALL${Quad}THE CHAIN IS SIX EDGES FROM THE SERVICE WORKER TO THE CONTRACT CRATE`,
+		footnote: `SOURCE: ${Working}${Quad}A DECLARED EDGE IS NOT A MEASURED CALL${Quad}THE CHAIN IS SIX EDGES FROM THE SERVICE WORKER TO THE CONTRACT CRATE${Quad}SUBSTRATE IS A SHARED LAYER, NOT AN ELEMENT EDGE`,
 
 		tone: "canvas",
 	} satisfies Band,
@@ -793,7 +859,7 @@ export const SystemOnward = {
 
 			href: "/Protocol",
 
-			note: "The two services, the 124 methods and the six messages that cross it.",
+			note: "The three services, the 13 generic RPC declarations and the envelopes that cross it.",
 		},
 
 		{
@@ -823,13 +889,25 @@ export const SystemOnward = {
 		{
 			mark: "/",
 
-			want: "THE SIXTEEN AS RECORDS",
+			want: "THE SEVENTEEN AS RECORDS",
 
 			where: "ELEMENTS",
 
 			href: "/Elements",
 
-			note: "The wall of sixteen, filed under the five territories.",
+			note: "The wall of seventeen, filed under the five territories.",
+		},
+
+		{
+			mark: "/",
+
+			want: "THE OPT-IN EXECUTION CORE",
+
+			where: "REACTOR",
+
+			href: "/Doc/reactor",
+
+			note: "The shared Substrate crate, the opt-in Mountain gates, and the limits of what was verified.",
 		},
 	],
 

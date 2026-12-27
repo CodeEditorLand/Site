@@ -50,100 +50,80 @@ development workflow, coding standards, and pull request process.
 
 #### Prerequisites
 
-- **Node.js 24+** - Download from [nodejs.org](https://nodejs.org/)
-- **pnpm 9+** (recommended) or npm/yarn
+- **Node.js 26.14+** - Download from [nodejs.org](https://nodejs.org/); pinned in
+  `.node-version` / `.nvmrc`, and `package.json` requires `>=26.14.0`
+- **pnpm** - CI pins 9.3.0 via `pnpm/action-setup`; the local shim reports 10.x
 - **Git** for version control
-- **Wrangler CLI** (for Workers development): `npm install -g wrangler`
 
 #### Fork and Clone
 
 1. Fork the repository on GitHub
 2. Clone your fork locally:
     ```bash
-    git clone https://github.com/YOUR_USERNAME/CodeEditorLand.git
-    cd CodeEditorLand
+    git clone https://github.com/YOUR_USERNAME/Site.git
+    cd Site
     ```
 3. Add the upstream remote:
     ```bash
-    git remote add upstream https://github.com/CodeEditorLand/CodeEditorLand.git
+    git remote add upstream https://github.com/CodeEditorLand/Site.git
     ```
 
 #### Install Dependencies
 
 ```bash
-# Install frontend dependencies
-cd WebSite
+# Install dependencies from the repository root
+cd Site
 pnpm install
-
-# Install backend dependencies
-cd ../Workers
-pnpm install
-cd ..
 ```
 
 ### Development Workflow
 
-#### Frontend (WebSite)
+#### Frontend (Site)
 
 ```bash
-cd WebSite
+cd Site
 
 # Start development server with HMR
-pnpm dev
-# Access at http://localhost:4321
+pnpm run Run
+# Access at http://localhost:9999
 
 # Type checking
-pnpm typecheck
+pnpm exec tsc --noEmit
 
-# Linting
-pnpm lint
+# Formatting
+pnpm run Format
+
+# Unit tests
+pnpm run test
 
 # Build for production
 pnpm prepublishOnly
 # Output in Target/ directory
-
-# Preview production build
-pnpm preview
 ```
 
 #### Backend (Workers)
 
-```bash
-cd Workers
-
-# Start all workers in development mode
-pnpm dev
-# Auth: http://localhost:8787
-# Download: http://localhost:8788
-# Status: http://localhost:8789
-# Analytics: http://localhost:8790
-
-# Build all workers
-pnpm build
-
-# Type check all workers
-pnpm typecheck
-
-# Deploy all workers to production
-pnpm deploy
-```
+The Cloudflare Workers backend is not part of this repository. The Site reads
+its URLs from `PUBLIC_AUTH_WORKER_URL`, `PUBLIC_DOWNLOAD_WORKER_URL`,
+`PUBLIC_ANALYTICS_WORKER_URL`, and `PUBLIC_STATUS_WORKER_URL`; the defaults in
+`.env.example` are ports 8787, 8788, 8789, and 8790 respectively.
 
 #### Environment Configuration
 
 Copy the example and fill in your Auth0 credentials:
 
 ```bash
-cp WebSite/.env.example WebSite/.env
+cp .env.example .env
 ```
 
-**WebSite/.env** - minimum required for local dev:
+**`.env`** - minimum required for local dev:
 
 ```env
 PUBLIC_AUTH_WORKER_URL=http://localhost:8787
 PUBLIC_DOWNLOAD_WORKER_URL=http://localhost:8788
 PUBLIC_ANALYTICS_WORKER_URL=http://localhost:8789
 PUBLIC_STATUS_WORKER_URL=http://localhost:8790
-PUBLIC_FRONTEND_URL=http://localhost:4321
+PUBLIC_FRONTEND_URL=http://localhost:9999
 
 # Auth0 - create a Single Page Application at manage.auth0.com
 # No client secret needed: SPA type uses PKCE (secret-free by design)
@@ -155,27 +135,13 @@ In your Auth0 application settings, add these for local development:
 
 | Field                 | Value                                 |
 | --------------------- | ------------------------------------- |
-| Allowed Callback URLs | `http://localhost:4321/OAuth/Success` |
-| Allowed Logout URLs   | `http://localhost:4321`               |
-| Allowed Web Origins   | `http://localhost:4321`               |
+| Allowed Callback URLs | `http://localhost:9999/OAuth/Success` |
+| Allowed Logout URLs   | `http://localhost:9999`               |
+| Allowed Web Origins   | `http://localhost:9999`               |
 
 See `.env.example` for the full reference including enterprise SSO and
-production Cloudflare Pages setup.
-
-**Workers/.env** (for local development with wrangler):
-
-```env
-# Auth Worker
-JWT_SECRET=your-secret-key-change-this
-SMTP_HOST=localhost
-SMTP_PORT=1025
-OAUTH_GITHUB_CLIENT_ID=your-github-client-id
-OAUTH_GITHUB_CLIENT_SECRET=your-github-client-secret
-# ... other OAuth and SMTP settings
-```
-
-For development, you can use [MailHog](https://github.com/mailhog/MailHog) to
-catch outgoing emails without actually sending them.
+production Cloudflare Pages setup. The dev server port (9999) comes from
+`Configuration.json`; some older comments in `.env.example` still show `4321`.
 
 ### Code Style
 
@@ -189,8 +155,10 @@ We enforce consistent code style across the project:
 - **UPPER_SNAKE_CASE:** Constants, environment variables, configuration keys
 - **Imports:** Grouped by external (Node, third-party) then internal,
   alphabetized within groups
-- **Formatting:** Use Prettier with default configuration (auto-format on
-  commit)
+- **Formatting:** Run `pnpm run Format` (`sh Maintain/Format.sh`). Prettier uses
+  `prettier.config.cjs` (tabs, 4-wide, double quotes, 80 columns); the script
+  also runs the Markdown table formatter and the TypeScript blank-line
+  formatter. Formatting is not applied automatically on commit.
 
 #### TypeScript Rules
 
@@ -206,8 +174,9 @@ We enforce consistent code style across the project:
 All UI components must:
 
 - Use shadcn/ui primitives as base (do not modify directly)
-- Enforce design system constraints: `border-[3px]`, `!rounded-none`
-- Support dark/light mode through CSS variables
+- Enforce the design tokens in `Source/Stylesheet/System/_Token.scss` and the
+  base rules in `_Base.scss`
+- The site is light-only: use the design tokens, with no dark/light mode switch
 - Be accessible: proper ARIA labels, keyboard navigation, color contrast
 - Include proper TypeScript interfaces for props
 - Use `className` prop for style extension (passed to root element)
@@ -216,61 +185,33 @@ All UI components must:
 ### Project Structure
 
 ```
-CodeEditorLand/
-├── WebSite/                    # Astro + React frontend
-│   ├── Source/
-│   │   ├── Components/
-│   │   │   ├── ui/            # shadcn base components (do not modify)
-│   │   │   ├── Dynamic/       # Dynamic schema-driven components
-│   │   │   ├── Layout/        # Header, Footer
-│   │   │   ├── Marketing/     # Hero, Features, Pricing, Testimonials
-│   │   │   ├── Auth/          # Authentication pages
-│   │   │   ├── Download/      # Download-related components
-│   │   │   ├── Utility/       # Helper components
-│   │   │   ├── Social/        # Meta tags, sharing
-│   │   │   └── index.ts       # Main exports
-│   │   ├── Lib/
-│   │   │   ├── I18n/          # Internationalization
-│   │   │   │   ├── Locales/{locale}/  # Translation JSON files
-│   │   │   │   ├── Client.ts  # Client-side i18n setup
-│   │   │   │   ├── Server.ts  # Server-side i18n setup
-│   │   │   │   └── types.ts   # i18n type definitions
-│   │   │   ├── api/           # API client wrappers (auth.ts, downloads.ts, etc.)
-│   │   │   └── UseTranslation.ts  # i18n hook
-│   │   ├── pages/             # Astro page routes
-│   │   └── Stylesheet/
-│   │       └── Base.css       # Global CSS and design tokens
-│   ├── package.json
-│   ├── astro.config.mjs
-│   ├── tailwind.config.mjs
-│   └── tsconfig.json
-├── Workers/                    # Cloudflare Workers backend
-│   ├── shared/
-│   │   └── src/
-│   │       └── types.ts       # Shared TypeScript types
-│   ├── workers/
-│   │   ├── auth/              # Authentication Worker
-│   │   ├── download/          # Download Worker
-│   │   ├── status/            # Status Worker
-│   │   └── analytics/         # Analytics Worker
-│   ├── package.json
-│   ├── turbo.json
-│   └── tsconfig.json
-├── Documentation/              # External module documentation
-├── Land/                      # Editor core (separate project)
-├── plans/                     # Design specifications and content plans
-│   ├── Data/
-│   │   ├── TranslationKeys.json  # Master translation key definitions
-│   │   └── DesignTokens.md
-│   └── Pages/
-│       ├── HomePage.md
-│       ├── DownloadsPage.md
-│       └── AccountPage.md
-├── pnpm-workspace.yaml
-├── ARCHITECTURE.md            # System architecture overview
-├── DEPLOYMENT.md              # Deployment guide
-├── API_CONTRACT.md            # API specification (this document)
-└── README.md                  # Project README
+Site/
+├── Source/
+│   ├── Component/             # UI families: UI/ (shadcn primitives), Dynamic/, Layout/,
+│   │                          # Home/, Doc/, Auth/, Download/, Social/, ...
+│   ├── Content/               # Page content and docs (Doc/, Home/, Specimen/, ...)
+│   ├── Function/              # Configuration, Markdown, Route, OpenGraph, ...
+│   ├── Generated/             # Generated source artifacts
+│   ├── Layout/                # Base.astro
+│   ├── Library/               # API/, I18n/ (Locale/<Locale>/*.json), Theme/, ...
+│   ├── pages/                 # Astro page routes (including Specimen/, Doc/, ...)
+│   ├── Script/                # Client scripts (Motion/, Firebase.ts, Register.ts)
+│   ├── Stylesheet/            # Tailwind.css + System/ (SCSS design system)
+│   ├── Test/                  # Vitest setup and tests
+│   ├── Type/                  # Shared TypeScript types
+│   └── Variable/              # Shared variables
+├── Public/                    # Static public assets
+├── Documentation/             # Site documentation (Component-Reference.md is generated)
+├── Maintain/                  # Format.sh, Format/, Script/Reference.mjs, JELLY_CONVERSION.md
+├── Vendor/JellyUI/            # Git submodule
+├── Target/                    # Build output (generated)
+├── astro.config.ts
+├── Configuration.json         # Site URL, port (9999), and build switches
+├── package.json
+├── tsconfig.json
+├── prettier.config.cjs
+├── tailwind.config.js         # Legacy theme/typography config loaded by Tailwind v4
+└── vitest.config.ts
 ```
 
 ### Adding New Components
@@ -278,14 +219,15 @@ CodeEditorLand/
 When creating new components:
 
 1. **Determine category:**
-    - `ui/` - Base primitives extending shadcn (rare)
+    - `UI/` - Base primitives extending shadcn (rare)
     - `Dynamic/` - Content-driven components with schemas
     - `Layout/` - Page layout components (Header, Footer)
-    - `Marketing/` - Landing page sections
+    - `Home/` - Homepage bands and sections
+    - `Doc/` - Documentation/manual components
     - `Auth/` - Authentication flows
     - `Download/` - Download-related components
-    - `Utility/` - Helper utilities
     - `Social/` - Social sharing, meta tags
+    - Other feature folders under `Source/Component/` follow the same pattern.
 
 2. **Use PascalCase** for filename: `MyComponent.tsx`
 
@@ -305,17 +247,19 @@ When creating new components:
 4. **Implement with shadcn primitives** (if UI component):
 
     ```typescript
-    import { Button } from "../ui/button";
-    import { Card } from "../ui/card";
+    import { Button } from "../UI/Button";
+    import { Card } from "../UI/Card";
     ```
 
 5. **Add translations** to appropriate namespace JSON files:
 
     ```json
-    // Source/Lib/I18n/Locales/En/mycomponent.json
+    // Source/Library/I18n/Locale/En/Home.json
     {
-    	"title": "My Title",
-    	"description": "My description"
+    	"myComponent": {
+    		"title": "My Title",
+    		"description": "My description"
+    	}
     }
     ```
 
@@ -326,17 +270,19 @@ When creating new components:
     export { MyComponent } from "./MyComponent";
     ```
 
-7. **Update COMPONENT_CATALOG.md** with component details (this file)
+7. **Update the generated reference** by changing the family module under
+   `Source/Content/Specimen/` and running `node Maintain/Script/Reference.mjs`;
+   never edit `Documentation/Component-Reference.md` by hand
 
 ### Adding New Translations
 
-Translation keys are namespace-based:
+Translation keys are namespace-based. Locale folders are `En`, `Bg`, `De`,
+`Es`, and `Fr`; each namespace is a PascalCase JSON file under
+`Source/Library/I18n/Locale/<Locale>/` (for example `En/Home.json`).
 
-1. **Define keys** in `plans/Data/TranslationKeys.json` (for planning) and add
-   to actual JSON files
-2. **Add translations** to each locale file:
+1. **Add keys** to the English namespace file first:
     ```json
-    // Source/Lib/I18n/Locales/En/home.json
+    // Source/Library/I18n/Locale/En/Home.json
     {
     	"myComponent": {
     		"title": "English Title",
@@ -344,8 +290,9 @@ Translation keys are namespace-based:
     	}
     }
     ```
-3. **Create corresponding file** for other locales (e.g., `Es/`, `Fr/`, etc.)
-4. **Use in component:**
+2. **Mirror the keys** in the other locale folders (`Bg/`, `De/`, `Es/`, `Fr/`)
+   in the matching namespace file
+3. **Use in component:**
     ```typescript
     const { t } = useTranslation('home');
     return <h1>{t('myComponent.title')}</h1>;
@@ -353,121 +300,62 @@ Translation keys are namespace-based:
 
 ### Translation Namespaces
 
-| Namespace  | Purpose                                                  | Location        |
-| ---------- | -------------------------------------------------------- | --------------- |
-| `common`   | Shared button/label/error texts                          | `common.json`   |
-| `home`     | Homepage content (hero, features, pricing, testimonials) | `home.json`     |
-| `download` | Download page content                                    | `download.json` |
-| `account`  | Authentication forms                                     | `account.json`  |
-| `header`   | Navigation labels                                        | `header.json`   |
-| `footer`   | Footer text and links                                    | `footer.json`   |
-| `meta`     | Page meta titles/descriptions                            | `meta.json`     |
-| `verify`   | Email verification states                                | `verify.json`   |
+| Namespace  | Purpose                         | File            |
+| ---------- | ------------------------------- | --------------- |
+| `account`  | Authentication forms            | `Account.json`  |
+| `blog`     | Blog content                    | `Blog.json`     |
+| `common`   | Shared button/label/error texts | `Common.json`   |
+| `doc`      | Documentation/manual content    | `Doc.json`      |
+| `download` | Download page content           | `Download.json` |
+| `footer`   | Footer text and links           | `Footer.json`   |
+| `header`   | Navigation labels               | `Header.json`   |
+| `home`     | Homepage content                | `Home.json`     |
+| `meta`     | Page meta titles/descriptions   | `Meta.json`     |
+| `verify`   | Email verification states       | `Verify.json`   |
 
 ### Design System Compliance
 
-All UI components must adhere to the Code Editor Land design tokens:
+All UI components must adhere to the Code Editor Land design tokens in
+`Source/Stylesheet/System/_Token.scss` and the base rules in
+`Source/Stylesheet/System/_Base.scss`. Tailwind CSS v4 enters through
+`Source/Stylesheet/Tailwind.css`, which loads the legacy JS theme/typography
+config (`tailwind.config.js`) via `@config`.
 
-```css
-/* Source/Stylesheet/Base.css */
-:root {
-	--border-width: 3px; /* All borders exactly 3px */
-	--border-radius: 0; /* No border-radius (except badges) */
-	--font-sans: "Inter", system-ui, sans-serif;
-	--font-mono: "JetBrains Mono", monospace;
-}
+- **Light-only:** there is no dark mode; the token layer declares no dark theme.
+- **Flat:** the token layer declares no gradients and no shadows.
+- **Radius and borders:** use the token variables and base rules rather than
+  hardcoding one-off radii or border widths in components.
+- **Colors:** use the token-backed utilities (`bg-primary`, `text-foreground`,
+  `border-border`, etc.) rather than literal colors.
 
-/* Global enforcement */
-* {
-	border-radius: var(--border-radius) !important;
-}
+### External Workers
 
-.border {
-	border-width: var(--border-width);
-}
-```
+The Site talks to four Cloudflare Workers through the URL variables documented
+in `.env.example`: Auth (`PUBLIC_AUTH_WORKER_URL`, port 8787), Download
+(`PUBLIC_DOWNLOAD_WORKER_URL`, port 8788), Analytics
+(`PUBLIC_ANALYTICS_WORKER_URL`, port 8789), and Status
+(`PUBLIC_STATUS_WORKER_URL`, port 8790). Their source, deployment, and endpoint
+implementations are not part of this repository.
 
-**Border enforcement:** All components using borders must include `border-[3px]`
-(or `border border-border`) class. Do not use plain `border` without width.
-
-**Radius enforcement:** All components must use `!rounded-none` to enforce zero
-radius. The only exception is badges which may use `rounded-full`.
-
-**Colors:** Use theme colors from Tailwind config (`bg-primary`,
-`text-foreground`, `border-border`, etc.) to support light/dark modes.
-
-### Working with Workers
-
-The backend consists of 4 specialized Cloudflare Workers:
-
-- **Auth** - Authentication, registration, OAuth, session management
-- **Download** - Binary distribution, version management, file serving
-- **Status** - System status monitoring, GitHub integration
-- **Analytics** - Event tracking, page views, statistics
-
-All Workers share a common type definitions from `Workers/shared/src/types.ts`.
-
-#### Worker Architecture
-
-Each Worker uses:
-
-- **itty-router** for routing
-- **Cloudflare KV** for key-value storage
-- **Cloudflare R2** for object storage (binaries)
-- Middleware for CORS, auth, validation
-
-#### Calling Worker APIs from Frontend
-
-Use the API client wrappers in `WebSite/Source/Lib/api/`:
-
-```typescript
-import { authAPI } from "@/Lib/api/auth";
-
-// Example: login
-const { data, error } = await authAPI.login(email, password);
-if (data) {
-	console.log("Logged in as", data.user.username);
-}
-```
-
-Available API modules:
-
-- `auth.ts` - Authentication endpoints
-- `downloads.ts` - Download and binary endpoints
-- `status.ts` - Status monitoring endpoints
-- `analytics.ts` - Analytics tracking endpoints
-
-#### Adding New API Endpoints
-
-1. **Define types** in `Workers/shared/src/types.ts` (if new data structures)
-2. **Implement endpoint** in appropriate Worker (`workers/auth/src/index.ts`
-   etc.)
-3. **Add handler** using router:
-    ```typescript
-    router.post("/my-endpoint", async (req) => {
-    	const data = await req.json();
-    	// Validation
-    	// Business logic
-    	return json({ success: true, data: result });
-    });
-    ```
-4. **Add CORS headers** automatically handled by middleware
-5. **Update API_CONTRACT.md** with endpoint documentation
-6. **Create frontend client** in `WebSite/Source/Lib/api/` if needed
-7. **Add tests** (Vitest) for the endpoint
+The Site's API wrappers live in `Source/Library/API/` (`Authentication.ts`,
+`Download.ts`, `Status.ts`, `Analytics.ts`, and `Outcome.ts`), with shared
+transport code in `Source/Library/WorkerClient.ts`.
 
 ### Testing
 
 #### Frontend Testing
 
 ```bash
-cd WebSite
+cd Site
 
 # Type checking
-pnpm typecheck
+pnpm exec tsc --noEmit
 
-# Linting
-pnpm lint
+# Formatting
+pnpm run Format
+
+# Unit tests
+pnpm run test
 
 # Build verification
 pnpm prepublishOnly
@@ -475,23 +363,13 @@ pnpm prepublishOnly
 
 #### Backend Testing
 
-```bash
-cd Workers
-
-# Type check all workers
-pnpm typecheck
-
-# Build all workers
-pnpm build
-
-# Run dev servers (manual testing)
-pnpm dev
-```
+The Cloudflare Workers backend is not part of this repository; its checks run
+outside the Site repository.
 
 #### Integration Testing
 
-1. Start all Workers: `cd Workers && pnpm dev`
-2. Start frontend: `cd WebSite && pnpm dev`
+1. Start any external Workers required by the flow
+2. Start the Site: `cd Site && pnpm run Run`
 3. Test full user flows:
     - Registration → email verification → login → logout
     - Download flow (after uploading binaries to R2)
@@ -529,16 +407,16 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 ```
 feat(auth): add OAuth support for Google and GitLab
 
-fix(button): add missing border-[3px] class to Button component
+fix(button): add missing border class to Button component
 
-docs(catalog): update COMPONENT_CATALOG.md with all 48 UI components
+docs(reference): regenerate Component-Reference.md from family matrices
 
-chore(deps): update TypeScript to 5.9.3
+chore(deps): update TypeScript to 7.1.2
 ```
 
 ### Pull Request Process
 
-1. **Create a feature branch** from `main`:
+1. **Create a feature branch** from `Current`:
 
     ```bash
     git checkout -b feat/my-feature
@@ -547,9 +425,9 @@ chore(deps): update TypeScript to 5.9.3
 2. **Make your changes** following code style guidelines.
 
 3. **Test your changes** locally:
-    - Frontend builds without errors
-    - Workers type-check and build
-    - All linting passes
+    - Site type-checks and builds without errors
+    - `pnpm run test` passes
+    - Formatting is clean
     - Manual testing of affected features
 
 4. **Commit your changes** with conventional commit message:
@@ -565,7 +443,8 @@ chore(deps): update TypeScript to 5.9.3
     git push origin feat/my-feature
     ```
 
-6. **Open a Pull Request** against the `main` branch of the upstream repository.
+6. **Open a Pull Request** against the `Current` branch of the upstream
+   repository.
 
 7. **PR Description:**
     - Explain what the change does and why
@@ -611,12 +490,13 @@ Issue templates are available for:
 
 ## Additional Resources
 
-- [COMPONENT_CATALOG.md](./COMPONENT_CATALOG.md) - Complete component reference
-- [API_CONTRACT.md](./API_CONTRACT.md) - Workers API specification
-- [ARCHITECTURE.md](./ARCHITECTURE.md) - System architecture overview
-- [DEPLOYMENT.md](./DEPLOYMENT.md) - Production deployment guide
-- [Workers/README.md](./Workers/README.md) - Workers-specific documentation
-- [WebSite/README.md](./WebSite/README.md) - Frontend-specific documentation
+- [README.md](./README.md) - Project overview and development commands
+- [Documentation/README.md](./Documentation/README.md) - Site documentation and
+  the generated component reference workflow
+- [Documentation/Component-Reference.md](./Documentation/Component-Reference.md) -
+  Generated component reference (do not edit by hand)
+- [Maintain/JELLY_CONVERSION.md](./Maintain/JELLY_CONVERSION.md) - Jelly surface
+  conversion notes
 
 ---
 

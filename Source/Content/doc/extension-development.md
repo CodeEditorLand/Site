@@ -6,31 +6,43 @@ description: "How to develop, test, and report compatibility issues for VS Code
     extensions running in Land."
 ---
 
-[Land](https://github.com/CodeEditorLand/Land) hosts VS Code extensions through **[Cocoon](https://github.com/CodeEditorLand/Cocoon)**, a Node.js extension host that
-implements the `vscode.*` API surface. Weighted coverage across the measured
-`vscode.*` namespaces is approximately **88%** - the
-[VS Code API Coverage](/Doc/vscode-api-coverage) matrix's own summary, dated
-2026-06. That figure measures the API surface, not a share of published
-extensions: no public validation matrix across extensions and versions exists
-yet, so whether an extension runs depends on the APIs it uses. What works, what
-does not, and how to test and report gaps are covered below.
+[Land](https://github.com/CodeEditorLand/Land) hosts VS Code extensions through **[Cocoon](https://github.com/CodeEditorLand/Cocoon)**, its Node.js
+extension-host layer, alongside the vendored VS Code workbench and extension
+host. The current [VS Code API Coverage](/Doc/vscode-api-coverage) snapshot
+(2026-12-27) tracks **105 headline operations across 16 namespace groups**:
+**55 Working**, **6 Working with limits**, **1 Working (always undefined)** and
+**43 Partial**. There is no single current weighted percentage; the earlier
+**~88%** figure came from the 2026-06 audit and is historical only. These counts
+measure headline API operations, not a share of published extensions: no public
+validation matrix across extensions and versions exists yet, so whether an
+extension runs depends on the APIs it uses. What works, what does not, and how
+to test and report gaps are covered below.
 
 ## API Coverage 📊
 
-The [Cocoon](https://github.com/CodeEditorLand/Cocoon) extension host implements the `vscode.*` namespace shim. As of the
-current release, the following areas are fully or substantially covered:
+The [Cocoon](https://github.com/CodeEditorLand/Cocoon) extension host sits beside the vendored VS Code workbench and extension host. The table below is the current matrix snapshot (2026-12-27), grouped by the API areas extension authors ask about. Counts are headline operations, not percentages or a guarantee that every method in a namespace works.
 
-| API Area                | Coverage | Notes                                                                                                                                                         |
-| ----------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vscode.workspace`      | ~96%     | `onWillCreate/Delete/RenameFiles`, `applyEdit`, `saveAll` all wired                                                                                           |
-| `vscode.window`         | ~95%     | TextEditor object, QuickPick, InputBox, StatusBarItem, terminal events including `onDidStartTerminalShellExecution` / `onDidEndTerminalShellExecution`        |
-| `vscode.languages`      | ~95%     | All LSP provider types including resolve handlers                                                                                                             |
-| `vscode.scm`            | ~95%     | InputBox, commitTemplate, acceptInputCommand                                                                                                                  |
-| `vscode.commands`       | ~95%     | `onDidExecuteCommand` event, `registerTextEditorCommand`                                                                                                      |
-| `vscode.extensions`     | ~90%     | Activation, exports, Memento-backed state                                                                                                                     |
-| `vscode.debug`          | ~25%     | Configuration providers registered; DAP pipe/socket adapters and `startDebugging` transport incomplete                                                        |
-| `vscode.tasks`          | ~25%     | `registerTaskProvider` and `executeTask` wired; [Mountain](https://github.com/CodeEditorLand/Mountain)-side process spawn for shell tasks not yet implemented |
-| `vscode.authentication` | ~30%     | API surface present; no real OAuth backend                                                                                                                    |
+| API area                | Operations | Working | Working (limits)* | Partial | Notes                                                                         |
+| ----------------------- | ---------: | ------: | ----------------: | ------: | ----------------------------------------------------------------------------- |
+| `vscode.commands`       |          4 |       4 |                 0 |       0 | Command registration and execution are listed as Working.                     |
+| `vscode.window`         |         27 |      23 |                 2 |       2 | Editors 4/4 Working; Surfaces 23 operations: 19 Working, 2 limits, 2 Partial. |
+| `vscode.workspace`      |         18 |      12 |                 0 |       6 | File-system and workspace operations are mostly Working; 6 Partial remain.    |
+| `vscode.languages`      |         18 |       4 |                 0 |      14 | Largest Partial concentration: 14 of 18 headline operations.                  |
+| `vscode.debug`          |          7 |       1 |                 1 |       5 | One Working, one Working with limits, five Partial.                           |
+| `vscode.tasks`          |          4 |       1 |                 0 |       3 | One Working, three Partial.                                                   |
+| `vscode.scm`            |          3 |       2 |                 0 |       1 | Two Working, one Partial.                                                     |
+| `vscode.env`            |          7 |       3 |                 4 |       0 | Four Working with limits, including one `Working (always undefined)` row.     |
+| `vscode.extensions`     |          3 |       3 |                 0 |       0 | All three headline operations Working.                                        |
+| `vscode.authentication` |          3 |       0 |                 0 |       3 | All three Partial.                                                            |
+| `vscode.notebooks`      |          3 |       0 |                 0 |       3 | All three Partial.                                                            |
+| `vscode.tests`          |          2 |       0 |                 0 |       2 | Both Partial.                                                                 |
+| `vscode.chat` / `lm`    |          3 |       0 |                 0 |       3 | All three Partial.                                                            |
+| `vscode.l10n`           |          2 |       2 |                 0 |       0 | Both Working.                                                                 |
+| `vscode.comments`       |          1 |       0 |                 0 |       1 | Partial.                                                                      |
+
+\* `Working (limits)` here follows the matrix's namespace table and folds in the one `Working (always undefined)` row in `vscode.env` (`remoteName`/`remoteAuthority`). The top-level status counts keep that row separate: 6 limits plus 1 always undefined.
+
+For the current per-operation breakdown and gap register, read Land's [VSCode-API-Coverage-Matrix.md](https://github.com/CodeEditorLand/Land/blob/Current/Documentation/GitHub/VSCode-API-Coverage-Matrix.md). From the Land root you can check its derived counts with `node Script/CheckCoverageMatrix.mjs` or `pnpm MatrixCheck`. The checker is local-only and not wired into CI; it proves the summary tables and prose count agree with the matrix rows, not that a status claim matches runtime behaviour. The matrix is a dated snapshot. The [VS Code API Coverage](/Doc/vscode-api-coverage) page keeps its older detailed tables under a historical note, and the [source-validation checklist](/Doc/cocoon-vscode-validation) compares Cocoon's implementation against the VS Code source.
 
 For a detailed method-level breakdown, see the
 [VS Code API Coverage](/Doc/vscode-api-coverage) matrix; the
@@ -42,8 +54,22 @@ and the documented gaps in one place - is [Compatibility](/Compatibility).
 
 ## What Does Not Work ❌
 
-The following areas have known gaps and will not function correctly in the
-current release:
+The current matrix still records **43 Partial headline operations**; `Partial`
+means the RPC is wired but a UI render gap or missing sub-method remains. The
+largest concentrations are `vscode.languages` (14 of 18), `vscode.debug` (5 of
+7), `vscode.tasks` (3 of 4), `vscode.workspace` (6 of 18), and every operation
+in authentication, notebooks, tests, chat/lm and comments. That is the
+authoritative scope for "not fully working"; see Land's matrix gap register for
+per-operation detail.
+
+The table below preserves specific examples from the earlier **2026-06
+compatibility audit** for context. It is not an exhaustive current list: some
+areas have since improved (for example debug server/pipe adapter transport and
+shell-task execution are now recorded as Working with limits), and other
+entries have not been revalidated against the 2026-12-27 snapshot. Check the
+current matrix before relying on an entry.
+
+### Historical 2026-06 gap examples (not exhaustive)
 
 | API                                                 | What does not work                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

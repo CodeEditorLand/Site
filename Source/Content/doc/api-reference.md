@@ -29,8 +29,9 @@ levels:
 
 ### TierIPC Runtime Routing
 
-The `TierIPC` environment variable controls how `Wind` and `Output` route Tauri
-IPC calls at runtime. No rebuild is required to switch tiers.
+The `TierIPC` environment variable controls how the workbench service layer
+(`Wind` and the compiled output tree owned by `Rest`) routes Tauri IPC calls at
+runtime. No rebuild is required to switch tiers.
 
 | Value          | Behaviour                                                                                       |
 | -------------- | ----------------------------------------------------------------------------------------------- |

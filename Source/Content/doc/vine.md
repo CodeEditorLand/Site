@@ -15,10 +15,22 @@ description:
 between:
 
 - **[Mountain](https://github.com/CodeEditorLand/Mountain)** (Rust backend) - gRPC server
-- **[Cocoon](https://github.com/CodeEditorLand/Cocoon)** (Node.js extension host) - gRPC client
-- **[Air](https://github.com/CodeEditorLand/Air)** (background daemon) - gRPC client
+- **[Cocoon](https://github.com/CodeEditorLand/Cocoon)** (Node.js extension host) - gRPC client/server
+- **[Air](https://github.com/CodeEditorLand/Air)** (background daemon) - separate `AirService`, schema owned by Air
+- **Renderer** ([Sky](https://github.com/CodeEditorLand/Sky) / [Wind](https://github.com/CodeEditorLand/Wind)) - generic `RendererService` client of Mountain
 
 <img src="/Mermaid/a886e98576e6fe7f.svg" alt="Mermaid diagram" />
+
+## Current checkout status (2026-12-27)
+
+The current `Element/Vine` checkout is `7680beee` (2026-12-27), pinned by
+`Element` `a0dcb144`; Land root HEAD `d8c80b5f` still records `Element` at
+`cc2ebac2` (Vine `774e664d`). Vine now owns the canonical
+[`Proto/Vine.proto`](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto)
+itself: package `Vine`, **three services, 13 RPCs, 182 messages and 3 enums**.
+The previous per-method typed `CocoonService` RPCs (`RegisterHoverProvider`,
+`ProvideHover`, and the rest) have been pruned; the protocol is generic
+envelopes end to end.
 
 ## Why a Typed Protocol
 
@@ -28,46 +40,40 @@ or removing a handler produces a silent runtime failure rather than a build
 error.
 
 [Vine](https://github.com/CodeEditorLand/Vine) defines every inter-process call as a `.proto` service method with typed
-request and response messages. The generated Rust stubs (via `tonic`) and
-TypeScript stubs (via `@grpc/proto-loader`) are the only way [Mountain](https://github.com/CodeEditorLand/Mountain) and [Cocoon](https://github.com/CodeEditorLand/Cocoon)
-communicate. If a message field is renamed or removed, the Rust build and the
-TypeScript build each fail independently at their own compile step. Neither side
-can silently drift from the schema.
+request and response messages. The generated Rust stubs (via `tonic` /
+`tonic-prost-build`) are compiled from the schema. The generic envelopes carry
+JSON-encoded parameters inside a typed `bytes` field, so the wire contract,
+correlation fields and streaming shapes stay schema-checked even when method
+payloads are generic.
 
 ## Architecture
 
-[Vine](https://github.com/CodeEditorLand/Vine) is the protocol layer that enables all inter-component communication:
+[Vine](https://github.com/CodeEditorLand/Vine) is the protocol layer that enables inter-component communication:
 
 <img src="/Mermaid/dd501536bfa01bee.svg" alt="Mermaid diagram" />
 
 ## Protocol Files
 
-| File                                                                                     | Location                                                                                                          | Defines                                                                                                                      |
-| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) | [`Element/Mountain/Proto/Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto)   | Core [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) gRPC services |
-| `Spine.proto` (specified)                                                                | not in the repository yet - the element's own docs describe it; `Element/Mountain/Proto/` holds only `Vine.proto` | Extension host coordination protocol, proposed as a separate schema                                                          |
-| [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto)        | (in-source in [Air](https://github.com/CodeEditorLand/Air) Element)                                               | [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Air](https://github.com/CodeEditorLand/Air) background services      |
-
-The working proto definitions and gRPC server code currently reside inside
-[Mountain](https://github.com/CodeEditorLand/Mountain)'s own [`Source/Vine/`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/Vine/) directory. The standalone
-[Vine repository](https://github.com/CodeEditorLand/Vine) is the future home for
-these schemas as a published, independently versioned package once the protocol
-stabilises.
+| File                                                                                       | Location                                                                                                | Defines                                                                                                                                       |
+| :----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`Proto/Vine.proto`](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto) | [`Element/Vine/Proto/Vine.proto`](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto) | Core [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) services and `RendererService` |
+| `Configuration/Generated/Water.proto` (generated, `Water_Generated` feature)               | written by Water Emit from the shared `ExtHostRPC` rows                                                 | Generated `ExtHostRPC` service/method entries compiled only when the feature is on                                                            |
+| `Spine.proto`                                                                              | not shipped; `Element/Vine/Proto/` holds only `Vine.proto`                                              | No separate Spine schema exists                                                                                                               |
+| [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto)          | (in-source in [Air](https://github.com/CodeEditorLand/Air) Element)                                     | [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Air](https://github.com/CodeEditorLand/Air) background services                       |
 
 ## Protocol Schema Family
 
-[Vine](https://github.com/CodeEditorLand/Vine) is the umbrella name for a family of proto files:
-
-| Schema                                                                                   | Server port | Direction                                                                                                                       | Purpose                                                                                                                                                                                          |
-| ---------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) | 50051       | [Cocoon](https://github.com/CodeEditorLand/Cocoon) → [Mountain](https://github.com/CodeEditorLand/Mountain) (`MountainService`) | Core [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) communication: file system, terminal, language features, extension host lifecycle |
-| [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) | 50052       | [Mountain](https://github.com/CodeEditorLand/Mountain) → [Cocoon](https://github.com/CodeEditorLand/Cocoon) (`CocoonService`)   | Core [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) communication: language provider dispatch, notifications, inline completions      |
-| `Spine.proto` (specified)                                                                | 50052       | [Mountain](https://github.com/CodeEditorLand/Mountain) → [Cocoon](https://github.com/CodeEditorLand/Cocoon)                     | Extension host coordination - action/response pattern for command execution; today the same job is served by `CocoonService.ProcessMountainRequest`                                              |
-| [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto)        | 50053       | [Mountain](https://github.com/CodeEditorLand/Mountain) → [Air](https://github.com/CodeEditorLand/Air)                           | [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Air](https://github.com/CodeEditorLand/Air) background daemon services                                                                   |
+| Schema                                                                                                 | Server port | Direction                                                                                                                                                         | Purpose                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`Vine.proto`](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto) `MountainService` | 50051       | [Cocoon](https://github.com/CodeEditorLand/Cocoon) → [Mountain](https://github.com/CodeEditorLand/Mountain)                                                       | Generic request/notification/cancel and bidirectional channel from the extension host to Mountain                                                           |
+| [`Vine.proto`](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto) `CocoonService`   | 50052       | [Mountain](https://github.com/CodeEditorLand/Mountain) → [Cocoon](https://github.com/CodeEditorLand/Cocoon)                                                       | Generic request/notification/cancel and bidirectional channel from Mountain to the extension host                                                           |
+| [`Vine.proto`](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto) `RendererService` | 50051       | Renderer ([Sky](https://github.com/CodeEditorLand/Sky) / [Wind](https://github.com/CodeEditorLand/Wind)) → [Mountain](https://github.com/CodeEditorLand/Mountain) | Generic `Call`, `Notify`, `Cancel`, bidirectional `OpenStream` and server-streaming `Watch`                                                                 |
+| [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto)                      | 50053       | [Mountain](https://github.com/CodeEditorLand/Mountain) → [Air](https://github.com/CodeEditorLand/Air)                                                             | [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Air](https://github.com/CodeEditorLand/Air) background daemon services (`AirService`, owned by Air) |
 
 > [!NOTE] `NetworkMountainPort` (default 50051) is [Mountain](https://github.com/CodeEditorLand/Mountain)'s gRPC listen
-> port. `NetworkCocoonPort` (default 50052) is [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s gRPC listen port. Both
-> are overridable to support parallel development sessions on the same machine.
+> port. `NetworkCocoonPort` (default 50052) is [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s gRPC listen port. The
+> defaults are declared in Vine's `Configuration/Source/Policy/Endpoint/`; callers may bind another port, and route
+> policy may refuse a non-loopback override.
 
 ## Service Definitions
 
@@ -76,270 +82,165 @@ stabilises.
 `MountainService` is implemented by [Mountain](https://github.com/CodeEditorLand/Mountain)'s gRPC server. Cocoon calls these
 RPCs when extensions need native capabilities.
 
-| RPC                      | Direction         | Purpose                                |
-| ------------------------ | ----------------- | -------------------------------------- |
-| `ProcessCocoonRequest`   | Cocoon → Mountain | Generic request-response               |
-| `SendCocoonNotification` | Cocoon → Mountain | Fire-and-forget event                  |
-| `CancelOperation`        | Cocoon → Mountain | Cancel an in-flight request            |
-| `OpenChannelFromCocoon`  | Cocoon → Mountain | LAND-PATCH B7-S6 P2 multiplexed stream |
+| RPC                      | Direction         | Purpose                                                         |
+| ------------------------ | ----------------- | --------------------------------------------------------------- |
+| `ProcessCocoonRequest`   | Cocoon → Mountain | Generic request-response (`GenericRequest` / `GenericResponse`) |
+| `SendCocoonNotification` | Cocoon → Mountain | Fire-and-forget notification                                    |
+| `CancelOperation`        | Cocoon → Mountain | Cancel an in-flight request                                     |
+| `OpenChannelFromCocoon`  | Cocoon ↔ Mountain | Bidirectional streaming envelope channel                        |
 
 ### CocoonService: Mountain → Cocoon
 
 `CocoonService` is implemented by [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s gRPC server. Mountain calls these
 RPCs to drive the extension host.
 
-| RPC                                    | Direction         | Purpose                                             |
-| -------------------------------------- | ----------------- | --------------------------------------------------- |
-| `ProcessMountainRequest`               | Mountain → Cocoon | Generic request-response                            |
-| `SendMountainNotification`             | Mountain → Cocoon | Fire-and-forget notification                        |
-| `CancelOperation`                      | Mountain → Cocoon | Cancel an in-flight request                         |
-| `OpenChannelFromMountain`              | Mountain → Cocoon | LAND-PATCH B7-S6 P2 multiplexed stream              |
-| `InitialHandshake`                     | Mountain → Cocoon | Handshake sent after gRPC connection established    |
-| `InitExtensionHost`                    | Mountain → Cocoon | Send workspace / extensions / config at startup     |
-| `RegisterCommand`                      | Mountain → Cocoon | Register a VS Code command contributed by extension |
-| `ExecuteContributedCommand`            | Mountain → Cocoon | Execute a command registered by an extension        |
-| `UnregisterCommand`                    | Mountain → Cocoon | Unregister a previously registered command          |
-| `RegisterHoverProvider`                | Mountain → Cocoon | Register a hover information provider               |
-| `ProvideHover`                         | Mountain → Cocoon | Request hover from a registered provider            |
-| `RegisterCompletionItemProvider`       | Mountain → Cocoon | Register a completion item provider                 |
-| `ProvideCompletionItems`               | Mountain → Cocoon | Request completion items from a registered provider |
-| `RegisterDefinitionProvider`           | Mountain → Cocoon | Register a definition provider                      |
-| `ProvideDefinition`                    | Mountain → Cocoon | Request definition location                         |
-| `RegisterReferenceProvider`            | Mountain → Cocoon | Register a reference provider                       |
-| `ProvideReferences`                    | Mountain → Cocoon | Request reference locations                         |
-| `RegisterCodeActionsProvider`          | Mountain → Cocoon | Register a code actions provider                    |
-| `ProvideCodeActions`                   | Mountain → Cocoon | Request code actions                                |
-| `RegisterDocumentHighlightProvider`    | Mountain → Cocoon | Register a document highlight provider              |
-| `ProvideDocumentHighlights`            | Mountain → Cocoon | Request document highlights                         |
-| `RegisterDocumentSymbolProvider`       | Mountain → Cocoon | Register a document symbol provider                 |
-| `ProvideDocumentSymbols`               | Mountain → Cocoon | Request document symbols                            |
-| `RegisterWorkspaceSymbolProvider`      | Mountain → Cocoon | Register a workspace symbol provider                |
-| `ProvideWorkspaceSymbols`              | Mountain → Cocoon | Request workspace-wide symbols                      |
-| `RegisterInlineCompletionItemProvider` | Mountain → Cocoon | Register an inline completion provider              |
-| `ProvideInlineCompletionItems`         | Mountain → Cocoon | Request inline completion items                     |
+| RPC                        | Direction         | Purpose                                  |
+| -------------------------- | ----------------- | ---------------------------------------- |
+| `ProcessMountainRequest`   | Mountain → Cocoon | Generic request-response                 |
+| `SendMountainNotification` | Mountain → Cocoon | Fire-and-forget notification             |
+| `CancelOperation`          | Mountain → Cocoon | Cancel an in-flight request              |
+| `OpenChannelFromMountain`  | Mountain ↔ Cocoon | Bidirectional streaming envelope channel |
 
-### Action/response dispatch: the pattern `Spine.proto` is meant to formalise
+Only the generic envelope RPCs remain. Per-method typed RPCs were pruned once
+the generated MainContext table covered every `MainThread*` surface; Cocoon
+forwards MainContext calls through `ProcessMountainRequest` and the
+`OpenChannelFromMountain` multiplexer.
 
-There is no `Spine.proto` in the repository. The element's own documentation
-describes it as a specified-but-unwritten schema, and today the same job is done
-by the generic request RPCs on the two services:
+### RendererService: Renderer → Mountain
 
-| RPC                        | Service           | Direction         | Purpose                                   |
-| -------------------------- | ----------------- | ----------------- | ----------------------------------------- |
-| `ProcessCocoonRequest`     | `MountainService` | Cocoon → Mountain | Execute one request on the native side    |
-| `SendCocoonNotification`   | `MountainService` | Cocoon → Mountain | Fire-and-forget notification              |
-| `ProcessMountainRequest`   | `CocoonService`   | Mountain → Cocoon | Execute one request in the extension host |
-| `SendMountainNotification` | `CocoonService`   | Mountain → Cocoon | Fire-and-forget notification              |
-| `CancelOperation`          | both              | either            | Cancel an in-flight request               |
+`RendererService` is implemented by [Mountain](https://github.com/CodeEditorLand/Mountain)'s host and is generic only:
 
-Streaming (`OpenChannelFromMountain` / `OpenChannelFromCocoon`) carries any
-caller that needs concurrent dispatch; the unary RPCs are preserved for the
-one-shot path.
+| RPC          | Direction           | Purpose                                                                                                                   |
+| ------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Call`       | Renderer → Mountain | Generic request-response                                                                                                  |
+| `Notify`     | Renderer → Mountain | Fire-and-forget notification                                                                                              |
+| `Cancel`     | Renderer → Mountain | Cancel an in-flight unary request                                                                                         |
+| `OpenStream` | Renderer ↔ Mountain | Bidirectional stream multiplexing requests, notifications, responses and cancels                                          |
+| `Watch`      | Mountain → Renderer | Server-streaming event subscription; the notification `Method` is the channel filter (`*` or empty matches every channel) |
 
 ## Message Types
 
-### Initialize
+### Generic envelopes
+
+`Proto/Vine.proto` carries the generic messages every service reuses:
 
 ```protobuf
-message InitRequest {
-    string workspace_path = 1;
-    string app_root = 2;
-    repeated ExtensionManifest extensions = 3;
-    Configuration configuration = 4;
-    map<string, string> environment = 5;
-    string commit_hash = 6;
-    ProductInfo product = 7;
+message GenericRequest {
+    uint64 RequestIdentifier = 1;
+    string Method = 2;
+    bytes Parameter = 3;      // JSON-serialized parameters
 }
 
-message ProductInfo {
-    string name = 1;
-    string version = 2;
-    string commit = 3;
-    string quality = 4;
+message GenericResponse {
+    uint64 RequestIdentifier = 1;
+    bytes Result = 2;         // JSON-serialized result
+    optional RPCError error = 3;
+}
+
+message GenericNotification {
+    string Method = 1;
+    bytes Parameter = 2;      // JSON-serialized parameters
+}
+
+message Envelope {
+    oneof payload {
+        GenericNotification notification = 1;
+        GenericRequest request = 2;
+        GenericResponse response = 3;
+        CancelOperationRequest cancel = 4;
+    }
+    uint64 ChannelId = 5;
 }
 ```
 
-### Commands
+`Envelope` is a `oneof` payload plus a per-connection `ChannelId` (0 when the
+sender has no registry-assigned id), not the older flat `id/method/payload/
+is_reply/error` shape. `RequestIdentifier` correlates requests and responses;
+`ChannelId` lets a receiver detect frames from a stale pre-reconnect channel.
 
-```protobuf
-message CommandRequest {
-    string command_id = 1;
-    repeated bytes args = 2;       // Serialized arguments
-    string caller_id = 3;
-}
+### Shared schema
 
-message CommandResponse {
-    bytes result = 1;             // Serialized result
-    bool success = 2;
-    string error = 3;
-}
-```
-
-### Language Features
-
-```protobuf
-message HoverRequest {
-    string document_uri = 1;
-    uint32 line = 2;
-    uint32 column = 3;
-}
-
-message HoverResponse {
-    string markup_content = 1;    // Markdown string
-    uint32 range_start_line = 2;
-    uint32 range_start_column = 3;
-    uint32 range_end_line = 4;
-    uint32 range_end_column = 5;
-}
-```
-
-### Common Message Types
-
-Shared types used across multiple RPCs:
-
-| Message               | Fields                                             | Used In                                          |
-| --------------------- | -------------------------------------------------- | ------------------------------------------------ |
-| `Uri`                 | `scheme`, `authority`, `path`, `query`, `fragment` | All file and document RPCs                       |
-| `Position`            | `line` (0-based), `character` (0-based)            | Language feature RPCs                            |
-| `Range`               | `start: Position`, `end: Position`                 | Language feature RPCs                            |
-| `GenericRequest`      | `method`, `params` (JSON bytes)                    | `ProcessCocoonRequest`, `ProcessMountainRequest` |
-| `GenericNotification` | `method`, `params` (JSON bytes)                    | Fire-and-forget notifications                    |
-| `Envelope`            | `id`, `payload`                                    | Bidirectional streaming multiplexing             |
+The proto file also defines 182 messages and 3 enums in total, including
+initialization, command, language-feature, file-system and URI/Range shapes used
+by the generic method dispatchers. The compiled descriptor is embedded so
+`Vine::Protocol::Query` can report the schema inventory independently of the
+generator.
 
 ## Transport
 
 Both Mountain and Cocoon run gRPC servers and both act as gRPC clients - the
-protocol is fully bidirectional. Mountain hosts `MountainService` for Cocoon to
-call; Cocoon hosts `CocoonService` for Mountain to call.
+protocol is bidirectional. Mountain hosts `MountainService` and
+`RendererService`; Cocoon hosts `CocoonService`.
 
-Both sockets are strictly local. The connection uses TCP loopback with no
-external network traffic. `NetworkMountainPort` overrides [Mountain](https://github.com/CodeEditorLand/Mountain)'s listen port
-(default 50051); `NetworkCocoonPort` overrides [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s listen port (default
-50052); `NetworkAirPort` overrides the [Air](https://github.com/CodeEditorLand/Air) port (default 50053).
+The default transport is TCP loopback (`[::1]`). Route policy in
+`Configuration/Source/Route/` resolves a route record (`LandRoute`, `LandProfile`
+and dimensions) into one of four transports: `Disabled`, `Loopback`, `Bridge`
+(generic `ProcessCocoonRequest` envelope hop) or `Remote` (non-loopback gRPC,
+which requires TLS). Security helpers add a per-session token
+(`VINE_AUTH_TOKEN`, metadata key `x-vine-auth-token`, constant-time compare) and
+optional TLS (`MOUNTAIN_ENABLE_TLS`). A non-loopback bind is refused unless the
+route policy allows it and TLS is required. Earlier statements that TLS is
+always disabled for local IPC are superseded: loopback routes may run without
+TLS, but TLS is available and mandatory for `Remote`.
 
 ## Port Allocation
 
-| Service       | Port  | Transport    | Components                                                                                                                   |
-| ------------- | ----- | ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Mountain Vine | 50051 | TCP loopback | [Mountain](https://github.com/CodeEditorLand/Mountain) (server), [Cocoon](https://github.com/CodeEditorLand/Cocoon) (client) |
-| Cocoon Vine   | 50052 | TCP loopback | [Cocoon](https://github.com/CodeEditorLand/Cocoon) (server), [Mountain](https://github.com/CodeEditorLand/Mountain) (client) |
-| Air Vine      | 50053 | TCP loopback | [Air](https://github.com/CodeEditorLand/Air) (server)                                                                        |
+| Service       | Port  | Default Address | Components                                                                                                                                                 |
+| ------------- | ----- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mountain Vine | 50051 | `[::1]:50051`   | [Mountain](https://github.com/CodeEditorLand/Mountain) (server), [Cocoon](https://github.com/CodeEditorLand/Cocoon) (client), Renderer (`RendererService`) |
+| Cocoon Vine   | 50052 | `[::1]:50052`   | [Cocoon](https://github.com/CodeEditorLand/Cocoon) (server), [Mountain](https://github.com/CodeEditorLand/Mountain) (client)                               |
+| Air Vine      | 50053 | `[::1]:50053`   | [Air](https://github.com/CodeEditorLand/Air) (server)                                                                                                      |
 
-Ports can be overridden via environment variables:
+Ports and addresses are declared in `Configuration/Source/Policy/Endpoint/`
+(`MountainPort`, `CocoonPort`, `AirPort` and their address constants). A caller
+may bind another port; route policy may refuse a non-loopback override.
 
-- `NetworkMountainPort` (default: 50051)
-- `NetworkCocoonPort` (default: 50052)
-- `NetworkAirPort` (default: 50053)
+## Client and Server Implementation
 
-## Client Implementation
-
-[Cocoon](https://github.com/CodeEditorLand/Cocoon)'s gRPC client ([`Cocoon/Source/Services/Mountain/gRPC/Client.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/gRPC/Client.ts)) uses
-`@grpc/grpc-js`:
-
-```typescript
-import * as grpc from "@grpc/grpc-js";
-
-import { ExtensionHostClient } from "./generated/vine";
-
-const client = new ExtensionHostClient(
-	`127.0.0.1:${config.networkMountainPort}`,
-	grpc.credentials.createInsecure(),
-);
-
-// Execute command via gRPC
-const response = await new Promise<CommandResponse>((resolve, reject) => {
-	client.executeCommand(
-		{ commandId, args: serializedArgs, callerId },
-		(error, response) => {
-			if (error) reject(error);
-			else resolve(response);
-		},
-	);
-});
-```
-
-## Server Implementation
-
-[Mountain](https://github.com/CodeEditorLand/Mountain)'s gRPC server ([`Mountain/Source/Vine/Server/`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/Vine/Server/)) uses `tonic`:
-
-```rust
-use tonic::{Request, Response, Status};
-use editor::land::vine::{
-    extension_host_server::{ExtensionHost, ExtensionHostServer},
-    CommandRequest, CommandResponse,
-};
-
-#[tonic::async_trait]
-impl ExtensionHost for VineServiceImpl {
-    async fn execute_command(
-        &self,
-        request: Request<CommandRequest>,
-    ) -> Result<Response<CommandResponse>, Status> {
-        let cmd = request.into_inner();
-        let result = self.command_executor
-            .execute(&cmd.command_id, cmd.args)
-            .await
-            .map_err(|e| Status::internal(e.to_string()))?;
-        Ok(Response::new(CommandResponse {
-            result: result.into(),
-            success: true,
-            error: String::new(),
-        }))
-    }
-}
-```
+- **Rust**: `Configuration/Source/Client/` provides connection helpers,
+  request/notification dispatch and sidecar health checks; `Server/` provides
+  bind helpers and the notification handler tree; `Multiplexer/` implements the
+  bidirectional envelope multiplexer, activated when `LAND_VINE_STREAMING=1`
+  and the `multiplexer` feature are on. `Host/` defines the embedder-facing
+  `VineHost` trait and its `ApplicationStateAccess`, `RendererEmitter` and
+  `IPCProvider` seams.
+- **TypeScript**: there is no generated TypeScript proto tree. `Wind` owns the
+  shared hand-written generic proto3 codec and gRPC framing over
+  `node:http2` / `fetch`; `Cocoon`'s protocol relay/server consumes that shared
+  codec.
 
 ## Code Generation
 
-### Rust (compile-time via build.rs)
+`Configuration/Build.rs` compiles `Proto/Vine.proto` with `tonic_prost_build`
+and writes the generated Rust bindings (`OUT_DIR/vine.rs`, included by
+`Configuration/Source/Generated.rs`) and the protocol descriptor
+(`VineDescriptor.bin`, read by `Configuration/Source/Protocol/`). Under the
+`Water_Generated` feature it also compiles `Configuration/Generated/Water.proto`
+into the generated `ExtHostRPC` bindings; the feature is off by default so a
+missing or stale generated tree never breaks the build.
 
-[Mountain](https://github.com/CodeEditorLand/Mountain)'s [`build.rs`](https://github.com/CodeEditorLand/Mountain/tree/Current/build.rs) compiles the proto files at build time using `tonic-build`:
-
-```rust
-// Mountain/build.rs
-fn main() {
-    tonic_build::configure()
-        .compile(&["Proto/Vine.proto"], &["Proto"])
-        .expect("Failed to compile protos");
-}
-```
-
-The generated types live in [Mountain](https://github.com/CodeEditorLand/Mountain)'s [`Source/Vine/Generated/`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/Vine/Generated/) directory and
-are not checked in - they are produced on every build.
-
-### TypeScript (pre-generated via protoc-gen-ts)
-
-TypeScript stubs are generated via `protoc-gen-ts` and committed to the [Cocoon](https://github.com/CodeEditorLand/Cocoon)
-source tree under `Source/Generated/`. This means Cocoon does not require
-`protoc` at runtime; the generated files are part of the checked-in source.
-
-```sh
-protoc \
-    --ts_out=Element/Cocoon/Source/Generated/ \
-    --ts_opt=target=node \
-    --proto_path=Element/Mountain/Proto/ \
-    Element/Mountain/Proto/Vine.proto
-```
-
-[Cocoon](https://github.com/CodeEditorLand/Cocoon)'s gRPC client loads these generated types via `@grpc/grpc-js` at startup.
+Cargo features: `default = ["server", "client"]`; `multiplexer` enables `client`
+plus the streaming multiplexer; `Water_Generated` opts into the generated RPC
+handler rows. The crate also ships the `DescriptorMain` binary for descriptor
+inspection.
 
 ## Development Status
 
-| Feature                                                                                                                                                                                                                                                               | Status      |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| [`Vine.proto`](https://github.com/CodeEditorLand/Mountain/tree/Current/Proto/Vine.proto) - [Mountain](https://github.com/CodeEditorLand/Mountain)↔[Cocoon](https://github.com/CodeEditorLand/Cocoon) gRPC (in [Mountain](https://github.com/CodeEditorLand/Mountain)) | Active      |
-| `Spine.proto` - extension host coordination (described in the element docs, not present in the repository)                                                                                                                                                            | Specified   |
-| [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto) - background daemon services                                                                                                                                                        | Active      |
-| Standalone [Vine](https://github.com/CodeEditorLand/Vine) package (published `.proto` files)                                                                                                                                                                          | In progress |
-| Transport agnosticism - WASM host functions for Grove                                                                                                                                                                                                                 | Planned     |
+| Feature                                                                                                                                                            | Status                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| [`Vine.proto`](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto) - canonical schema with `MountainService`, `CocoonService`, `RendererService` | Active                                                           |
+| `Configuration/Generated/Water.proto` - generated `ExtHostRPC` rows under `Water_Generated`                                                                        | Generated, opt-in                                                |
+| `Spine.proto` - separate action/response schema                                                                                                                    | Not shipped; generic envelopes and `OpenChannel*` serve the role |
+| [`Air.proto`](https://github.com/CodeEditorLand/Air/tree/Current/Proto/Air.proto) - background daemon services                                                     | Active, owned by Air                                             |
+| Route-aware transport and security policy (`Disabled` / `Loopback` / `Bridge` / `Remote`, token, TLS)                                                              | Active                                                           |
 
 ## What Is Not Yet Covered
 
-The schema does not yet include service definitions for `vscode.lm.*`,
-`vscode.chat.*`, `vscode.notebook.*`, or `vscode.tests.*`. Those APIs are not
-yet implemented in Cocoon, so no Vine service definitions exist for them. The
-`vscode.tasks.*` task resolver is partially implemented; the corresponding
-service methods are being completed.
+The schema deliberately carries no per-method typed RPCs for `vscode.lm.*`,
+`vscode.chat.*`, `vscode.notebook.*` or `vscode.tests.*`; those surfaces travel
+through the generic `ProcessMountainRequest` / `ProcessCocoonRequest` and
+multiplexed channel paths like other generic methods. Generic routing is not a
+claim of semantic parity for every VS Code API.
 
 ## Related Documentation
 
@@ -351,8 +252,6 @@ service methods are being completed.
   Background daemon (gRPC consumer)
 - [Grove](https://github.com/CodeEditorLand/Grove/tree/Current/Documentation/GitHub/Architecture.md) -
   WASM host (gRPC consumer)
-- [InterComponentProtocol](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/InterComponentProtocol.md) -
-  Full protocol specification
 - [Vine Deep Dive](/Doc/deep-dive-vine)
 - [Source Code](https://github.com/CodeEditorLand/Vine)
 

@@ -3,133 +3,144 @@ title: "Land Telemetry - Overview"
 section: "Development"
 order: 8
 description:
-    "Overview of Land's telemetry architecture using two parallel pipes - logs
-    and traces - that share a single trace_id for correlation."
+    "Overview of Land's single OTLP telemetry pipe: dev-opt-in spans and logs,
+    local collector configuration, and the compile-time production cut."
 navTitle: "Overview"
 group: "Telemetry"
 ---
 
 <a id="land-telemetry---overview"></a>
 
-Land emits telemetry through **two parallel pipes** that share one `trace_id`:
+Telemetry in Land flows through **one OTLP pipe**. It is OTLP-only and
+dev-opt-in: Mountain, Cocoon and the renderer emit spans, and every layer
+compiles the telemetry stack out of release builds. Span timestamps are
+Unix-epoch nanoseconds (`startTimeUnixNano` / `endTimeUnixNano`).
 
-| Pipe        | Sink                       | Strength                            | Cost                           |
-| ----------- | -------------------------- | ----------------------------------- | ------------------------------ |
-| **PostHog** | `https://eu.i.posthog.com` | Aggregations, dashboards, retention | One event per millisecond cap  |
-| **OTLP**    | `127.0.0.1:4318` (Jaeger)  | Per-request waterfall, parent/child | Local-only, requires collector |
+There is no PostHog bridge, no third-party analytics SDK and no second
+analytics pipe in the current source. The earlier two-pipe design is retired.
 
-Joining the pipes: every PostHog event carries `$trace_id` and `$span_id`
-properties; every Jaeger span carries `posthog.event` / `posthog.distinct_id`
-attributes. A HogQL JOIN against Jaeger's trace export - or a manual
-click-through from a PostHog event into the Jaeger UI - reconstructs the full
-causal chain.
+## Pipe design
 
-## Layout
+- The OTLP pipe targets `http://127.0.0.1:4318` by default, or the configured
+  `Pipe`. It is gated by `Emit` / `Capture` and returns early in production.
+- Each layer posts one JSON `resourceSpans` document to `<Pipe>/v1/traces`.
+  The shared `Console::Telemetry` pipe also posts `/v1/logs` records.
+- The bridges are plain HTTP/fetch clients. No OpenTelemetry SDK or analytics
+  SDK sits in the path.
+- A Jaeger trace is **per tier**: each process, page or worker mints its own
+  trace ID. No current call site threads a W3C `traceparent` header across IPC,
+  so a reading should not assume one end-to-end trace spans Rust, Node and the
+  renderer.
 
-| Layer    | File / Module                                                                                                                                     | Pipe(s)        |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| Build.sh | [`Maintain/Script/PostHogCapture.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Script/PostHogCapture.sh)                      | PostHog + OTLP |
-| Mountain | `Element/Mountain/Source/Binary/Build/PostHogPlugin/*`                                                                                            | PostHog        |
-| Mountain | [`Element/Mountain/Source/IPC/DevLog/EmitOTLPSpan.rs`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/IPC/DevLog/EmitOTLPSpan.rs) | OTLP           |
-| Mountain | `Element/Mountain/Source/Telemetry/*`                                                                                                             | OTLP (tracing) |
-| Cocoon   | `Element/Cocoon/Source/Telemetry/PostHogBridge.ts`                                                                                                | PostHog        |
-| Cocoon   | [`Element/Cocoon/Source/Telemetry/OTLPBridge.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Telemetry/OTLPBridge.ts)           | OTLP           |
-| Wind     | `Element/Wind/Source/Telemetry/Bridge.ts`                                                                                                         | both           |
-| Sky      | `Element/Sky/Source/Function/Telemetry/Bridge.ts`                                                                                                 | both           |
-| Output   | `Element/Output/Source/Telemetry/*`                                                                                                               | both           |
-| Sidecars | re-export [Mountain](https://github.com/CodeEditorLand/Mountain)'s macros via the `tracing` crate                                                 | OTLP           |
+```mermaid
+graph TB
+    Source[Telemetry source] --> OTLP[OTLP pipe]
+    OTLP --> Collector[Collector 127.0.0.1:4318]
+    Collector --> Jaeger[Jaeger UI 127.0.0.1:16686]
+```
 
-## Event-name convention
+## Module layout
 
-Every [Land](https://github.com/CodeEditorLand/Land)-emitted event uses the prefix `land:<element>:<action>`:
+The implementation spans the Rust, TypeScript, Astro and Worker layers:
 
-- `land:build:start`, `land:build:phase:complete`, `land:build:complete`,
-  `land:build:error`
-- `land:mountain:session:start`, `land:mountain:ipc:invoke`,
-  `land:mountain:handler:complete`, `land:mountain:error`
-- `land:cocoon:session:start`, `land:cocoon:entry:load`,
-  `land:cocoon:entry:loaded`, `land:cocoon:handler:complete`,
-  `land:cocoon:stub:active`, `land:cocoon:error`
-- `land:wind:layer:ready`, `land:wind:command:invoke`
-- `land:sky:build:complete`, `land:sky:resource:error`,
-  `land:sky:throttle-dropped`
-- `land:output:build:complete`
-- `land:session:start`, `land:session:end` - Sky-emitted aggregates
-- `land:boot:timing` - workbench boot percentile telemetry
-- `land:ipc:marks`, `land:vscode:marks`, `land:extension-host:marks`,
-  `land:all:marks` - performance mark batches
+| Layer    | File or module                                                                                     | Pipe                                       |
+| -------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Mountain | `Element/Mountain/Configuration/Source/IPC/DevLog/EmitOTLPSpan.rs`                                 | OTLP                                       |
+| Mountain | `Element/Mountain/Configuration/Source/Diagnostics/Macro/OTelSpan.rs`, `OTelEvent.rs`              | OTLP, behind the `Telemetry` Cargo feature |
+| Mountain | `Element/Mountain/Configuration/Source/Binary/Build/Support/Telemetry/Constants/OTLP.rs`           | Compile-time `Emit` gate                   |
+| Cocoon   | `Element/Cocoon/Source/Telemetry/OTLPBridge.ts` and `Source/Hooks/Telemetry.ts`                    | OTLP                                       |
+| Sky      | `Element/Sky/Source/Workbench/TelemetryBridge.astro` and `Source/Workbench/Electron/OTELBridge.ts` | OTLP, dev-only                             |
+| Wind     | Renderer `land:*` performance marks and measures                                                   | OTLP via Sky's bridge                      |
+| Worker   | `Element/Worker/Source/Telemetry/Bridge.ts`                                                        | OTLP                                       |
+| Sidecars | `Element/Common/Configuration/Source/Communication/Telemetry/`                                     | OTLP                                       |
+| Console  | `Substrate/Console/Source/Telemetry.rs`                                                            | OTLP `/v1/traces` and `/v1/logs`           |
 
-PostHog's `$exception` autocapture stays as-is; treat it like a PostHog-special
-name.
+Rest owns the compiled VS Code tree. Telemetry does not depend on the retired
+Output Element.
 
-## Configuration - `.env.Land.PostHog`
+## Event names
 
-Single source of truth for both pipes. Read at boot by every layer.
+Cross-tier event names follow `land:<element>:<action>`. Some Mountain spans
+use their subsystem prefix (`lifecycle:*`, `webview.*`, `ipc.sidecar.*`,
+`extensions:*`). Representative emitters:
 
-| Var            | Default                    | Effect                                       |
-| -------------- | -------------------------- | -------------------------------------------- |
-| `Authorize`    | `phc_…`                    | PostHog project key                          |
-| `Beam`         | `https://eu.i.posthog.com` | PostHog endpoint                             |
-| `Report`       | `true`                     | Master toggle for the **PostHog** pipe       |
-| `OTLPEndpoint` | `http://127.0.0.1:4318`    | OTLP collector                               |
-| `OTLPEnabled`  | `true`                     | Master toggle for the **OTLP** pipe          |
-| `Capture`      | `true`                     | Master telemetry kill - short-circuits both  |
-| `Trace`        | `all`                      | RUST_LOG-like span filter                    |
-| `Record`       | `0`                        | Mirror every payload to a per-session NDJSON |
-| `Brand`        | _(empty - per-process)_    | `distinct_id` seed                           |
-| `Throttle`     | `5`                        | posthog-js client-side rate-limit            |
-| `Buffer`       | `3000`                     | Cocoon batch window (ms)                     |
-| `Batch`        | `20`                       | Cocoon batch size                            |
-| `Cap`          | `7`                        | Sky `$exception`/10 s                        |
-| `Replay`       | `false`                    | posthog-js session recording                 |
-| `Ask`          | `false`                    | posthog-js surveys                           |
+| Emitter                           | Names                                                                                                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Shared Rust (`Common::Telemetry`) | `land:<tier>:session:start`, `land:<tier>:error`                                                                                                                    |
+| Mountain IPC                      | `land:mountain:ipc:<command>` and its `:error` form                                                                                                                 |
+| Mountain lifecycle                | `lifecycle:config:initialize`, `lifecycle:extensions:scan`, `lifecycle:vine:start`, `lifecycle:cocoon:start`, `lifecycle:air:start`, `lifecycle:postsetup:complete` |
+| Mountain extensions               | `extensions:install:ok`, `extensions:uninstall:ok` and their no-op variants                                                                                         |
+| Cocoon                            | `maincontext.<Method>`; `WithSpan` emits `<Name>` / `<Name>:error`                                                                                                  |
+| Mist / Echo / Worker              | `land:mist:server:start`, `land:echo:scheduler:start`, `land:worker:session:start`                                                                                  |
+| Sky renderer marks                | `land:workbench:start`, `land:workbench:imported`, `land:bootstrap:start`, `land:bootstrap:done`, `land:bundled:<shell>:start`, `land:bundled:<shell>:imported`     |
+| Wind renderer marks               | `land:config:<Tag>`, `land:install:<Message>`, `land:exthost:handshake:*`, `land:grpc-client:<Message>`                                                             |
 
-## Production = zero bytes
+The exact literals live in the source files named by the Land telemetry manual;
+the table above is a map, not a frozen export list.
+
+## Configuration
+
+`.env.Land.Telemetry` is the single source of truth for the OTLP pipe.
+Mountain's Rust constants are baked from it at build time; the TypeScript
+bridges read build-baked defines and the runtime environment.
+
+| Variable  | Overlay value           | Fallback when unset     | Effect                                                                                     |
+| --------- | ----------------------- | ----------------------- | ------------------------------------------------------------------------------------------ |
+| `Pipe`    | `http://127.0.0.1:4318` | `http://127.0.0.1:4318` | OTLP collector base; bridges post to `<Pipe>/v1/traces`.                                   |
+| `Emit`    | `false`                 | `true`                  | OTLP exporter toggle; `Emit=false` stops the pipe.                                         |
+| `Capture` | `false`                 | `true`                  | Master kill switch; `Capture=false` stops OTLP everywhere.                                 |
+| `Trace`   | empty                   | `all`                   | Span/event filter (`all`, `otel`, `telemetry` or comma-separated tags).                    |
+| `Record`  | `0`                     | `0`                     | Mountain dev-log session-file gate (`Mountain.dev.log`); `1`/`true`/`yes`/`on` enables it. |
+
+`.env.Land.Telemetry` merges as a domain overlay after `.env.Land` and before
+the Diagnostics, Bundled and Shim overlays. Release builds merge
+`.env.Land.Production.Telemetry` after it. Process environment variables for
+`Pipe`, `Emit`, `Capture`, `Trace` and `Record` win over both.
+
+Cocoon, Sky and Worker read `Pipe`, `Emit` and `Capture`. `Trace` gates
+Mountain's `otel_span!` / `otel_event!` macros and dev-log tags; `Record` gates
+the session log file. `Console::Telemetry` resolves `Pipe`, then
+`OTEL_EXPORTER_OTLP_ENDPOINT`, then `http://127.0.0.1:4318`.
+
+## Production is zero telemetry bytes
 
 Every layer compiles the telemetry stack out of release builds:
 
-- **Rust** ([`Mountain`](https://github.com/CodeEditorLand/Mountain), [`Air`](https://github.com/CodeEditorLand/Air), [`Echo`](https://github.com/CodeEditorLand/Echo), [`Rest`](https://github.com/CodeEditorLand/Rest), [`Grove`](https://github.com/CodeEditorLand/Grove), [`Mist`](https://github.com/CodeEditorLand/Mist)) - capture paths
-  gate on `cfg!(debug_assertions)`. LLVM dead-codes them in `--release`.
-- **TypeScript** - bridges import lazily through
-  `if (process.env.NODE_ENV !== "production") { … }` so esbuild's `define`
-  collapses the conditional and tree-shakes the SDK.
-- **Astro** - bundle config check `if (import.meta.env.DEV)` drops the
-  posthog-js + OTLP SDK paths from `astro build`.
+| Layer           | Mechanism                                                              | Result                                                                                     |
+| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Rust            | `cfg!(debug_assertions)` and the Mountain `Telemetry` feature gate     | Release builds return before any POST; span macros compile to nothing without the feature. |
+| TypeScript      | `NODE_ENV === "production"` early return in Cocoon's OTLP bridge       | Bundler define folds the guard and drops payload code.                                     |
+| Sky             | `import.meta.env.DEV` in `TelemetryBridge.astro` / `OTELBridge.ts`     | `astro build` drops the bridge import.                                                     |
+| Worker          | `__DEV__` lazy import and `!__DEV__` early return                      | Production bundle never imports the bridge.                                                |
+| Release overlay | `.env.Land.Production.Telemetry` sets `Capture=false` and `Emit=false` | Runtime belt-and-braces switch on top of compile-time gates.                               |
 
-Plus the runtime kill switches: `Capture=false` short-circuits **all** pipes
-regardless of build mode; `Report=false` / `OTLPEnabled=false` flip a single
-pipe. (`Capture` is the telemetry switch; the unrelated `Disable` in
-`.env.Land.Diagnostics` controls polyfill / shim loading.)
+Runtime kill switches also apply: `Capture=false` short-circuits the pipe
+regardless of build mode; `Emit=false` stops the exporter only. `Disable` in
+`.env.Land.Diagnostics` is unrelated; it controls polyfill and shim loading.
 
 ## Bring-up sequence
 
-```
-# Once - bring up the local Jaeger collector.
-sh Land/Container/Up.sh
+```sh
+# Once: bring up the local Jaeger collector.
+cargo run -p Maintain -- Container Up
 
-# Every dev session - env vars feed every layer.
-export Trace=all Record=1 Capture=true
-sh Land/Maintain/Debug/Build.sh --profile debug-electron-bundled
+# Every dev session: opt in to the local pipe and dev log.
+export Trace=all Record=1 Capture=true Emit=true
+cargo run -p Maintain -- Build --Profile debug-mountain
 
-# Run the binary; Mountain initialises both pipes from `.env.Land.PostHog`.
-export Trace=all
-./Element/Mountain/Target/debug/<binary>
-
-# Inspect:
-#   PostHog dashboards: https://eu.posthog.com/project/151871
-#   Jaeger UI:          http://127.0.0.1:16686
+# Run the built binary and inspect:
+#   Jaeger UI: http://127.0.0.1:16686
 ```
 
-See `Effect-OTel.md` for the [Effect-TS](https://effect.website) integration pattern [Wind](https://github.com/CodeEditorLand/Wind) / [Cocoon](https://github.com/CodeEditorLand/Cocoon) use,
-and `Tree-Shaking.md` for the production-zero contract.
+See [OTLP Bridge Pattern](/Doc/telemetry/effect-otel) for the bridge
+pattern, [Sidecar Telemetry](/Doc/telemetry/sidecars) for the shared Rust pipe
+and Worker events, and [Tree-Shaking Telemetry](/Doc/telemetry/tree-shaking)
+for the production-zero contract.
 
-## The rest of this family 📑
+## The rest of this family
 
-This page is the map of the telemetry layer. Three focused pages take one part of
-it each, and each answers a question this overview does not:
-
-| Page                                                      | The question it answers                                                                               |
-| :-------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| [`Effect-TS + OpenTelemetry`](/Doc/telemetry/effect-otel) | How Wind and Cocoon create spans through `@effect/opentelemetry`, and how one span reaches two sinks. |
-| [`Sidecar Telemetry`](/Doc/telemetry/sidecars)            | How every Rust sidecar and the Worker service worker join the same `land:<tier>:*` namespace.         |
-| [`Tree-Shaking Telemetry`](/Doc/telemetry/tree-shaking)   | What a release build must contain - zero bytes of SDK code, no endpoint string - and how to check it. |
+| Page                                                  | Question it answers                                                                                  |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [OTLP Bridge Pattern](/Doc/telemetry/effect-otel)     | How the plain HTTP/fetch bridges in Cocoon, Sky, Wind and Worker create spans and post them to OTLP. |
+| [Sidecar Telemetry](/Doc/telemetry/sidecars)          | How Rust sidecars and the Worker join the same `land:<tier>:*` namespace.                            |
+| [Tree-Shaking Telemetry](/Doc/telemetry/tree-shaking) | What a release build must contain and how to check it.                                               |

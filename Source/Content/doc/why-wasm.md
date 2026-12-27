@@ -15,14 +15,14 @@ tradeoff for VS Code compatibility. [Grove](https://github.com/CodeEditorLand/Gr
 extensions compiled to WASM run inside a Wasmtime sandbox where every OS
 capability must be granted explicitly. Nothing is accessible by default.
 
-> **NOTE**: [Grove](https://github.com/CodeEditorLand/Grove) is optional (`--features grove`) and does not affect [Cocoon](https://github.com/CodeEditorLand/Cocoon).
-> WASM extensions targeting the WASI ABI can use the sandbox today.
+> **NOTE**: [Grove](https://github.com/CodeEditorLand/Grove) is its own crate and binary and does not affect [Cocoon](https://github.com/CodeEditorLand/Cocoon).
+> WASM extensions targeting the WASI preview1 ABI can use the sandbox today.
 
 ## The sandbox boundary
 
 WASM modules execute in linear memory allocated by the host runtime. A module
 cannot read the host heap, call arbitrary syscalls, or reach another module's
-memory. Wasmtime enforces this at the instruction level - hardware-enforced
+memory. Wasmtime enforces this at the instruction level - runtime-enforced
 memory isolation, not a policy check a clever extension can bypass.
 
 In Node.js, `require('fs')` grants full filesystem access. In [Grove](https://github.com/CodeEditorLand/Grove), a WASM
@@ -44,13 +44,13 @@ The security model is additive: start with nothing, grant what is needed.
 [Cocoon](https://github.com/CodeEditorLand/Cocoon) is subtractive: start with full Node.js access, restrict what is
 possible. [Grove](https://github.com/CodeEditorLand/Grove)'s model is more correct for untrusted extensions.
 
-## Near-native performance
+## Ahead-of-time compilation, without a published speed claim
 
-Wasmtime compiles WASM to native machine code ahead of time. No interpreter, no
-JIT warmup on the critical path. The gap between WASM-compiled Rust and native
-Rust is typically under 10% for compute-bound work - the same LLVM backend
-produces both. For I/O-bound work (most editor extensions), the gap is
-negligible - waiting for [Mountain](https://github.com/CodeEditorLand/Mountain)'s gRPC response dominates.
+Wasmtime compiles WASM to native machine code ahead of time through Cranelift.
+There is no interpreter loop on the extension path. Whether a given extension
+runs close to native speed depends on its workload, the host-call boundary and
+the configured limits; this page does not publish a percentage gap that has not
+been benchmarked.
 
 ## Cross-platform ABI
 
@@ -73,11 +73,9 @@ to target the WASI ABI.
 
 ## Current status
 
-[Grove](https://github.com/CodeEditorLand/Grove) is implemented: Wasmtime runtime, gRPC client to [Mountain](https://github.com/CodeEditorLand/Mountain), WASI host
-functions, and proto definitions are in place. Compiled as an optional feature
-flag. Budget controls (memory ceilings, CPU metering via Wasmtime fuel) are
-implemented. [Cocoon](https://github.com/CodeEditorLand/Cocoon) remains the default extension host for all VS Code
-extensions.
+[Grove](https://github.com/CodeEditorLand/Grove) is implemented as its own library and binary: Wasmtime runtime, gRPC/IPC/WASM transports (plus opt-in Mist WebSocket), WASI host functions, the VS Code API surface and the API bridge are in place. [Cocoon](https://github.com/CodeEditorLand/Cocoon) remains the default extension host for all VS Code extensions; Grove is not a Mountain dependency and Mountain's `grove = []` feature is an empty tier gate.
+
+Budget controls are implemented. `WASMConfig::default()` uses a 512 MB memory limit and a 30000 ms maximum execution time; preopened directories, environment, arguments, stdio inheritance and network are denied unless granted. Fuel metering is on by default with an epoch ticker every 100 ms and `FuelUnitsPerMillisecond = 10_000_000`; `FuelAllowance` maps a millisecond budget to saturating fuel units (`0` installs `u64::MAX`). Fuel is a deterministic instruction-count allowance, not wall-clock time: the epoch deadline is the authoritative wall-clock bound, and without a Tokio runtime for the ticker fuel is the only bound with a loose time estimate. Limits: Grove's WASI capability grants are its enforcement boundary; memory and execution budgets apply per runtime/store as configured.
 
 ## See Also
 

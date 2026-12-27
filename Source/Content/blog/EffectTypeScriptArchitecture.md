@@ -1,165 +1,162 @@
 ---
-title: "Effect-TS Architecture in the Land Editor"
-summary:
-    "How the editor core uses Effect-TS for typed error handling, and what a
-    `try/catch` boundary loses that a function signature keeps."
+title: "Effect-TS in the Land Editor: A Superseded Design, Revisited"
+summary: "A 2026-04 design essay on typed effects in TypeScript, revisited on
+    2026-12-27: current Wind and Cocoon have no Effect-TS dependency. Here is
+    what the original design argued and what the code does now."
 publishedAt: "2026-04-01"
-tags: ["Architecture", "TypeScript", "Effect-TS"]
+tags: ["Architecture", "TypeScript", "Effect-TS", "History"]
 author: "CodeEditorLand"
-readTime: 4
+readTime: 6
 ---
 
-Code Editor Land uses [`Effect-TS`](https://effect.website) as the foundational
-abstraction for typed error handling, structured concurrency, and dependency
-injection across the `TypeScript` layer of the editor. [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) and [`Wind`](https://github.com/CodeEditorLand/Wind) are
-built on [Effect-TS](https://effect.website) from the ground up, and the shared [`Vine`](https://github.com/CodeEditorLand/Vine) gRPC contracts are
-consumed through Effect-wrapped clients.
+> **Updated 2026-12-27 — historical design, not current architecture.** This
+> article was first published on 2026-04-01, when Land's TypeScript layer was
+> being designed around [`Effect-TS`](https://effect.website). The current
+> source has moved away from that design. `Element/Wind` and `Element/Cocoon`
+> declare no `effect` or `@effect/*` dependency in their `package.json`, and a
+> scan of their `Source` trees finds no `from "effect"` or `from "@effect/..."`
+> imports. The sections below first state what the current code does, then keep
+> the original Effect-TS argument clearly labelled as history.
 
-## Why [Effect-TS](https://effect.website)?
+## Current State: Plain TypeScript and the Vanilla Host
 
-Traditional `TypeScript` error handling relies on `try/catch` blocks and
-`Promise` chains, which lose type information at every boundary. [`Effect-TS`](https://effect.website)
-encodes errors and requirements directly in the function signature, making it
-impossible to accidentally swallow an error or forget a dependency.
+The TypeScript layer of Land is now built from ordinary Node.js and TypeScript
+packages rather than an Effect runtime:
 
-Every service in the [`Wind`](https://github.com/CodeEditorLand/Wind) UI layer returns an `Effect<Result, AppError, Env>`.
-The three type parameters represent:
+- **Wind** is the renderer-side Electron-to-Tauri compatibility layer.
+  `Element/Wind/package.json` depends on `@codeeditorland/rest`,
+  `@tauri-apps/api` and `typescript`; it has no Effect dependency. Its
+  `Source/Preload.ts` installs `window.vscode` on a Tauri host and dispatches
+  `land-preload-ready`. `Source/Configuration/Route.ts` and
+  `Source/Configuration/RouteCatalog.ts` select a route and transport for the
+  `R1`–`R43` catalog; `TierIPC` and per-subsystem `Tier*` values decide whether
+  a channel is served by Mountain, relayed through Cocoon, or carried by the
+  Mist WebSocket tier. The optional shim modules (`Source/Shim/`) sit behind
+  `TierShim`, which defaults to `None`.
+- **Cocoon** is the Node.js host for the vanilla VS Code extension host.
+  `Element/Cocoon/package.json` depends only on `@codeeditorland/rest` and
+  `@codeeditorland/wind` (Node.js `>=24`), with no Effect dependency. Its
+  `Source/Bootstrap/Implementation/Cocoon/Main.ts` is a plain `async`/`await`
+  composition root: resolve the Rest output, build or normalize `InitData`, open
+  a private loopback socket or Windows named pipe, start the loopback
+  `Vine.CocoonService` gRPC server on `127.0.0.1:${COCOON_GRPC_PORT || 50052}`,
+  import `extensionHostProcess.js` in-process on the default `CocoonInProcess`
+  route, and drive the stock `RPCProtocol` / `MainContext` handshake. There is
+  no `ApiFactory`, `RequireInterceptor`, `ExtensionHost.ts` or Effect `Layer`
+  stack in the current `Source/` tree.
+- **Vine gRPC contracts** are still the canonical inter-process protocol between
+  Mountain and Cocoon, with generated Rust and TypeScript stubs. The current
+  Cocoon modules (`Source/Protocol/Server.ts`, `Relay.ts`, `Reverse.ts`) speak
+  that protocol directly through Node streams and typed TypeScript values, not
+  through Effect-wrapped clients.
+- **Echo** still provides a bounded work-stealing task scheduler in Rust with
+  `High`, `Normal` and `Low` priority tiers; that Rust-side design was not
+  affected by the TypeScript change.
+- **Tauri IPC and Vine gRPC** remain the two independent typed IPC paths:
+  Wind/Sky to Mountain through Tauri commands and events, and Mountain to
+  Cocoon through Vine gRPC. Each has its own job and error surface.
 
-1. **Result** - the success value
-2. **AppError** - the union of all errors that can occur
-3. **Env** - the services this Effect depends on
+Typed error handling in the current code comes from TypeScript interfaces,
+discriminated result types, explicit protocol error handling and tests, not from
+an Effect runtime. The current Cocoon and Wind docs describe the contracts and
+limits in detail: [Cocoon](/Doc/cocoon), [Wind](/Doc/wind),
+[Deep Dive: Cocoon](/Doc/deep-dive-cocoon) and [Deep Dive: Wind](/Doc/deep-dive-wind).
 
-This makes refactoring safe: the compiler tells you exactly what changed at
-every call site. When you rename a service tag or change its interface, every
-consuming Effect fails to compile.
+## The Original 2026-04 Argument (Historical)
 
-## The Effect Layer Pattern
+The rest of this article preserves the design argument as it was written in
+April 2026. It is useful context for why the project evaluated Effect-TS, but it
+should not be read as a description of the current package graph or runtime.
 
-Each service in [`Wind`](https://github.com/CodeEditorLand/Wind) is modeled as an [Effect-TS](https://effect.website) service: a `Context.Tag`
-for dependency injection, a `TypeScript` interface the service implements, a
-concrete implementation built from Effect primitives, and a `Layer` that binds
-the interface to the implementation.
+### Why Effect-TS Was Considered
+
+Traditional TypeScript error handling relies on `try/catch` blocks and `Promise`
+chains, which lose type information at every boundary. Effect-TS encodes errors
+and requirements in the function signature, making it harder to accidentally
+swallow an error or forget a dependency. The original essay argued that every
+service in the Wind UI layer would return an `Effect<Result, AppError, Env>`:
+`Result` for the success value, `AppError` for the union of errors, and `Env`
+for the services the effect depends on.
+
+### The Proposed Effect Layer Pattern
+
+In that design each Wind service was modelled with a `Context.Tag` for
+dependency injection, a TypeScript interface, a concrete implementation built
+from Effect primitives, and a `Layer` binding the interface to the
+implementation. The proposed stacks were `TauriLiveLayer`, `ElectronLiveLayer`
+and `TestLayer`, composed with `Layer.mergeAll`, converted once into a runtime
+with `Layer.toRuntime`, and shared through a module-level `__CEL_SERVICES__`
+global.
+
+The original diagram was:
 
 ```mermaid
 flowchart TD
-    Tag[Context.Tag - the service key] --> Interface[TypeScript interface]
+    Tag["Context.Tag - the proposed service key"] --> Interface[TypeScript interface]
     Interface --> Implementation[Implementation from Effect primitives]
     Implementation --> Layer[Layer - binds interface to implementation]
     Layer --> Merge[Layer.mergeAll - one stack]
-    Merge --> Live["TauriLiveLayer, ElectronLiveLayer, TestLayer"]
+    Merge --> Live["Proposed TauriLiveLayer, ElectronLiveLayer, TestLayer"]
     Live --> Runtime[Layer.toRuntime - built once]
     Runtime --> Global[__CEL_SERVICES__ module global]
     Live --> Command[Tauri commands]
     Command --> Handler[Mountain Rust handlers]
 ```
 
-These compose into `TauriLiveLayer`, `ElectronLiveLayer`, and `TestLayer`
-stacks. In production, [`Wind`](https://github.com/CodeEditorLand/Wind) uses `TauriLiveLayer`, which routes service calls
-through `Tauri` commands into [`Mountain`](https://github.com/CodeEditorLand/Mountain)'s Rust handlers. For testing,
-`TestLayer` provides mock implementations. The consuming code never knows the
-difference.
+That layer stack is historical; the current Wind uses plain TypeScript modules
+and route/transport selection instead.
 
-The layer stack is composed with `Layer.mergeAll`, then converted once into a
-`Runtime` via `Layer.toRuntime` and shared through the module-level
-`__CEL_SERVICES__` global, so every service call hits a pre-built runtime
-instead of constructing one per request.
+### The Proposed Cocoon Runtime
 
-## How It Powers the Extension Host ([Cocoon](https://github.com/CodeEditorLand/Cocoon))
+The original article described Cocoon as running each extension in a supervised
+Effect fiber with `Scope`-based cleanup. It also noted that Cocoon's bootstrap
+had already been moved to plain `async`/`await` to keep the boot path lean:
+`RPCServer` would bind first, then `MountainConnection` would connect outward.
+The current implementation goes further: Cocoon does not run an Effect runtime
+or a separate per-extension fiber scheduler at all. It hosts the stock VS Code
+extension host, whose own activation ordering, lifecycle and `ExtensionContext`
+behavior are preserved.
 
-The [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) element runs `VS Code` extensions inside a supervised runtime.
-Each extension lifecycle hook (`activate`, `deactivate`) is modeled as an Effect
-program with explicit error types and resource cleanup via `Scope`.
+The original essay listed module interception (`Service/Effect/Module/Interceptor.ts`),
+an API factory (`Services/API/Factory/Service.ts`) and an Extension Host
+service (`Services/Extension/Host/Service.ts`). Those modules are not present
+in the current Cocoon source. `Main.ts` imports the vanilla
+`extensionHostProcess.js` from Rest and speaks `RPCProtocol` / `MainContext`
+directly.
 
-The core architecture:
+### Original Notes on Process Hardening and Concurrency
 
-1. **Bootstrap** ([`Bootstrap/Implementation/Cocoon/Main.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap/Implementation/Cocoon/Main.ts)) runs a lean
-   `async`/`await` startup sequence - no [Effect-TS](https://effect.website) runtime overhead on the boot
-   boot path. It establishes the gRPC connection to [`Mountain`](https://github.com/CodeEditorLand/Mountain) and starts the
-   extension host services. Keeping the bootstrap off the Effect runtime trims
-   measurable time from cold start.
+The historical article also described process-level hardening (`PatchProcess`:
+patching `process.exit`, uncaught exception handlers, log piping, parent-exit
+watch) and Effect primitives such as `Effect.fork`, `Effect.race` and
+`Effect.timeout`. Current Cocoon still owns process startup, exit codes,
+termination budget and parent-watch helpers under
+`Source/Bootstrap/Implementation/Cocoon/Lifecycle.ts`, and Mountain still owns
+sidecar health and restart. It does not claim Effect-style preemptive fibers.
 
-    **Update:** [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s bootstrap stages run in plain `async`/`await` rather
-    than [Effect-TS](https://effect.website) layers. `RPCServer` binds first (port 50052), then
-    `MountainConnection` connects outward, ensuring [`Mountain`](https://github.com/CodeEditorLand/Mountain)'s 30-second gRPC
-    budget does not expire before [Cocoon](https://github.com/CodeEditorLand/Cocoon) is ready.
+## What Changed, in One Table
 
-2. **Module Interception** ([`Service/Effect/Module/Interceptor.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/Module/Interceptor.ts)) patches both
-   CJS `require()` and ESM `import` statements so that calls to the `vscode`
-   module are correctly sandboxed and routed to the appropriate,
-   extension-specific API instance.
+| Topic               | Original 2026-04 design                 | Current source (2026-12-27)                                                                                                  |
+| :------------------ | :-------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
+| Wind services       | Effect `Context.Tag` + `Layer` stacks   | Plain TypeScript modules; no `effect` dependency or imports                                                                  |
+| Cocoon runtime      | Effect-TS services and fibers           | Vanilla VS Code extension host compiled by Rest, hosted in-process on the default route; stock `RPCProtocol` / `MainContext` |
+| Cocoon API          | Custom API factory / module interceptor | Stock `vscode` API inside the hosted `extensionHostProcess.js`; no custom shim layer                                         |
+| Vine clients        | Effect-wrapped gRPC clients             | Direct generated stubs and protocol modules over Node streams                                                                |
+| Error handling      | Typed `Effect<Result, AppError, Env>`   | TypeScript interfaces, explicit result/error handling and protocol contracts                                                 |
+| Rust Echo scheduler | Bounded work-stealing scheduler         | Still present and unchanged by this shift                                                                                    |
 
-3. **API Factory** ([`Services/API/Factory/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts)) constructs the `vscode`
-   API object that extensions receive. Every method call is wired through the
-   Effect-TS service stack, not through raw callbacks.
+The Effect-TS essay remains useful as a record of the trade-offs the project
+considered. The code that ships today is the simpler, vanilla-host design
+described in [Extension Host Deep Dive](/Blog/ExtensionHostDeepDive) and
+[VS Code Extension Compatibility in Land](/Blog/VSCodeCompatibility).
 
-4. **Extension Host Service** ([`Services/Extension/Host/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts)) manages
-   extension activation, lifecycle, and supervision. One extension crashing does
-   not take down the rest.
+## Source References
 
-All of this runs under [`Effect-TS`](https://effect.website)'s structured concurrency model. Each
-extension runs in its own supervised fiber with `Scope`-based resource
-management -- file handles, network connections, and spawned processes are all
-tracked and cleaned up on extension deactivation or failure.
-
-## gRPC Integration via [Vine](https://github.com/CodeEditorLand/Vine)
-
-Communication between [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) and [`Mountain`](https://github.com/CodeEditorLand/Mountain) happens over the [`Vine`](https://github.com/CodeEditorLand/Vine) gRPC
-protocol, defined in [`Proto/Vine.proto`](https://github.com/CodeEditorLand/Vine/tree/Current/Proto/Vine.proto) - the single canonical contract for
-[Land](https://github.com/CodeEditorLand/Land)'s gRPC traffic, with generated Rust and `TypeScript` stubs. [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) wraps
-the gRPC client in Effect-TS services:
-
-```typescript
-// Services/Mountain/gRPC/Client.ts -- Effect-wrapped gRPC operations
-interface MountainClient {
-	window: WindowOperations;
-	workspace: WorkspaceOperations;
-	commands: CommandOperations;
-	secrets: SecretStorageOperations;
-}
-```
-
-The [`Services/Mountain/gRPC/Client.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/gRPC/Client.ts) module provides Effect-wrapped methods
-for window, workspace, command, and secret storage calls. The gRPC server
-([`Services/gRPC/Server/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts)) implements the [Vine](https://github.com/CodeEditorLand/Vine) protocol with
-bidirectional streaming for real-time event communication.
-
-## Process Hardening
-
-[`Cocoon`](https://github.com/CodeEditorLand/Cocoon) applies process-level hardening before any other code runs:
-
-- Patches `process.exit` to prevent extensions from killing the host
-- Handles uncaught exceptions and unhandled promise rejections
-- Pipes logs to the host [`Mountain`](https://github.com/CodeEditorLand/Mountain) process
-- Automatically terminates if the parent [`Mountain`](https://github.com/CodeEditorLand/Mountain) process exits
-
-This is the [`PatchProcess/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/PatchProcess) module, the first thing that runs on bootstrap.
-
-## Structured Concurrency
-
-[`Effect-TS`](https://effect.website) provides `Effect.fork`, `Effect.race`, and `Effect.timeout`
-primitives, giving the editor predictable resource usage even under heavy
-extension load. On the `TypeScript` side, `Effect.fork` creates supervised
-fibers that the Effect runtime can preempt - a hung `Promise` in one extension
-no longer blocks the others.
-
-On the `Rust` side, the [`Echo`](https://github.com/CodeEditorLand/Echo) element ([`Land/Element/Echo`](https://github.com/CodeEditorLand/Echo/tree/Current)) provides a
-work-stealing task scheduler for bounded background work: lock-free queues on
-`crossbeam-deque`, with `High`, `Normal`, and `Low` priority tiers. Each layer
-runs its own scheduler; together they replace the single-threaded event-loop
-coupling of a plain `Node.js` host.
-
-## Typed IPC: Two Layers
-
-The editor has two independent IPC paths, each typed differently:
-
-- **Tauri IPC** ([`Wind`](https://github.com/CodeEditorLand/Wind) to [`Mountain`](https://github.com/CodeEditorLand/Mountain)): Typed `Tauri` commands with Rust
-  handlers in [`Mountain`](https://github.com/CodeEditorLand/Mountain)'s [`IPC/`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/IPC) module. `Preload.ts` shims the Electron
-  `ipcRenderer` so the VS Code workbench code communicates through Tauri's
-  `invoke` system instead.
-
-- **Vine gRPC** ([`Cocoon`](https://github.com/CodeEditorLand/Cocoon) to [`Mountain`](https://github.com/CodeEditorLand/Mountain)): Strongly-typed protocol described by
-  `.proto` files, with generated Rust and TypeScript stubs. Bidirectional
-  streaming for real-time events like document notifications, language provider
-  requests, terminal I/O, and extension health.
-
-These paths are independent. Each has its own job and its own error surface.
+- `Land/Element/Wind/package.json` and `Source/{Preload.ts,Configuration/Route.ts,Configuration/RouteCatalog.ts,Shim/}`.
+- `Land/Element/Cocoon/package.json`, `README.md`,
+  `Source/Bootstrap/Implementation/Cocoon/{Main.ts,Hosting.ts,Port.ts}` and
+  `Source/Protocol/{MainContext,Relay,Reverse,Server,Drive,InitData,Socket,Handshake}.ts`.
+- `Land/Element/Echo` scheduler documentation.
+- `Site/Source/Content/Doc/{cocoon,wind,deep-dive-cocoon,deep-dive-wind}.md`.
+- `Site/.cache/site-refresh/coverage/frontend-docs.md` and
+  `facts/sessions.md` for the 2026-12-27 source-state verification.

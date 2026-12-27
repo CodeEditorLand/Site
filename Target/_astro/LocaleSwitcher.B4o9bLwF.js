@@ -1,1 +1,0 @@
-import{t}from"./LocaleSwitcher.DGdpWnz1.js";export{t as LocaleSwitcher,t as default};

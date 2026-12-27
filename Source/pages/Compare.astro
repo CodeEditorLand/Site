@@ -32,7 +32,7 @@
  * panel would be the thing this page argues against two screens further down.
  *
  * ─── THE ADVERSE STATES ARE THE PAGE'S ARGUMENT ───────────────────────────
- * Under the measured table, two states explain it: the one figure is dated, and
+ * Under the measured table, two states explain it: the one current reading is dated, and
  * four of the five do not exist. A comparison page is the easiest page on a site
  * to lie on, because the reader arrives wanting a verdict - so the page prints
  * what it cannot say, in the same band as what it can.
@@ -102,7 +102,7 @@ import { CompareOnward } from "../Content/More/Page.js";
 const MetaTitle = "Compare | Code Editor Land";
 
 const MetaDescription =
-	"Land against the editor it replaces, aspect by aspect: eight substitutions quoted from the project's own document, what carries over, and the five figures nobody has measured.";
+	"Land against the editor it replaces, aspect by aspect: eight substitutions quoted from the project's own document, what carries over, and the five measures a switch would want, only one of which has a dated reading.";
 
 /** The architecture matrix: the aspect, then one cell per column. */
 const RowCells = Rows.map((Row) => ({
@@ -305,22 +305,22 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 				<ShellState
 					kind="stale"
 					index="MEASURE / 01"
-					statement="The one figure on this page was measured in May 2026, and the document that states it has not been re-run since."
-					cause="A coverage figure ages with the API surface, not with the page."
+					statement="The one current reading on this page is the coverage matrix checked on 2026-12-27; it is a count of headline operations, not a weighted percentage or a runtime pass rate."
+					cause="A coverage count ages with the API surface, not with the page."
 					asOf={CoverageDate}
-					age="THE DOCUMENT'S OWN DATE"
+					age="THE MATRIX CHECK DATE"
 					rows={[
 						{
 							key: "FIGURE:",
-							value: `${CoverageFigure} WEIGHTED COVERAGE`,
+							value: `${CoverageFigure} IN THE COVERAGE MATRIX`,
 						},
 						{
 							key: "DOCUMENT:",
-							value: "/BLOG/VSCODE-COMPATIBILITY",
+							value: "/COMPATIBILITY",
 							code: true,
 						},
 					]}
-					note="SOURCE: SOURCE/CONTENT/BLOG/VSCODECOMPATIBILITY.MD"
+					note="SOURCE: LAND/DOCUMENTATION/GITHUB/VSCODE-API-COVERAGE-MATRIX.MD; THE 2026-05-23 BLOG'S 88% IS HISTORY"
 				/>
 
 				<ShellState
@@ -335,7 +335,7 @@ const SubstitutionFacets = Columns.map((Column, Index) => ({
 					rows={[
 						{
 							key: "EXISTS:",
-							value: "EXTENSION COVERAGE, DATED",
+							value: "API OPERATIONS, DATED",
 						},
 						{
 							key: "UNAVAILABLE:",

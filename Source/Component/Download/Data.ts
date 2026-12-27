@@ -10,7 +10,7 @@
  *
  * The tables are in the order the record reads them: the masthead's eight
  * marks, the record's own head, the release-level ledger, the three platform
- * targets and their matrix, the two build steps, the verification record, and
+ * targets and their matrix, the two build wells, the verification record, and
  * the six regions the artifact continues into. The record-level facts print
  * once; the platform-level facts print once per target. That division is the
  * whole of the recomposition - the baseline printed the same six fields on
@@ -111,15 +111,15 @@ export const Marks: readonly Mark[] = [
 	},
 
 	{
-		label: "Effect-TS",
+		label: "TypeScript + Node.js",
 
-		variant: "platinum",
+		variant: "azure",
 
-		fill: "ExtensionEffectTypeScriptMute",
+		fill: "LanguageTypeScriptMute",
 
-		ink: "ExtensionEffectTypeScriptFore",
+		ink: "LanguageTypeScriptFore",
 
-		glyph: { src: "/Image/EffectTS.svg", alt: "" },
+		glyph: { src: "/Image/TypeScript.svg", alt: "" },
 	},
 
 	{
@@ -188,7 +188,7 @@ export function Manifest(T: Translate): ManifestRecord {
 
 		source: T("download:status.footnote", {
 			defaultValue:
-				"Source build: the two-step build in the Land repository's Documentation/GitHub/Building.md. Installer, availability, signing and checksum status is read from the release manifest at Content/Artifact/Manifest.ts, whose published table is empty.",
+				"Source build: the one-invocation Maintain Build flow in the Land repository's Documentation/GitHub/Building.md. Installer, availability, signing and checksum status is read from the release manifest at Content/Artifact/Manifest.ts, whose published table is empty.",
 		}),
 	};
 }
@@ -415,17 +415,18 @@ export function Platforms(T: Translate): readonly PlatformTarget[] {
 			"Windows",
 
 			{
-				copy: T("download:state.preparing", {
-					defaultValue: "STATUS: RELEASE PREPARATION",
+				copy: T("download:state.active", {
+					defaultValue: "STATUS: SOURCE ACTIVE",
 				}),
 
-				status: "preparing",
+				status: "active",
 
-				tone: "quiet",
+				tone: "specimen",
 			},
 
 			{
-				absence: "No run command is documented for Windows yet.",
+				absence:
+					"No Windows run command is documented in Building.md yet.",
 			},
 		),
 
@@ -433,13 +434,13 @@ export function Platforms(T: Translate): readonly PlatformTarget[] {
 			"Linux",
 
 			{
-				copy: T("download:state.preparing", {
-					defaultValue: "STATUS: RELEASE PREPARATION",
+				copy: T("download:state.active", {
+					defaultValue: "STATUS: SOURCE ACTIVE",
 				}),
 
-				status: "preparing",
+				status: "active",
 
-				tone: "quiet",
+				tone: "specimen",
 			},
 
 			{
@@ -458,8 +459,8 @@ export function Platforms(T: Translate): readonly PlatformTarget[] {
 }
 
 /**
- * The platform matrix's columns: the architecture, then the four artifact fields
- * a public release fills in.
+ * The platform matrix's columns: the architecture, then the five artifact
+ * fields a public release fills in.
  *
  * `RecordMatrix` prints its row labels in an unlabelled first column - a row
  * header, not a column of data - so the platform is the row's key and the first
@@ -478,7 +479,7 @@ export function Platforms(T: Translate): readonly PlatformTarget[] {
  * `AVAILABILITY` answers the question the artifact columns cannot: is there a
  * file a reader can download? It is read from `Content/Artifact/Manifest.ts`,
  * so it is the same table that fills the digest and the size - a published row
- * turns the cell to `PUBLISHED` and the four fields beside it in one edit.
+ * turns the cell to `PUBLISHED` and the five fields beside it in one edit.
  *
  * `REQUIREMENTS` puts each target's OS floor or package formats on its own row,
  * so a reader comparing targets does not have to scroll to `/REQUIREMENTS` and
@@ -534,13 +535,20 @@ export function PlatformTable(T: Translate): PlatformMatrix {
 }
 
 /**
- * The source build, as the two steps the document names.
+ * The source build, as the two wells the building document names.
  *
- * `Documentation/GitHub/Building.md` calls the build "a two-step linear flow",
- * and the wells are split where the document splits it: Step 1 compiles the
- * VS Code source in the submodule, Step 2 builds the Land application. The lines
- * are the document's own, in its order, including the trailing annotation on the
- * `cd` line - the well prints it and strips it from the copy payload.
+ * `Documentation/GitHub/Building.md` no longer describes a two-step compile:
+ * `Rest Server` compiles the vendored VS Code `src` tree with OXC in one
+ * process, and the Land build is one `Maintain Build` invocation. The wells are
+ * split where the document splits its own commands: the "VS Code Source"
+ * section pins the Editor submodule, and "Building the Application" runs
+ * `Maintain Build --Profile debug-electron-bundled` from the repository root.
+ * There is no `npm install` and no `npm run compile` in the Editor submodule;
+ * the document says so explicitly.
+ *
+ * The lines are the document's own, in its order, including the trailing
+ * annotation on the `cd` line - the well prints it and strips it from the copy
+ * payload.
  *
  * This is the one action that exists today, so it is the record's install
  * region rather than a button: there is nothing to download, and a reader who
@@ -550,7 +558,7 @@ export function BuildSteps(T: Translate): readonly Well[] {
 	return [
 		{
 			label: T("download:install.step.one", {
-				defaultValue: "STEP 01 / COMPILE VS CODE SOURCE",
+				defaultValue: "STEP 01 / PIN VS CODE SOURCE",
 			}),
 
 			language: "sh",
@@ -558,30 +566,21 @@ export function BuildSteps(T: Translate): readonly Well[] {
 			lines: [
 				"cd Dependency/Microsoft/Dependency/Editor",
 
-				"nvm use 24",
-
-				"export NODE_ENV=development",
-
 				"git fetch --all",
 
 				"git reset --hard Parent/main",
 
 				"git clean -dfx",
-
-				"npm install",
-
-				"npm run compile",
-
-				"npm run compile-extensions-build",
 			],
 
-			source: "Documentation/GitHub/Building.md - Step 1",
+			source: "Documentation/GitHub/Building.md - VS Code Source",
 
-			/* The document opens Step 1 by resetting the submodule and cleaning
-			   its built files, and those three lines are in the well because a
-			   reader following the document runs them. They are destructive, so
-			   the well says what they do in the slot a well has for what a
-			   command assumes - the note is not printed as a fourth command. */
+			/* The document opens the submodule section by resetting it and
+			   cleaning its built files, and those three lines are in the well
+			   because a reader following the document runs them. They are
+			   destructive, so the well says what they do in the slot a well has
+			   for what a command assumes - the note is not printed as another
+			   command. */
 			note: "git reset --hard Parent/main discards local changes in the submodule and git clean -dfx removes its built files, as the document writes the step.",
 		},
 
@@ -595,28 +594,29 @@ export function BuildSteps(T: Translate): readonly Well[] {
 			lines: [
 				"cd Land # back to repository root",
 
-				"export Trace=all Record=1 Disable=false",
-
-				"./Maintain/Debug/Build.sh --profile debug-electron-bundled",
+				"Maintain Build --Profile debug-electron-bundled",
 			],
 
-			source: "Documentation/GitHub/Building.md - Step 2",
+			source: "Documentation/GitHub/Building.md - Building the Application",
 		},
 	];
 }
 
-// ─── The build path: which profile, and the four ways to run it ───────────
-// The register is `Maintain/Profile.sh list`'s own set, in its own order: five
-// debug profiles, three release profiles and three bundler profiles. The script
-// is the owner because it is the one place that declares the set. `Debug/Build.sh`
-// accepts fifteen debug profiles and `Release/Build.sh` thirteen release ones -
-// more than either script lists - so a page that printed a script's whole switch
-// would be printing an implementation detail the project never declared as the
-// choice. The commands below are the documented entries: `Building.md` Step 2
-// for the debug and release builds, and each script's own header for the two
-// entries Building.md does not walk through.
+// ─── The build path: which profile, and the ways to run it ─────────────────
+// The register is the generated build manual's profile table
+// (`Documentation/Manual/Profiles/README.md`), in its own order: the 48 base
+// route profiles, grouped by the Cargo profile each resolves (`dev` or
+// `release`). The manual is the owner because it is generated from the live
+// route, flavor and icon tables plus `.config/land/profiles.toml`. The removed
+// `Maintain/Profile.sh`, `Debug/Build.sh`, `Release/Build.sh`, `Release.sh` and
+// `Dev-Mountain.sh` scripts are not part of the tree and nothing here quotes
+// them. Every base row also generates a separate `-reactor` variation, so the
+// 48 rows expand to 96 generated build profiles. The commands below are
+// `Maintain Build` and `Maintain Run` invocations from `Building.md` and the
+// generated manual; generated Cargo aliases (`cargo land-<profile>`,
+// `cargo land-check-<profile>`) cover only the Rust Mountain target.
 
-/** One profile row: the name and the three facts the script gives it. */
+/** One profile row: the name and the five facts the generated manual gives it. */
 const Profile = (label: string, cells: readonly string[]): MatrixRow => ({
 	label,
 	cells,
@@ -626,101 +626,588 @@ const Profile = (label: string, cells: readonly string[]): MatrixRow => ({
 const ProfileTier = (label: string): MatrixRow => ({ label, section: true });
 
 /**
- * The build-profile register, as `Maintain/Profile.sh` declares it.
+ * The build-profile register: every base route profile the generated build
+ * manual lists, one row each.
  *
- * The three tier rows are the matrix's `section` arm, so the register prints
- * `DEBUG PROFILES`, `RELEASE PROFILES` and `BUNDLER PROFILES` as runs rather
- * than repeating a tier word on every row. A blank cell is a fact the profile
- * does not carry - the release and bundler entries declare no coverage - and it
- * prints as nothing rather than as `UNAVAILABLE`, because the script did not
- * say "unknown", it said nothing.
+ * The two section rows are the matrix's `section` arm, so the register prints
+ * `DEV CARGO PROFILE` and `RELEASE CARGO PROFILE` as runs rather than repeating
+ * the Cargo profile on every row. The cells are the manual's own columns:
+ * preset, shell variant, the shell's default flavor, icon variant and Cargo
+ * profile. A `-reactor` variation is not a separate row - it is generated from
+ * the row beside it and selected with `Maintain Build --Profile <name>-reactor`.
  */
 export const BuildProfileRows: readonly MatrixRow[] = [
-	ProfileTier("DEBUG PROFILES"),
+	ProfileTier("DEV CARGO PROFILE"),
 
-	Profile("debug", ["Browser", "70-80%", "Default debug build"]),
+	Profile("bundler-preparation", [
+		"Bundled",
 
-	Profile("debug-mountain", [
-		"Mountain",
+		"Bundled/Workbench",
 
-		"80-90%",
+		"Full + Bundled",
 
-		"Recommended for daily development",
+		"Bundled",
+
+		"dev",
 	]),
 
-	Profile("debug-electron", ["Electron", "95%+", "Full feature set"]),
+	Profile("debug", ["Sidecar", "Mountain", "RustOnly", "RustOnly", "dev"]),
 
-	Profile("debug-electron-compiled", [
+	Profile("debug-browser-bundled", [
+		"WorkerBrowser",
+
+		"Bundled/Browser",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"dev",
+	]),
+
+	Profile("debug-bundled", [
+		"Bundled",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"dev",
+	]),
+
+	Profile("debug-bundled-all", [
+		"Bundled",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"dev",
+	]),
+
+	Profile("debug-electron", ["Electron", "Electron", "Full", "Full", "dev"]),
+
+	Profile("debug-electron-bundled", [
 		"Electron",
 
-		"95%+",
+		"Electron",
 
-		"Single binary, embedded resources, debug symbols",
+		"Full",
+
+		"Full",
+
+		"dev",
 	]),
 
-	Profile("debug-mountain-compiled", [
+	Profile("debug-embedded", [
+		"Embedded",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Embedded",
+
+		"dev",
+	]),
+
+	Profile("debug-grove", [
+		"Grove",
+
 		"Mountain",
 
-		"80-90%",
+		"RustOnly",
 
-		"Single binary, embedded resources, debug symbols",
+		"RustOnly",
+
+		"dev",
 	]),
 
-	ProfileTier("RELEASE PROFILES"),
+	Profile("debug-grove-web", [
+		"GroveWeb",
+
+		"Bundled/Browser",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"dev",
+	]),
+
+	Profile("debug-headless", [
+		"Headless",
+
+		"Node",
+
+		"NodeFirst",
+
+		"NodeFirst",
+
+		"dev",
+	]),
+
+	Profile("debug-ipc", [
+		"IPC",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"dev",
+	]),
+
+	Profile("debug-minimal", [
+		"Minimal",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Embedded",
+
+		"dev",
+	]),
+
+	Profile("debug-mountain", [
+		"Sidecar",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"dev",
+	]),
+
+	Profile("debug-remote", [
+		"Remote",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"dev",
+	]),
+
+	Profile("debug-server", [
+		"Server",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"dev",
+	]),
+
+	Profile("debug-server-node", [
+		"ServerNode",
+
+		"Node",
+
+		"NodeFirst",
+
+		"NodeFirst",
+
+		"dev",
+	]),
+
+	Profile("debug-sessions-bundled", [
+		"Bundled",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"dev",
+	]),
+
+	Profile("debug-sidecar", [
+		"Sidecar",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"dev",
+	]),
+
+	Profile("debug-sky", ["Sky", "Mountain", "RustOnly", "RustOnly", "dev"]),
+
+	Profile("debug-static", [
+		"Static",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"dev",
+	]),
+
+	Profile("debug-vine-grpc", [
+		"VineGRPC",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"dev",
+	]),
+
+	Profile("debug-vine-grpc-web", [
+		"VineGRPCWeb",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"dev",
+	]),
+
+	Profile("debug-workbench-bundled", [
+		"Bundled",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"dev",
+	]),
+
+	Profile("debug-worker", [
+		"Worker",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"dev",
+	]),
+
+	ProfileTier("RELEASE CARGO PROFILE"),
+
+	Profile("oxc-bundle", [
+		"Bundled",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"release",
+	]),
 
 	Profile("production", [
+		"Sidecar",
+
 		"Mountain",
 
-		"",
+		"RustOnly",
 
-		"Optimized release; the default Release.sh profile",
+		"RustOnly",
+
+		"release",
+	]),
+
+	Profile("production-bundled", [
+		"Bundled",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"release",
+	]),
+
+	Profile("production-embedded", [
+		"Embedded",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Embedded",
+
+		"release",
+	]),
+
+	Profile("production-grove", [
+		"Grove",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"release",
+	]),
+
+	Profile("production-grove-web", [
+		"GroveWeb",
+
+		"Bundled/Browser",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"release",
+	]),
+
+	Profile("production-headless", [
+		"Headless",
+
+		"Node",
+
+		"NodeFirst",
+
+		"NodeFirst",
+
+		"release",
+	]),
+
+	Profile("production-ipc", [
+		"IPC",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"release",
+	]),
+
+	Profile("production-minimal", [
+		"Minimal",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Embedded",
+
+		"release",
+	]),
+
+	Profile("production-remote", [
+		"Remote",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"release",
+	]),
+
+	Profile("production-server", [
+		"Server",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"release",
+	]),
+
+	Profile("production-server-node", [
+		"ServerNode",
+
+		"Node",
+
+		"NodeFirst",
+
+		"NodeFirst",
+
+		"release",
+	]),
+
+	Profile("production-sidecar", [
+		"Sidecar",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"release",
+	]),
+
+	Profile("production-sky", [
+		"Sky",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"release",
+	]),
+
+	Profile("production-worker", [
+		"Worker",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"release",
 	]),
 
 	Profile("release", [
+		"Sidecar",
+
 		"Mountain",
 
-		"",
+		"RustOnly",
 
-		"Full release with packaging and signing",
+		"RustOnly",
+
+		"release",
 	]),
 
-	Profile("web-browser", ["Browser", "", "Web deployment, no Tauri"]),
+	Profile("release-embedded", [
+		"Embedded",
 
-	ProfileTier("BUNDLER PROFILES"),
+		"Bundled/Workbench",
 
-	Profile("bundler-preparation", [
-		"-",
+		"Full + Bundled",
 
-		"",
+		"Embedded",
 
-		"Prepare for the SWC/OXC bundler",
+		"release",
 	]),
 
-	Profile("swc-bundle", ["-", "", "SWC bundler for fast compilation"]),
+	Profile("release-ipc", [
+		"IPC",
 
-	Profile("oxc-bundle", ["-", "", "OXC bundler for the next toolchain"]),
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"release",
+	]),
+
+	Profile("release-minimal", [
+		"Minimal",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Embedded",
+
+		"release",
+	]),
+
+	Profile("release-server", [
+		"Server",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"release",
+	]),
+
+	Profile("release-sidecar", [
+		"Sidecar",
+
+		"Mountain",
+
+		"RustOnly",
+
+		"RustOnly",
+
+		"release",
+	]),
+
+	Profile("swc-bundle", [
+		"Bundled",
+
+		"Bundled/Workbench",
+
+		"Full + Bundled",
+
+		"Bundled",
+
+		"release",
+	]),
+
+	Profile("web-browser", [
+		"ServerBrowser",
+
+		"Browser",
+
+		"Default (no overlay)",
+
+		"Default",
+
+		"release",
+	]),
 ];
 
-/**
- * The permutation figure the build manifest declares.
- *
- * It is a DECLARATION, not a count of the register above and not a run: no
- * test result in the repository backs the number, and the island's caption
- * said so before this pass. The Dashboard's Test Matrix card reads it from
- * here rather than typing its own 16, so the two surfaces cannot disagree -
- * and neither of them calls it verified.
- */
-export const BuildMatrixPermutation = 16;
+/** The base route profiles, counted from the register's data rows. */
+const BaseProfileCount = BuildProfileRows.filter((Row) => !Row.section).length;
+
+/** The debug profiles, counted from the register's rows named `debug` or `debug-*`. */
+const DebugProfileCount = BuildProfileRows.filter(
+	(Row) =>
+		!Row.section &&
+		(Row.label === "debug" || Row.label.startsWith("debug-")),
+).length;
+
+/** Every base row generates one `-reactor` variation, so the two counts agree. */
+const ReactorVariationCount = BaseProfileCount;
 
 /**
- * The register's figures, each with the source it came from.
+ * The register's figures, each counted from the rows under it.
  *
- * `PROFILES` is counted from the rows under it, so the figure and the table
- * cannot disagree. `PERMUTATIONS` is not counted from anything: it is the build
- * manifest's declared figure, and the caption says so - a number the register
- * printed as its own count would be a measurement this page never took. The
- * figure was the island's `MATRIX PERMUTATION` fact before the build tables
- * moved, and it survives here rather than being dropped with the table.
+ * `PROFILES` is the number of base route-profile rows. `BUILDS` is twice that,
+ * because every base row generates the unchanged profile and a separate
+ * `-reactor` variation. Both figures and the caption read the same row count,
+ * so the instrument and the table cannot disagree.
  */
 export function BuildMeasures(): Instrument {
 	return {
@@ -730,41 +1217,43 @@ export function BuildMeasures(): Instrument {
 			{
 				label: "PROFILES",
 
-				value: String(
-					BuildProfileRows.filter((Row) => !Row.section).length,
-				),
+				value: String(BaseProfileCount),
 
 				unit: "NAMED",
 
-				provenance: "THE REGISTER BELOW, ONE ROW PER PROFILE",
+				provenance:
+					"THE REGISTER BELOW, ONE ROW PER BASE ROUTE PROFILE",
 
 				lead: true,
 			},
 			{
-				label: "PERMUTATIONS",
+				label: "BUILDS",
 
-				value: String(BuildMatrixPermutation),
+				value: String(BaseProfileCount * 2),
 
-				unit: "DECLARED",
+				unit: "GENERATED",
 
 				provenance:
-					"THE BUILD MANIFEST'S DECLARED FIGURE, NOT COUNTED FROM THESE ROWS",
+					"TWO PER ROW: THE BASE PROFILE AND ITS -reactor VARIATION",
 			},
 		],
 
-		caption:
-			"PROFILES is counted from the rows under it. PERMUTATIONS is the build manifest's declaration - the repository records no run that backs the number.",
+		caption: `PROFILES is counted from the rows under it: the ${BaseProfileCount} base route profiles. Each row also generates a separate -reactor variation, so BUILDS is twice the row count: ${BaseProfileCount * 2} generated build profiles. The generated catalog lives under .config/land/generated/profiles/ and Maintain Build ListProfiles prints it.`,
 	};
 }
 
 export function BuildProfiles(T: Translate): ProfileRegister {
 	return {
 		columns: [
-			{ label: "WORKBENCH" },
+			{ label: "PRESET" },
 
-			{ label: "COVERAGE" },
+			{ label: "SHELL VARIANT" },
 
-			{ label: "PURPOSE", ink: "MuteForeground" },
+			{ label: "DEFAULT FLAVOR" },
+
+			{ label: "ICON" },
+
+			{ label: "CARGO", ink: "MuteForeground" },
 		],
 
 		corner: "PROFILE",
@@ -773,23 +1262,24 @@ export function BuildProfiles(T: Translate): ProfileRegister {
 
 		caption: T("download:build.register.caption", {
 			defaultValue:
-				"The profiles Maintain/Profile.sh names, with the workbench and coverage its own list prints. A blank coverage cell is a fact the profile does not declare. Maintain/Debug/Build.sh --help lists the fifteen debug profiles that script accepts; this register is the declared set, not the script's full switch.",
+				"The 48 base route profiles from Documentation/Manual/Profiles/README.md, one row each, with the preset, shell variant, shell default flavor, icon and Cargo profile they resolve to. Every row also generates a separate -reactor variation that prepends ReactorBackend and selects the reactor icon, for 96 generated build profiles. Maintain Build --Profile <name> builds the base row; Maintain Build --Profile <name>-reactor builds its Reactor variation.",
 		}),
 	};
 }
 
 /**
- * The four ways the repository documents running Land, in the order a reader
- * moves through them: the dev server, a debug build, a release build, and the
- * browser deployment.
+ * The ways the repository documents running Land, in the order a reader moves
+ * through them: the development server, a debug build, a release build, a
+ * generated Reactor variation, and the browser profile.
  *
  * These were the `/TRANSPARENCY` island's deployment cards. They are the build
- * path, not a telemetry disclosure, so they moved here with their commands
- * corrected against the scripts: `Building.md` Step 2 documents
- * `sh Maintain/Release.sh --profile production`, and each script's header
- * documents `sh`, not `bash`. The Debug card's "3 Profiles" was the switch's
- * three workbenches; the register above is the set the project declares, and
- * the card now counts it.
+ * path, not a telemetry disclosure, so they moved here. Every command is a
+ * `Maintain` CLI invocation: `Maintain Run --Profile debug-mountain` starts the
+ * development server (`--HotReload` and `--Watch` default true,
+ * `--LiveReloadPort` 3001); `Maintain Build --Profile <name>` builds a full
+ * route profile; `Maintain Build --Profile <name>-reactor` selects the generated
+ * Reactor variation. The old shell scripts these cards used to name are gone,
+ * and so are the debug-symbol and coverage claims that described them.
  */
 export const BuildStrategies: readonly DeploymentStrategyItem[] = [
 	{
@@ -798,11 +1288,11 @@ export const BuildStrategies: readonly DeploymentStrategyItem[] = [
 		Name: "Development",
 
 		Description:
-			"Change a file, see it instantly. Hot-reload in Tauri with the Sky dev server. No manual rebuilds needed.",
+			"Change a file, see it instantly. `Maintain Run` starts the development server with hot reload and watch enabled by default; the profile supplies the resolved environment.",
 
 		Icon: "Zap",
 
-		Command: "sh Maintain/Dev-Mountain.sh",
+		Command: "Maintain Run --Profile debug-mountain",
 
 		Feature: [
 			"Hot Reload",
@@ -811,7 +1301,7 @@ export const BuildStrategies: readonly DeploymentStrategyItem[] = [
 
 			"Development Server",
 
-			"No Bundling",
+			"LiveReload 3001",
 		],
 	},
 
@@ -820,14 +1310,21 @@ export const BuildStrategies: readonly DeploymentStrategyItem[] = [
 
 		Name: "Debug Build",
 
-		Description:
-			"Full debug symbols for stepping through code. The register above lists the debug profiles; debug-mountain is the one the profile script recommends.",
+		Description: `The development Cargo profile with debug logging (\`RUST_LOG=debug\` and the \`DevLog\` feature). The register above lists all ${DebugProfileCount} debug profiles; \`debug-mountain\` is the Mountain profile the development command uses.`,
 
 		Icon: "Code",
 
-		Command: "./Maintain/Debug/Build.sh --profile debug-mountain",
+		Command: "Maintain Build --Profile debug-mountain",
 
-		Feature: ["Debug Symbols", "15 Profiles", "Source Maps", "File Watch"],
+		Feature: [
+			"Dev Cargo Profile",
+
+			`${DebugProfileCount} Debug Profiles`,
+
+			"DevLog Feature",
+
+			"RUST_LOG=debug",
+		],
 	},
 
 	{
@@ -836,46 +1333,78 @@ export const BuildStrategies: readonly DeploymentStrategyItem[] = [
 		Name: "Release Build",
 
 		Description:
-			"Optimized release packaging path. Public signing and verification artifacts are still being prepared.",
+			"Optimized release Cargo profile with local Tauri packaging. Signing, notarization and updater manifests are separate `Maintain Script` operations, and no public installer is published yet.",
 
 		Icon: "Server",
 
-		Command: "sh Maintain/Release.sh --profile production",
+		Command: "Maintain Build --Profile production",
 
-		Feature: ["Optimized", "Signing Planned", "Clean Build", "Packaged"],
+		Feature: [
+			"Release Cargo Profile",
+
+			"Optimized",
+
+			"Local Packaging",
+
+			"Signing Planned",
+		],
+	},
+
+	{
+		Identifier: "reactor-build",
+
+		Name: "Reactor Build",
+
+		Description:
+			"The generated Reactor variation of `debug-electron`. It prepends `ReactorBackend` to the route's Cargo features and selects the Reactor icon; the base profiles keep their original features and icons.",
+
+		Icon: "Cpu",
+
+		Command: "Maintain Build --Profile debug-electron-reactor",
+
+		Feature: [
+			"ReactorBackend",
+
+			"Reactor Icon",
+
+			`${ReactorVariationCount} -reactor Variations`,
+
+			"Opt-In Cargo Features",
+		],
 	},
 
 	{
 		Identifier: "web-only",
 
-		Name: "Web Deployment",
+		Name: "Browser Build",
 
 		Description:
-			"Run Land in the browser without installing anything. No native shell needed.",
+			"The browser-targeted release profile. Its `ServerBrowser` preset uses the Browser shell and the Server workbench, with no Electron main process.",
 
 		Icon: "Layers",
 
-		Command: "sh Maintain/Release.sh --profile web-browser",
+		Command: "Maintain Build --Profile web-browser",
 
 		Feature: [
-			"No Install",
-			"Browser Only",
-			"Web Deploy",
-			"esbuild Bundled",
+			"Browser Shell",
+
+			"ServerBrowser Preset",
+
+			"Release Cargo Profile",
+
+			"No Electron",
 		],
 	},
 ];
 
 /**
- * The build path's one qualifier, under the four records.
+ * The build path's one qualifier, under the records.
  *
- * Verbatim from the island's own `StrategySet__note`, which is the sentence the
- * set has always printed: what the commands assume is a property of the set,
- * and a note repeated under every record would be the same fact printed four
- * times.
+ * What the commands assume is a property of the set, and a note repeated under
+ * every record would be the same fact printed once per record.
  */
 export const BuildPathNote =
-	"Each command is the repository's own build script, named by the path its source line prints; the paths are relative to the repository root.";
+	"Each command is a Maintain CLI invocation quoted from the repository's generated build manual or building document; run it from the repository root.";
 
 /**
  * The verification record: what the first installer will publish, and how it
@@ -983,7 +1512,7 @@ export const VerificationWell: Well = {
 	   the line is the shape of the check and not the check. */
 	note: "<artifact> stands for the published file's name; no artifact has published one yet.",
 
-	source: "Documentation/GitHub/Building.md - the two checks a published artifact is held to",
+	source: "Template check only - no published artifact exists to verify yet",
 };
 
 /**
@@ -1022,7 +1551,7 @@ export function Ladder(): Comparison {
 
 				value: "DOCUMENTED",
 
-				note: "The two steps in /INSTALL produce a running application from a checkout; the build is documented, not verified by this page.",
+				note: "The source build in /INSTALL produces a running application from a checkout; the build is documented, not verified by this page.",
 			},
 
 			{
@@ -1061,7 +1590,7 @@ export function Ladder(): Comparison {
  * The folded aside under the requirements: what a source build assumes.
  *
  * The requirements region prints what the machine needs; this says what the
- * *build* assumes and does not check - the toolchain the scripts expect, the
+ * *build* assumes and does not check - the toolchain the build expects, the
  * network they need, and the two facts nobody records (a disk figure and an
  * offline path). The last two print `UNAVAILABLE`, because a blank cell would
  * read as "no assumption" and there is one.
@@ -1071,13 +1600,13 @@ export const SourceAssumptions: Aside = {
 
 	label: "WHAT A SOURCE BUILD ASSUMES",
 
-	line: "The two steps in /INSTALL assume a machine that can already build a browser-sized TypeScript tree.",
+	line: "The source build in /INSTALL assumes a machine with a Rust toolchain and Node.js 24 to compile the TypeScript Elements and build the browser-sized workbench tree.",
 
 	rows: [
 		{
 			key: "NODE:",
 
-			value: "24, selected with nvm. The first step pins the major version.",
+			value: "24, selected with nvm. The build requires it to compile the TypeScript Elements.",
 		},
 
 		{
@@ -1089,7 +1618,7 @@ export const SourceAssumptions: Aside = {
 		{
 			key: "NETWORK:",
 
-			value: "Required. Both npm install and the extension build fetch.",
+			value: "Required. Cargo and pnpm dependencies and the VS Code submodule are fetched during setup.",
 		},
 
 		{
@@ -1101,7 +1630,7 @@ export const SourceAssumptions: Aside = {
 		{
 			key: "OFFLINE:",
 
-			value: "UNAVAILABLE - there is no offline build path today.",
+			value: "UNAVAILABLE - no offline build path is documented today.",
 		},
 	],
 
@@ -1111,16 +1640,16 @@ export const SourceAssumptions: Aside = {
 /**
  * The record's one action.
  *
- * There is nowhere to download from, so the action goes where the source builds
- * are: the Land repository's releases page, which is the same destination the
- * baseline's macOS card offered. It is the only ink-filled control on the page,
- * and it sits at the end of `/INSTALL` because that is the region that has just
- * told the reader how to build.
+ * There is nowhere to download from and the repository's releases page carries
+ * no published build, so the action goes to the source the page has just told
+ * the reader how to build: the Land repository itself. It is the only
+ * ink-filled control on the page, and it sits at the end of `/INSTALL` because
+ * that is the region that has just told the reader how to build.
  */
 export const InstallAction = {
-	label: "VIEW SOURCE BUILDS",
+	label: "VIEW SOURCE REPOSITORY",
 
-	href: "https://github.com/CodeEditorLand/Land/releases",
+	href: "https://github.com/CodeEditorLand/Land",
 };
 
 /**
@@ -1146,10 +1675,10 @@ export const ModuleSource =
  * inline code terms the island's `RichText` turns into chips.
  *
  * ─── THE BUILD TABLES ARE NOT THIS SECTION'S ──────────────────────────────
- * The island used to carry nine named build profiles, the declared permutation
- * figure and four deployment strategies. They were build-path facts under a
+ * The island used to carry a build-profile table, the permutation figure and
+ * the deployment strategies. They were build-path facts under a
  * telemetry heading, so they moved to `/BUILD` with their commands corrected
- * against the scripts (`BuildProfiles` and `BuildStrategies` above). The
+ * against the Maintain CLI (`BuildProfiles` and `BuildStrategies` above). The
  * disclosure keeps its own subject - what the build does and does not emit -
  * and `/BUILD` keeps the register of how it is built.
  */
@@ -1162,13 +1691,13 @@ export function Transparency(): TransparencyContent {
 				Title: "Compile-gated by default.",
 
 				Description:
-					"Telemetry and tracing code lives behind `cfg(feature)` gates. In a standard build those paths are not compiled in - no collection, no emission, no runtime cost.",
+					"Every layer compiles the telemetry stack out of release builds: Rust gates emission on debug builds, TypeScript on development mode, and the renderer and worker bridges drop out of production bundles. A standard build collects and emits nothing.",
 
 				Icon: "EyeOff",
 
 				Status: "Disabled",
 
-				Detail: "Telemetry feature paths are excluded from the default build profile.",
+				Detail: "Release builds compile the telemetry stack out; Mountain span macros also require the `Telemetry` Cargo feature.",
 			},
 
 			{
@@ -1217,31 +1746,31 @@ export function Transparency(): TransparencyContent {
 			{
 				Identifier: "opt-in-otel",
 
-				Title: "Need traces? Opt in. Your infrastructure only.",
+				Title: "OTLP-only. Dev opt-in, your collector.",
 
 				Description:
-					"OpenTelemetry tracing is available in source and activates only when a deployment explicitly enables it with a named feature flag and a configured endpoint. Trace data goes to your infrastructure.",
+					"Telemetry flows through one `OTLP` pipe: Mountain, Cocoon and the renderer emit spans through plain HTTP/fetch bridges to a collector, defaulting to `127.0.0.1:4318`. It is opt-in for development through the `.env.Land.Telemetry` overlay; release builds compile the stack out and set `Capture` and `Emit` false.",
 
 				Icon: "Eye",
 
 				Status: "Optional",
 
-				Detail: "cargo build --features Telemetry\nSub-features: MetricsCollection, DistributedTracing.",
+				Detail: "Dev opt-in via `.env.Land.Telemetry` (`Pipe`, `Emit`, `Capture`, `Trace`, `Record`).",
 			},
 
 			{
-				Identifier: "effect-ts-local",
+				Identifier: "otlp-plain-bridges",
 
-				Title: "Extension host timing stays in the process.",
+				Title: "Extension host telemetry is plain TypeScript over OTLP.",
 
 				Description:
-					"Cocoon has internal timing and service diagnostics for extension-host work. Unless a transport is configured, that data is local process instrumentation rather than an external product-analytics claim.",
+					"Cocoon is a vanilla Node.js extension host; its telemetry bridge posts OTLP JSON over plain HTTP/fetch to the configured collector. Sky and Worker use the same OTLP-only pipe, with no OpenTelemetry SDK or third-party analytics SDK in the path.",
 
 				Icon: "Layers",
 
-				Status: "Active",
+				Status: "Optional",
 
-				Detail: "Effect-TS TelemetryService with TelemetryMock layer for zero-overhead testing.",
+				Detail: "Cocoon, Sky and Worker read `Pipe`, `Emit` and `Capture`.",
 			},
 		],
 
@@ -1360,9 +1889,9 @@ export const Toolchain: readonly LedgerRow[] = [
 	{
 		key: "RUST:",
 
-		value: "1.95.0+",
+		value: "nightly",
 
-		note: "Workspace MSRV for all Rust elements",
+		note: "Channel pinned in rust-toolchain.toml; workspace rust-version is 1.85",
 	},
 
 	{
@@ -1370,10 +1899,16 @@ export const Toolchain: readonly LedgerRow[] = [
 
 		value: "24",
 
-		note: "Pinned 24.22.1 in Dependency/Microsoft/Dependency/Editor/.nvmrc",
+		note: "Root .nvmrc pins 24.22.3; the vendored Editor submodule pins 24.23.0",
 	},
 
-	{ key: "PNPM:", value: "npm install -g pnpm" },
+	{
+		key: "PNPM:",
+
+		value: "npm install -g pnpm",
+
+		note: "Root packageManager pins pnpm@12.30.1",
+	},
 
 	{ key: "GIT:", value: "Git with LFS support" },
 
@@ -1523,17 +2058,18 @@ export function Regions(T: Translate): Regions {
 			}),
 
 			heading: T("download:build.heading", {
-				defaultValue: "Three questions decide which build to run.",
+				defaultValue:
+					"A profile names the route; a shell or a flavor names the rest.",
 			}),
 
 			standfirst: T("download:build.standfirst", {
 				defaultValue:
-					"Which workbench, which packaging, which tier: the register answers the first, the four commands answer the rest, and the install region below walks through the one build the building document names step by step. The workbench column is the runtime distinction: Mountain is the native path - a Rust host and the system WebView, no Electron main process and no bundled Chromium - while Browser runs the workbench in a plain web context and Electron is the compatibility layout Sky still builds.",
+					"Which workbench, which packaging, which tier: the register lists the 48 base route profiles with the preset, shell, default flavor, icon and Cargo profile each resolves. Every row also generates a separate -reactor variation, for 96 generated build profiles. The cards below give the commands that run them, and the install region walks through the debug-electron-bundled build step by step. Mountain is the native path - a Rust host and the system WebView, no Electron main process and no bundled Chromium - while Browser runs the workbench in a plain web context and Electron is the compatibility layout Sky still builds.",
 			}),
 
 			footnote: T("download:build.footnote", {
 				defaultValue:
-					"The register is Maintain/Profile.sh's declared set, with the workbench and coverage its own list prints. The commands are Documentation/GitHub/Building.md's Step 2 and the scripts' own headers; none is invented here, and none replaces the debug-electron-bundled build the install region walks through.",
+					"The register is read from the generated build manual's profile table: 48 base route profiles (39 Mountain route-table entries plus 9 configured extras) over 23 route presets, with 10 shell variants, 6 flavor entries (5 overlays plus Default) and 7 icon variants. Every profile also generates a -reactor variation, for 96 build profiles. The commands are Maintain Build and Maintain Run invocations; generated Cargo aliases (cargo land-<profile>, cargo land-check-<profile>) build or check only the Rust Mountain target and do not package the full app, and none replaces the debug-electron-bundled build the install region walks through.",
 			}),
 		},
 
@@ -1551,12 +2087,12 @@ export function Regions(T: Translate): Regions {
 
 			standfirst: T("download:install.standfirst", {
 				defaultValue:
-					"Two steps in the Land repository, then one command to run the app. Every line is copied from the repository's own building document.",
+					"Pin the vendored VS Code source, then build with one Maintain Build invocation. Every line is copied from the repository's own building document.",
 			}),
 
 			footnote: T("download:install.footnote", {
 				defaultValue:
-					"Commands are quoted from the Land repository's Documentation/GitHub/Building.md: Step 1, Step 2, and Running the Application. The well prints each line as the document writes it and copies it without the shell prompt or the trailing annotation.",
+					"Commands are quoted from the Land repository's Documentation/GitHub/Building.md: VS Code Source, Building the Application, and Running the Application. The well prints each line as the document writes it and copies it without the shell prompt or the trailing annotation.",
 			}),
 		},
 

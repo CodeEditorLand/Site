@@ -8,22 +8,22 @@
  * fields of `Source/Content/Record/Land.ts` (see `LeadLine`).
  *
  * **The seven-element budget.** `DesignSystem-Grammar.md` §8 gives this layer
- * "seven elements max, one short record each". The set is sixteen - Land plus
- * fifteen elements - so the layer prints seven records and files the other
- * eight: `Featured` names the seven, `FiledOf` returns the rest as an index
- * strip of documentation and repository links (`DesignSystem-Pages.md` §1:
- * "one Archive Index of element records, not a card wall"). Land is not one of
- * the seven: it is the product, its record is the hero (`# LAND_01`), and its
- * one-line statement is the band's lead line.
+ * "seven elements max, one short record each". The set is seventeen Elements
+ * plus Land - eighteen records - so the layer prints seven Element records and
+ * files the other ten: `Featured` names the seven, `FiledGroupsOf` returns the
+ * rest as an index strip of documentation and repository links
+ * (`DesignSystem-Pages.md` §1: "one Archive Index of element records, not a card
+ * wall"). Land is not one of the seven: it is the product, its record is the
+ * hero (`# LAND_01`), and its one-line statement is the band's lead line.
  *
  * Five tables live here rather than in the template:
  *
  * - `Featured` - the seven records the layer prints, in the order it prints
  *   them: the runtime path the hero's claim asserts, then the three services
  *   that make that claim true.
- * - `Families` - the stack grouping. Every name in it is one of the fifteen
- *   records, and every record appears exactly once, so the grouping cannot lose
- *   a record to an off-by-one and cannot print one twice.
+ * - `Families` - the stack grouping. Every name in it is one of the seventeen
+ *   Elements, and every Element appears exactly once, so the grouping cannot
+ *   lose a record to an off-by-one and cannot print one twice.
  * - `ElementDocPath` - the documentation route per element. The fallback is the
  *   site's own naming rule (`/Doc/<lowercase name>`), which is why the map only
  *   lists the elements whose page is spelled differently.
@@ -39,11 +39,15 @@
  */
 import { Air } from "../../../Content/Record/Air.js";
 
+import { Cache } from "../../../Content/Record/Cache.js";
+
 import { Cocoon } from "../../../Content/Record/Cocoon.js";
 
 import { Common } from "../../../Content/Record/Common.js";
 
 import { Echo } from "../../../Content/Record/Echo.js";
+
+import { Exchange } from "../../../Content/Record/Exchange.js";
 
 import { Grove } from "../../../Content/Record/Grove.js";
 
@@ -55,8 +59,6 @@ import { Mist } from "../../../Content/Record/Mist.js";
 
 import { Mountain } from "../../../Content/Record/Mountain.js";
 
-import { Output } from "../../../Content/Record/Output.js";
-
 import { Rest } from "../../../Content/Record/Rest.js";
 
 import { SideCar } from "../../../Content/Record/SideCar.js";
@@ -64,6 +66,8 @@ import { SideCar } from "../../../Content/Record/SideCar.js";
 import { Sky } from "../../../Content/Record/Sky.js";
 
 import { Vine } from "../../../Content/Record/Vine.js";
+
+import { Water } from "../../../Content/Record/Water.js";
 
 import { Wind } from "../../../Content/Record/Wind.js";
 
@@ -82,18 +86,24 @@ export const Kicker = "# CLASSIFICATION_01\u2001/WHAT RUNS";
 export const FiledLabel = "ALSO FILED";
 
 /**
- * The sixteen records, keyed by the name the content uses for them. The record
- * supplies the marker (`# AIR_01`) and the repository; the description comes
- * from the content, so the two can never disagree about what an element is.
+ * The eighteen records - Land plus the seventeen current Elements - keyed by the
+ * name the content uses for them. The record supplies the marker (`# AIR_01`)
+ * and the repository; the description comes from the content, so the two can
+ * never disagree about what an element is. `Output` is retired and absent;
+ * `Cache`, `Exchange` and `Water` are filed beside the other current Elements.
  */
 const Records: Record<string, FieldRecord> = {
 	Air,
+
+	Cache,
 
 	Cocoon,
 
 	Common,
 
 	Echo,
+
+	Exchange,
 
 	Grove,
 
@@ -105,8 +115,6 @@ const Records: Record<string, FieldRecord> = {
 
 	Mountain,
 
-	Output,
-
 	Rest,
 
 	SideCar,
@@ -114,6 +122,8 @@ const Records: Record<string, FieldRecord> = {
 	Sky,
 
 	Vine,
+
+	Water,
 
 	Wind,
 
@@ -135,7 +145,11 @@ export const ElementDocPath: Record<string, string> = {
 
 	Air: "/Doc/air",
 
+	Cache: "/Doc/cache",
+
 	Echo: "/Doc/echo",
+
+	Exchange: "/Doc/exchange",
 
 	Vine: "/Doc/vine",
 
@@ -147,13 +161,13 @@ export const ElementDocPath: Record<string, string> = {
 
 	Rest: "/Doc/rest",
 
-	Output: "/Doc/output",
-
 	SideCar: "/Doc/sidecar",
 
 	Maintain: "/Doc/maintain",
 
 	Worker: "/Doc/worker",
+
+	Water: "/Doc/water",
 };
 
 /** The element's documentation route: the map's entry, else the site's own rule. */
@@ -175,7 +189,11 @@ const Glyphs: Record<string, string> = {
 
 	air: "🪁",
 
+	cache: "📦",
+
 	echo: "📣",
+
+	exchange: "🔁",
 
 	grove: "🌳",
 
@@ -191,9 +209,9 @@ const Glyphs: Record<string, string> = {
 
 	mist: "🌫️",
 
-	output: "⚫",
-
 	sidecar: "🚃",
+
+	water: "💧",
 };
 
 const GlyphOf = (Name: string): string => Glyphs[Name.toLowerCase()] ?? "◎";
@@ -203,11 +221,11 @@ const GlyphOf = (Name: string): string => Glyphs[Name.toLowerCase()] ?? "◎";
  *
  * The grouping is a reading of the descriptions, not a new taxonomy: each
  * family collects the elements whose own description names that part of the
- * stack - the two extension hosts, the three that build and compile, the three
- * that render and serve the interface, the five the native runtime is made of,
- * and the two that carry traffic between them.
+ * stack - the two extension hosts, the four that build, generate and verify, the
+ * three that render and serve the interface, the six the native runtime is made
+ * of, and the two that carry traffic between them.
  *
- * Land is deliberately absent: it is the product the fifteen compose, so the
+ * Land is deliberately absent: it is the product the seventeen compose, so the
  * band prints it as a lead record above the families instead of burying it in
  * one of them.
  */
@@ -215,14 +233,14 @@ export const Families: readonly Family[] = [
 	{
 		label: "/RUNTIME",
 
-		names: ["Mountain", "Common", "Echo", "Air", "SideCar"],
+		names: ["Mountain", "Common", "Cache", "Echo", "Air", "SideCar"],
 	},
 
 	{ label: "/EXTENSIONS", names: ["Cocoon", "Grove"] },
 
 	{ label: "/INTERFACE", names: ["Sky", "Wind", "Worker"] },
 
-	{ label: "/BUILD", names: ["Output", "Rest", "Maintain"] },
+	{ label: "/BUILD", names: ["Rest", "Maintain", "Exchange", "Water"] },
 
 	{ label: "/TRANSPORT", names: ["Vine", "Mist"] },
 ];
@@ -294,7 +312,7 @@ export const FeaturedOf = (Items: readonly Item[]): readonly ElementEntry[] => {
  * in the content's own order inside each family.
  *
  * They are not dropped: the strip prints each one's name against its
- * documentation page, and its `SOURCE` against its repository, so the eight
+ * documentation page, and its `SOURCE` against its repository, so the ten
  * keep both links they had as records. The grouping is the same reading of the
  * descriptions `Families` already carries, and a family whose records are all
  * printed is not returned at all - an empty heading is not an index.
@@ -346,7 +364,7 @@ export const EntryOf = (Item: Item): ElementEntry => {
 	};
 };
 
-/** The fifteen element records, in the order the content lists them. */
+/** The seventeen element records, in the order the content lists them. */
 export const EntriesOf = (Items: readonly Item[]): readonly ElementEntry[] =>
 	Items.map(EntryOf);
 

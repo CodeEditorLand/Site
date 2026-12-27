@@ -13,6 +13,7 @@ export type FieldRecordElement =
 	| "Air"
 	| "Cache"
 	| "Echo"
+	| "Exchange"
 	| "Grove"
 	| "Common"
 	| "Maintain"
@@ -21,6 +22,7 @@ export type FieldRecordElement =
 	| "Rest"
 	| "SideCar"
 	| "Vine"
+	| "Water"
 	| "Worker";
 
 export interface FieldRecordSealProps {

@@ -13,9 +13,9 @@ export const Wind: FieldRecord = {
 
 	Index: "# WIND_01",
 
-	Stamp: ["WORKBENCH", "EFFECT-TS LAYERS"],
+	Stamp: ["COMPATIBILITY LAYER", "TYPESCRIPT"],
 
-	Route: ["/FLOW:WIND", "SERVICE LAYER"],
+	Route: ["/FLOW:WIND", "ELECTRON-TO-TAURI"],
 
 	Status: {
 		Label: "STATUS",

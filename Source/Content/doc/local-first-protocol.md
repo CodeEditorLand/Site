@@ -89,14 +89,18 @@ dependency on [Air](https://github.com/CodeEditorLand/Air) being reachable.
 
 ## Telemetry: Opt-In Only 📊
 
-Telemetry is disabled in production builds by default (`Capture=false`,
-`Report=false` in `.env.Land.Production`). The PostHog integration and OTLP
-exporter are present in the codebase but inactive unless explicitly enabled by
-setting `Capture=true` and `Report=true` in the local `.env.Land.PostHog` file.
+Telemetry is disabled in production builds by default (`Capture=false` and
+`Emit=false` in `.env.Land.Production.Telemetry`) and every layer compiles the
+telemetry stack out of release builds. The current source has a single
+**OTLP-only** pipe; the former PostHog integration, session recording and
+surveys are retired.
 
-Session recording (`Replay`) and surveys (`Ask`) are also off by default and
-must be individually enabled. No telemetry data is collected from users who have
-not opted in.
+The OTLP exporter is inactive unless a development session opts in. Enable it
+with `Capture=true` and `Emit=true` in `.env.Land.Telemetry` or the process
+environment, pointing `Pipe` at a local collector (default
+`http://127.0.0.1:4318`). See [Telemetry Overview](/Doc/telemetry/overview) for
+the configuration and production gates. No telemetry data is collected from
+users who have not opted in.
 
 ## CC0 License and Vendor Lock-In 📜
 

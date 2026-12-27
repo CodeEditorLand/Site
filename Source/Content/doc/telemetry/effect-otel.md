@@ -1,253 +1,379 @@
 ---
-title: "Effect-TS + OpenTelemetry - Integration Pattern"
+title: "OTLP Bridge Pattern"
 section: "Development"
 order: 9
-description:
-    "Describes how Wind and Cocoon use Effect's first-class OpenTelemetry
-    support through @effect/opentelemetry, exporting to both an OTLP collector
-    and PostHog events via custom SpanProcessors."
-navTitle: "Effect-TS + OpenTelemetry"
+description: "How Land emits OpenTelemetry spans through one OTLP-only pipe, without an SDK dependency, and why traces are per tier."
+navTitle: "OTLP Bridge Pattern"
 group: "Telemetry"
 ---
 
 <a id="effect-ts--opentelemetry---integration-pattern"></a>
+<a id="otlp-bridge-pattern"></a>
 
-[Wind](https://github.com/CodeEditorLand/Wind) and [Cocoon](https://github.com/CodeEditorLand/Cocoon) are written in [Effect-TS](https://effect.website). Effect ships first-class OpenTelemetry
-support through `@effect/opentelemetry`, and the natural [Land](https://github.com/CodeEditorLand/Land) integration is to
-let Effect own span creation and attribute propagation, then **export** to two
-sinks: a `BatchSpanProcessor` → OTLP collector, and a custom `SpanProcessor`
-that re-emits each span as a PostHog event.
+> [!NOTE]
+> The bridge pattern is plain HTTP/`fetch`: each tier posts `OTLP` JSON directly
+> to `<Pipe>/v1/traces`. It does not use Effect-TS or an OpenTelemetry SDK. The
+> old anchor `effect-ts--opentelemetry---integration-pattern` is kept so
+> existing links continue to resolve.
 
-## Package surface
+[`Land`][Land] 🏞️ integrates OpenTelemetry by emitting `OTLP` JSON directly from
+each layer. There is no OpenTelemetry SDK dependency: [`Mountain`][Mountain] ⛰️
+(`Rust`), [`Cocoon`][Cocoon] 🦋 (`Node`), the renderer
+([`Sky`][Sky] 🌌/[`Wind`][Wind] 🍃) and [`Worker`][Worker] 🍩 each post a
+`resourceSpans` document to the `Pipe` collector. Span timestamps are Unix-epoch
+nanoseconds.
 
-```
-pnpm add @effect/opentelemetry \
-         @opentelemetry/api \
-         @opentelemetry/sdk-trace-base \
-         @opentelemetry/sdk-trace-node \
-         @opentelemetry/sdk-trace-web \
-         @opentelemetry/exporter-trace-otlp-http \
-         @opentelemetry/resources \
-         @opentelemetry/semantic-conventions
-```
+> [!IMPORTANT]
+>
+> A Jaeger trace is per tier: each process, page or worker mints one trace ID,
+> and no current call site threads a W3C `traceparent` header across IPC.
 
-`sdk-trace-node` for [Cocoon](https://github.com/CodeEditorLand/Cocoon) (Node), `sdk-trace-web` for [Sky](https://github.com/CodeEditorLand/Sky) (browser),
-`sdk-trace-base` for [Wind](https://github.com/CodeEditorLand/Wind) (which composes either).
+---
 
-## Wiring
+## Table of Contents 📑
 
-### Cocoon (Node, [Effect-TS](https://effect.website))
+1. [Pattern Overview](#pattern-overview)
+2. [Layer Wiring](#layer-wiring)
+3. [Cross-Tier Correlation](#cross-tier-correlation)
+4. [Scope Limits](#scope-limits)
+5. [Related Documentation](#related-documentation)
 
-```ts
-// Element/Cocoon/Source/Telemetry/OTel.ts
-import { NodeSdk } from "@effect/opentelemetry";
-import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
-import { Resource } from "@opentelemetry/resources";
-import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-base";
-import { SemanticResourceAttributes } from "@opentelemetry/semantic-conventions";
-import { Layer } from "effect";
+---
 
-export default Layer.unwrapEffect(
-	NodeSdk.layer(() => ({
-		resource: {
-			serviceName: "land-editor-cocoon",
-			attributes: {
-				[SemanticResourceAttributes.SERVICE_VERSION]: "0.0.1",
-				"land.tier": "cocoon",
-			},
-		},
-		spanProcessor: new BatchSpanProcessor(
-			new OTLPTraceExporter({
-				url: `${process.env["OTLPEndpoint"] ?? "http://127.0.0.1:4318"}/v1/traces`,
-				headers: {},
-			}),
-			{ maxExportBatchSize: 64, scheduledDelayMillis: 1500 },
-		),
-	})),
-);
+## Pattern Overview 🗺️
+
+| Concern                  | Owner                                                                                                                    | Sink               |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ | ------------------ |
+| Span creation (Rust)     | `otel_span!` / `otel_event!` (`Element/Mountain/Configuration/Source/Diagnostics/Macro/OTelSpan.rs`, `OTelEvent.rs`)     | `OTLP` collector   |
+| Span creation (Node)     | `CaptureSpan` / `WithSpan` (`Element/Cocoon/Source/Telemetry/OTLPBridge/Function/`)                                      | `OTLP` collector   |
+| Span creation (Renderer) | `land:*` performance entries observed by `OTELBridge`                                                                    | `OTLP` collector   |
+| Sidecar events           | `Common::Telemetry::Capture::Event::Fn` (`Element/Common/Configuration/Source/Communication/Telemetry/Capture/Event.rs`) | `OTLP` collector   |
+| Transport                | one JSON `resourceSpans` POST to `<Pipe>/v1/traces`                                                                      | collector          |
+| Build-time elimination   | `cfg!(debug_assertions)`, `feature = "Telemetry"`, `NODE_ENV`, `import.meta.env.DEV`, `__DEV__`                          | none in production |
+
+```mermaid
+graph TB
+    Mountain[Mountain Rust spans] --> Console[Console::Telemetry /v1/traces]
+    Common[Common sidecar events] --> Console
+    Cocoon[Cocoon OTLPBridge] --> Collector[OTLP collector :4318]
+    Sky[Sky OTELBridge] --> Collector
+    Worker[Worker Bridge] --> Collector
+    Console --> Collector
+    Collector --> Jaeger[Jaeger UI :16686]
 ```
 
-Compose into the application layer:
+---
 
-```ts
-// Element/Cocoon/Source/Effect/AppLayer.ts
-import { Layer } from "effect";
+## Layer Wiring 🧩
 
-import OTelLayer from "../Telemetry/OTel.js";
-import PostHogLayer from "../Telemetry/PostHogLayer.js";
+### [Mountain][Mountain] ⛰️ (Rust) 🔬
 
-const Telemetry =
-	process.env["Capture"] === "false"
-		? Layer.empty
-		: Layer.mergeAll(OTelLayer, PostHogLayer);
+[`Mountain`][Mountain] ⛰️ exposes two instrumentation macros:
 
-export const AppLayer = Layer.mergeAll(
-	Telemetry,
-	/* …other services… */
-);
-```
+- `otel_span!(Name, StartNano[, Attributes])` in
+  `Element/Mountain/Configuration/Source/Diagnostics/Macro/OTelSpan.rs` emits a
+  completed span from `StartNano` to now.
+- `otel_event!(Name[, Attributes])` in
+  `Element/Mountain/Configuration/Source/Diagnostics/Macro/OTelEvent.rs` emits a
+  point event as a zero-duration span.
 
-`Capture=false` collapses Telemetry to `Layer.empty` - Effect drops the service
-references at build time when paired with bundler `define` substitution; nothing
-in the OTel SDK is loaded.
+Both macros compile to nothing unless the `Telemetry` Cargo feature is enabled.
+With the feature on, they call
+`Element/Mountain/Configuration/Source/Diagnostics/Emit/EmitSpan.rs` or
+`EmitEvent.rs`, which check two gates before delegating to the shared
+`Console::Telemetry` pipe:
 
-### Spans
+- `Gate::TelemetryEnabled::Fn(Name)`
+  (`Element/Mountain/Configuration/Source/Diagnostics/Gate/TelemetryEnabled.rs`)
+  requires the `Telemetry` feature, `debug_assertions`, and a `Trace` value that
+  selects the span's tag (`all`, `otel` or `telemetry` select every tag; an
+  unset or empty `Trace` allows emission).
+- `Emit::EmissionAllowed::Fn()`
+  (`Element/Mountain/Configuration/Source/Diagnostics/Emit/EmissionAllowed.rs`)
+  requires `debug_assertions` and compile-time `Capture`/`Emit` constants that
+  are not `false`, `0` or `off`.
 
-Use Effect's `Effect.withSpan`:
-
-```ts
-import { Effect } from "effect";
-
-const HandleRequest = (Method: string, Parameters: unknown) =>
-	Effect.gen(function* () {
-		const Result = yield* doWork(Method, Parameters);
-		return Result;
-	}).pipe(
-		Effect.withSpan("land:cocoon:handler", {
-			attributes: { "land.method": Method },
-		}),
-	);
-```
-
-The span's `trace_id` / `span_id` flow into PostHog through the custom processor
-below. The span name follows the `land:<element>:<action>` convention so Jaeger
-search works the same way as PostHog event names.
-
-### Custom processor - PostHog dual-emit
-
-```ts
-// Element/Cocoon/Source/Telemetry/PostHogProcessor.ts
-import type {
-	ReadableSpan,
-	SpanProcessor,
-} from "@opentelemetry/sdk-trace-base";
-
-import { CaptureEvent } from "./PostHogBridge.js";
-
-export default class PostHogSpanProcessor implements SpanProcessor {
-	onStart(): void {}
-
-	onEnd(Span: ReadableSpan): void {
-		const Properties: Record<string, unknown> = {
-			$trace_id: Span.spanContext().traceId,
-			$span_id: Span.spanContext().spanId,
-			$parent_span_id: Span.parentSpanContext?.spanId,
-			duration_ms: Span.duration[0] * 1e3 + Span.duration[1] / 1e6,
-			status_code: Span.status.code,
-		};
-		for (const [Key, Value] of Object.entries(Span.attributes)) {
-			Properties[Key] = Value;
-		}
-		CaptureEvent(Span.name, Properties);
-	}
-
-	shutdown(): Promise<void> {
-		return Promise.resolve();
-	}
-	forceFlush(): Promise<void> {
-		return Promise.resolve();
-	}
-}
-```
-
-Register it alongside the OTLP `BatchSpanProcessor` so every span fans out into
-both sinks.
-
-### Sky (browser)
-
-```ts
-// Element/Sky/Source/Function/Telemetry/Bridge.ts
-import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
-import {
-	BatchSpanProcessor,
-	WebTracerProvider,
-} from "@opentelemetry/sdk-trace-web";
-
-if (import.meta.env.DEV && import.meta.env["Capture"] !== "false") {
-	const Provider = new WebTracerProvider({
-		resource: {
-			serviceName: "land-editor-sky",
-			attributes: { "land.tier": "sky" },
-		},
-	});
-	Provider.addSpanProcessor(
-		new BatchSpanProcessor(
-			new OTLPTraceExporter({
-				url: `${import.meta.env["OTLPEndpoint"] ?? "http://127.0.0.1:4318"}/v1/traces`,
-			}),
-		),
-	);
-	Provider.register();
-}
-```
-
-Tree-shakeable: `import.meta.env.DEV` is replaced at compile time by Vite/Astro
-with the literal `false` for production builds, dropping the entire branch.
-
-## Mountain (Rust) bridge
-
-[Mountain](https://github.com/CodeEditorLand/Mountain) emits spans through the `tracing` crate. The bridge layer is
-`tracing-opentelemetry`, which converts every `tracing::span!` into an OTLP
-span:
+The IPC path in
+`Element/Mountain/Configuration/Source/IPC/DevLog/EmitOTLPSpan.rs` checks the
+same debug and compile-time constants and posts a span with tier `mountain`
+directly through `Console::Telemetry::Emit::Traces::Span_Gated::Fn`:
 
 ```rust
-// Element/Mountain/Source/Telemetry/Tracing/InitializeTracing.rs
-use opentelemetry_otlp::WithExportConfig;
-use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+pub fn Fn(Name:&str, StartNano:u64, EndNano:u64, Attributes:&[(&str, &str)]) {
+	if !cfg!(debug_assertions) {
+		return;
+	}
 
-pub fn Fn() -> Result<(), Box<dyn std::error::Error>> {
-    if std::env::var("Capture").as_deref() == Ok("false") { return Ok(()); }
-    if std::env::var("OTLPEnabled").as_deref() == Ok("false") { return Ok(()); }
+	if matches!(Constants::Capture::Const, "false" | "0" | "off") {
+		return;
+	}
 
-    let Endpoint = std::env::var("OTLPEndpoint")
-        .unwrap_or_else(|_| "http://127.0.0.1:4318".to_string());
+	if matches!(Constants::OTLP::Const, "false" | "0" | "off") {
+		return;
+	}
 
-    let Tracer = opentelemetry_otlp::new_pipeline()
-        .tracing()
-        .with_exporter(
-            opentelemetry_otlp::new_exporter()
-                .http()
-                .with_endpoint(format!("{Endpoint}/v1/traces")),
-        )
-        .install_batch(opentelemetry_sdk::runtime::Tokio)?;
-
-    let OTelLayer = tracing_opentelemetry::layer().with_tracer(Tracer);
-
-    let Filter = std::env::var("Trace").unwrap_or_else(|_| "all".to_string());
-    let EnvFilter = if Filter == "all" {
-        tracing_subscriber::EnvFilter::new("trace")
-    } else {
-        tracing_subscriber::EnvFilter::new(Filter)
-    };
-
-    tracing_subscriber::registry()
-        .with(EnvFilter)
-        .with(tracing_subscriber::fmt::layer())
-        .with(OTelLayer)
-        .init();
-    Ok(())
+	Console::Telemetry::Emit::Traces::Span_Gated::Fn(
+		Name, "mountain", StartNano, EndNano, Attributes, None, true,
+	);
 }
 ```
 
-Spans created through the `otel_span!` macro flow into Jaeger; the PostHog
-bridge in `Binary/Build/PostHogPlugin/CaptureHandler::Fn` receives the same
-`(name, duration, attributes)` triplet and posts it to the `/capture/` endpoint.
+A representative call site in
+`Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs`:
 
-## Cross-tier trace propagation
+```rust
+let SpanName = match Result.is_err() {
+	true => format!("land:mountain:ipc:{}:error", command),
+	false => format!("land:mountain:ipc:{}", command),
+};
 
-Tauri events between [Mountain](https://github.com/CodeEditorLand/Mountain) and [Sky](https://github.com/CodeEditorLand/Sky) carry the `traceparent` header (W3C
-format) on every IPC envelope. [Wind](https://github.com/CodeEditorLand/Wind) extracts it from
-`event.payload._traceparent`, opens a child span with `Effect.linkSpans`, and
-forwards downstream. This lets Jaeger render a single trace that begins in [Sky](https://github.com/CodeEditorLand/Sky),
-hops [Mountain](https://github.com/CodeEditorLand/Mountain) (Rust), fans into [Cocoon](https://github.com/CodeEditorLand/Cocoon) (Node), and rejoins on the response.
+otel_span!(&SpanName, OTLPStart, &[("ipc.command", command.as_str())]);
+```
 
-[Mountain](https://github.com/CodeEditorLand/Mountain) attaches the header in `IPC/Sky/EmitToWebview.rs`; [Cocoon](https://github.com/CodeEditorLand/Cocoon) extracts it
-in `Effect/RPCServer.ts`.
+High-frequency IPC commands skip the span.
 
-## When **not** to use Effect spans
+### [Cocoon][Cocoon] 🦋 (Node) 🔌
 
-For single-callsite numeric events (`land:cocoon:stub:active`,
-`land:wind:command:invoke`) the PostHog bridge alone is enough - no need to
-allocate a `Tracer.startSpan` round-trip. Reserve spans for operations with
-**causal children**: handler → downstream gRPC, extension activation →
-workspaceContains glob walk, build phase → sub-build.
+`Element/Cocoon/Source/Telemetry/OTLPBridge.ts` is the Node bridge. It
+re-exports:
+
+- `CaptureSpan(Name, StartNano, EndNano, Attributes?)` in
+  `Element/Cocoon/Source/Telemetry/OTLPBridge/Function/CaptureSpan.ts`: builds
+  one `resourceSpans` document with `service.name` `land-editor-cocoon`,
+  `service.version` `0.0.1`, `land.tier` `cocoon` and scope `land.cocoon`, then
+  POSTs it to `<Pipe>/v1/traces` through `node:http` or `node:https`. The
+  request timeout is 200 ms and delivery is fire-and-forget. A non-2xx status, a
+  request error or a synchronous throw sets `State.OTLPAvailable = false` for
+  the rest of the process; the bridge does not retry.
+- `WithSpan(Name, Body, Attributes?)` in
+  `Element/Cocoon/Source/Telemetry/OTLPBridge/Function/WithSpan.ts`: times
+  `Body`, emits `Name` on success or `Name:error` with an `error` attribute on
+  throw, then rethrows.
+- `TraceIdentifier()` in
+  `Element/Cocoon/Source/Telemetry/OTLPBridge/Function/TraceIdentifier.ts`:
+  lazily generates and caches one 32-hex-character trace ID per process.
+
+Configuration comes from
+`Element/Cocoon/Source/Telemetry/Configuration/Function/ReadConfiguration.ts`:
+
+```ts
+export default (): Configuration => ({
+	// `Capture=false` is the master telemetry kill switch shared with
+	// Mountain / Sky / Build.sh; read per call so env changes are observed.
+	Emit:
+		ReadBoolean("Emit", true) &&
+		ReadBoolean("Capture", true) &&
+		process.env["NODE_ENV"] !== "production",
+	Pipe: ReadString("Pipe", "http://127.0.0.1:4318"),
+});
+```
+
+`CaptureSpan` also starts with a build-time guard, so the bundler folds the
+payload construction in production:
+
+```ts
+if (process.env["NODE_ENV"] === "production") return;
+
+if (!State.OTLPAvailable) return;
+```
+
+`Element/Cocoon/Source/Hooks/Telemetry.ts` wraps the bridge for optional hook
+capture:
+
+- `Active()` requires `HooksEnabled("Telemetry")` (the `LAND_COCOON_HOOKS` list
+  is empty or includes `Telemetry`) and the configuration's `Emit` gate.
+- `Span(Name, Start, End, Attributes?)` forwards to `CaptureSpan` only when
+  `Active()` is true.
+- `LogEvent(Surface, Method, Arguments)` maps `$publicLog`/`$publicLog2` calls
+  to a `maincontext.<Method>` span with `event`, `surface`, `method` and `args`
+  attributes.
+- `TraceIdentifier()` forwards to the bridge's process trace ID.
+
+### [Sky][Sky] 🌌 (Renderer) 🌐
+
+`Element/Sky/Source/Workbench/TelemetryBridge.astro` is the shared loader for
+the workbench layouts:
+
+```astro
+<script type="module">
+	if (import.meta.env.DEV) {
+		// OTLP Bridge - PerformanceObserver for land:* marks → OTLP/HTTP
+		await import("../Workbench/Electron/OTELBridge.js");
+	}
+</script>
+```
+
+`Element/Sky/Source/Workbench/Electron/OTELBridge.ts` installs a
+`PerformanceObserver` for buffered `mark` and `measure` entries whose names
+start with `land:`:
+
+- Each entry becomes a pending span with a random 16-hex-character `spanId` and
+  one per-page 32-hex-character `traceId`.
+- `Flush()` drains the batch into one `resourceSpans` POST to
+  `${Pipe}/v1/traces` under Tauri (`__TAURI_INTERNALS__` defined) or
+  `/v1/traces` in a plain browser. `service.name` is the generated product
+  application name, `scope.name` is `land.otel.bridge`, and the status code is
+  `2` when the span name contains `error`, else `1`.
+- `BatchIntervalMs` is 2000 ms; `visibilitychange` to `hidden` flushes the
+  batch.
+- The observer and flush arm only when `import.meta.env.DEV` is true and both
+  `Capture` and `Emit` equal `"true"`. The bridge falls back to `"false"` when a
+  key is absent; the build define table
+  (`Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs`) supplies
+  `"true"` defaults when the keys are unset, and `.env.Land.Telemetry` sets them
+  to `false` for opt-in.
+- One failed POST sets `CollectorAvailable = false`, which stops further flushes
+  for the page.
+
+```ts
+if (import.meta.env.DEV && OTLPPipeEnabled) {
+	Observer.observe({ buffered: true, type: "mark" });
+
+	Observer.observe({ buffered: true, type: "measure" });
+
+	addEventListener("visibilitychange", () => {
+		if (document.visibilityState === "hidden") Flush();
+	});
+}
+```
+
+[`Wind`][Wind] 🍃 emits `land:*` performance marks that this bridge observes in
+the same renderer context.
+
+### Worker (Service Worker) ⚙️
+
+`Element/Worker/Source/Worker.ts` lazy-imports the bridge only in development:
+
+```ts
+let WorkerTelemetry: typeof import("./Telemetry/Bridge.js") | undefined;
+
+if (__DEV__) {
+	void import("./Telemetry/Bridge.js")
+		.then((Module) => {
+			WorkerTelemetry = Module;
+
+			Module.Initialize();
+		})
+		.catch(() => {});
+}
+```
+
+`Element/Worker/Source/Telemetry/Bridge.ts` re-exports `CaptureEvent`,
+`CaptureSpan`, `Initialize` and `TraceIdentifier`:
+
+- `CaptureSpan(Name, StartMs, EndMs, Attributes?)` in
+  `Element/Worker/Source/Telemetry/Bridge/CaptureSpan.ts` POSTs one
+  `resourceSpans` document to `<Pipe>/v1/traces` with
+  `fetch(..., { keepalive: true })`, `service.name` `land-editor-worker`,
+  `land.tier` `worker` and scope `land.worker`.
+- `CaptureEvent(Name, Properties?)` emits a zero-duration span.
+- `Initialize()` emits `land:worker:session:start` with `scope` set to
+  `self.location.pathname` or `unknown`.
+- `Element/Worker/Source/Telemetry/Bridge/Configuration.ts` reads
+  `import.meta.env` once at module load: `Emit` is `Capture !== "false"` and
+  `Emit !== "false"`; `Pipe` defaults to `http://127.0.0.1:4318`.
+
+`CaptureSpan` and `CaptureEvent` return early when `!__DEV__`, when `Emit` is
+false, or when `Pipe` is empty.
+
+---
+
+## Cross-Tier Correlation 🌐
+
+Each tier mints one trace ID for its process, page or worker and reuses it for
+every span it emits.
+
+| Tier                                                                                                        | Trace ID                                                                                        | Span ID                     | Parent span                              |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------- | ---------------------------------------- |
+| [`Mountain`][Mountain] ⛰️, [`Air`][Air] 🪁, [`Rest`][Rest] ⛱️, [`Grove`][Grove] 🌳, [`SideCar`][SideCar] 🚃 | `Runtime::Identity::Trace::Fn` (`Substrate/Console/Source/Telemetry/Runtime/Identity/Trace.rs`) | `Identity::Clock::Next::Fn` | `Identity::Session::Fn` (`parentSpanId`) |
+| [`Cocoon`][Cocoon] 🦋                                                                                       | `TraceIdentifier` (`Element/Cocoon/Source/Telemetry/OTLPBridge/Function/TraceIdentifier.ts`)    | `RandomHex(8)`              | none                                     |
+| [`Sky`][Sky] 🌌                                                                                             | `TraceID` in `Element/Sky/Source/Workbench/Electron/OTELBridge.ts`                              | `MakeSpanID()`              | none                                     |
+| [`Worker`][Worker] 🍩                                                                                       | `TraceIdentifier` (`Element/Worker/Source/Telemetry/Bridge/TraceIdentifier.ts`)                 | `RandomHex(8)`              | none                                     |
+
+`Common::Telemetry::EmitOTLPSpan::Span::Fn` delegates to `Console::Telemetry`,
+so all spans emitted by a `Rust` sidecar share the Console process trace ID and
+session parent span.
+
+W3C `traceparent` helpers exist in
+`Element/Common/Configuration/Source/Communication/Telemetry/Traceparent/`
+(`Build::Fn`, `Parse::Fn`) and in
+`Element/Sky/Source/Workbench/Electron/Traceparent/Bridge.ts`. No current call
+site threads a `traceparent` header across IPC, so a Jaeger trace is per tier.
+
+```mermaid
+graph LR
+    Boot[Tier boot] --> Trace[Process trace ID]
+    Trace --> Spans[Every span in the tier]
+    Spans --> Jaeger[Jaeger trace]
+```
+
+---
+
+## Scope Limits ⚡
+
+Reserve spans for operations with causal children.
+
+| Use a span                                            | Use a point event           |
+| ----------------------------------------------------- | --------------------------- |
+| Handler to downstream `gRPC`                          | `land:mist:server:start`    |
+| Extension activation to `workspaceContains` glob walk | `land:echo:scheduler:start` |
+| Build phase to sub-build                              | `land:worker:install`       |
+
+Point events are zero-duration spans: `otel_event!`,
+`CaptureSpan(Name, Now, Now, Attributes)`, `CaptureEvent` and
+`Common::Telemetry::Capture::Event::Fn`.
+
+- No batching, queueing, retry or flush on exit. [`Cocoon`][Cocoon] 🦋's HTTP
+  timeout is 200 ms; [`Sky`][Sky] 🌌 flushes on a 2000 ms timer and on
+  `visibilitychange`; a failed collector disables export for that process or
+  page.
+- [`Mountain`][Mountain] ⛰️'s `Trace` filter applies to
+  `otel_span!`/`otel_event!`; `EmitOTLPSpan` checks only debug assertions,
+  `Capture` and `Emit`.
+- The `Telemetry` Cargo feature is opt-in in `Element/Mountain/Cargo.toml`;
+  without it, `otel_span!`/`otel_event!` compile to nothing.
+- [`Mountain`][Mountain] ⛰️'s `EmitOTLPSpan` does not consult `Trace`.
+
+---
+
+## Related Documentation 📖
+
+- [Overview](Overview.md) - the `OTLP` telemetry design.
+- [Sidecars](Sidecars.md) - per-tier wiring for the `Rust` sidecars.
+- [Tree-Shaking](Tree-Shaking.md) - the production-zero contract.
+- [Architecture](../../GitHub/Architecture.md) - system-wide Element map.
+- [InterComponentProtocol](../../GitHub/InterComponentProtocol.md) - IPC
+  envelope format.
+- [Editor Core](../../GitHub/EditorCore.md) - workbench internals.
+- [Workflow](../../GitHub/Workflow.md) - runtime workflows.
+
+---
+
+**Project Maintainers:** Source Open
+([Source/Open@Editor.Land](mailto:Source/Open@Editor.Land)) |
+[GitHub Repository](https://github.com/CodeEditorLand/Land) |
+[Report an Issue](https://github.com/CodeEditorLand/Land/issues)
+
+---
+
+## Reference Links 🔗
+
+[Air]: https://GitHub.Com/CodeEditorLand/Air
+[Cache]: https://GitHub.Com/CodeEditorLand/Cache
+[Cocoon]: https://GitHub.Com/CodeEditorLand/Cocoon
+[Common]: https://GitHub.Com/CodeEditorLand/Common
+[Echo]: https://GitHub.Com/CodeEditorLand/Echo
+[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor
+[Exchange]: https://GitHub.Com/CodeEditorLand/Exchange
+[Grove]: https://GitHub.Com/CodeEditorLand/Grove
+[Land]: https://GitHub.Com/CodeEditorLand/Land
+[Maintain]: https://GitHub.Com/CodeEditorLand/Maintain
+[Mist]: https://GitHub.Com/CodeEditorLand/Mist
+[Mountain]: https://GitHub.Com/CodeEditorLand/Mountain
+[Rest]: https://GitHub.Com/CodeEditorLand/Rest
+[SideCar]: https://GitHub.Com/CodeEditorLand/SideCar
+[Sky]: https://GitHub.Com/CodeEditorLand/Sky
+[Vine]: https://GitHub.Com/CodeEditorLand/Vine
+[Water]: https://GitHub.Com/CodeEditorLand/Water
+[Wind]: https://GitHub.Com/CodeEditorLand/Wind
+[Worker]: https://GitHub.Com/CodeEditorLand/Worker

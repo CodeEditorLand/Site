@@ -9,6 +9,19 @@ description:
 
 ## Overview
 
+> [!NOTE]
+> **Historical mechanism note (verified 2026-12-27).** Current Cocoon hosts the
+> vanilla VS Code extension host compiled by Rest in-process; storage,
+> authentication and configuration notifications are stock extension-host
+> protocol calls relayed through Mountain/Vine rather than hand-written Cocoon
+> `AuthenticationProvider`/`ConfigurationProvider` services. Wind is the
+> renderer-side Electron → Tauri compatibility layer (route/transport selection,
+> no Effect-TS). The local Settings Sync snapshot now lives at
+> `~/.fcd/sync/userdata.json` (see
+> [User Dotfile](/Doc/filesystem-footprint-user-dotfile)); the
+> `TauriInvoke("storage:set", ...)` and old provider names below are historical
+> orientation for the sync phases.
+
 A user logs into their account on a new machine. The application automatically
 downloads their settings (`settings.json`), keybindings, and list of installed
 extensions from a remote server and applies them to the new installation.

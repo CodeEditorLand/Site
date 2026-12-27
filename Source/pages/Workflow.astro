@@ -5,12 +5,12 @@
  *
  * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
  * `/Doc/architecture` walks one operation through the system in prose, and it
- * does it well. What prose cannot hold is the branch: a call from the renderer is
- * a Tauri command, the same capability reached from an extension is a gRPC
- * request, and a third of the time the host answers `Unknown method` and the
- * extension host serves it in Node instead. That is two sequences and a fallback,
- * and a reader debugging one of them needs the stage, the wire string and the
- * failure side by side rather than narrated.
+ * does it well. What prose cannot hold is the branch: a call from the renderer
+ * is a Tauri command by default (or `RendererService` on a Vine gRPC route),
+ * the same capability reached from an extension is a gRPC request through
+ * `Relay`, and the renderer's tier can route to `Cocoon` through
+ * `cocoon:request`. A reader debugging one of them needs the stage, the wire
+ * string and the failure side by side rather than narrated.
  *
  * ─── THE LANGUAGE: READING, AT THE FULL ARM ───────────────────────────────
  * `Language.ts` files this route as `reading`: a rail of the page's five
@@ -70,7 +70,7 @@ import {
 const MetaTitle = "Workflow | Code Editor Land";
 
 const MetaDescription =
-	"How a call crosses Land's process boundary: a Tauri command from the renderer matched against 154 command names, a gRPC request from the extension host, the Node fallback when the host reports a method unknown, and the five failures a caller can act on.";
+	"How a call crosses Land's process boundary: a Tauri command (or RendererService gRPC call) from the renderer routed through one dispatch table, a gRPC relay request from the extension host, the tier that can route the renderer to Cocoon, and the five failures a caller can act on.";
 
 /** The page's position in the dossier, printed above the record. */
 const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/WORKFLOW" }];
@@ -78,7 +78,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/WORKFLOW" }];
 /**
  * The panel's caption: what the six figures are the extent of.
  *
- * It names the two figures a reader cannot get from one file - the dispatch arms
+ * It names the two figures a reader cannot get from one file - the dispatch table
  * and the subsystem modules, both of which are properties of one directory - and
  * it does not repeat a stage count, which the two rails carry themselves.
  */
@@ -149,19 +149,19 @@ const WorkflowCaption = `The ${Measures.length} extents of the call this page ca
 			<RecordWell {...ExchangeWell} />
 		</RecordBand>
 
-		{/* Eight conditions, in the order a call meets them: a switch read before
-		    it leaves, a branch taken on the answer, four conditions on a call
-		    already in flight. */}
+		{/* Nine conditions, in the order a call meets them: tier switches read
+		    before it leaves, pinned Mountain prefixes, the WebSocket tier, the
+		    relay's unknown-method rule, and two conditions on a call in flight. */}
 		<RecordBand band={Bands.Branches}>
 			<RecordMatrix
 				columns={BranchColumns}
 				corner="BRANCH"
 				rows={BranchRows}
-				caption="SOURCE: SOURCE/CONTENT/DOC/ARCHITECTURE.MD\u2001LAND/ELEMENT/COCOON/SOURCE/SERVICES/DUAL/TRACK.TS\u2001A TIER VARIABLE IS READ AT RUNTIME AND NEVER AT BUILD"
+			caption="SOURCE: SOURCE/CONTENT/DOC/ARCHITECTURE.MD\u2001LAND/ELEMENT/COCOON/SOURCE/PROTOCOL/RELAY.TS\u2001A TIER VARIABLE IS READ AT RUNTIME AND NEVER AT BUILD"
 			/>
 		</RecordBand>
 
-		{/* The five a caller has to decide about, of the fourteen declared. Each
+		{/* The five a caller has to decide about, of the fifteen declared. Each
 		    keeps its own cause and next step - a failure written as prose loses
 		    the next step, which is why the block has three fixed fields. */}
 		<RecordBand band={Bands.Failures}>

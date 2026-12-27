@@ -14,6 +14,15 @@ filesystem stat for repository detection and a `GitProvider` that safely spawns
 `git` child processes. [Mountain](https://github.com/CodeEditorLand/Mountain) then brokers the resulting resource states to
 [Sky](https://github.com/CodeEditorLand/Sky) via Tauri events.
 
+> [!NOTE]
+> **Historical mechanism note (verified 2026-12-27).** Current Cocoon hosts the
+> vanilla VS Code extension host compiled by Rest in-process; the built-in Git
+> extension runs there, and `$registerScmProvider` / SCM notifications are stock
+> extension-host protocol calls relayed through Mountain/Vine rather than a
+> hand-written Cocoon `ScmProvider` service. The `ScmProvider` name below is
+> historical orientation for the flow. Sky's current `InstallSCM.ts` handles
+> `sky://scm/register` with bounded retry for `__CEL_SERVICES__.SCM`.
+
 <img src="/Mermaid/adbcc0a78658c231.svg" alt="Mermaid diagram" />
 
 ## Phase 1 - Registration and repository detection ([Cocoon](https://github.com/CodeEditorLand/Cocoon) → [Mountain](https://github.com/CodeEditorLand/Mountain))
@@ -144,12 +153,17 @@ fires `provider.onDidChange` so the SCM panel re-renders.
 
 The `sky://scm/register` registration in the [Sky](https://github.com/CodeEditorLand/Sky) bridge calls
 `__CEL_SERVICES__.SCM.registerSCMProvider()`. Because `__CEL_SERVICES__.SCM` is
-populated asynchronously by the [Output](https://github.com/CodeEditorLand/Output) service accessor, there is a potential
+populated asynchronously by the workbench service accessor in the compiled
+output tree now owned by [Rest](https://github.com/CodeEditorLand/Rest), there is a potential
 race on startup. The bridge retries registration up to **10 times with 200 ms
 between attempts** before falling back to a DOM `CustomEvent` path, ensuring the
 SCM viewlet populates even when the workbench service resolves late during
 startup.
 
-> [!IMPORTANT] gRPC traffic between [Mountain](https://github.com/CodeEditorLand/Mountain) and [Cocoon](https://github.com/CodeEditorLand/Cocoon) for SCM flows over port
-> 50051 ([Mountain](https://github.com/CodeEditorLand/Mountain) [Vine](https://github.com/CodeEditorLand/Vine) server, [Mountain](https://github.com/CodeEditorLand/Mountain) → [Cocoon](https://github.com/CodeEditorLand/Cocoon) direction). The reverse [Cocoon](https://github.com/CodeEditorLand/Cocoon) →
-> [Mountain](https://github.com/CodeEditorLand/Mountain) notification push uses port 50052.
+> [!IMPORTANT] Current Vine direction: [Cocoon](https://github.com/CodeEditorLand/Cocoon) serves inbound
+> `Vine.CocoonService` on loopback port 50052 (`COCOON_GRPC_PORT`), which is how
+> [Mountain](https://github.com/CodeEditorLand/Mountain) sends reverse `cocoon:notify` / `cocoon:request`
+> calls into the hosted extension host. [Cocoon](https://github.com/CodeEditorLand/Cocoon) forwards `MainContext` `Relay`
+> calls to [Mountain](https://github.com/CodeEditorLand/Mountain)'s `Vine.CocoonService/ProcessMountainRequest` on Mountain's
+> gRPC endpoint (port 50051 by default). The earlier wording that reversed these
+> two directions has been corrected.

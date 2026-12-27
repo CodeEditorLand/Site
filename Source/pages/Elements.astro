@@ -1,6 +1,6 @@
 ---
 /**
- * Elements - the directory: sixteen records, filed under the five territories.
+ * Elements - the directory: seventeen records, filed under the five territories.
  *
  * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
  * The homepage prints the wall, and the wall is a classification a reader meets
@@ -9,7 +9,7 @@
  * it - had nowhere to go: the wall's cards linked straight out to GitHub, and
  * the guide's element index is a list of names inside a longer document.
  *
- * This is that destination, and it is the same sixteen records the wall prints,
+ * This is that destination, and it is the same seventeen records the wall prints,
  * mounted at the shallowest depth. Nothing here is a second definition: the
  * groups, the counts, the spans, the chips, the glyphs and the repository links
  * are `Content/Home/Architecture.ts`'s, and the page adds only the chapter that
@@ -34,7 +34,7 @@
  * ─── THE DEPTH IS `compact`, AND THAT IS NOT A LOSS ───────────────────────
  * A directory's reader is choosing an Element, not checking one. The six-fact
  * working register and the three-file trace are the page-that-is-about-an-element's
- * business (`/Element/[Slug]`), and printing them here as well would be sixteen
+ * business (`/Element/[Slug]`), and printing them here as well would be seventeen
  * records read twice - and a directory 4,000px longer for a fact the reader can
  * have one click away. Every card keeps its marker, its seal, its name, its
  * glyph, its role chips, its containment stamps, its route, its status, its four
@@ -45,8 +45,8 @@
  * at the distance its reader came from.
  *
  * ─── ONE BODY FOR THE SET ─────────────────────────────────────────────────
- * The rail names the five territories as in-page positions, not the sixteen
- * records: a rail of sixteen rows above a wall of sixteen cards would be the
+ * The rail names the five territories as in-page positions, not the seventeen
+ * records: a rail of seventeen rows above a wall of seventeen cards would be the
  * same set printed twice, and the reader would have to decide which of the two
  * was the list. The rail is the page's own contents - five destinations - and
  * the wall is the set.
@@ -67,7 +67,7 @@ import type { Hero } from "../Component/Record/Type.js";
 
 const T = GetI18n();
 
-/** The sixteen, filed under their five territories - the wall's own table. */
+/** The seventeen, filed under their five territories - the wall's own table. */
 const Groups = ElementGroups(T);
 
 const Cards = ElementCards(T);
@@ -75,23 +75,23 @@ const Cards = ElementCards(T);
 const MetaTitle = "Elements | Code Editor Land";
 
 const MetaDescription =
-	"Sixteen Elements, filed by what each one does: the workbench, the two extension hosts, the contracts they share, the services that run under the window, and the chain that builds and ships the result.";
+	"Seventeen Elements, filed by what each one does: the workbench, the two extension hosts, the contracts they share, the services that run under the window, and the chain that builds and ships the result.";
 
 /**
  * The page's artifact record.
  *
  * The directory has no evidence panel and no seal: its subject is a set, not one
- * element, and a seal picked from the sixteen would say the page is about that
+ * element, and a seal picked from the seventeen would say the page is about that
  * one. Its four facts are the four a reader needs before scrolling - how many
  * records, how many territories, where the roster comes from, and how many of
- * the sixteen are in the Rust workspace.
+ * the seventeen are Rust Element crates in the Cargo workspace.
  */
 const Record: Hero = {
 	index: "DIRECTORY_01",
 
 	claim: "THE CONSTITUENT PARTS",
 
-	route: "/ECOLOGY:SIXTEEN ELEMENTS",
+	route: "/ECOLOGY:SEVENTEEN ELEMENTS",
 
 	status: { state: "active", tone: "specimen" },
 
@@ -116,8 +116,8 @@ const Record: Hero = {
 
 		{
 			key: "MEMBERS:",
-			value: "11 RUST",
-			note: "Land/Cargo.toml; the other five are TypeScript or Astro",
+			value: "13 RUST",
+			note: "Land/Cargo.toml: 13 Rust Element crates in a 63-member workspace (25 Substrate paths); the other four are TypeScript or Astro",
 		},
 	],
 
@@ -132,10 +132,10 @@ const Ecology: BandHead = {
 
 	Kicker: "Ecology",
 
-	Heading: "Five territories, sixteen records",
+	Heading: "Five territories, seventeen records",
 
 	Standfirst:
-		"The editor is not one program. It is sixteen repositories, and they group by what they do rather than by what they are called - so the same set reads as an architecture here and as a list of links in the guide.",
+		"The editor is not one program. It is seventeen repositories, and they group by what they do rather than by what they are called - so the same set reads as an architecture here and as a list of links in the guide.",
 };
 
 /** The rail: the five territories as positions on this page. */
@@ -156,7 +156,7 @@ const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/ELEMENTS" }];
 const OnwardRows = [
 	{
 		mark: "/",
-		want: "HOW THE SIXTEEN FIT TOGETHER",
+		want: "HOW THE SEVENTEEN FIT TOGETHER",
 		where: "ARCHITECTURE",
 		href: "/Doc/architecture",
 		note: "The system underneath, read as one operation from the webview to the disk.",
@@ -206,7 +206,7 @@ const OnwardCopy = {
 
 	<PageShell
 		index="# READING_11"
-		label="THE SIXTEEN ELEMENTS"
+		label="THE SEVENTEEN ELEMENTS"
 		measure="full"
 		railLabel="The five territories"
 		trail="run"

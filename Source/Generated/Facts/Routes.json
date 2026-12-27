@@ -6,9 +6,7 @@
 			"Source/Component/Record/**",
 			"Source/Function/Route/Registry.ts"
 		],
-		"Transform": [
-			"Facts"
-		],
+		"Transform": ["Facts"],
 		"Note": "One row per route Astro builds, the forms its tree mounts, and the drift between the built routes and the registry that declares them.",
 		"Rule": "Generated. Change the tree or the page, then run `node Source/Script/Register.ts` - never this file."
 	},
@@ -23,18 +21,14 @@
 				"RecordTrace",
 				"RecordFailure"
 			],
-			"Lines": 362,
+			"Lines": 363,
 			"NoIndex": false
 		},
 		{
 			"Path": "/404",
 			"File": "pages/404.astro",
 			"Title": "404: No Record At This Address",
-			"Forms": [
-				"RecordHero",
-				"RecordLedger",
-				"RecordFigure"
-			],
+			"Forms": ["RecordHero", "RecordLedger", "RecordFigure"],
 			"Lines": 298,
 			"NoIndex": true
 		},
@@ -42,12 +36,7 @@
 			"Path": "/About",
 			"File": "pages/About.astro",
 			"Title": "About | Code Editor Land",
-			"Forms": [
-				"RecordHero",
-				"RecordBand",
-				"RecordPair",
-				"RecordLedger"
-			],
+			"Forms": ["RecordHero", "RecordBand", "RecordPair", "RecordLedger"],
 			"Lines": 228,
 			"NoIndex": false
 		},
@@ -55,10 +44,7 @@
 			"Path": "/Account",
 			"File": "pages/Account/index.astro",
 			"Title": "Account | Code Editor Land",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger"
-			],
+			"Forms": ["RecordAside", "RecordLedger"],
 			"Lines": 222,
 			"NoIndex": false
 		},
@@ -66,9 +52,7 @@
 			"Path": "/Account/ForgotPassword",
 			"File": "pages/Account/ForgotPassword.astro",
 			"Title": "Forgot Password - Code Editor Land",
-			"Forms": [
-				"RecordLedger"
-			],
+			"Forms": ["RecordLedger"],
 			"Lines": 54,
 			"NoIndex": false
 		},
@@ -76,9 +60,7 @@
 			"Path": "/Account/ResetPassword",
 			"File": "pages/Account/ResetPassword.astro",
 			"Title": "Reset Password - Code Editor Land",
-			"Forms": [
-				"RecordLedger"
-			],
+			"Forms": ["RecordLedger"],
 			"Lines": 54,
 			"NoIndex": false
 		},
@@ -86,9 +68,7 @@
 			"Path": "/Account/SignIn",
 			"File": "pages/Account/SignIn.astro",
 			"Title": "Sign In - Code Editor Land",
-			"Forms": [
-				"RecordLedger"
-			],
+			"Forms": ["RecordLedger"],
 			"Lines": 69,
 			"NoIndex": false
 		},
@@ -96,9 +76,7 @@
 			"Path": "/Account/SignUp",
 			"File": "pages/Account/SignUp.astro",
 			"Title": "Registration Is Not Open | Code Editor Land",
-			"Forms": [
-				"RecordLedger"
-			],
+			"Forms": ["RecordLedger"],
 			"Lines": 72,
 			"NoIndex": false
 		},
@@ -106,10 +84,7 @@
 			"Path": "/Blog",
 			"File": "pages/Blog.astro",
 			"Title": "Blog | Code Editor Land",
-			"Forms": [
-				"RecordLedger",
-				"RecordFigure"
-			],
+			"Forms": ["RecordLedger", "RecordFigure"],
 			"Lines": 140,
 			"NoIndex": false
 		},
@@ -155,17 +130,14 @@
 				"RecordInstrument",
 				"RecordLedger"
 			],
-			"Lines": 184,
+			"Lines": 183,
 			"NoIndex": false
 		},
 		{
 			"Path": "/Contact",
 			"File": "pages/Contact/index.astro",
 			"Title": "Contact | Code Editor Land",
-			"Forms": [
-				"RecordStage",
-				"RecordLedger"
-			],
+			"Forms": ["RecordStage", "RecordLedger"],
 			"Lines": 270,
 			"NoIndex": false
 		},
@@ -173,11 +145,7 @@
 			"Path": "/Contact/Amend",
 			"File": "pages/Contact/Amend.astro",
 			"Title": "/Contact/Amend",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -185,11 +153,7 @@
 			"Path": "/Contact/Claim",
 			"File": "pages/Contact/Claim.astro",
 			"Title": "/Contact/Claim",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -197,11 +161,7 @@
 			"Path": "/Contact/Deals",
 			"File": "pages/Contact/Deals.astro",
 			"Title": "/Contact/Deals",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -209,11 +169,7 @@
 			"Path": "/Contact/Erase",
 			"File": "pages/Contact/Erase.astro",
 			"Title": "/Contact/Erase",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -221,11 +177,7 @@
 			"Path": "/Contact/Guard",
 			"File": "pages/Contact/Guard.astro",
 			"Title": "/Contact/Guard",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -233,11 +185,7 @@
 			"Path": "/Contact/Hails",
 			"File": "pages/Contact/Hails.astro",
 			"Title": "/Contact/Hails",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -245,11 +193,7 @@
 			"Path": "/Contact/Leave",
 			"File": "pages/Contact/Leave.astro",
 			"Title": "/Contact/Leave",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -257,11 +201,7 @@
 			"Path": "/Contact/Legal",
 			"File": "pages/Contact/Legal.astro",
 			"Title": "/Contact/Legal",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -269,11 +209,7 @@
 			"Path": "/Contact/Lodge",
 			"File": "pages/Contact/Lodge.astro",
 			"Title": "/Contact/Lodge",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -281,11 +217,7 @@
 			"Path": "/Contact/Pause",
 			"File": "pages/Contact/Pause.astro",
 			"Title": "/Contact/Pause",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -293,11 +225,7 @@
 			"Path": "/Contact/Query",
 			"File": "pages/Contact/Query.astro",
 			"Title": "/Contact/Query",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -305,11 +233,7 @@
 			"Path": "/Contact/Reach",
 			"File": "pages/Contact/Reach.astro",
 			"Title": "/Contact/Reach",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -317,9 +241,7 @@
 			"Path": "/Contact/Sale",
 			"File": "pages/Contact/Sale.astro",
 			"Title": "Enterprise Inquiries | Code Editor Land",
-			"Forms": [
-				"RecordLedger"
-			],
+			"Forms": ["RecordLedger"],
 			"Lines": 408,
 			"NoIndex": false
 		},
@@ -327,11 +249,7 @@
 			"Path": "/Contact/Scout",
 			"File": "pages/Contact/Scout.astro",
 			"Title": "/Contact/Scout",
-			"Forms": [
-				"RecordAside",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordAside", "RecordLedger", "RecordMargin"],
 			"Lines": 6,
 			"NoIndex": false
 		},
@@ -358,21 +276,15 @@
 			"Path": "/Contributing",
 			"File": "pages/Contributing.astro",
 			"Title": "Contributing | Code Editor Land",
-			"Forms": [
-				"RecordLedger",
-				"RecordWell"
-			],
-			"Lines": 656,
+			"Forms": ["RecordLedger", "RecordWell"],
+			"Lines": 692,
 			"NoIndex": false
 		},
 		{
 			"Path": "/Dashboard",
 			"File": "pages/Dashboard.astro",
 			"Title": "Dashboard | Code Editor Land",
-			"Forms": [
-				"RecordMatrix",
-				"RecordLedger"
-			],
+			"Forms": ["RecordMatrix", "RecordLedger"],
 			"Lines": 651,
 			"NoIndex": false
 		},
@@ -409,10 +321,7 @@
 			"Path": "/Doc/Rust",
 			"File": "pages/Doc/Rust.astro",
 			"Title": "Rust API Documentation | Code Editor Land",
-			"Forms": [
-				"RecordLedger",
-				"RecordPlate"
-			],
+			"Forms": ["RecordLedger", "RecordPlate"],
 			"Lines": 284,
 			"NoIndex": false
 		},
@@ -433,18 +342,14 @@
 				"RecordStamp",
 				"RecordTranscript"
 			],
-			"Lines": 314,
+			"Lines": 317,
 			"NoIndex": false
 		},
 		{
 			"Path": "/Element/:Slug",
 			"File": "pages/Element/[Slug].astro",
 			"Title": "/Element/:Slug",
-			"Forms": [
-				"RecordBand",
-				"RecordLedger",
-				"RecordTrace"
-			],
+			"Forms": ["RecordBand", "RecordLedger", "RecordTrace"],
 			"Lines": 298,
 			"NoIndex": false
 		},
@@ -452,11 +357,7 @@
 			"Path": "/Elements",
 			"File": "pages/Elements.astro",
 			"Title": "Elements | Code Editor Land",
-			"Forms": [
-				"RecordHero",
-				"RecordLedger",
-				"RecordTrace"
-			],
+			"Forms": ["RecordHero", "RecordLedger", "RecordTrace"],
 			"Lines": 247,
 			"NoIndex": false
 		},
@@ -480,11 +381,7 @@
 			"Path": "/Glossary",
 			"File": "pages/Glossary.astro",
 			"Title": "Glossary | Code Editor Land",
-			"Forms": [
-				"RecordBand",
-				"RecordLedger",
-				"RecordMargin"
-			],
+			"Forms": ["RecordBand", "RecordLedger", "RecordMargin"],
 			"Lines": 231,
 			"NoIndex": false
 		},
@@ -492,9 +389,7 @@
 			"Path": "/Legal/Privacy",
 			"File": "pages/Legal/Privacy.astro",
 			"Title": "Privacy Policy | Code Editor Land",
-			"Forms": [
-				"RecordLedger"
-			],
+			"Forms": ["RecordLedger"],
 			"Lines": 924,
 			"NoIndex": false
 		},
@@ -502,9 +397,7 @@
 			"Path": "/Legal/Term",
 			"File": "pages/Legal/Term.astro",
 			"Title": "Terms of Service | Code Editor Land",
-			"Forms": [
-				"RecordLedger"
-			],
+			"Forms": ["RecordLedger"],
 			"Lines": 1005,
 			"NoIndex": false
 		},
@@ -512,11 +405,8 @@
 			"Path": "/License",
 			"File": "pages/License.astro",
 			"Title": "License | Code Editor Land",
-			"Forms": [
-				"RecordLedger",
-				"RecordWell"
-			],
-			"Lines": 488,
+			"Forms": ["RecordLedger", "RecordWell"],
+			"Lines": 489,
 			"NoIndex": false
 		},
 		{
@@ -536,9 +426,7 @@
 			"Path": "/OAuth/Success",
 			"File": "pages/OAuth/Success.astro",
 			"Title": "Sign-In Result - Code Editor Land",
-			"Forms": [
-				"RecordLedger"
-			],
+			"Forms": ["RecordLedger"],
 			"Lines": 691,
 			"NoIndex": true
 		},
@@ -546,11 +434,7 @@
 			"Path": "/Portal",
 			"File": "pages/Portal.astro",
 			"Title": "Editor Portal | Code Editor Land",
-			"Forms": [
-				"RecordMatrix",
-				"RecordLedger",
-				"RecordWell"
-			],
+			"Forms": ["RecordMatrix", "RecordLedger", "RecordWell"],
 			"Lines": 369,
 			"NoIndex": false
 		},
@@ -582,7 +466,7 @@
 				"RecordTrace",
 				"RecordWell"
 			],
-			"Lines": 178,
+			"Lines": 180,
 			"NoIndex": false
 		},
 		{
@@ -619,10 +503,7 @@
 			"Path": "/Specimen/Reference",
 			"File": "pages/Specimen/Reference.astro",
 			"Title": "Reference | Code Editor Land",
-			"Forms": [
-				"RecordBand",
-				"RecordLedger"
-			],
+			"Forms": ["RecordBand", "RecordLedger"],
 			"Lines": 187,
 			"NoIndex": false
 		},
@@ -630,10 +511,7 @@
 			"Path": "/Specimen/States",
 			"File": "pages/Specimen/States.astro",
 			"Title": "States | Code Editor Land",
-			"Forms": [
-				"RecordBand",
-				"RecordLedger"
-			],
+			"Forms": ["RecordBand", "RecordLedger"],
 			"Lines": 337,
 			"NoIndex": false
 		},
@@ -666,7 +544,7 @@
 				"RecordLedger",
 				"RecordTrace"
 			],
-			"Lines": 168,
+			"Lines": 172,
 			"NoIndex": false
 		},
 		{

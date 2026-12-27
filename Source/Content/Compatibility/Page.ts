@@ -1,7 +1,7 @@
 /**
  * Compatibility - the page's copy: the two tracks an extension can take, the
- * measured coverage and the date the matrix that states it was written, the
- * gaps the tree documents, and the line between open-source code and
+ * verified coverage counts and the date they were checked, the gaps the tree
+ * documents, and the line between open-source code and
  * marketplace licensing.
  *
  * ─── WHAT THIS FILE OWNS ──────────────────────────────────────────────────
@@ -10,21 +10,22 @@
  * figure and date are the lead measure's - a number typed beside a set is the
  * one fact on a page that can drift from the set under it.
  *
- * ─── THE FIGURE HAS TWO DATES, AND THEY ARE NOT RECONCILED ────────────────
- * `Content/doc/vscode-api-coverage.md` heads its summary `(2026-06)` and states
- * `~88%` weighted; `Content/blog/VSCodeCompatibility.md` was published
- * `2026-05-23` and states the same figure. They are two documents' own dates
- * for one measurement, and this page prints both rather than picking the newer
- * one: a silently reconciled date is a date no reader can check. The matrix
- * below carries each beside the file it was read from.
+ * ─── THE CURRENT READING IS A COUNT, NOT A PERCENTAGE ─────────────────────
+ * `Land/Documentation/GitHub/VSCode-API-Coverage-Matrix.md` is the current
+ * coverage source. `node Script/CheckCoverageMatrix.mjs` reports it consistent
+ * at 105 operations across 16 namespace groups (2026-12-27): 55 Working,
+ * 6 Working (limits), 1 Working (always undefined) and 43 Partial. That is a
+ * count of the matrix's headline operations, not a weighted percentage, and it
+ * is not a share of published extensions or a runtime pass rate. The `~88%`
+ * in `Content/blog/VSCodeCompatibility.md` (2026-05-23) is kept only as a
+ * dated historical reference, not as the current figure.
  *
- * ─── THE FIGURE IS NOT A SHARE OF EXTENSIONS ──────────────────────────────
- * `~88%` is weighted coverage across the measured `vscode.*` namespaces. It is
- * not the percentage of published extensions that work, and it is not a runtime
- * pass rate: no public validation matrix across extensions and versions exists
- * in this tree, and the blog says so in the same paragraph that states the
- * number. The interpretation matrix exists to make that distinction impossible
- * to skim past.
+ * ─── THE CONFORMANCE READING IS SCOPED ────────────────────────────────────
+ * The tracked Reactor conformance artifact at the checked-out HEAD records
+ * 61 suites, 2,645 checks and 305 exact certificates/surfaces of 2,327. The
+ * report-level `exact=true` is not full semantic parity: 2,022 certificates are
+ * non-exact structural or unverified evidence. No public validation matrix
+ * across extensions and versions exists in this tree.
  *
  * ─── THE DUAL TRACK IS THE TREE'S, NOT THE PAGE'S ─────────────────────────
  * The two tracks are `Content/doc/vscode-api-coverage.md`'s own account, and
@@ -60,91 +61,91 @@ import type {
 const Quad = "\u2001";
 
 /**
- * The measured coverage, as the panel's figures.
+ * The verified coverage counts, as the panel's figures.
  *
  * Every measure carries the document it was read from and that document's own
  * date, because `RecordInstrument` refuses a measure without a source and this
  * page's whole argument is that a figure is worth the file it came from. The
- * six are the matrix's `Coverage summary (2026-06)` table, in its order, with
- * its own approximate signs: the page never rounds a figure it did not measure.
+ * six are the matrix's `Coverage summary` table and its namespace-group count,
+ * as checked on 2026-12-27. No percentage is derived here.
  */
 export const Measures: readonly Measure[] = [
 	{
-		label: "OVERALL WEIGHTED",
+		label: "HEADLINE OPERATIONS",
 
-		value: "~88%",
+		value: "105",
 
-		provenance: "SOURCE/CONTENT/DOC/VSCODE-API-COVERAGE.MD",
+		provenance: "LAND/DOCUMENTATION/GITHUB/VSCODE-API-COVERAGE-MATRIX.MD",
 
-		asOf: "2026-06",
+		asOf: "2026-12-27",
 
 		lead: true,
 	},
 
 	{
-		label: "TEXT EDITOR",
+		label: "WORKING",
 
-		value: "~95%",
+		value: "55",
 
-		provenance: "SOURCE/CONTENT/DOC/VSCODE-API-COVERAGE.MD",
+		provenance: "LAND/DOCUMENTATION/GITHUB/VSCODE-API-COVERAGE-MATRIX.MD",
 
-		asOf: "2026-06",
+		asOf: "2026-12-27",
 	},
 
 	{
-		label: "WORKSPACE",
+		label: "WORKING (LIMITS)",
 
-		value: "~96%",
+		value: "6",
 
-		provenance: "SOURCE/CONTENT/DOC/VSCODE-API-COVERAGE.MD",
+		provenance: "LAND/DOCUMENTATION/GITHUB/VSCODE-API-COVERAGE-MATRIX.MD",
 
-		asOf: "2026-06",
+		asOf: "2026-12-27",
 	},
 
 	{
-		label: "WINDOW + SCM",
+		label: "ALWAYS UNDEFINED",
 
-		value: "~95%",
+		value: "1",
 
-		provenance: "SOURCE/CONTENT/DOC/VSCODE-API-COVERAGE.MD",
+		provenance: "LAND/DOCUMENTATION/GITHUB/VSCODE-API-COVERAGE-MATRIX.MD",
 
-		asOf: "2026-06",
+		asOf: "2026-12-27",
 	},
 
 	{
-		label: "LSP / LANGUAGE",
+		label: "PARTIAL",
 
-		value: "~95%",
+		value: "43",
 
-		provenance: "SOURCE/CONTENT/DOC/VSCODE-API-COVERAGE.MD",
+		provenance: "LAND/DOCUMENTATION/GITHUB/VSCODE-API-COVERAGE-MATRIX.MD",
 
-		asOf: "2026-06",
+		asOf: "2026-12-27",
 	},
 
 	{
-		label: "DEBUG + TASKS",
+		label: "NAMESPACE GROUPS",
 
-		value: "~25%",
+		value: "16",
 
-		provenance: "SOURCE/CONTENT/DOC/VSCODE-API-COVERAGE.MD",
+		provenance: "LAND/DOCUMENTATION/GITHUB/VSCODE-API-COVERAGE-MATRIX.MD",
 
-		asOf: "2026-06",
+		asOf: "2026-12-27",
 	},
 ];
 
 /**
- * The one figure that exists, as the page's head states it.
+ * The one current reading that exists, as the page's head states it.
  *
- * The hero and the band's stale state read this row rather than typing `~88%`
- * and `2026-06` again, so a re-measured document moves the figure in the same
- * edit that moves the table above it.
+ * The hero and the band read this row rather than typing `105` and `2026-12-27`
+ * again, so a re-checked matrix moves the figure in the same edit that moves
+ * the table above it.
  */
 const Lead = Measures.find((Row) => Row.lead === true);
 
-/** The weighted figure, verbatim, or the vocabulary's word. */
+/** The headline operation count, verbatim, or the vocabulary's word. */
 export const CoverageFigure = Lead?.value ?? "UNAVAILABLE";
 
-/** The date the matrix states, or the vocabulary's word. */
+/** The date the matrix was checked, or the vocabulary's word. */
 export const CoverageDate = Lead?.asOf ?? "UNAVAILABLE";
 
 /**
@@ -163,39 +164,46 @@ export const InterpretationColumns: readonly MatrixColumn[] = [
 ];
 
 /**
- * The seven readings, from the matrix's summary and the blog's own limits.
- *
- * The first two are the figures; the next two are the dates they were taken,
- * because the two documents disagree and this page prints both. The last three
- * are the claims a reader arrives with - a share of extensions, a pass rate,
- * marketplace access - and the tree's answer to each is that it does not state
- * one. `NOT MEASURED` and `NOT AVAILABLE` are the page's own words, printed
- * verbatim: the vocabulary's `UNAVAILABLE` is for a fact the block was not
- * given, and these are facts the tree positively declines to claim.
+ * The readings: current matrix counts, the scoped conformance result, the
+ * historical post figure and the claims the tree declines to make. `NOT
+ * MEASURED`, `NOT RE-DERIVED` and `NOT AVAILABLE` are the page's own words,
+ * printed verbatim.
  */
 export const InterpretationRows: readonly MatrixRow[] = [
 	{
-		label: "WEIGHTED API COVERAGE",
+		label: "HEADLINE OPERATIONS",
 
-		cells: ["~88%", "VSCODE-API-COVERAGE"],
+		cells: ["105", "VSCODE-API-COVERAGE-MATRIX"],
 	},
 
 	{
-		label: "DEBUG + TASKS",
+		label: "WORKING / PARTIAL",
 
-		cells: ["~25%", "VSCODE-API-COVERAGE"],
+		cells: ["55 + 7 WITH LIMITS / 43", "VSCODE-API-COVERAGE-MATRIX"],
 	},
 
 	{
-		label: "THE MATRIX'S DATE",
+		label: "NAMESPACE GROUPS",
 
-		cells: ["2026-06", "VSCODE-API-COVERAGE"],
+		cells: ["16", "VSCODE-API-COVERAGE-MATRIX"],
 	},
 
 	{
-		label: "THE POST'S DATE",
+		label: "EXACT CONFORMANCE SURFACES",
 
-		cells: ["2026-05-23", "BLOG/VSCODE-COMPATIBILITY"],
+		cells: ["305 OF 2327", "REACTOR CONFORMANCE CERTIFICATES"],
+	},
+
+	{
+		label: "WEIGHTED PERCENTAGE",
+
+		cells: ["NOT RE-DERIVED", "MATRIX COUNTS OPERATIONS"],
+	},
+
+	{
+		label: "HISTORICAL POST FIGURE",
+
+		cells: ["~88% (2026-05-23)", "BLOG/VSCODE-COMPATIBILITY"],
 	},
 
 	{
@@ -207,7 +215,7 @@ export const InterpretationRows: readonly MatrixRow[] = [
 	{
 		label: "RUNTIME PASS RATE",
 
-		cells: ["NOT MEASURED", "BLOG/VSCODE-COMPATIBILITY"],
+		cells: ["NOT MEASURED", "NO VALIDATION MATRIX"],
 	},
 
 	{
@@ -218,13 +226,10 @@ export const InterpretationRows: readonly MatrixRow[] = [
 ];
 
 /**
- * The matrix's caption: the two files, and the one rule the table keeps.
- *
- * The dates are the documents' own and are deliberately not reconciled - the
- * clause says so, because a reader comparing the two rows would otherwise
- * assume one of them is wrong.
+ * The matrix's caption: the current matrix and conformance artifact, with the
+ * historical blog figure explicitly dated and kept as history.
  */
-export const InterpretationSource = `SOURCE: SOURCE/CONTENT/DOC/VSCODE-API-COVERAGE.MD${Quad}SOURCE/CONTENT/BLOG/VSCODE-COMPATIBILITY.MD${Quad}THE TWO DATES ARE THE DOCUMENTS' OWN AND ARE NOT RECONCILED`;
+export const InterpretationSource = `SOURCE: LAND/DOCUMENTATION/GITHUB/VSCODE-API-COVERAGE-MATRIX.MD${Quad}LAND/ELEMENT/MOUNTAIN/CONFIGURATION/SOURCE/IPC/REACTORCONFORMANCE/GENERATED/CERTIFICATES.JSON${Quad}THE MATRIX WAS CHECKED 2026-12-27; THE BLOG'S ~88% IS DATED 2026-05-23 AND KEPT AS HISTORY`;
 
 /**
  * The two tracks, named at equal rank.
@@ -438,7 +443,7 @@ export const Record: Hero = {
 
 			value: CoverageFigure,
 
-			note: "weighted across the measured namespaces",
+			note: "headline operations in the checked coverage matrix",
 		},
 
 		{
@@ -446,7 +451,7 @@ export const Record: Hero = {
 
 			value: CoverageDate,
 
-			note: "the matrix's date; the post's is 2026-05-23",
+			note: "the date the matrix was checked; the historical post is 2026-05-23",
 		},
 
 		{
@@ -575,12 +580,12 @@ export const Bands = {
 
 		interval: "break",
 
-		heading: "What the figure measures, and what it does not",
+		heading: "What the counts measure, and what they do not",
 
 		standfirst:
-			"Weighted coverage across the measured `vscode.*` namespaces is the figure this site has. It is a measure of the API surface, dated by the document that states it - not a share of published extensions, and not a runtime pass rate. The matrix under the panel prints each reading beside the file that answers it.",
+			"The current verified reading is a count, not a percentage: 105 headline operations across 16 namespace groups - 55 Working, 6 Working with limits, 1 Working (always undefined) and 43 Partial - as checked on 2026-12-27. It measures the API surface the matrix enumerates, not a share of published extensions and not a runtime pass rate. The ~88% in the 2026-05-23 post is kept as a dated historical reference only.",
 
-		footnote: `SOURCE: SOURCE/CONTENT/DOC/VSCODE-API-COVERAGE.MD${Quad}THE TWO DATES ARE THE DOCUMENTS' OWN${Quad}A FIGURE THIS SITE DID NOT MEASURE IS NOT PRINTED`,
+		footnote: `SOURCE: LAND/DOCUMENTATION/GITHUB/VSCODE-API-COVERAGE-MATRIX.MD${Quad}CHECKED WITH LAND/SCRIPT/CHECKCOVERAGEMATRIX.MJS ON 2026-12-27${Quad}NO PERCENTAGE IS DERIVED FROM THESE COUNTS`,
 
 		tone: "paper",
 	} satisfies Band,
@@ -649,13 +654,13 @@ export const CompatibilityOnward = {
 		{
 			mark: "/",
 
-			want: "THE FIGURE IN CONTEXT",
+			want: "THE HISTORICAL FIGURE IN CONTEXT",
 
 			where: "VSCODE COMPATIBILITY",
 
 			href: "/Blog/VSCodeCompatibility",
 
-			note: "The post that states the 88%, and what it excludes.",
+			note: "The 2026-05-23 post that states ~88%, kept as history, and what it excludes.",
 		},
 
 		{
@@ -679,7 +684,7 @@ export const CompatibilityOnward = {
 
 			href: "/Protocol",
 
-			note: "The contract both tracks cross, and the 124 methods on it.",
+			note: "The contract both tracks cross, and the 13 generic RPC declarations on it.",
 		},
 	],
 
@@ -689,7 +694,7 @@ export const CompatibilityOnward = {
 		label: "/THE MANUAL AND THE MATRIX",
 
 		statement:
-			"A compatibility reading is only useful if the reader can leave it for the thing it points at: the guide that says how to test and report, the matrix that names the method, the post that states the figure, the comparison that says what changed underneath, and the contract both tracks cross.",
+			"A compatibility reading is only useful if the reader can leave it for the thing it points at: the guide that says how to test and report, the matrix that names the method, the historical post that states the old figure, the comparison that says what changed underneath, and the contract both tracks cross.",
 
 		note: `SOURCE: SOURCE/CONTENT/COMPATIBILITY/PAGE.TS${Quad}EVERY DESTINATION IS A ROUTE THIS BUILD SERVES`,
 

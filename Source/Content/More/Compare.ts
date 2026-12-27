@@ -29,8 +29,10 @@
  * A comparison page is the easiest page on a site to lie on, because the reader
  * arrives wanting a verdict. So the page prints a second table under the first:
  * the five measurements a reader would want before switching, and the fact that
- * this site has exactly one of them. `88%` is measured and dated; startup time,
- * memory, installer size and the public build are `UNAVAILABLE`, and the
+ * this site has exactly one current dated reading: 105 headline operations in
+ * the checked coverage matrix (2026-12-27). The historical blog's `88%` is
+ * labelled as history; startup time, memory, installer size and the public
+ * build are `UNAVAILABLE`, and the
  * alternative's column is `UNAVAILABLE` throughout because this site does not
  * measure other people's software.
  *
@@ -288,9 +290,11 @@ export const Changes: readonly LedgerRow[] = Rows.map((Row) => ({
 /**
  * The five things a reader wants measured before switching.
  *
- * One of the five exists. `EXTENSION COVERAGE` is the site's own figure - 88%,
- * weighted across the measured `vscode.*` namespaces - and it carries the date
- * the document that states it was published. The other four are `UNAVAILABLE`,
+ * One of the five exists. `VS CODE API OPERATIONS` is the checked coverage
+ * matrix's count - 105 headline operations across 16 namespace groups, 55
+ * Working, 6 Working with limits, 1 Working (always undefined) and 43 Partial -
+ * and it carries the date the matrix was checked (2026-12-27). It is a count,
+ * not a weighted percentage. The other four are `UNAVAILABLE`,
  * and the alternative's column is `UNAVAILABLE` throughout: this site does not
  * measure other people's software, and a comparison that borrowed a number from
  * a benchmark nobody here ran would be the one figure on the site with no source.
@@ -309,15 +313,15 @@ export interface MeasureRow {
 
 export const Measurements: readonly MeasureRow[] = [
 	{
-		measure: "EXTENSION COVERAGE",
+		measure: "VS CODE API OPERATIONS",
 
-		land: "88%",
+		land: "105",
 
 		other: "UNAVAILABLE",
 
-		source: "BLOG/VSCODE-COMPATIBILITY",
+		source: "VSCODE-API-COVERAGE-MATRIX",
 
-		asOf: "2026-05-23",
+		asOf: "2026-12-27",
 	},
 
 	{
@@ -364,18 +368,18 @@ export const Measurements: readonly MeasureRow[] = [
 /**
  * The one measure that exists, as the table's own row.
  *
- * The page's stale state prints this row's figure and date - `FIGURE: 88%
- * WEIGHTED COVERAGE` and `AS OF: 2026-05-23` - rather than typing either, so a
- * re-measured document moves the state in the same edit that moves the table.
+ * The page's stale state prints this row's figure and date - `FIGURE: 105 IN
+ * THE COVERAGE MATRIX` and `AS OF: 2026-12-27` - rather than typing either, so
+ * a re-checked matrix moves the state in the same edit that moves the table.
  * The band's footnote used to print them too, which made three statements of one
  * number inside one band; it now states the two rules the table cannot.
  */
 const Coverage = Measurements.find((Row) => Row.asOf !== undefined);
 
-/** The figure the one measure states: `88%`, or the vocabulary's word. */
+/** The figure the one measure states: `105`, or the vocabulary's word. */
 export const CoverageFigure = Coverage?.land ?? "UNAVAILABLE";
 
-/** The date the one measure was taken: the document's own, or the word. */
+/** The date the one measure was checked: the matrix check date, or the word. */
 export const CoverageDate = Coverage?.asOf ?? "UNAVAILABLE";
 
 /**
@@ -390,8 +394,8 @@ export const CoverageDate = Coverage?.asOf ?? "UNAVAILABLE";
  * column the rows' labels stand in, and `MatrixRow.cells` holds the values
  * BESIDE that label - `MeasureCells` carries three per row, `land`, `other` and
  * `source`. A `MEASURE` column here made the head one field wider than the body:
- * `88%` printed under `MEASURE`, `UNAVAILABLE` under `LAND`,
- * `BLOG/VSCODE-COMPATIBILITY` under `VS CODE (ELECTRON)`, and the `SOURCE`
+ * `105` printed under `MEASURE`, `UNAVAILABLE` under `LAND`,
+ * `VSCODE-API-COVERAGE-MATRIX` under `VS CODE (ELECTRON)`, and the `SOURCE`
  * column - which no row carries - printed the ragged-row guard's composed
  * `UNAVAILABLE`. Every value in the page's honesty table sat under the wrong
  * name, which is the one thing a comparison must not do.
@@ -414,14 +418,13 @@ export const MeasureColumns: readonly MatrixColumn[] = [
  * written, so the caption names that module; naming one of the four would
  * attribute the whole set to one of its rows.
  *
- * The figure and its date are NOT repeated here. `88%` is the table's own cell
+ * The figure and its date are NOT repeated here. `105` is the table's own cell
  * and the band's stale state prints both the figure and the date it was taken;
  * a caption that restated them was a third statement of one number, and the
- * phrase that defined it (`weighted coverage across the measured vscode.*
- * namespaces`) printed twice inside one band.
+ * phrase that defined it printed twice inside one band.
  */
 export const MeasureSource =
-	"SOURCE: SOURCE/CONTENT/MORE/COMPARE.TS. The one measure that exists is dated; the four that do not are stated as `UNAVAILABLE` in both compared columns, because a figure this site did not measure is not a figure it can print.";
+	"SOURCE: SOURCE/CONTENT/MORE/COMPARE.TS. The one current reading is a dated count from the checked coverage matrix; the four that do not exist are stated as `UNAVAILABLE` in both compared columns, and the historical 88% post is not used as a current figure.";
 
 /** How many of the five measures exist: the figure the band prints. */
 export const Measured = Measurements.filter(
@@ -633,11 +636,11 @@ export const Rail: readonly RailRow[] = [
 
 		label: "COMPATIBILITY",
 
-		meta: "THE 88%",
+		meta: "THE READING",
 
-		href: "/Blog/VSCodeCompatibility",
+		href: "/Compatibility",
 
-		note: "The one measure this site has, and its date",
+		note: "The current coverage counts, and the historical 88% post",
 	},
 
 	{
@@ -680,7 +683,7 @@ export const Rail: readonly RailRow[] = [
 /**
  * The drawer: how to check the comparison yourself.
  *
- * Three documents, in the order a reader would open them, and one command that
+ * Four documents, in the order a reader would open them, and one command that
  * shows the tree's own claim about the substitution rather than this page's
  * summary of it.
  */
@@ -699,13 +702,21 @@ export const Check: Trace = {
 		{
 			index: "02",
 
-			path: "Source/Content/blog/VSCodeCompatibility.md",
+			path: "Land/Documentation/GitHub/VSCode-API-Coverage-Matrix.md",
 
-			note: "THE COVERAGE FIGURE, AND WHAT IT EXCLUDES",
+			note: "THE CURRENT COVERAGE COUNTS, CHECKED 2026-12-27",
 		},
 
 		{
 			index: "03",
+
+			path: "Source/Content/blog/VSCodeCompatibility.md",
+
+			note: "THE HISTORICAL 88% POST, AND WHAT IT EXCLUDES",
+		},
+
+		{
+			index: "04",
 
 			path: "Source/Content/doc/introduction.md",
 
@@ -758,7 +769,7 @@ export const Bands = {
 
 		/*
 		 * The footnote states the two rules the table cannot, and nothing the
-		 * table already says. `88%` and its date were typed here beside a table
+		 * table already says. The figure and its date were typed here beside a table
 		 * whose own row carries the figure and a stale state that prints both -
 		 * three statements of one number inside one band, two of them in the
 		 * same words. The figure's definition is the table's cell; the date is

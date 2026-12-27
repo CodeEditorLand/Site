@@ -22,10 +22,10 @@
  * `Content` hands them over.
  *
  * **The build tables are not this file's any more.** The island used to print
- * a Build Variants table and four Deployment Strategies records - build-path
- * facts under a telemetry heading. They moved to `/BUILD`
+ * a Build Variants table and Deployment Strategies records - build-path facts
+ * under a telemetry heading. They moved to `/BUILD`
  * (`Component/Download/BuildPath.astro` and `BuildStrategies.tsx`), which owns
- * the profile register and the four commands, and this island kept its own
+ * the profile register and the command records, and this island kept its own
  * subject: what a build emits and what it does not. The table's verification
  * sentence travelled with it; the claim it used to make - "Every combination
  * verified." over rows that recorded no run and no result - is not repeated

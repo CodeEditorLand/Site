@@ -109,7 +109,7 @@ export const HomeBands = (T: HomeTranslate): readonly BandHead[] => [
 		 * absolute claim.
 		 *
 		 * `VS CODE. WITHOUT ELECTRON.` was true of the Mountain-native path and
-		 * false of the tree: `Building.md`'s profile table names Browser,
+		 * false of the tree: `Building.md`'s shell variant list names Browser,
 		 * Mountain and Electron workbenches, `Sky` builds a layout for each, and
 		 * the Windows system WebView (WebView2) is Chromium-based. The heading
 		 * now states both halves of the distinction - a native host and the
@@ -122,7 +122,7 @@ export const HomeBands = (T: HomeTranslate): readonly BandHead[] => [
 
 		Standfirst: T("home:features.subtitle", {
 			defaultValue:
-				"The workbench is the one you already know; the floor is not. Tauri renders it in the operating system's WebView - WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux - and the Mountain-native path runs a Rust host instead of an Electron main process and bundles no Chromium; Sky also builds Browser and Electron layouts, and Documentation/GitHub/Building.md's profile table lists all three.",
+				"The workbench is the one you already know; the floor is not. Tauri renders it in the operating system's WebView - WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux - and the Mountain-native path runs a Rust host instead of an Electron main process and bundles no Chromium; Sky also builds Browser and Electron layouts, and Documentation/GitHub/Building.md's shell variant list names all three.",
 		}),
 	},
 
@@ -152,7 +152,7 @@ export const HomeBands = (T: HomeTranslate): readonly BandHead[] => [
 
 		Standfirst: T("home:architecture.subtitle", {
 			defaultValue:
-				"Each element replaces one piece of the Electron stack. All inspectable in source.",
+				"Each element owns one piece of the stack, from the editor window to the build chain. All inspectable in source.",
 		}),
 	},
 
@@ -164,7 +164,7 @@ export const HomeBands = (T: HomeTranslate): readonly BandHead[] => [
 		Heading: "How The Claim Is Checked",
 
 		Standfirst:
-			"Six stages build it, twelve facts describe what comes out, and three documented failures stop it before it opens. The source is public today; the release is not.",
+			"Six stages build it, twelve facts describe what comes out, and three documented failures can stop a first run. The source is public today; no release artifact is published.",
 	},
 
 	{
@@ -176,7 +176,7 @@ export const HomeBands = (T: HomeTranslate): readonly BandHead[] => [
 
 		Standfirst: T("download:subtitle", {
 			defaultValue:
-				"Source builds are active today. Public installers, signing and verification artifacts are still in preparation; until they ship, the build from source is the only install path, and the method band above names the six stages that build it.",
+				"Source builds through Maintain Build are the public path today. Public installers, signing and verification artifacts have not shipped; until they do, building from source is the only public install path, and the method band above names the six stages that build it.",
 		}),
 	},
 ];

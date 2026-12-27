@@ -1,21 +1,23 @@
 ---
 /**
- * BuildPath - the `/BUILD` region's body: the profile register, then the four
+ * BuildPath - the `/BUILD` region's body: the profile register, then the
  * documented ways to run the editor.
  *
  * The region answers the question the install region assumes: *which* build.
  * It prints two sub-blocks under the region's `h3`:
  *
- *   BUILD PROFILES          the register `Maintain/Profile.sh list` declares -
- *                           eleven profiles in three runs, each with the
- *                           workbench and coverage the script gives it
- *   DEPLOYMENT STRATEGIES   the four commands the repository documents -
- *                           development, debug, release, browser - each as a
- *                           record with its own well and receipt
+ *   BUILD PROFILES          the register the generated build manual declares -
+ *                           48 base route profiles in two Cargo-profile runs,
+ *                           each with its preset, shell, default flavor, icon
+ *                           and Cargo profile; every row also generates a
+ *                           separate `-reactor` variation (96 builds)
+ *   DEPLOYMENT STRATEGIES   the Maintain commands the repository documents -
+ *                           development, debug, release, reactor, browser -
+ *                           each as a record with its own well and receipt
  *
- * The order is the reader's: the register is the reference, the four commands
- * are the choice. A reader who already knows the profile reads the table; a
- * reader who does not reads the four cards first. Neither is a chapter, so the
+ * The order is the reader's: the register is the reference, the commands are
+ * the choice. A reader who already knows the profile reads the table; a reader
+ * who does not reads the cards first. Neither is a chapter, so the
  * two sub-blocks separate at `--space-group` and neither paints a boundary.
  *
  * ─── THE LEVELS ───────────────────────────────────────────────────────────
@@ -26,7 +28,7 @@
  *
  * ─── WHAT THIS BLOCK DOES NOT DO ──────────────────────────────────────────
  * It derives nothing. The register arrives resolved from `Download/Data.ts`,
- * the four strategies arrive as data, and the note is the set's own qualifier.
+ * the strategies arrive as data, and the note is the set's own qualifier.
  * The island is `BuildStrategies`'s - this file mounts it and nothing else - and
  * `client:visible` is the narrowest directive the set can carry: the server
  * prints every row and every card, so the region is complete before the island
@@ -44,16 +46,16 @@ import type { Instrument } from "../Record/Type.js";
 import type { ProfileRegister } from "./Type.js";
 
 interface Props {
-	/** The register's figures: the profile count and the declared permutations. */
+	/** The register's figures: base profiles and the builds they generate. */
 	measures: Instrument;
 
 	/** The build-profile register, resolved: columns, rows and provenance. */
 	profiles: ProfileRegister;
 
-	/** The four documented commands, in the order the set prints them. */
+	/** The documented commands, in the order the set prints them. */
 	strategies: readonly StrategyItem[];
 
-	/** The set's one qualifier, under the four records. */
+	/** The set's one qualifier, under the records. */
 	note: string;
 
 	/** The register's own sub-heading, at the region's heading level - one. */

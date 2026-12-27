@@ -174,15 +174,22 @@ export const ElementRepos = {
 	},
 
 	/**
-	 * The sixteenth element's repository. It reuses `CacheRepo` rather than
-	 * restating the URL: the registry already holds one definition of it
-	 * (`CacheRepo`, above), and a second literal beside it would be the second
-	 * place a branch rename has to be made.
+	 * Cache's repository. It reuses `CacheRepo` rather than restating the URL:
+	 * the registry already holds one definition of it (`CacheRepo`, above), and
+	 * a second literal beside it would be the second place a branch rename has
+	 * to be made.
 	 */
 	Cache: CacheRepo,
 
 	Echo: {
 		Base: "https://github.com/CodeEditorLand/Echo",
+
+		Branch: BranchCurrent,
+	},
+
+	/** The Exchange element repository (gitlink under Land/Element/Exchange). */
+	Exchange: {
+		Base: "https://github.com/CodeEditorLand/Exchange",
 
 		Branch: BranchCurrent,
 	},
@@ -243,6 +250,13 @@ export const ElementRepos = {
 
 	Vine: {
 		Base: "https://github.com/CodeEditorLand/Vine",
+
+		Branch: BranchCurrent,
+	},
+
+	/** The Water element repository (gitlink under Land/Element/Water). */
+	Water: {
+		Base: "https://github.com/CodeEditorLand/Water",
 
 		Branch: BranchCurrent,
 	},

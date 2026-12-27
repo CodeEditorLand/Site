@@ -3,8 +3,8 @@
  * The Rust API surface, composed as a WORKSPACE.
  *
  * ─── THE VIEWER IS THE INSTRUMENT ─────────────────────────────────────────
- * The page exists to show rustdoc. It used to open on a register of nine crates
- * - a full band of rows above the frame - while the rail printed the same nine
+ * The page exists to show rustdoc. It used to open on a register of crates
+ * - a full band of rows above the frame - while the rail printed the same
  * crates, and the viewer's tab bar printed them a third time. Three lists of one
  * set around one instrument is not a workspace; it is the same index repeated
  * until the reader has to scroll past the thing they came for.
@@ -18,8 +18,8 @@
  * ─── THE FIVE PARTS ───────────────────────────────────────────────────────
  *   head       the page's own documentation header (breadcrumb, `h1`,
  *              standfirst, the metadata strip) - `DocArticle`'s, unchanged
- *   rail       `CRATES / 09` - the nine hosts, each a destination with its own
- *              description, in tab order
+ *   rail       `CRATES / NN` - the rustdoc hosts, each a destination with its
+ *              own description, in tab order
  *   instrument `# FRAME_01` - the rustdoc frame under its pinned tab rail, bled
  *              to the column so rustdoc gets more than its 701px floor
  *   reference  `# REFERENCE_01` - what the frame is, its source, and the two
@@ -46,8 +46,8 @@
  * prints the rail above the instrument, which is the stack the frame needs.
  *
  * ─── WHAT SURVIVES ────────────────────────────────────────────────────────
- * The nine crates are the same nine crates with the same URLs, labels and
- * descriptions; the frame, its tab bar, its sandbox, its keyboard path, its
+ * The crates in the rail keep the same URLs, labels and descriptions; the
+ * frame, its tab bar, its sandbox, its keyboard path, its
  * `LOADING` line and its empty arm are untouched; the contract sentence, its
  * source and both gap states are the ones the drawer printed. Every crate URL,
  * label and description is in `Component/Doc/Rust/Data.ts`, and the rail is the
@@ -89,13 +89,13 @@ const Heading = T("rust.heading", {
 /**
  * The page's one sentence. It says where the index IS, which the earlier wording
  * got wrong: the crates moved into the rail, so "select a crate below" pointed at
- * the tab bar and left the nine-row index beside it unmentioned. It also states
+ * the tab bar and left the earlier register beside it unmentioned. It also states
  * the two destinations the page really offers - the rail opens a crate on its own
  * host, the tabs above the frame switch which one the frame shows - and leaves
  * what the frame IS to the reference below, which owns that claim.
  */
 const Standfirst =
-	"Generated <code>rustdoc</code> output for Land's Rust crates. The rail indexes every crate and opens it in its own tab; the tabs above the frame switch which one the frame shows.";
+	"Generated <code>rustdoc</code> output for Land's Rust crates. The rail indexes the rustdoc hosts this site carries and opens each in its own tab; the tabs above the frame switch which one the frame shows.";
 
 const Home = T("common.breadcrumb.home", { defaultValue: "Home" });
 const Documentation = T("common.docs.pageTitle", {
@@ -123,7 +123,7 @@ const PageStrip = BuildDocStrip(
 const Surface = RustWorkspace(T);
 
 /**
- * The rail's nine rows: the stable index, and the page's only index of crates.
+ * The rail's rows: the stable index, and the page's only index of rustdoc hosts.
  *
  * The mark is the crate's position in tab order - the order the viewer's tabs
  * are in - so the rail and the frame agree about which crate is first without

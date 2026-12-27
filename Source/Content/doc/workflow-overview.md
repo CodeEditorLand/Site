@@ -19,18 +19,16 @@ Our system is composed of four primary components, each in its own repository:
   application that implements the abstract traits from [`Common`](https://github.com/CodeEditorLand/Common), manages the
   native OS interactions, runs a gRPC server, and orchestrates the [`Cocoon`](https://github.com/CodeEditorLand/Cocoon)
   sidecar process.
-- **[`Wind`](https://github.com/CodeEditorLand/Wind) 🍃 & [`Sky`](https://github.com/CodeEditorLand/Sky) 🌌 (TypeScript UI):** The frontend. [`Wind`](https://github.com/CodeEditorLand/Wind) is a
-  re-implementation of the VS Code workbench services using [`Effect-TS`](https://effect.website),
-  providing the application logic for the UI. [`Sky`](https://github.com/CodeEditorLand/Sky) is the `Astro`-based UI
-  layer that renders the editor interface and bridges `Tauri` events to the
+- **[`Wind`](https://github.com/CodeEditorLand/Wind) 🍃 & [`Sky`](https://github.com/CodeEditorLand/Sky) 🌌 (TypeScript UI):** The frontend. [`Wind`](https://github.com/CodeEditorLand/Wind) is the renderer-side `Electron` → `Tauri` compatibility layer
+  (preload globals, route/transport selection and the renderer IPC bridge); it does not use `Effect-TS`. [`Sky`](https://github.com/CodeEditorLand/Sky) is the `Astro`-based UI
+  layer that renders the editor interface from the Rest-compiled workbench and bridges `sky://` events to the
   workbench via `SkyBridge`.
-- **[`Cocoon`](https://github.com/CodeEditorLand/Cocoon) 🦋 (TypeScript Application):** A Node.js sidecar process managed by
-  [`Mountain`](https://github.com/CodeEditorLand/Mountain). It is responsible for running extensions in a sandboxed
-  environment and providing them with a high-fidelity `vscode` API.
+- **[`Cocoon`](https://github.com/CodeEditorLand/Cocoon) 🦋 (TypeScript Application):** The Node.js extension host managed by
+  [`Mountain`](https://github.com/CodeEditorLand/Mountain). It hosts the vanilla VS Code extension host compiled by [`Rest`](https://github.com/CodeEditorLand/Rest) in-process and speaks the stock `RPCProtocol`/`MainContext` protocol; extensions receive the stock `vscode` API rather than a hand-written shim.
 
-Communication between [`Mountain`](https://github.com/CodeEditorLand/Mountain) and [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) is handled via **gRPC**, while
+Communication between [`Mountain`](https://github.com/CodeEditorLand/Mountain) and [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) is handled via the loopback **Vine gRPC** service (plus a private loopback socket/named pipe for the hosted extension host's stock `RPCProtocol`), while
 communication between [`Mountain`](https://github.com/CodeEditorLand/Mountain) and [`Wind`](https://github.com/CodeEditorLand/Wind)/[`Sky`](https://github.com/CodeEditorLand/Sky) is handled via **Tauri Events
-and Commands**.
+and Commands** (or Vine gRPC on `VineGRPC` routes).
 
 ---
 
@@ -91,7 +89,7 @@ Each workflow below has its own page; the summary says what that page covers.
 
 11. [**Tier-Gated Implementation Selection**](/Doc/workflow-tier-gated-implementation-selection)
     - _Describes how the `.env.Land` file propagates through [`Maintain`](https://github.com/CodeEditorLand/Maintain)'s build
-      script into [`Mountain`](https://github.com/CodeEditorLand/Mountain)'s [`build.rs`](https://github.com/CodeEditorLand/Mountain/tree/Current/build.rs), [`Cocoon`](https://github.com/CodeEditorLand/Cocoon)'s esbuild define map, and
+      pipeline into [`Mountain`](https://github.com/CodeEditorLand/Mountain)'s [`build.rs`](https://github.com/CodeEditorLand/Mountain/tree/Current/build.rs), Cocoon's generated route/define configuration, and
       [`Sky`](https://github.com/CodeEditorLand/Sky)'s Vite define map - allowing each capability with more than one viable
       implementation (gRPC vs native, JS glob vs `globset`, etc.) to live in the
       codebase simultaneously and be selected at build time without duplicating
@@ -131,7 +129,7 @@ complementing these workflows. A comprehensive master index is available at
 | [Architecture](/Doc/architecture)                                                                                    | System architecture, process model, IPC architecture, service layer design                                                                                                                                                                                                                                                                                                                             |
 | [BuildPipeline](/Doc/build-pipeline)                                                                                 | Build stages, env propagation, profile system, artifact layout                                                                                                                                                                                                                                                                                                                                         |
 | [EditorCore](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/EditorCore.md)                 | Workbench adaptation, [Wind](https://github.com/CodeEditorLand/Wind) service layer, command dispatch, workbench variants                                                                                                                                                                                                                                                                               |
-| [Polyfills](/Doc/polyfills)                                                                                          | Preload shim, SkyBridge, [Cocoon](https://github.com/CodeEditorLand/Cocoon) prelude, [Output](https://github.com/CodeEditorLand/Output) transforms, [Worker](https://github.com/CodeEditorLand/Worker) SW                                                                                                                                                                                              |
+| [Polyfills](/Doc/polyfills)                                                                                          | Preload shim, SkyBridge, [Cocoon](https://github.com/CodeEditorLand/Cocoon) prelude, [Rest](https://github.com/CodeEditorLand/Rest) transforms, [Worker](https://github.com/CodeEditorLand/Worker) SW                                                                                                                                                                                                  |
 | [RustInfrastructure](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/RustInfrastructure.md) | [Common](https://github.com/CodeEditorLand/Common) traits, [Echo](https://github.com/CodeEditorLand/Echo) scheduler, [Mountain](https://github.com/CodeEditorLand/Mountain), [Mist](https://github.com/CodeEditorLand/Mist) DNS, [Air](https://github.com/CodeEditorLand/Air) daemon, [Rest](https://github.com/CodeEditorLand/Rest) OXC, [Vine](https://github.com/CodeEditorLand/Vine) gRPC protocol |
 | [InterComponentProtocol](/Doc/api-reference)                                                                         | Tauri IPC, [Vine](https://github.com/CodeEditorLand/Vine) gRPC, Spine protocol, connection lifecycle, health monitoring                                                                                                                                                                                                                                                                                |
 
@@ -152,13 +150,18 @@ implementation details:
 | **[Mist](https://github.com/CodeEditorLand/Mist)**         | Rust       | DNS isolation server      | [Architecture](https://github.com/CodeEditorLand/Mist/tree/Current/Documentation/GitHub/Architecture.md)     |
 | **[Maintain](https://github.com/CodeEditorLand/Maintain)** | Rust       | Build orchestration       | [Architecture](https://github.com/CodeEditorLand/Maintain/tree/Current/Documentation/GitHub/Architecture.md) |
 | **[Mountain](https://github.com/CodeEditorLand/Mountain)** | Rust       | Native backend (Tauri)    | [Architecture](https://github.com/CodeEditorLand/Mountain/tree/Current/Documentation/GitHub/Architecture.md) |
-| **[Output](https://github.com/CodeEditorLand/Output)**     | TypeScript | Build artifact management | [Architecture](https://github.com/CodeEditorLand/Output/tree/Current/Documentation/GitHub/Architecture.md)   |
+| **[Exchange](https://github.com/CodeEditorLand/Exchange)** | Rust       | Construction/export plane | [Architecture](https://github.com/CodeEditorLand/Exchange/tree/Current/Documentation/GitHub/Architecture.md) |
+| **[Water](https://github.com/CodeEditorLand/Water)**       | Rust       | Parity ledger and probe   | [README](https://github.com/CodeEditorLand/Water/tree/Current/README.md)                                     |
 | **[Rest](https://github.com/CodeEditorLand/Rest)**         | Rust       | OXC TypeScript compiler   | [Architecture](https://github.com/CodeEditorLand/Rest/tree/Current/Documentation/GitHub/Architecture.md)     |
 | **[SideCar](https://github.com/CodeEditorLand/SideCar)**   | Rust       | Vendored runtime manager  | [Architecture](https://github.com/CodeEditorLand/SideCar/tree/Current/Documentation/GitHub/Architecture.md)  |
 | **[Sky](https://github.com/CodeEditorLand/Sky)**           | TypeScript | UI component layer        | [Architecture](https://github.com/CodeEditorLand/Sky/tree/Current/Documentation/GitHub/Architecture.md)      |
 | **[Vine](https://github.com/CodeEditorLand/Vine)**         | Protocol   | gRPC protocol definitions | [Architecture](https://github.com/CodeEditorLand/Vine/tree/Current/Documentation/GitHub/Architecture.md)     |
 | **[Wind](https://github.com/CodeEditorLand/Wind)**         | TypeScript | Frontend service layer    | [Architecture](https://github.com/CodeEditorLand/Wind/tree/Current/Documentation/GitHub/Architecture.md)     |
 | **[Worker](https://github.com/CodeEditorLand/Worker)**     | TypeScript | Service worker            | [Architecture](https://github.com/CodeEditorLand/Worker/tree/Current/Documentation/GitHub/Architecture.md)   |
+
+The table lists the 17 current Elements. Output was removed from the Element
+submodule on 2026-12-22; Rest owns the compiled VS Code tree. The shared
+Substrate crates under `Substrate/` are workspace libraries, not Elements.
 
 ---
 

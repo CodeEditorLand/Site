@@ -6,34 +6,33 @@
  * `/Doc/architecture` walks one operation through the system in prose, and it
  * does it well: four numbered steps and a paragraph each. What a prose walk
  * cannot hold is the branch. A call that starts in the renderer is a Tauri
- * command; the same capability reached from an extension is a gRPC request; and
- * a third of the time the host answers `Unknown method` and the extension host
- * serves it in Node instead. That is three sequences and a fallback, and a
- * reader debugging one of them needs the stage, the wire string and the failure
- * side by side rather than narrated.
+ * command by default (or a `RendererService` gRPC call on a Vine gRPC route);
+ * the same capability reached from an extension is a gRPC request through
+ * `Relay`; and the renderer's tier can route a call to `Cocoon` through
+ * `cocoon:request`. A reader debugging one of them needs the stage, the wire
+ * string and the failure side by side rather than narrated.
  *
  * ─── THE SEQUENCES ARE THE TREE'S OWN ─────────────────────────────────────
- * The renderer path is `Wind`'s service layer calling `invoke()`, which lands in
- * `mountain_ipc_invoke` in `DispatchMatch.rs` - one file, 2,669 lines, 154 command
- * names routed across 277 match arms, and a header comment that forbids adding a
- * new arm there. The
- * extension path is `Cocoon`'s shim calling `TryMountainThenNode`, which sends a
- * `GenericRequest` over gRPC and reads a `GenericResponse` back. Both are quoted
+ * The renderer path is `Wind`'s `TauriChannel` calling `invoke()` by default,
+ * which lands in `MountainIPCInvoke::Fn` in
+ * `DispatchMatch/Invoke/MountainIPCInvoke.rs` - one dispatch table that routes
+ * command strings through the tier gates to their handlers. The extension path
+ * is `Cocoon`'s `Relay`, which sends a `GenericRequest` over gRPC to Mountain's
+ * `ProcessMountainRequest` and reads a `GenericResponse` back. Both are quoted
  * from the source rather than reconstructed from a diagram.
  *
- * ─── THE FALLBACK IS A FIRST-CLASS PATH, NOT AN ERROR HANDLER ─────────────
- * `Services/Dual/Track.ts` states the rule in its own header: every cross-process
- * shim method tries `Mountain` first, and on the `Unknown method` signal falls
- * back to a Node implementation in `Cocoon`. That is not a safety net bolted on;
- * it is how the migration is being done, and it is why the page prints the branch
- * as a sequence of its own with its own three log lines. A reader who does not
- * know the fallback exists will read a silent Node implementation as a missing
- * Rust one.
+ * ─── THE FALLBACK IS THE RENDERER'S TIER, NOT AN EXTENSION SHIM ────────────
+ * `Wind`'s `TauriChannel` resolves a tier per route: `Node` calls Cocoon through
+ * `cocoon:request`, `NodeDeferred` keeps Mountain first and falls back to
+ * Cocoon on `undefined` or error, and a `WebSocket` tier uses Mist when enabled.
+ * On the extension path, `Cocoon`'s `Relay` records a Mountain
+ * `-32601`/`Unimplemented`/`Method ... not found` reply as `Passthrough` and
+ * resolves `undefined`; other failures record `Relay:Failed` and propagate.
  *
  * ─── THE FAILURES ARE THE ERROR TYPE'S VARIANTS ───────────────────────────
- * `Land/Element/Vine/Source/Error.rs` enumerates fourteen variants and gives each
+ * `Land/Element/Vine/Configuration/Source/Error/VineError.rs` enumerates fifteen variants and gives each
  * a recoverability predicate. The five printed here are the five a caller has to
- * decide about - retry, fall back, or surface - because the other nine are
+ * decide about - retry, fall back, or surface - because the other ten are
  * conditions the caller cannot act on. Each row names the variant, the symptom a
  * reader sees, the cause, and the next step the tree's own recovery gives it.
  *
@@ -62,22 +61,24 @@ const Quad = "\u2001";
 
 /** The dispatch table every renderer call lands in. */
 const Dispatch =
-	"LAND/ELEMENT/MOUNTAIN/SOURCE/IPC/WINDSERVICEHANDLERS/DISPATCHMATCH.RS";
+	"LAND/ELEMENT/MOUNTAIN/CONFIGURATION/SOURCE/IPC/WINDSERVICEHANDLERS/DISPATCHMATCH/INVOKE/MOUNTAINIPCINVOKE.RS";
 
-/** The fallback that makes the extension path a branch. */
-const Dual = "LAND/ELEMENT/COCOON/SOURCE/SERVICES/DUAL/TRACK.TS";
+/** The extension path's relay to Mountain. */
+const Relay = "LAND/ELEMENT/COCOON/SOURCE/PROTOCOL/RELAY.TS";
 
 /** The error type whose variants the failure band prints. */
-const Error = "LAND/ELEMENT/VINE/SOURCE/ERROR.RS";
+const Error = "LAND/ELEMENT/VINE/CONFIGURATION/SOURCE/ERROR/VINEERROR.RS";
 
 /**
  * The workflow's own extent.
  *
- * Seven, and the two that are not a stage count are the two a reader will not
- * find by reading one file: 154 command names across 277 match arms in one file,
- * and 3 the number of values the `TierIPC` switch accepts. `STAGES` is per path, not
+ * Six, and the two that are not a stage count are the two a reader will not
+ * find by reading one file: the dispatch table's single entry file and the
+ * twelve handler modules the schema index declares. `STAGES` is per path, not
  * total, because the two paths are read separately and a sum would imply they
- * run one after the other.
+ * run one after the other. The old command/arm counts are not printed: the
+ * current dispatch table routes constants, guards and prefix families, so a
+ * literal count is not a verified figure.
  */
 export const Measures: readonly Measure[] = [
 	{
@@ -101,17 +102,9 @@ export const Measures: readonly Measure[] = [
 	},
 
 	{
-		label: "COMMANDS",
+		label: "DISPATCH TABLE",
 
-		value: "154",
-
-		provenance: Dispatch,
-	},
-
-	{
-		label: "ARMS",
-
-		value: "277",
+		value: "1",
 
 		provenance: Dispatch,
 	},
@@ -119,12 +112,12 @@ export const Measures: readonly Measure[] = [
 	{
 		label: "SUBSYSTEMS",
 
-		value: "31",
+		value: "12",
 
 		unit: "MODULES",
 
 		provenance:
-			"LAND/ELEMENT/MOUNTAIN/SOURCE/IPC/WINDSERVICEHANDLERS/MOD.RS",
+			"LAND/ELEMENT/MOUNTAIN/CONFIGURATION/SOURCE/IPC/WINDSERVICEHANDLERS.RS",
 	},
 
 	{
@@ -138,7 +131,7 @@ export const Measures: readonly Measure[] = [
 	{
 		label: "ERROR VARIANTS",
 
-		value: "14",
+		value: "15",
 
 		provenance: Error,
 	},
@@ -156,7 +149,7 @@ export const Paths: Pair = {
 	left: {
 		label: "PATH A / THE RENDERER",
 
-		body: "A workbench service in `Wind` calls a Tauri command through `invoke()`. The command is a string and the arguments are a JSON array, and both land in one function in `Mountain` - `mountain_ipc_invoke` - whose match block routes the string to a handler. The answer is a JSON value or a string, and there is no port involved: this is in-process IPC between the webview and its host.",
+		body: "A workbench service in `Wind` calls a channel through `TauriChannel`. Stub-listed commands answer locally; routed channels dispatch by the resolved tier to `MountainIPCInvoke` over Tauri `invoke()` by default (or to `Vine.RendererService.Call` on a `VineGRPC`/`VineGRPCWeb` route). The command is a string and the arguments are a JSON array, and `MountainIPCInvoke::Fn` routes the string through one dispatch table. The answer is a JSON value or a string.",
 
 		note: "SOURCE/CONTENT/DOC/ARCHITECTURE.MD",
 
@@ -166,15 +159,15 @@ export const Paths: Pair = {
 	right: {
 		label: "PATH B / THE EXTENSION HOST",
 
-		body: "An extension calls `vscode.*` in `Cocoon`, and the shim turns it into a `GenericRequest` - an identifier, a method name and a JSON byte array - and sends it over gRPC to port 50051. `Mountain` answers with a `GenericResponse` carrying either a result or an `RPCError`. When `Mountain` has no handler for the method, the shim runs a Node implementation in `Cocoon` instead.",
+		body: "An extension calls `vscode.*` in `Cocoon`, and `Relay.ts` turns a `MainContext` relay call into a `GenericRequest` - an identifier, a method name and a JSON byte array - and sends it over gRPC to port 50051 through `ProcessMountainRequest`. `Mountain` answers with a `GenericResponse` carrying either a result or an `RPCError`. A `-32601`/`Unimplemented`/`Method ... not found` reply is recorded as `Passthrough` and resolves `undefined`; other failures propagate.",
 
-		note: "LAND/ELEMENT/COCOON/SOURCE/SERVICES/DUAL/TRACK.TS",
+		note: "LAND/ELEMENT/COCOON/SOURCE/PROTOCOL/RELAY.TS",
 
 		state: "active",
 	},
 
 	caption:
-		"Two paths, one destination. A renderer call and an extension call both end in `Mountain`, and the difference is the mechanism: a Tauri command on a named string, or a protobuf request on a method name. The extension path has a third ending the renderer path does not - the Node fallback - and it is the next chapter's subject.",
+		"Two paths, one destination. A renderer call and an extension call both end in `Mountain`, and the difference is the mechanism: a Tauri command on a named string (or `RendererService` on the Vine gRPC transport), or a protobuf request on a method name. The renderer path also has a tier that can route to `Cocoon` through `cocoon:request`; the extension path's unknown-method reply resolves `undefined`.",
 
 	relation: "BOTH END IN THE HOST",
 
@@ -196,7 +189,7 @@ export const PathRows: readonly LedgerRow[] = [
 
 		value: "WIND OR COCOON",
 
-		note: "the renderer's service layer, or the extension host's `vscode` shim",
+		note: "the renderer's `TauriChannel` service layer, or the extension host's relay",
 	},
 
 	{
@@ -218,9 +211,9 @@ export const PathRows: readonly LedgerRow[] = [
 	{
 		key: "OR:",
 
-		value: "COCOON, IN NODE",
+		value: "COCOON, VIA cocoon:request",
 
-		note: "only on the extension path, and only when `Mountain` reports the method unknown",
+		note: "on the renderer path when the resolved tier is Node, or on NodeDeferred after a miss or error; not a fallback of the extension path",
 	},
 
 	{
@@ -247,9 +240,9 @@ export const RendererStages: readonly Stage[] = [
 
 		label: "THE SERVICE",
 
-		line: "A `Wind` effect service is asked for the capability.",
+		line: "A `Wind` workbench service is asked for the capability.",
 
-		detail: "`Wind` implements roughly forty effect services - `IPC`, `Configuration`, `Editor`, `Terminal`, `Clipboard`, `Dialog`, `FileSystem`, `Window` - composed into three layer stacks. `TauriLiveLayer` is the one a shipped build uses, backed by an eager `ManagedRuntime` held on `globalThis.__CEL_WIND_RUNTIME__` so a service lookup costs no construction.",
+		detail: "`Wind` is the renderer's TypeScript compatibility and IPC layer (`@codeeditorland/wind`, with no Effect-TS dependency at this HEAD). `TauriChannel` answers stub-listed commands locally and routes the rest through the resolved tier and transport.",
 
 		state: "verified",
 	},
@@ -271,9 +264,9 @@ export const RendererStages: readonly Stage[] = [
 
 		label: "THE INVOKE",
 
-		line: "`invoke()` crosses the webview boundary with a name and a JSON array.",
+		line: "`invoke()` crosses the webview boundary with a name and a JSON array; a Vine gRPC route uses `RendererService.Call` instead.",
 
-		detail: "`@tauri-apps/api`'s `invoke()` is the only door out of the renderer. It takes the command string and a JSON array of arguments, and it has no port and no socket: the webview and its host share a process boundary the platform provides.",
+		detail: "The default `TauriMountainDispatch` sends `MountainIPCInvoke` through `@tauri-apps/api`'s `invoke()`, taking a command string and a JSON array with no port or socket. A service constructed with `CreategRPCMountainDispatch(client)` on a `VineGRPC`/`VineGRPCWeb` route sends the same methods through `Vine.RendererService.Call`/`Notify` over gRPC.",
 
 		state: "verified",
 	},
@@ -283,9 +276,9 @@ export const RendererStages: readonly Stage[] = [
 
 		label: "THE DISPATCH",
 
-		line: "`mountain_ipc_invoke` matches the string against one of 154 command names.",
+		line: "`MountainIPCInvoke::Fn` routes the command string through one dispatch table.",
 
-		detail: "One file in `DispatchMatch.rs` - 2,669 lines, 277 match arms - holds the routing table, and 154 distinct command literals are its keys. Its own header forbids adding an arm there: a new command is a subsystem atom under `WindServiceHandlers/<Subsystem>/` and the arm delegates to it.",
+		detail: "`DispatchMatch/Invoke/MountainIPCInvoke.rs` holds the routing table as a `Compositional::Trigger!` over `command.as_str()`. Its rows match command constants, literal names, prefix guards and argument-shape guards; tier gates for subsystem families are evaluated before the Mountain-native arms. The old literal count of command names and match arms is no longer a verified figure and is not printed.",
 
 		state: "verified",
 	},
@@ -297,7 +290,7 @@ export const RendererStages: readonly Stage[] = [
 
 		line: "A subsystem atom runs, and answers with a JSON value.",
 
-		detail: "Thirty-one modules - `FileSystem`, `Terminal`, `Search`, `Git`, `Storage`, `TreeView`, `Update` and the rest - each hold their own atoms. The return type is `Result<serde_json::Value, String>`, so a failure is a string at this boundary and not a typed error.",
+		detail: "`WindServiceHandlers.rs` declares twelve child modules: `DispatchMatch`, `Entry`, `Dispatch`, `Shared`, `Native`, `Process`, `Editor`, `Workspace`, `ExtensionManagement`, `UserData`, `Telemetry` and `SourceControl`. Each category owns its handler atoms. The return type is `Result<serde_json::Value, String>`, so a failure is a string at this boundary and not a typed error.",
 
 		state: "verified",
 	},
@@ -316,20 +309,23 @@ export const DispatchWell = {
 	language: "rust",
 
 	lines: [
-		"pub async fn mountain_ipc_invoke(",
+		"pub async fn Fn(",
 		"    ApplicationHandle: tauri::AppHandle,",
 		"    command: String,",
 		"    Arguments: Vec<serde_json::Value>,",
 		") -> Result<serde_json::Value, String>",
 		"",
-		"pub fn register_wind_ipc_handlers(",
-		"    ApplicationHandle: &tauri::AppHandle,",
-		") -> Result<(), String>",
+		"pub async fn Fn(",
+		"    ApplicationHandle: tauri::AppHandle,",
+		"    command: String,",
+		"    Arguments: Vec<serde_json::Value>,",
+		"    CorrelationID: Option<String>,",
+		") -> Result<serde_json::Value, String>",
 	],
 
-	source: `${Dispatch}${Quad}TWO SIGNATURES, VERBATIM`,
+	source: `LAND/ELEMENT/MOUNTAIN/CONFIGURATION/SOURCE/IPC/WINDSERVICEHANDLERS/ENTRY${Quad}TWO ENTRY SIGNATURES, VERBATIM`,
 
-	note: "`register_wind_ipc_handlers` is what makes the arms reachable at all: a handler that is declared and never registered is a command that fails on the first call.",
+	note: "The uncorrelated and correlated `Entry` wrappers both forward to `DispatchMatch::Invoke::MountainIPCInvoke::Fn`; the correlated form carries the cancellation id the request arrived with.",
 
 	copy: true,
 } as const;
@@ -358,11 +354,11 @@ export const ExtensionStages: readonly Stage[] = [
 	{
 		index: "02",
 
-		label: "THE SHIM",
+		label: "THE RELAY",
 
-		line: "The shim decides: `Mountain` first, Node second.",
+		line: "`Relay.ts` normalizes the `MainContext` call into a Mountain method and parameter payload.",
 
-		detail: "`TryMountainThenNode` wraps the call. It is the only decision on this path, and it is made per method rather than per namespace.",
+		detail: "A `MainContext` `Relay` call is forwarded by `Element/Cocoon/Source/Protocol/Relay.ts` to `Vine.CocoonService/ProcessMountainRequest` using the shape-aware `RelayMethod` / `RelayParameters` normalization. This path does not fall back to Node: a Mountain `-32601`/`Unimplemented`/`Method ... not found` reply is recorded as `Passthrough` and resolves `undefined`.",
 
 		state: "verified",
 	},
@@ -396,9 +392,9 @@ export const ExtensionStages: readonly Stage[] = [
 
 		label: "THE ANSWER",
 
-		line: "A `GenericResponse` carries the result, or an `RPCError`.",
+		line: "A `GenericResponse` carries the result or an optional `RPCError`; an unknown method resolves `undefined` as `Passthrough`.",
 
-		detail: "`Result` is the JSON-serialised value; `error` is present only on failure, and it is a `RPCError` with a numeric `Code`, a `Message` and optional `Data` - shaped as a JSON-RPC error object rather than as a string.",
+		detail: "`Result` is the JSON-serialised value; `error` is present only on failure, and it is a `RPCError` with a numeric `Code`, a `Message` and optional `Data`. A `-32601`/`Unimplemented`/`Method ... not found` reply is recorded as `Passthrough` and resolves `undefined`; any other failure records `Relay:Failed` and propagates.",
 
 		state: "verified",
 	},
@@ -469,7 +465,7 @@ export const BranchRows: readonly MatrixRow[] = [
 
 		cells: [
 			"a gradual migration",
-			"`Mountain` first; on a miss or an `undefined` return, the `cocoon:request` bridge",
+			"`Mountain` first; on `undefined` or error, fall back to `Cocoon` through the `cocoon:request` bridge",
 			"`.env.Land`",
 		],
 	},
@@ -479,7 +475,7 @@ export const BranchRows: readonly MatrixRow[] = [
 
 		cells: [
 			"a handler that lives in the extension host",
-			"every call routes to `Cocoon` directly and `Mountain` is bypassed",
+			"every call routes to `Cocoon` through `cocoon:request` and `Mountain` is bypassed",
 			"`.env.Land`",
 		],
 	},
@@ -489,8 +485,28 @@ export const BranchRows: readonly MatrixRow[] = [
 
 		cells: [
 			"one channel prefix differs from the global",
-			"the per-subsystem variable wins - `TierTasks=Node` and `TierAuth=Node` are the defaults even when `TierIPC=Mountain`",
+			"the per-subsystem variable wins - `TierTasks=Node` and `TierAuth=Node` are the shipped exceptions to the `Mountain` default",
 			"`.env.Land`",
+		],
+	},
+
+	{
+		label: "Mountain-owned prefix",
+
+		cells: [
+			"`nativeHost`, `window`, `nativeDialog` or `dialog`",
+			"pinned to `Mountain` even when the tier says `Node`; Cocoon would answer `null` for these native capabilities",
+			"`Wind` `_ResolveTierForRoute`",
+		],
+	},
+
+	{
+		label: "WebSocket tier",
+
+		cells: [
+			"the resolved tier is `WebSocket`, `TierWebSocket` is not `Disabled` and Mist is available",
+			"the call goes through the Mist WebSocket transport; otherwise it falls through to the normal route",
+			"`Wind` `TauriChannel`",
 		],
 	},
 
@@ -498,19 +514,9 @@ export const BranchRows: readonly MatrixRow[] = [
 		label: "Unknown method",
 
 		cells: [
-			"`Mountain` has no handler for the name",
-			"`IsUnknownMethodError` is true, `LogRoute` records `node-fallback`, and the Node implementation runs",
-			Dual,
-		],
-	},
-
-	{
-		label: "Both fail",
-
-		cells: [
-			"the Node fallback throws too",
-			"the original error propagates and `LogRoute` records `route=error`",
-			Dual,
+			"`Mountain` answers `-32601` / `Unimplemented` / `Method ... not found`",
+			"`Relay` records `Passthrough` and resolves `undefined`; any other failure records `Relay:Failed` and propagates",
+			Relay,
 		],
 	},
 
@@ -534,11 +540,10 @@ export const BranchRows: readonly MatrixRow[] = [
 		],
 	},
 ];
-
 /**
  * The five failures a caller has to decide about.
  *
- * Five of the fourteen variants in `Error.rs`, and the split is the error type's
+ * Five of the fifteen variants in `VineError.rs`, and the split is the error type's
  * own: these are the ones whose recoverability predicate a caller can act on.
  * Each carries the variant's own name, the symptom as the message renders it,
  * the cause, the next step, and the state word the block prints - `INTERRUPTED`
@@ -559,7 +564,7 @@ export const Failures: readonly Failure[] = [
 
 		state: "unavailable",
 
-		source: `${Error}${Quad}LAND/ELEMENT/VINE/SOURCE/CLIENT/WAITFORCLIENTCONNECTION.RS`,
+		source: `${Error}${Quad}LAND/ELEMENT/VINE/CONFIGURATION/SOURCE/CLIENT/CONNECTION/WAITFORCLIENTCONNECTION.RS`,
 	},
 
 	{
@@ -592,7 +597,7 @@ export const Failures: readonly Failure[] = [
 
 		state: "interrupted",
 
-		source: "LAND/ELEMENT/VINE/SOURCE/CLIENT/SENDREQUEST.RS",
+		source: "LAND/ELEMENT/VINE/CONFIGURATION/SOURCE/CLIENT/DISPATCH/SENDREQUEST.RS",
 	},
 
 	{
@@ -609,7 +614,7 @@ export const Failures: readonly Failure[] = [
 
 		state: "unavailable",
 
-		source: `${Error}${Quad}LAND/ELEMENT/VINE/SOURCE/SERVER/CONSTANTS.RS`,
+		source: `${Error}${Quad}LAND/ELEMENT/VINE/CONFIGURATION/SOURCE/POLICY/TRANSPORT/MAXMESSAGEBYTES.RS`,
 	},
 
 	{
@@ -650,7 +655,7 @@ export const SourceTrace: Trace = {
 		{
 			index: "02",
 
-			path: "Land/Element/Mountain/Source/IPC/WindServiceHandlers/DispatchMatch.rs",
+			path: "Land/Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
 
 			note: "THE RENDERER PATH'S ROUTING TABLE",
 		},
@@ -658,21 +663,21 @@ export const SourceTrace: Trace = {
 		{
 			index: "03",
 
-			path: "Land/Element/Cocoon/Source/Services/Dual/Track.ts",
+			path: "Land/Element/Cocoon/Source/Protocol/Relay.ts",
 
-			note: "THE EXTENSION PATH'S BRANCH AND ITS THREE LOG LINES",
+			note: "THE EXTENSION PATH'S RELAY AND ITS PASSTHROUGH RULE",
 		},
 
 		{
 			index: "04",
 
-			path: "Land/Element/Vine/Source/Error.rs",
+			path: "Land/Element/Vine/Configuration/Source/Error/VineError.rs",
 
-			note: "THE FOURTEEN VARIANTS AND THEIR RECOVERABILITY",
+			note: "THE FIFTEEN VARIANTS AND THEIR RECOVERABILITY",
 		},
 	],
 
-	source: `${Dispatch}${Quad}${Dual}${Quad}A STAGE IS A DECLARATION READ OUT OF SOURCE, NOT A CAPTURED RUN`,
+	source: `${Dispatch}${Quad}${Relay}${Quad}A STAGE IS A DECLARATION READ OUT OF SOURCE, NOT A CAPTURED RUN`,
 };
 
 /** The page's artifact record. */
@@ -707,17 +712,17 @@ export const Record: Hero = {
 		{
 			key: "COMMANDS:",
 
-			value: "154",
+			value: "1 TABLE",
 
-			note: "distinct command literals, across 277 match arms in one file",
+			note: "one dispatch table in `MountainIPCInvoke.rs`; literal command and arm counts are not printed",
 		},
 
 		{
 			key: "BRANCHES:",
 
-			value: "8",
+			value: "9",
 
-			note: "three tier values, a per-subsystem override, and four in-flight conditions",
+			note: "three global tier values, a per-subsystem override, Mountain-owned prefixes, the WebSocket tier, the relay's unknown-method rule, and two in-flight conditions",
 		},
 
 		{
@@ -725,7 +730,7 @@ export const Record: Hero = {
 
 			value: "5",
 
-			note: "the variants a caller can act on, of fourteen declared",
+			note: "the variants a caller can act on, of fifteen declared",
 		},
 
 		{
@@ -790,7 +795,7 @@ export const Rail: readonly RailRow[] = [
 
 		href: "#extensionHeading",
 
-		note: "Extension, shim, request, crossing, answer",
+		note: "Extension, relay, request, crossing, answer",
 	},
 
 	{
@@ -853,7 +858,7 @@ export const Bands = {
 		heading: "Five moves, and the fourth is a match block",
 
 		standfirst:
-			"A workbench service picks a command name from a constant, hands it to `invoke()`, and the host matches it against one of 154 command names across 277 arms in one file. The rail is five one-line steps because that is what a reader debugging a call needs: the position, not a paragraph about the position.",
+			"A workbench service picks a command name from a constant, hands it to `invoke()`, and `MountainIPCInvoke::Fn` routes it through one dispatch table in one file. The rail is five one-line steps because that is what a reader debugging a call needs: the position, not a paragraph about the position.",
 
 		footnote: `SOURCE: ${Dispatch}${Quad}THE DISPATCH TABLE'S OWN HEADER FORBIDS A NEW ARM THERE${Quad}A FAILURE AT THIS BOUNDARY IS A STRING`,
 
@@ -872,7 +877,7 @@ export const Bands = {
 		standfirst:
 			"The extension path answers the same five questions at the same five steps, which is what makes the two rails comparable. The divergence is at stage three: a method name instead of a command string, and a protobuf field instead of a JSON array - so the frame is checked by the schema and the contents are checked by nobody until the far side decodes them.",
 
-		footnote: `SOURCE: LAND/ELEMENT/VINE/PROTO/VINE.PROTO${Quad}${Dual}${Quad}THE SCHEMA CHECKS THE FRAME, NOT THE CONTENTS`,
+		footnote: `SOURCE: LAND/ELEMENT/VINE/PROTO/VINE.PROTO${Quad}${Relay}${Quad}THE SCHEMA CHECKS THE FRAME, NOT THE CONTENTS`,
 
 		tone: "canvas",
 	} satisfies Band,
@@ -887,9 +892,9 @@ export const Bands = {
 		heading: "Where the path forks",
 
 		standfirst:
-			"Eight conditions change what a call does, and they are of three kinds: a switch read before the call leaves, a branch taken on the answer, and four conditions that belong to a call already in flight. The switch is a runtime variable - no rebuild - which is why the same build can serve every handler from the host or from the extension host.",
+			"Nine conditions change what a call does: global and per-subsystem tier switches read before the call leaves, Mountain-owned prefixes pinned to the host, the WebSocket tier, the relay's unknown-method rule, and two conditions on a call already in flight. The switches are runtime variables - no rebuild - which is why the same build can serve a handler from the host or route it to the extension host.",
 
-		footnote: `SOURCE: SOURCE/CONTENT/DOC/ARCHITECTURE.MD${Quad}${Dual}${Quad}A TIER VARIABLE IS READ AT RUNTIME AND NEVER AT BUILD`,
+		footnote: `SOURCE: SOURCE/CONTENT/DOC/ARCHITECTURE.MD${Quad}${Relay}${Quad}A TIER VARIABLE IS READ AT RUNTIME AND NEVER AT BUILD`,
 
 		tone: "paper",
 	} satisfies Band,
@@ -904,7 +909,7 @@ export const Bands = {
 		heading: "Five conditions with a next step",
 
 		standfirst:
-			"`Error.rs` declares fourteen variants and gives each a recoverability predicate. These are the five a caller has to decide about, because the other nine are conditions it cannot act on. Each row prints the variant's own message, the cause the tree states, and the step its recovery names - a failure written as prose loses the next step.",
+			"`VineError.rs` declares fifteen variants and gives each a recoverability predicate. These are the five a caller has to decide about, because the other ten are conditions it cannot act on. Each row prints the variant's own message, the cause the tree states, and the step its recovery names - a failure written as prose loses the next step.",
 
 		footnote: `SOURCE: ${Error}${Quad}A RECOVERABLE FAILURE IS THE POOL'S TO FIX, NOT THE READER'S${Quad}A DEAD END WOULD BE THE ABSENCE OF A DESIGN`,
 
@@ -924,7 +929,7 @@ export const WorkflowOnward = {
 
 			href: "/Protocol",
 
-			note: "Every method the two paths can reach, and the six messages they carry.",
+			note: "The 13 generic RPCs the paths can reach, and the envelopes they carry.",
 		},
 
 		{

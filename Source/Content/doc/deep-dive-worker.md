@@ -3,191 +3,179 @@ title: "Worker - Deep Dive"
 navTitle: "Worker"
 section: "Deep Dive"
 order: 14
-description:
-    "Worker registration pattern, fetch interception message protocol, ESBuild
-    bundle configuration, and service worker lifecycle stages."
+description: "Worker registration at scope /, the fetch interception state machine, increment-tagged cache lifecycle, Trusted Types script-URL policy, Rest Compile build, and the CSS loader client function."
 ---
 
 <a id="worker---deep-dive"></a>
 
-Worker is the Service Worker element for Land. This page covers the worker
-registration pattern, the fetch interception protocol between the Service Worker
-and client page, the ESBuild bundle configuration, and the full service worker
-lifecycle. For an overview, see the
-[Worker element page](/Doc/worker).
+Worker is the Service Worker element for Land. This page covers the registration
+pattern, the fetch interception state machine, the increment-tagged cache
+lifecycle, the Trusted Types policy, the Rest Compile build, and the CSS loader
+client function. For an overview, see the [Worker element page](/Doc/worker).
+
+> [!NOTE]
+> **Verification status (2026-12-27).** Read from the checked-out
+> `Element/Worker` `README.md` and `Source/` at `7585075c`. Land root `HEAD`
+> (`d8c80b5f`) still pins `Element` at `cc2ebac2` (Worker `23ea7030`); the
+> policy hardening below is committed in Worker (`1114ad2`, `7585075`) and
+> present in the checkout, not yet pinned by Land root `HEAD`.
 
 ## Worker Registration Pattern
 
-`Source/Worker/Register.ts` handles Service Worker registration, update
-detection, and controlled activation. The registration flow:
+`Source/Worker/Register.ts` handles registration, update detection and the
+one-time reload guard:
 
-1. `Register.ts` checks `navigator.serviceWorker` availability and reads the
-   worker script path from `window._WORKER` (set by an inline script in Sky's
-   layout before `Register.js` loads).
-2. `navigator.serviceWorker.register(window._WORKER, { scope: '/Application' })`
-   registers the worker confined to the `/Application` scope so it only
-   intercepts requests relevant to the editor shell.
-3. On `updatefound`, `Register.ts` attaches a `statechange` listener to the
-   installing worker. When the new worker reaches `installed` state, it posts a
-   `SKIP_WAITING` message to make the new worker activate immediately rather
-   than waiting for all tabs to close.
-4. `navigator.serviceWorker.addEventListener('controllerchange', ...)` detects
-   when the new worker takes control and triggers a single `location.reload()`
-   to ensure the page runs under the updated worker.
+1. It registers `window._WORKER` (default `/Worker.js`) with `scope: "/"` and
+   `type: "module"`, immediately when the DOM is ready or on `DOMContentLoaded`
+   while it is loading. The entry document is served at `/`, so scope `/` covers
+   the page that registers the worker; a scope below `/` cannot control the
+   workbench's requests.
+2. When `window.trustedTypes` exists it passes the path through
+   `window._POLICY_WORKER.WorkerApplication.createScriptURL(Path)`. A missing
+   policy throws; the outer catch logs and swallows the failure.
+3. `WorkerRegistered` is set in `sessionStorage` only after
+   `navigator.serviceWorker.ready` resolves.
+4. `CheckForUpdate` runs once per page load from `Control`, refuses to run
+   concurrently (`UpdateCheckInFlight`), attaches its `updatefound` listener
+   before calling `Registration.update()`, and the listener only logs and
+   removes itself.
+5. `WorkerReload` in `sessionStorage` guards the reload. When the page is
+   neither initially nor newly controlled it sets `WorkerReload`, then navigates
+   to `/` or reloads; a second pass logs and continues without the worker.
+6. Registration is refused on non-HTTP(S) origins (`tauri://`, `file://`),
+   where `serviceWorker.register()` rejects the script URL protocol. It does
+   register inside Tauri HTTP(S) webviews (`LandDevURL`, `http://localhost`,
+   `http://tauri.localhost`).
 
-The reload is guarded by a flag so it fires at most once per registration cycle,
-preventing reload loops when multiple tabs are open.
+**Limits:** registration is not retried after a failure; `WorkerRegistered`
+stays set even when the worker never takes control; `WorkerReload` stays set
+when the worker never takes control so a later page load does not reload again;
+`Register.ts` assumes `Policy.ts` already created the policy and never creates
+one itself.
 
 ## Message Protocol Between Main Thread and Worker
 
-Worker uses two message channels:
-
-### Client → Worker: SKIP_WAITING
-
-Sent by `Register.ts` when a new worker reaches `installed` state:
-
-```javascript
-// Register.ts
-installingWorker.postMessage({ type: "SKIP_WAITING" });
-```
-
-The Service Worker (`Policy.ts`) listens for this in its `message` event handler
-and calls `self.skipWaiting()` to activate immediately.
-
-### Worker → Client: SW_ACTIVATED
-
-After the worker activates and calls `self.clients.claim()`, it broadcasts to
-all controlled clients:
-
-```javascript
-// Policy.ts (inside 'activate' event)
-self.clients.matchAll({ type: "window" }).then((clients) => {
-	clients.forEach((client) => client.postMessage({ type: "SW_ACTIVATED" }));
-});
-```
-
-`Register.ts` receives this message and confirms the worker is in control,
-completing the update handshake.
+The current Worker does **not** use a `SKIP_WAITING` / `SW_ACTIVATED` handshake.
+`install` calls `self.skipWaiting()` directly; `activate` calls
+`self.clients.claim()` and posts `{ Version: "New" }` to each window client only
+when `CurrentClientVersion !== INCREMENT`. `CurrentClientVersion` lives in the
+worker instance, so the first activation after a worker start always notifies
+clients. The `message` handler accepts only messages whose origin is
+`self.location.origin` or `BASE_REMOTE` (the `BASE_REMOTE` query parameter of
+the worker URL, else the worker origin); other origins are ignored. Accepted
+messages are logged in development only.
 
 ## Fetch Interception State Machine
 
-`Source/Worker/Policy.ts` implements the fetch event handler. Every intercepted
-request passes through a decision tree:
+`Source/Worker.ts` ignores the worker script itself and non-`GET` requests.
+Every other intercepted request passes through this decision tree:
 
 ```mermaid
 flowchart TD
-    A["fetch(request)"] --> B{"Path starts with /Application/, or is Register.js or Load.js?"}
-    B -->|Yes| C["CACHE_CORE network-first<br/>cache on success, cached response on failure"]
-    B -->|No| D{"/Static/Application/ ending in .css without ?Skip=Intercept?"}
-    D -->|Yes| E["CSS interception<br/>generate JS module, cache in CACHE_ASSET"]
-    D -->|No| F{"/Static/Application/ containing ?Skip=Intercept?"}
-    F -->|Yes| G["CSS passthrough<br/>strip parameter for cache key, serve cached CSS"]
-    F -->|No| H{"/Static/Application/ JS, images, fonts?"}
-    H -->|Yes| I["CACHE_ASSET cache-first<br/>hit returns immediately, miss fetches and caches"]
-    H -->|No| J["Pass through to network without caching"]
+    A["fetch(request)"] --> B{"GET and not the worker script?"}
+    B -->|No| P["Pass-through: no respondWith"]
+    B -->|Yes| C{"Request.mode === navigate?"}
+    C -->|Yes| D["Core-<INCREMENT> network-first<br/>return network response, cache via Event.waitUntil<br/>fallback to cache, then plain-text 503"]
+    C -->|No| E{"URL has ?Skip=Intercept?"}
+    E -->|Yes| F["Asset-<INCREMENT> cache-first<br/>real stylesheet"]
+    E -->|No| G{"Path is /Static/Application/*.css?"}
+    G -->|Yes| H["Answer with cached empty JS module<br/>calling window._LOAD_CSS_WORKER"]
+    G -->|No| I{"/Static/Application/*?"}
+    I -->|Yes| J["Asset-<INCREMENT> cache-first"]
+    I -->|No| P
 ```
 
-```
-fetch(request)
-  │
-  ├─ URL path starts with /Application/ or is Register.js or Load.js?
-  │    └─ Yes → CACHE_CORE network-first handler
-  │         ├─ fetch from network, cache on success → return network response
-  │         └─ network fails → return cached response (offline fallback)
-  │
-  ├─ URL path starts with /Static/Application/ AND ends with .css
-  │    AND does NOT contain ?Skip=Intercept?
-  │    └─ Yes → CSS interception handler
-  │         ├─ Generate JS module: "window._LOAD_CSS_WORKER(url); export default {};"
-  │         ├─ Cache JS module in CACHE_ASSET under original CSS URL
-  │         └─ Return JS module with Content-Type: application/javascript
-  │
-  ├─ URL path starts with /Static/Application/ AND contains ?Skip=Intercept?
-  │    └─ Yes → CSS passthrough handler
-  │         ├─ Strip ?Skip=Intercept from URL for cache key
-  │         ├─ Check CACHE_ASSET for real CSS content
-  │         ├─ Cache hit → return cached CSS with Content-Type: text/css
-  │         └─ Cache miss → fetch real CSS, cache it, return it
-  │
-  └─ URL path starts with /Static/Application/ (JS, images, fonts)?
-       └─ Yes → CACHE_ASSET cache-first handler
-            ├─ Check CACHE_ASSET → cache hit: return immediately
-            └─ Cache miss → fetch from network, cache on success, return
-```
+- `BASE_REMOTE` is the origin navigations are fetched from; it defaults to the
+  worker origin.
+- `CORE_PRECACHE` is empty by design. The pre-bundle `/Worker/*.js` paths no
+  longer exist on disk under Vite/Astro; the runtime fetch handler caches assets
+  on demand.
+- The handler never throws: cache failures warn and fall back to the network
+  response or a `5xx` response. Navigation cache writes run inside
+  `Event.waitUntil` and are not awaited before the response is returned.
 
-Requests outside these patterns are passed through to the network without
-caching.
+## Cache Lifecycle
 
-## ESBuild Worker Bundle Configuration
+| Stage      | Trigger                                    | What happens                                                                                                                                                                    |
+| :--------- | :----------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `install`  | First registration or new version detected | Opens `Core-<INCREMENT>`, adds the empty `CORE_PRECACHE`, calls `self.skipWaiting()`                                                                                            |
+| `activate` | `skipWaiting()` or all old clients closed  | Deletes every cache not named in `CACHE` (`Core-*`, `Asset-*`), calls `self.clients.claim()`, posts `{ Version: "New" }` when the increment differs from `CurrentClientVersion` |
+| `fetch`    | Any `GET` within the `/` scope             | Applies the caching/interception strategy above                                                                                                                                 |
+| `message`  | Client message from an accepted origin     | Logged in development only                                                                                                                                                      |
 
-`Source/Configuration/ESBuild/` contains two separate ESBuild configurations:
+Cache versioning uses the build-time `__INCREMENT__` define embedded in the
+worker (`INCREMENT = __INCREMENT__ ?? "Initial"`). `Core-<INCREMENT>` and
+`Asset-<INCREMENT>` cut over cleanly on a new deployment. There is no
+size/age-based eviction and no `CACHE_EXT` tier. `CurrentClientVersion` is
+in-memory per worker instance. Worker stores nothing outside Cache Storage (no
+IndexedDB or other persistence).
 
-**Worker bundle** (`Worker.ts` → `Worker.js`):
+## Trusted Types Policy
 
-- `platform: 'browser'`
-- `format: 'iife'` - Service Workers do not support ES modules in all target
-  browsers
-- `target: ['chrome90', 'safari14']` - matches Tauri's WKWebView / WebView2
-  minimum versions
-- `bundle: true`, `minify: true` for production
-- No external dependencies - the worker is fully self-contained
+`Source/Worker/Policy.ts` runs before `Register.ts` reads the policy:
 
-**Client bundle** (`Register.ts` + `CSS/Load.ts` → `Register.js` + `Load.js`):
+- When `window.trustedTypes.createPolicy` exists, it creates policy
+  `"WorkerApplication"` and stores it at
+  `window._POLICY_WORKER.WorkerApplication`.
+- `createScriptURL(input)` accepts only root-relative paths matching
+  `^\/[^\\:/][^\\:]*\.(js|mjs)(\?.*)?$` with no `.` or `..` path segment, and
+  returns them unchanged; anything else throws `TypeError`.
+- A policy that already exists is detected from the `"already exists"`
+  `TypeError` message and adopted through `trustedTypes.getPolicy("WorkerApplication")`
+  when the factory exposes it; otherwise it is warned about, never rethrown.
+- When Trusted Types is unavailable, creation is skipped with a warning.
 
-- `platform: 'browser'`
-- `format: 'esm'` - loaded as `type="module"` scripts in Sky's layout
-- `splitting: false` - each client script is a single file with no dynamic
-  imports to ensure load order is deterministic
+**Limits:** only a `createScriptURL` policy is created (no `createHTML` or
+`createScript`); a query string is not inspected for traversal; adoption relies
+on `trustedTypes.getPolicy`, and when the factory lacks it the existing policy
+is only warned about and remains unavailable to `Register.ts`.
 
-The Telemetry bridge (`Source/Telemetry/Bridge.ts`) is bundled into `Worker.js`
-and uses `fetch()` to report errors to PostHog from within the worker context,
-since Service Workers have no access to `window` or the page's PostHog instance.
+## Build
 
-Worker is compiled via ESBuild and registered by Sky at workbench boot. Build
-output lands in `Element/Worker/Target/`. The Sky layout references the compiled
-`Worker.js` path via `window._WORKER` before `Register.js` loads, ensuring the
-Service Worker is registered as early as possible in the page lifecycle.
-
-## Service Worker Lifecycle Stages
-
-The full lifecycle from first install to active caching:
-
-| Stage      | Trigger                                                  | What happens                                                                                       |
-| ---------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `install`  | First registration or new version detected               | Pre-cache shell files into `CACHE_CORE`; call `self.skipWaiting()` on `SKIP_WAITING` message       |
-| `waiting`  | New worker installed, old worker still controlling pages | Worker waits; `Register.ts` sends `SKIP_WAITING` to advance immediately                            |
-| `activate` | `skipWaiting()` called or all old clients closed         | Delete stale cache versions; call `self.clients.claim()` to take control of open pages immediately |
-| `fetch`    | Any network request within `/Application` scope          | Apply caching strategy per URL pattern (see decision tree above)                                   |
-| `message`  | Client posts `SKIP_WAITING`                              | Call `self.skipWaiting()`                                                                          |
-
-Cache versioning uses a build-time constant embedded in `Worker.js`. When a new
-worker activates, its `activate` handler deletes any cache entries whose version
-key does not match the current build constant. This ensures stale assets from a
-previous deploy are evicted on the first activation of a new worker version.
+Worker is compiled with `Rest Compile --Input Source --Output Target` via
+`Source/prepublishOnly.sh`; `Source/Run.sh` is the dev-loop wrapper that
+delegates to it. The previous ESBuild configuration description (separate
+Worker/client ESBuild configs, `format: 'iife'`, `target: ['chrome90',
+'safari14']`) is not part of the current build: the package's build scripts call
+Rest, and the telemetry bridge is lazy-imported under `__DEV__` and dropped from
+production by tree-shaking. Build output lands in `Element/Worker/Target/`.
 
 ## CSS Loader Client Function
 
 `Source/Worker/CSS/Load.ts` exports and installs `window._LOAD_CSS_WORKER`. The
-function must be available synchronously before any workbench module executes:
+function appends `?Skip=Intercept` to the CSS URL (or `&Skip=Intercept` when a
+query is already present), skips the request when a matching `link[href]`
+already exists, creates a `<link rel="stylesheet" type="text/css">` in `<head>`,
+and removes the link if loading fails.
 
 ```typescript
-// Source/Worker/CSS/Load.ts
+// Source/Worker/CSS/Load.ts (behaviour outline)
 window._LOAD_CSS_WORKER = (cssUrl: string): void => {
-	const link = document.createElement("link");
-	link.rel = "stylesheet";
-	link.href = cssUrl + "?Skip=Intercept";
-	document.head.appendChild(link);
+	// append ?Skip=Intercept or &Skip=Intercept, dedupe by link[href],
+	// create <link rel="stylesheet" type="text/css">, remove on error
 };
 ```
 
-Sky's layout loads `Load.js` as the first `<script type="module">` tag.
-Workbench CSS imports that fire during module evaluation find `_LOAD_CSS_WORKER`
-already defined and call it immediately. The `?Skip=Intercept` suffix is
-appended by the client function, not by the caller, so workbench source never
-needs to know about the interception protocol.
+The function must be available synchronously before any workbench module
+executes; Sky's layout loads it before the workbench bundle. Workbench CSS
+imports that fire during module evaluation find `_LOAD_CSS_WORKER` already
+defined and call it immediately. The `?Skip=Intercept` suffix is appended by the
+client function, not by the caller, so workbench source never needs to know
+about the interception protocol.
+
+## Telemetry
+
+`Source/Telemetry/Bridge.ts` is lazy-imported only when `__DEV__` is true;
+production bundles drop the bridge and `CaptureEvent`/`CaptureSpan` are no-ops.
+It posts OTLP `/v1/traces` directly with `fetch` (no Node.js HTTP, no CDN SDKs -
+service workers cannot load scripts post-install). `Capture`, `Emit` and `Pipe`
+are read once from `import.meta.env`; `Capture` and `Emit` default to enabled
+unless literally `"false"`, and Land's `.env.Land.Telemetry` overlay sets both
+false. There is no PostHog bridge in the current Worker.
 
 ## Related Documentation
 
 - [Worker overview](/Doc/worker)
 - [Sky UI layer](/Doc/sky)
-- [Output build pipeline](/Doc/output)
+- [Rest](/Doc/rest) - compiler that produces the tree and assets
+- [Polyfills](/Doc/polyfills) - polyfill and service-worker layers

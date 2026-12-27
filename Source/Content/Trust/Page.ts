@@ -6,19 +6,19 @@
  * Every sentence `/Trust` prints, and no figure it can count from elsewhere:
  * the matrix's row count is the array's own length, the rail's figures are the
  * sets it names, and the four telemetry flags are the values the production
- * env file sets. A number typed beside a list would be the one fact on this
- * page that can drift from the list under it.
+ * telemetry overlay sets. A number typed beside a list would be the one fact on
+ * this page that can drift from the list under it.
  *
  * ─── EVERY CLAIM HAS A FILE ───────────────────────────────────────────────
  * The editor's boundaries are `Source/Content/doc/local-first-protocol.md`'s -
  * the project's own account of what stays on the device, and the only page in
  * this tree that states it in full. The telemetry flags are
- * `Land/.env.Land.Production.PostHog`'s, read as they are set (`Capture`,
- * `Report`, `Replay` and `Ask` all read `false`); the protocol page names the
- * `Production` file, and the flags actually live in the `PostHog` one, so this
- * page cites the file the values are in. The website's providers are the
- * Privacy Policy's §13. The portal's state is `Content/Surface/Portal.ts`'s:
- * four tiers, all planned, no tier live.
+ * `Land/.env.Land.Production.Telemetry`'s, read as they are set (`Emit` and
+ * `Capture` read `false`, `Trace` is empty and `Record` is `0`); the protocol
+ * page names the `Production` file, and the flags live in its `Telemetry`
+ * overlay, so this page cites the file the values are in. The website's
+ * providers are the Privacy Policy's §13. The portal's state is
+ * `Content/Surface/Portal.ts`'s: four tiers, all planned, no tier live.
  *
  * ─── WHAT THIS PAGE REFUSES TO SAY ────────────────────────────────────────
  * No security promise ("nothing can leak"), no absolute network claim ("the
@@ -111,7 +111,7 @@ export const BoundaryRows: readonly MatrixRow[] = [
 	{
 		label: "TELEMETRY",
 
-		cells: ["NOTHING, BY DEFAULT", "TWO FLAGS ARE FLIPPED", "POSTHOG ENV"],
+		cells: ["NOTHING, BY DEFAULT", "A DEV BUILD OPTS IN", "OTLP ENV"],
 	},
 
 	{
@@ -139,7 +139,7 @@ export const BoundaryRows: readonly MatrixRow[] = [
  * caption is where the full paths live, so a reader can still check every row
  * against the file it was read from.
  */
-export const BoundarySource = `SOURCE: SOURCE/CONTENT/DOC/LOCAL-FIRST-PROTOCOL.MD${Quad}LAND/.ENV.LAND.PRODUCTION.POSTHOG${Quad}SOURCE/CONTENT/SURFACE/PORTAL.TS${Quad}SOURCE/PAGES/LEGAL/PRIVACY.ASTRO`;
+export const BoundarySource = `SOURCE: SOURCE/CONTENT/DOC/LOCAL-FIRST-PROTOCOL.MD${Quad}LAND/.ENV.LAND.PRODUCTION.TELEMETRY${Quad}LAND/DOCUMENTATION/MODULE/TELEMETRY/OVERVIEW.MD${Quad}SOURCE/CONTENT/SURFACE/PORTAL.TS${Quad}SOURCE/PAGES/LEGAL/PRIVACY.ASTRO`;
 
 /**
  * The page's artifact record.
@@ -245,8 +245,8 @@ export const Account: Pair = {
 };
 
 /**
- * The telemetry rows: four switches, and the one integration that is not the
- * editor's.
+ * The telemetry rows: the editor's switches and exporter, and the one
+ * integration that is not the editor's.
  *
  * The website's analytics row is here rather than in the matrix alone because
  * the two are routinely read as one fact - "the project has telemetry" - and
@@ -260,31 +260,39 @@ export const TelemetryRows: readonly LedgerRow[] = [
 
 		value: "OFF BY DEFAULT",
 
-		note: "a production build ships with the capture path disabled",
+		note: "a production build compiles the telemetry stack out and ships with the capture path disabled",
 	},
 
 	{
-		key: "SESSION RECORDING:",
+		key: "CAPTURE:",
 
 		value: "OFF",
 
-		note: "`Replay=false`",
+		note: "`Capture=false` in the production telemetry overlay",
 	},
 
 	{
-		key: "SURVEYS:",
+		key: "EXPORTER:",
 
 		value: "OFF",
 
-		note: "`Ask=false`",
+		note: "`Emit=false`: the OTLP pipe is disabled in the production overlay",
+	},
+
+	{
+		key: "SESSION LOG:",
+
+		value: "OFF",
+
+		note: "`Record=0`: no session log file sink",
 	},
 
 	{
 		key: "EXPORTERS:",
 
-		value: "PRESENT, INACTIVE",
+		value: "OTLP ONLY",
 
-		note: "the PostHog integration and the OTLP exporter are in the codebase and enabled by no default",
+		note: "telemetry flows through one OTLP pipe to a loopback collector; no third-party analytics SDK sits in the path",
 	},
 
 	{
@@ -303,7 +311,7 @@ export const TelemetryRows: readonly LedgerRow[] = [
  *
  * A well rather than a ledger because these are literal lines a reader can
  * check against the file - and the file is named under them. The values are the
- * ones in `Land/.env.Land.Production.PostHog`; the protocol page points at
+ * ones in `Land/.env.Land.Production.Telemetry`; the protocol page points at
  * `.env.Land.Production`, which is the overlay this file belongs to.
  */
 export const TelemetryWell: Well = {
@@ -311,9 +319,9 @@ export const TelemetryWell: Well = {
 
 	language: "ini",
 
-	lines: ["Capture=false", "Report=false", "Replay=false", "Ask=false"],
+	lines: ["Emit=false", "Capture=false", "Trace=", "Record=0"],
 
-	source: "LAND/.ENV.LAND.PRODUCTION.POSTHOG",
+	source: "LAND/.ENV.LAND.PRODUCTION.TELEMETRY",
 };
 
 /**
@@ -459,7 +467,7 @@ export const Statement = {
  * box is an artifact, and this sentence is the page speaking.
  */
 export const StatementBody =
-	"The editor keeps its work, its secrets and its files on the device; the Air daemon is optional, telemetry is off unless someone turns it on, and the website and the portal are separate surfaces with their own owner. Nothing here asks a reader to take that on trust: the three subjects the register rests on are defined in the channel beside this sentence, each with the file that states it, and the seven rows below name theirs. Where a boundary is written down, it is a file in this repository, and the file is the thing a reader can check.";
+	"The editor keeps its work, its secrets and its files on the device; the Air daemon is optional, telemetry is OTLP-only and off by default - release builds compile it out, and a development build opts in through one overlay - and the website and the portal are separate surfaces with their own owner. Nothing here asks a reader to take that on trust: the three subjects the register rests on are defined in the channel beside this sentence, each with the file that states it, and the seven rows below name theirs. Where a boundary is written down, it is a file in this repository, and the file is the thing a reader can check.";
 
 /** One row of the page's rail. Declared here, like every content module's. */
 export interface RailRow {
@@ -566,9 +574,9 @@ export const Bands = {
 		heading: "Seven boundaries, and what crosses each one",
 
 		standfirst:
-			"The editor keeps its work, its secrets and its files on the device. The Air daemon is optional, telemetry is off unless someone switches it on, and the website and the portal are not the editor's surfaces at all - every row below names the file that states it, so a reader can check the boundary instead of trusting this page.",
+			"The editor keeps its work, its secrets and its files on the device. The Air daemon is optional, telemetry is OTLP-only, off by default and compiled out of release builds, and the website and the portal are not the editor's surfaces at all - every row below names the file that states it, so a reader can check the boundary instead of trusting this page.",
 
-		footnote: `THE LAST COLUMN IS THE CITATION${Quad}A ROW WITHOUT ONE WOULD BE AN ASSERTION, NOT A BOUNDARY${Quad}THE PROTOCOL PAGE NAMES THE PRODUCTION FILE; THE FLAGS LIVE IN ITS POSTHOG OVERLAY`,
+		footnote: `THE LAST COLUMN IS THE CITATION${Quad}A ROW WITHOUT ONE WOULD BE AN ASSERTION, NOT A BOUNDARY${Quad}THE PROTOCOL PAGE NAMES THE PRODUCTION FILE; THE FLAGS LIVE IN ITS TELEMETRY OVERLAY`,
 
 		tone: "canvas",
 	} satisfies Band,
@@ -595,12 +603,12 @@ export const Bands = {
 
 		interval: "rest",
 
-		heading: "Telemetry is off unless someone turns it on",
+		heading: "Telemetry is off unless a development build opts in",
 
 		standfirst:
-			"A production build ships with the capture path disabled, and the four switches that would enable it are set in one file. The website's own analytics are a different owner, and they are stated by the policy rather than by this page.",
+			"A production build compiles the telemetry stack out and ships with capture and export disabled; a development build opts in through four switches in one overlay. The telemetry is OTLP-only to a loopback collector, and the website's own analytics are a different owner, stated by the policy rather than by this page.",
 
-		footnote: `SOURCE: LAND/.ENV.LAND.PRODUCTION.POSTHOG${Quad}THE EDITOR'S FLAGS AND THE WEBSITE'S ANALYTICS HAVE TWO OWNERS`,
+		footnote: `SOURCE: LAND/.ENV.LAND.PRODUCTION.TELEMETRY${Quad}LAND/DOCUMENTATION/MODULE/TELEMETRY/OVERVIEW.MD${Quad}THE EDITOR'S FLAGS AND THE WEBSITE'S ANALYTICS HAVE TWO OWNERS`,
 
 		tone: "canvas",
 	} satisfies Band,

@@ -1,289 +1,252 @@
 ---
-title: "Extension Host Architecture: Cocoon's Design for Module Interception, API Shims, and Fiber Supervision"
-summary: "How Cocoon runs VS Code extensions in supervised Effect-TS fibers with
-    module interception and gRPC-backed API shims."
+title: "Extension Host Architecture: Cocoon's Vanilla Node.js Host, Protocol Plumbing, and Parity Limits"
+summary:
+    "How Cocoon hosts the stock VS Code extension host compiled by Rest, speaks
+    RPCProtocol/MainContext over a loopback transport, relays to Mountain over
+    Vine gRPC, and what the dated 105-operation parity matrix actually says."
 publishedAt: "2026-05-23"
-tags: ["Extensions", "Cocoon", "Effect-TS", "Architecture", "Modules"]
+tags: ["Extensions", "Cocoon", "Architecture", "Node.js", "VS Code"]
 author: "CodeEditorLand"
-readTime: 8
+readTime: 9
 ---
 
-VS Code's extension host runs on a single Node.js event loop. One hung Promise
-blocks every other extension. There is no way to cancel an in-flight operation,
-no back-pressure, and no preemption. [Cocoon](https://github.com/CodeEditorLand/Cocoon) solves this by running each
-extension in its own supervised [Effect-TS](https://effect.website) fiber.
+> **Updated 2026-12-27.** The original 2026-05-23 version of this post described
+> Cocoon as a custom Effect-TS service stack with supervised fibers, module
+> interception and an `ApiFactory` shim. The current source no longer has that
+> architecture: Cocoon hosts the vanilla VS Code extension host compiled by
+> Rest, in-process on the default route, with no `effect` dependency. This is a
+> rewrite against the current `Element/Cocoon` source and README; the earlier
+> design is noted only as history at the end.
 
-## What [Cocoon](https://github.com/CodeEditorLand/Cocoon) Is
+VS Code's extension host is not a simple API surface. It expects VS Code's own
+IPC bootstrap, initialization data and main-thread RPC handlers. Cocoon's
+current answer is not to reimplement that machinery: **host the real extension
+host in-process, speak its stock `RPCProtocol` handshake, and let the workbench
+and Mountain do the rest.**
 
-[Cocoon](https://github.com/CodeEditorLand/Cocoon) is a Node.js sidecar process spawned and managed by [Mountain](https://github.com/CodeEditorLand/Mountain). It provides
-a comprehensive VS Code Extension Host API surface so existing extensions run
-unmodified. All communication with [Mountain](https://github.com/CodeEditorLand/Mountain) happens over gRPC through the [Vine](https://github.com/CodeEditorLand/Vine)
-protocol.
+## What Cocoon Is Now
 
-The key distinction: [Cocoon](https://github.com/CodeEditorLand/Cocoon) does not ask extension authors to change their code.
-Extensions written for VS Code call `require('vscode')` and get back an API
-object. [Cocoon](https://github.com/CodeEditorLand/Cocoon) builds that object from [Effect-TS](https://effect.website) services.
+[Cocoon](https://github.com/CodeEditorLand/Cocoon) is the Node.js extension host
+for [Land](https://github.com/CodeEditorLand/Land). It does not rewrite the VS
+Code extension API. Instead it hosts the vanilla extension host compiled by
+[Rest](https://github.com/CodeEditorLand/Rest)
+(`out/vs/workbench/api/node/extensionHostProcess.js`) and speaks the stock
+`RPCProtocol` / `MainContext` / `ExtHostContext` protocol with it. The entry
+sets `_VSCODE_FILE_ROOT` and imports the compiled extension host directly.
 
-## Bootstrap Sequence
+| Attribute    | Current value                                                                                                                                             |
+| :----------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Language     | TypeScript / JavaScript (ESM; Node.js `>=24`)                                                                                                             |
+| Runtime      | Node.js; default `CocoonInProcess` route hosts the extension host in the Cocoon process                                                                   |
+| Dependencies | `@codeeditorland/rest` (compiled VS Code tree and protocol modules), `@codeeditorland/wind` (build defines/configuration helpers); no `effect` dependency |
+| IPC          | Stock `RPCProtocol` / `MainContext` over a private loopback socket or Windows named pipe; `Vine.CocoonService` gRPC on loopback `127.0.0.1:50052`         |
+| Build        | `Rest Compile` (OXC) then `Rest Bundle` (Rolldown) via `Source/prepublishOnly.sh`                                                                         |
+| Managed by   | Mountain; a crash exits Cocoon and Mountain owns restart and health monitoring                                                                            |
 
-The entry point is [`Bootstrap/Implementation/Cocoon/Main.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Bootstrap/Implementation/Cocoon/Main.ts). It composes all
-[Effect-TS](https://effect.website) layers into the master `AppLayer` (wired by [`Service/Mapping.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Mapping.ts)):
+Extensions load from their normal folders and manifests and call the standard
+`vscode` API. Cocoon owns process startup, initialization data and protocol
+plumbing — not a second API shim.
 
-```
-PatchProcess -> Service/Effect/Bootstrap -> AppLayer -> ExtensionHost
-```
+## The Composition Root: `Main.ts`
 
-`PatchProcess` runs first and is non-negotiable. Before any other code executes,
-it:
+`Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts` is the single
+entry point and composition root over `Source/Protocol/*` and
+`Bootstrap/Implementation/Cocoon/*`. Its sequence:
 
-- Patches `process.exit` so extensions cannot kill the host
-- Captures `SIGTERM`, `SIGINT` for graceful shutdown
-- Redirects `stdout` and `stderr` to [Mountain](https://github.com/CodeEditorLand/Mountain) via the established channel
-- Sets up uncaught exception and unhandled rejection handlers
-- Monitors the parent [Mountain](https://github.com/CodeEditorLand/Mountain) process PID; if it exits, [Cocoon](https://github.com/CodeEditorLand/Cocoon) terminates
-  automatically
+1. **Resolve the Rest output.** `Source/Protocol/Rest.ts` (`ResolveOut`) looks
+   for `LAND_VSCODE_OUT`, `@codeeditorland/rest/Target/Microsoft/VSCode/out`,
+   or sibling Rest/Static paths. That tree supplies
+   `vs/workbench/api/node/extensionHostProcess.js` and the protocol modules.
+2. **Build or normalize initialization data.** `Source/Protocol/InitData.ts`
+   honors `LAND_INIT_DATA_FILE` when Mountain supplies a payload (normalizing
+   it), or builds `InitData` from `product.json` and extension manifests scanned
+   from `LAND_EXTENSION_DIRS`/the Rest `extensions/` directory.
+3. **Open the private transport.** `Source/Protocol/Socket.ts` creates a Unix
+   socket or Windows named pipe (or wraps an inherited socket), and the entry
+   sets `VSCODE_EXTHOST_IPC_HOOK` and `VSCODE_PARENT_PID`.
+4. **Start the Vine server.** `Source/Protocol/Server.ts` starts
+   `Vine.CocoonService` on `127.0.0.1:${COCOON_GRPC_PORT || 50052}` beside the
+   socket listener.
+5. **Import the vanilla extension host.** Sets `_VSCODE_FILE_ROOT` and imports
+   `extensionHostProcess.js` in the same process on the default
+   `CocoonInProcess` route. There is no `--child` respawn in this path.
+6. **Handshake and drive.** Runs `Ready` → `InitData` → `Initialized` →
+   `RPCProtocol` (30-second default timeout), registers `MainContext` handlers
+   and the reverse dispatcher, then drives `$initializeWorkspace`,
+   `$initializeConfiguration`, `$startExtensionHost` and `$activateByEvent`
+   through `Source/Protocol/Drive.ts`.
 
-After hardening, [`Service/Effect/Bootstrap.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/Bootstrap.ts) coordinates the initialization
-stages in order:
+### Hosting and lifecycle variants
 
-1. Environment detection (OS, Node version, platform data)
-2. Configuration loading
-3. RPCServer startup - [Cocoon](https://github.com/CodeEditorLand/Cocoon) binds its gRPC port (Phase 2, fixed 2026-05-22)
-4. MountainConnection - connects outbound to [Mountain](https://github.com/CodeEditorLand/Mountain)'s [Vine](https://github.com/CodeEditorLand/Vine) server (Phase 3)
-5. Module interceptor installation
-6. Extension registry population
-7. Health check setup
+| Hosting plan                  | Behaviour                                                                                  |
+| :---------------------------- | :----------------------------------------------------------------------------------------- |
+| `CocoonInProcess`             | **Default.** Imports `extensionHostProcess.js` from the Rest output in the Cocoon process. |
+| `CocoonChild`                 | `RunChild` (`LAND_EXTHOST_CHILD=1`); delegates to a child process.                         |
+| `WebWorker`                   | `RunWorker`; `worker_threads` + `MessagePort`.                                             |
+| `Stdio`                       | `RunStdio`; stdio-framed child.                                                            |
+| `ServerChild`                 | Reports External and returns; the vanilla server owns the child.                           |
+| `None` / unsupported (`WASM`) | No hosted extension host; unsupported hosting throws `Cocoon:Hosting:<Name>:Unsupported`.  |
 
-The ordering of steps 3 and 4 matters. Previously these were reversed: [Cocoon](https://github.com/CodeEditorLand/Cocoon)
-attempted the outbound [Mountain](https://github.com/CodeEditorLand/Mountain) connection before its own gRPC port was bound.
-Mountain's 30-second gRPC connection budget expired waiting for a port that
-was not yet listening. The fix ensures `RPCServer` is up before
-`MountainConnection` fires.
+Transport rows are `Pipe`, `Bridge`, `InheritedSocket`, `MessagePort` and
+`Stdio`; `Hosting.ts` chooses the hosting plan and `Socket.ts` the transport.
+A crash in the hosted extension host exits the Cocoon process and Mountain owns
+restart. Cocoon does not spawn one process per extension on the default route,
+and it does not claim per-extension preemptive fibers.
 
-When the gRPC connection to [Mountain](https://github.com/CodeEditorLand/Mountain)'s [Vine](https://github.com/CodeEditorLand/Vine) server succeeds, [Cocoon](https://github.com/CodeEditorLand/Cocoon) sends the
-`$initialHandshake` notification and waits for `initExtensionHost` to return
-with the initialization payload. That payload contains workspace info, extension
-lists, configuration, and feature flags.
+## MainContext, Relay and the Reverse Bridge
 
-## Module Interception System
+The stock extension host's `MainContext` calls are classified in
+`Source/Protocol/MainContext.ts`. That module supplies six authored native
+bootstrap replies and registers handlers. Calls that belong to the native host
+are forwarded through `Source/Protocol/Relay.ts` to Mountain's
+`Vine.CocoonService/ProcessMountainRequest` using the route-aware gRPC
+transport. `Source/Bridge/MainContext.ts` installs the generated handlers that
+forward `Relay` calls.
 
-When an extension calls `require('vscode')`, [Cocoon](https://github.com/CodeEditorLand/Cocoon) intercepts the module
-request before the extension code ever sees the module. This is the core
-compatibility mechanism.
+Reverse calls from Mountain/Sky arrive as `cocoon:notify` / `cocoon:request`
+and are mapped by `Source/Protocol/Reverse.ts` onto the hosted extension host's
+`ExtHostContext` proxies: `webview.message`, `progress.cancel`,
+`configuration.changed`/`change`, `$acceptConfigurationChanged`,
+`$initializeConfiguration`, `$acceptWorkspaceData`, `$deltaWorkSpaceFolders`,
+`$deltaExtensions`, `$activateByEvent`, tree drag/drop, SCM history/providers,
+debug focus/adapter routes, custom-editor routes, language-feature `$provide*` /
+`$prepare*` calls, and more. Unmapped keys keep `Unimplemented` / `NotFound`
+errors.
 
-The module interceptor ([`Service/Effect/Module/Interceptor.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/Module/Interceptor.ts)) patches both
-CommonJS `require()` and ESM `import` at Node.js module resolution level. The
-interception flow:
+The generated `Source/Protocol/Generated/ReverseRoutes.ts` owns which keys and
+kinds are dispatchable; hand tables in `Reverse.ts` supply payload normalization
+and dynamic selectors. `ReversePolicy.ts` is the single committed authored
+policy table consumed by the generator, the audit and parity tests. A recent
+reconciliation in Cocoon commit `a5d2a94` removed three stale sender-derived
+keys (`ExtHostChatProvider$acceptResponseDone`,
+`ExtHostChatProvider$acceptResponsePart`, `$acceptTerminalProcessExit`) and
+registered legacy terminal aliases, `$provideFileDecoration` and
+`ExtHostDebug$sendDAPRequest` in dynamic-sender groups. That was a route-table
+correction, not proof that every reverse route is behaviourally complete.
 
-1. Extension calls `require('vscode')` or `import 'vscode'`.
-2. The interceptor detects the vscode module pattern.
-3. It requests an API instance from `ApiFactory` for the calling extension.
-4. `ApiFactory` creates an isolated vscode API object wired through [Effect-TS](https://effect.website)
-   services.
-5. The interceptor returns this instance to the extension.
+`Source/Protocol/EditorFlow.ts` keeps the editor/selection/active-editor/tab
+mirror and state machine, consuming snapshots from the hosted extension host.
+`Source/Protocol/Server.ts` runs the loopback gRPC server with token checks,
+cancellation and extension-host frame relay.
 
-Each extension gets its own API object. One extension's API calls do not
-interfere with another's state. This instance isolation prevents the global
-state pollution that plagues shared extension hosts.
+## What Happens When an Extension Calls `vscode.window.showInformationMessage`
 
-The VS Code upstream uses a similar pattern in
-`src/vs/workbench/api/common/extHostRequireInterceptor.ts`. [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s
-implementation extends it with ESM interception, which VS Code does not support.
+The current flow is stock-host-first, not a custom provider stack:
 
-## API Factory and Service Shims
+1. The extension calls the `vscode` API object provided by the hosted vanilla
+   extension host. There is no `ApiFactory` or module interceptor in Cocoon.
+2. The stock extension host serializes the call into a `MainContext` message
+   and sends it over the private `RPCProtocol` socket/named pipe.
+3. Cocoon's `MainContext` classification recognizes the call as native-host
+   work and `Relay.ts` forwards it over `Vine.CocoonService` gRPC to Mountain.
+4. Mountain's request dispatcher routes it to the native dialog handler; the
+   user's choice flows back through Vine to Cocoon, then over `RPCProtocol` to
+   the extension's promise.
 
-[`Services/API/Factory/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/API/Factory/Service.ts) constructs the vscode API object that
-extensions receive. Every method is wired through the [Effect-TS](https://effect.website) service stack,
-not through raw callbacks.
+Latency here depends on the loopback socket, gRPC round-trip and Mountain's
+native dialog handling. No latency numbers are claimed in this article.
 
-The service layer implements VS Code extension host interfaces as [Effect-TS](https://effect.website)
-`Layer`s:
+## Debugging and Telemetry
 
-| VS Code Service     | Cocoon Implementation | VS Code Upstream Reference |
-| ------------------- | --------------------- | -------------------------- |
-| `vscode.commands`   | `CommandsProvider`    | `IExtHostCommands`         |
-| `vscode.workspace`  | `WorkspaceProvider`   | `IExtHostWorkspace`        |
-| `vscode.window`     | `WindowProvider`      | `IExtHostWindow`           |
-| `vscode.extensions` | `ExtensionProvider`   | `IExtHostExtensions`       |
-| `vscode.languages`  | `LanguageProvider`    | `IExtHostLanguages`        |
+- **Debug server.** `Source/Debug/Server.ts` starts only when
+  `DebugServer=cocoon` or `both` (default port `9934`) and binds `127.0.0.1`
+  only. It exposes `/health`, `/layers`, `/execute`, `/extensions`, `/commands`,
+  `/command` and `/processes`; `/health` carries the `MainContext` ledger
+  snapshot.
+- **Telemetry.** OTLP only and development-opt-in. `ReadConfiguration` treats
+  `Emit` as `Emit AND Capture AND NODE_ENV !== "production"`. The current
+  `.env.Land.Telemetry` overlay sets `Emit=false`, `Capture=false`, `Trace=`
+  and `Record=0`. There is no PostHog path in the current Cocoon package.
 
-Each provider is an [Effect-TS](https://effect.website) service. This means every API call carries typed
-error information, resource cleanup guarantees, and dependency declarations in
-its function signature. An API method cannot silently swallow an error or forget
-a dependency.
+## Compatibility: The Dated 105-Operation Matrix
 
-## Walking an API Call
+The old "approximately 88%" and per-namespace percentage table from this post
+are retired. There is no unsourced weighted percentage here. The current source
+of truth is `Land/Documentation/GitHub/VSCode-API-Coverage-Matrix.md`, and its
+derived summary was verified consistent by `Script/CheckCoverageMatrix.mjs` at
+the 2026-12-27 refresh:
 
-When an extension calls `vscode.window.showInformationMessage("Hello")`:
-
-1. The extension's `vscode` object is the instance created by `ApiFactory`.
-2. `showInformationMessage` is implemented by `WindowProvider`.
-3. `WindowProvider` creates an Effect that serializes the message into a
-   gRPC-compatible format and sends a `ShowMessageRequest` to [Mountain](https://github.com/CodeEditorLand/Mountain) via
-   [`Services/Mountain/gRPC/Client.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/gRPC/Client.ts).
-4. The request flows through the bidirectional gRPC channel to [Mountain](https://github.com/CodeEditorLand/Mountain)'s [Vine](https://github.com/CodeEditorLand/Vine)
-   server.
-5. [Mountain](https://github.com/CodeEditorLand/Mountain)'s `Track` dispatcher routes the request to the native dialog
-   handler.
-6. [Mountain](https://github.com/CodeEditorLand/Mountain) displays a native OS information dialog and waits for user
-   interaction.
-7. The user's choice flows back: [Mountain](https://github.com/CodeEditorLand/Mountain) -> gRPC -> [Cocoon](https://github.com/CodeEditorLand/Cocoon) -> WindowProvider ->
-   extension promise resolution.
-
-Total latency is dominated by the gRPC round-trip and [Mountain](https://github.com/CodeEditorLand/Mountain)'s native dialog
-handling; Cocoon-side serialization overhead is minimal.
-
-## Extension Host Service and Fiber Supervision
-
-[`Services/Extension/Host/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Host/Service.ts) manages extension activation and lifecycle.
-The key design decision: each extension runs in its own supervised fiber.
-
-[Effect-TS](https://effect.website) fibers are lightweight, preemptible execution units managed by the
-runtime scheduler. When an extension is activated:
-
-1. A new `Scope` is created for that extension.
-2. The extension's `activate()` function runs inside this scope as a supervised
-   Effect.
-3. All resources acquired during activation (file handles, network connections,
-   spawned processes) are registered with the scope.
-
-If an extension crashes:
-
-1. The fiber is interrupted.
-2. The `Scope` runs deterministic cleanup: every registered resource is
-   released.
-3. The supervisor logs the error and reports it to [Mountain](https://github.com/CodeEditorLand/Mountain).
-4. Other extensions continue running unaffected.
-
-This is fundamentally different from the VS Code model where unhandled
-exceptions in one extension can cause cascading failures.
-
-## gRPC Communication: Client and Server
-
-[Cocoon](https://github.com/CodeEditorLand/Cocoon) maintains a dual gRPC presence:
-
-```mermaid
-flowchart LR
-    Extension[Extension code] --> Api[vscode API object from ApiFactory]
-    Api --> Provider["Provider services - Window, Workspace, Commands, Secrets"]
-    Provider --> Client["Cocoon gRPC client - Services/Mountain/gRPC/Client.ts"]
-    Client --> MountainServer["Mountain Vine server - port 50051"]
-    MountainServer --> Track[Mountain Track dispatcher]
-    Track --> Native[Native handler]
-    MountainServer -->|bidirectional streaming| CocoonServer["Cocoon gRPC server - port 50052"]
-    CocoonServer --> Handlers["ExtensionHostHandler, LanguageProviderHandler, NotificationHandler, RequestRoutingHandler"]
+```text
+Coverage matrix is consistent: 105 operations across 16 namespace groups.
 ```
 
-### [Services/Mountain/gRPC/Client.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/gRPC/Client.ts)
+The matrix's summary for **105 headline operations** is:
 
-Provides Effect-wrapped methods for
-calling [Mountain](https://github.com/CodeEditorLand/Mountain) back. The interface groups operations into logical categories:
+| Status                     | Operations |
+| :------------------------- | ---------: |
+| Working                    |     **55** |
+| Working (limits)           |      **6** |
+| Working (always undefined) |      **1** |
+| Partial                    |     **43** |
 
-- `window` operations (dialogs, notifications, status bar)
-- `workspace` operations (file system, configuration, workspace folders)
-- `commands` operations (registration, execution, keybindings)
-- `secrets` operations (secure credential storage)
+The always-undefined row is `vscode.env`'s `remoteName`/`remoteAuthority`,
+counted under limits in the namespace table. The per-operation rows and gap
+register in the matrix are authoritative; the checker validates the summary
+arithmetic and shape, not whether each status matches the implementation.
 
-### [Services/gRPC/Server/Service.ts](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts)
+The 43 Partial operations are not evenly spread. `vscode.commands` (4),
+`vscode.window` editors (4), `vscode.extensions` (3) and `vscode.l10n` (2) are
+fully Working in the matrix; `vscode.languages` has 14 of 18 operations Partial,
+`vscode.debug` 5 of 7, `vscode.tasks` 3 of 4, and `vscode.authentication`,
+`vscode.notebooks`, `vscode.tests` and `vscode.chat`/`vscode.lm` are all
+Partial. Registrations and notifications in several Partial families are
+acknowledged while backend behavior or queries remain incomplete; an extension
+using those APIs may activate yet not get full behavior. A public extension
+validation matrix naming extensions, versions, platforms and exercised APIs is
+still pending.
 
-Implements [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s side of the [Vine](https://github.com/CodeEditorLand/Vine)
-protocol. It handles incoming requests from Mountain with bidirectional
-streaming for real-time event communication. Incoming requests are delegated to
-domain-specific handler modules: `ExtensionHostHandler`,
-`LanguageProviderHandler`, `NotificationHandler`, and `RequestRoutingHandler`.
+### Metadata and routing are not semantic parity
 
-The protocol supports request batching (aggregating small requests into batched
-operations), connection resiliency (automatic reconnection with exponential
-backoff), and request queuing during connection outages.
+Two other numbers are often confused with the operation matrix:
 
-## Type Conversion
+- The effective `VSCodeAPI` table is **223 rows**: **74 Native**, **41 Relay**,
+  **108 Discard**, **0 Passthrough**. That classifies how surfaces are routed or
+  implemented — native Mountain handling, relayed through the host, explicitly
+  discarded, or passed through — not whether every behavior is complete.
+- The conformance artifact at HEAD reports **61 suites, 2,645 checks, 2,645
+  passed, 0 failed, 0 gaps, 0 unsupported**, with **2,327 certificates, 305
+  exact certificates/surfaces and 61 families**. Only behavioural suites can
+  grant `Exact`; structural routing/schema/coverage checks never do. So only
+  **305 of 2,327** certificates are exact, and the report is not proof of all
+  VS Code APIs.
 
-VS Code types like `Range`, `Position`, `URI`, `Dialog`, `TreeView`, `Webview`,
-`Task`, and `WorkspaceEdit` cannot be serialized naively across a process
-boundary. The [`TypeConverter/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter) module provides pure conversion functions that
-transform each rich type into a plain DTO suitable for gRPC transport.
+Routing and metadata coverage can therefore look high while semantic parity is
+uneven, concentrated in language features, debug, authentication, notebooks,
+tests and chat. See [VS Code Extension Compatibility in Land](/Blog/VSCodeCompatibility)
+for the user-facing account and [Reactor and Proactor Cores](/Doc/reactor) for
+the Rust-side routing and conformance primitives.
 
-Each conversion path is documented and tested. The converter organizes itself by
-feature domain: `Main` (URI, Range), `Dialog`, `TreeView`, `Webview`, `Task`,
-and `WorkspaceEdit`.
+## What Is Source-Backed Today
 
-## Code Generation Pipeline
+- Cocoon hosts existing extension code unmodified instead of asking authors to
+  fork or rewrite it; the stock extension host owns activation, dependency
+  ordering, lifecycle and `ExtensionContext`.
+- Mountain contains extension scanning, manifest parsing, local VSIX install and
+  uninstall routes, and extension-state updates.
+- Rest owns the compiled VS Code tree consumed by Cocoon, Sky and Wind; Output
+  is retired.
+- Core command, editor/window surface, workspace, extension and l10n paths have
+  Working rows in the matrix, with the limits above.
+- Local/sideloaded extension paths work without the Microsoft Marketplace;
+  open registry and enterprise registry flows remain incomplete.
 
-[Cocoon](https://github.com/CodeEditorLand/Cocoon) includes a [`Codegen/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Codegen) pipeline that walks the VS Code extension-host
-source subtree and emits `IExtHost*Upstream` schemas grounded in real upstream
-definitions. This reuses [Wind](https://github.com/CodeEditorLand/Wind)'s extractor and resolver infrastructure. The
-generated schemas ensure that Cocoon's API shims stay aligned with actual VS
-Code extension-host types, reducing drift as VS Code evolves.
+## Historical Note
 
-This is a practical response to a real problem: VS Code's extension host API
-changes between versions. Without automated schema generation, manual shim
-updates would lag behind and introduce compatibility gaps.
+The original 2026-05-23 post described `Bootstrap/Implementation/Cocoon/Main.ts`
+composing an Effect-TS `AppLayer`, `Service/Mapping.ts`, an
+`Effect/Module/Interceptor.ts` patching `require()`/`import`, an `ApiFactory`
+building a per-extension `vscode` object, and per-extension supervised fibers
+with `Scope` cleanup. Those modules and that runtime are not present in the
+current Cocoon `Source/` tree. The current architecture is the vanilla-host
+design described above; for the broader Effect-TS history see
+[Effect-TS in the Land Editor: A Superseded Design, Revisited](/Blog/EffectTypeScriptArchitecture).
 
-## What Works and What Does Not
+## Source References
 
-Weighted coverage across the actively measured `vscode.*` namespaces is
-approximately 88%:
-
-| Namespace                    | Coverage |
-| ---------------------------- | -------- |
-| `vscode.window` (TextEditor) | ~95%     |
-| `vscode.workspace`           | ~96%     |
-| `vscode.scm`                 | ~95%     |
-| `vscode.window` (overall)    | ~95%     |
-| `vscode.languages` / LSP     | ~95%     |
-
-Source-backed compatibility today:
-
-- Core extension activation and lifecycle
-- Commands, workspace, window, terminals, webviews, language providers,
-  diagnostics, output channels, and document events
-- ESM module interception (beyond what VS Code's own extension host supports)
-- Typed error handling and resource cleanup through Effect-TS fibers
-- File system event notifications: `$acceptDidCreateFiles`,
-  `$acceptDidDeleteFiles`, and `$acceptDidRenameFiles` fired to [Cocoon](https://github.com/CodeEditorLand/Cocoon) on
-  underlying operation completion
-- Encrypted secret storage (`encryption:encrypt` / `encryption:decrypt`) using
-  AES-256-GCM with a machine-stable key derived from the hardware UUID
-- File descriptor table (`file:open`, `file:close`) and file watcher
-  registration (`file:watch`, `file:unwatch`)
-- Expanded PTY handlers: `localPty:attachToProcess`,
-  `localPty:detachFromProcess`, `localPty:reviveTerminalProcesses`,
-  `localPty:freePortKillProcess`
-- Terminal shell integration: OSC 633 sequence handling end-to-end
-- Fifteen-plus `nativeHost:*` handlers covering clipboard, dialog, environment
-  paths, process management, shell command installation, and window control
-
-Partial (implemented but not fully exercised in all code paths):
-
-- `activeDebugSession` and `breakpoints` live getters
-- `executeTask` with task lifecycle events
-- Inline completion provider registration (Copilot inline completions path)
-
-Not yet implemented:
-
-- `vscode.lm.*` (language model API)
-- `vscode.chat.*` (chat API)
-- `vscode.notebook.*` (notebook API)
-
-The `vscode.tests.*` and `vscode.authentication` namespaces have handler paths,
-but the full test-runner surface and real OAuth flows are not complete.
-Extensions using the unimplemented APIs activate but the specific features
-silently no-op. A public extension validation matrix naming specific
-extensions, versions, platforms, and exercised APIs is pending.
-
-## The Architecture Decision: [Effect-TS](https://effect.website) Over Traditional OOP
-
-VS Code's extension host uses traditional object-oriented service instantiation.
-[Cocoon](https://github.com/CodeEditorLand/Cocoon) uses [Effect-TS](https://effect.website) Layer composition. The difference is not cosmetic:
-
-| Aspect               | VS Code Approach   | Cocoon Approach                            | Result                     |
-| -------------------- | ------------------ | ------------------------------------------ | -------------------------- |
-| Dependency injection | Service collection | [Effect-TS](https://effect.website) Layers | Compile-time guarantees    |
-| Error handling       | try/catch          | Effect error types                         | No swallowed errors        |
-| Async operations     | Promises           | Effect pipelines                           | Cancellable, preemptible   |
-| Service composition  | Instantiation      | Layer composition                          | Deterministic availability |
-
-The [Effect-TS](https://effect.website) approach shifts correctness from runtime testing to compile-time
-verification. When a service tag is renamed or an interface changes, the
-compiler fails at every consuming site. This is expensive to adopt but pays for
-itself in refactoring safety.
+- `Land/Element/Cocoon/README.md`, `package.json`.
+- `Land/Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/{Main.ts,Hosting.ts,Port.ts,Child.ts,Worker.ts,Stdio.ts,Lifecycle.ts}`.
+- `Land/Element/Cocoon/Source/Protocol/{Rest,InitData,Socket,Handshake,MainContext,Relay,Reverse,Server,Drive,EditorFlow,Tiles}.ts` and `Source/Bridge/MainContext.ts`.
+- `Land/Documentation/GitHub/VSCode-API-Coverage-Matrix.md` (105-operation summary and gap register); `Land/Script/CheckCoverageMatrix.mjs`.
+- `Land/.notes/docs/reactor-backend-research/migration-wave-10.md` for the 2026-12-26/27 conformance and coverage snapshot.
+- `Site/Source/Content/Doc/cocoon.md`, `deep-dive-cocoon.md` and
+  `Site/.cache/site-refresh/coverage/frontend-docs.md`.

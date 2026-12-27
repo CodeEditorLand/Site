@@ -66,10 +66,12 @@ shapes how the codebase is organized. When every component carries no
 restrictions, there is no need for licensing headers on every file, no license
 compliance tooling in CI, and no per-component license auditing. The build
 pipeline stays lean. The [`Maintain`](https://github.com/CodeEditorLand/Maintain) element focuses on build orchestration,
-dead-code elimination, and development tooling rather than license compliance.
+build-manual/codegen/icon generation, and development tooling rather than
+license compliance. Source inlining lives in the shared
+`Substrate/Eliminate` crate and is invoked through `Maintain Eliminate`.
 
 Every [Land](https://github.com/CodeEditorLand/Land) element -- [`Mountain`](https://github.com/CodeEditorLand/Mountain), [`Cocoon`](https://github.com/CodeEditorLand/Cocoon), [`Grove`](https://github.com/CodeEditorLand/Grove), [`Sky`](https://github.com/CodeEditorLand/Sky), [`Wind`](https://github.com/CodeEditorLand/Wind), [`Vine`](https://github.com/CodeEditorLand/Vine),
-[`Air`](https://github.com/CodeEditorLand/Air), [`Echo`](https://github.com/CodeEditorLand/Echo), and the rest -- shares the same public domain status. This means
+[`Air`](https://github.com/CodeEditorLand/Air), [`Echo`](https://github.com/CodeEditorLand/Echo), and the rest of the current 17 Elements -- shares the same public domain status. This means
 components can be extracted, combined, or embedded without license compatibility
 analysis.
 

@@ -19,7 +19,7 @@ Each graph has its own manifest, shared file, and command:
 | Graph           | Scope                                         | Manifest per element | Shared file                                                                          | Command                                  |
 | --------------- | --------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------- |
 | pnpm workspace  | All TypeScript elements                       | `package.json`       | `pnpm-lock.yaml`                                                                     | `pnpm install` from the repo root        |
-| Cargo workspace | All Rust elements                             | `Cargo.toml`         | workspace root `Cargo.toml`, which carries the 17 active `[patch.crates-io]` entries | `cargo build -p <element-name>`          |
+| Cargo workspace | All Rust elements and shared Substrate crates | `Cargo.toml`         | workspace root `Cargo.toml`, which carries the 16 active `[patch.crates-io]` entries | `cargo build -p <element-name>`          |
 | npm submodule   | `Dependency/Microsoft/Dependency/Editor` only | `package.json`       | `package-lock.json`, `.npmrc`                                                        | `npm install` inside that directory only |
 
 ## JavaScript Dependencies (pnpm) 📦
@@ -73,17 +73,17 @@ Node 24 compile steps.
    workspace build unless needed - the [Maintain](https://github.com/CodeEditorLand/Maintain) crate does not require
    rebuilding when only source files change.
 
-### The 17 Active `[patch.crates-io]` Redirects
+### The 16 Active `[patch.crates-io]` Redirects
 
-The workspace [`Cargo.toml`](https://github.com/CodeEditorLand/Land/tree/Current/Cargo.toml) contains 17 active `[patch.crates-io]` entries.
-Every one of them redirects a Tauri-ecosystem crate to the vendored tree under
+The workspace [`Cargo.toml`](https://github.com/CodeEditorLand/Land/tree/Current/Cargo.toml) contains 16 active `[patch.crates-io]` entries at HEAD.
+Every one redirects a Tauri-ecosystem crate to a vendored tree under
 `Dependency/Tauri/Dependency/`, pinned to an exact version:
 
-| Group                     | Crates                                                                                                                       |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Tauri crates              | `tauri`, `tauri-build`, `tauri-codegen`, `tauri-macros`, `tauri-plugin`, `tauri-runtime`, `tauri-runtime-wry`, `tauri-utils` |
-| Tauri plugins             | `tauri-plugin-dialog`, `tauri-plugin-fs`, `tauri-plugin-localhost`, `tauri-plugin-log`                                       |
-| Standalone window/webview | `wry`, `tao`, `tao-macros`, `muda`, `tray-icon`                                                                              |
+| Group                     | Crates                                                                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tauri crates              | `tauri`, `tauri-build`, `tauri-codegen`, `tauri-macros`, `tauri-plugin`, `tauri-runtime`, `tauri-runtime-wry`, `tauri-utils`                           |
+| Tauri plugins             | `tauri-plugin-dialog`, `tauri-plugin-fs`, `tauri-plugin-localhost`, `tauri-plugin-log` (under `Dependency/Tauri/Dependency/PluginsWorkspace/plugins/`) |
+| Standalone window/webview | `wry`, `tao`, `tao-macros`, `muda` (under `Dependency/Tauri/Dependency/`)                                                                              |
 
 The reason is the vendored tree itself: the desktop shell compiles against the
 sources in `Dependency/`, not against whatever crates.io publishes, and the
@@ -158,8 +158,11 @@ git add Dependency/Microsoft/Dependency/Editor
 ```
 
 The `compile-extensions-build` step produces the `out-<platform>` directories
-consumed by the [Output](https://github.com/CodeEditorLand/Output) element. Skip it and [Cocoon](https://github.com/CodeEditorLand/Cocoon) will fail to locate platform
-code at runtime.
+consumed by [Rest](https://github.com/CodeEditorLand/Rest), which owns the
+compiled VS Code tree and the runtime output consumed by
+[Cocoon](https://github.com/CodeEditorLand/Cocoon). Output is no longer an
+Element. Skip the step and Cocoon will fail to locate platform code at
+runtime.
 
 ## Git LFS 📦
 

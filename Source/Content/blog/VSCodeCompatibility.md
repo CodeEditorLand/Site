@@ -1,159 +1,167 @@
 ---
 title: "VS Code Extension Compatibility in Land"
-summary:
-    "How Land runs unmodified VS Code extensions, and where coverage still needs
-    validation."
+summary: "How Cocoon hosts unmodified VS Code extensions today, what the dated
+    105-operation matrix says (55 Working, 6 limits, 1 always undefined, 43
+    Partial), and why routing metadata is not semantic parity."
 publishedAt: "2026-05-23"
 tags: ["Extensions", "VS Code", "Compatibility"]
 author: "CodeEditorLand"
-readTime: 5
+readTime: 7
 ---
 
-[Land](https://github.com/CodeEditorLand/Land)'s active compatibility path is [`Cocoon`](https://github.com/CodeEditorLand/Cocoon). [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) loads existing `VS Code`
-extension entry points and provides the `vscode` API object those extensions
-expect. [`Mountain`](https://github.com/CodeEditorLand/Mountain) scans installed extensions, reads manifests, handles local
-VSIX install and uninstall routes, and notifies [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) when the extension set
-changes.
+> **Updated 2026-12-27.** The original 2026-05-23 post quoted "approximately
+> 88%" weighted coverage and described an Effect-TS Cocoon runtime. Both are
+> retired. This rewrite uses the current vanilla extension-host architecture
+> and the dated 105-operation matrix at Land HEAD. No unsourced percentage is
+> published here.
 
-That means [Land](https://github.com/CodeEditorLand/Land) can make a strong, useful claim: installed `VS Code` extensions
-run unmodified through [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) when the APIs they use are implemented.
+[Land](https://github.com/CodeEditorLand/Land)'s active compatibility path is
+[`Cocoon`](https://github.com/CodeEditorLand/Cocoon). Cocoon hosts the vanilla
+VS Code extension host compiled by
+[Rest](https://github.com/CodeEditorLand/Rest)
+(`out/vs/workbench/api/node/extensionHostProcess.js`) and speaks the stock
+`RPCProtocol` / `MainContext` protocol with it. Extensions load from their
+normal folders and call the standard `vscode` API. There is no custom
+`ApiFactory`, module interceptor or Effect-TS runtime in the current source.
 
-Current weighted coverage across the measured `vscode.*` namespaces is
-approximately 88%. Extensions that rely on unimplemented API surface will not
-activate correctly. No public validation matrix across extensions and versions
-exists yet.
+That means Land can make a useful, scoped claim: installed VS Code extensions
+run unmodified through Cocoon **when the APIs they use are implemented**. The
+matrix below is the current measure of which operations are Working, limited or
+Partial.
 
-## How [Cocoon](https://github.com/CodeEditorLand/Cocoon) Hosts Extensions
+## Current Coverage: 105 Operations, Dated 2026-12-27
 
-The compatibility architecture has three layers:
+The source of truth is
+`Land/Documentation/GitHub/VSCode-API-Coverage-Matrix.md`. The derived summary
+was verified consistent by `node Script/CheckCoverageMatrix.mjs` at the
+2026-12-27 refresh:
 
-### 1. The Extension Host Process
-
-[`Cocoon`](https://github.com/CodeEditorLand/Cocoon) is a dedicated Node.js sidecar process spawned and managed by
-[`Mountain`](https://github.com/CodeEditorLand/Mountain). It receives initialization data over a gRPC channel ([`Vine`](https://github.com/CodeEditorLand/Vine)
-protocol) and bootstraps an [Effect-TS](https://effect.website) runtime that mirrors the VS Code Extension
-Host environment:
-
-- `PatchProcess` hardens the environment immediately: patches `process.exit`,
-  handles uncaught exceptions, pipes logs to [`Mountain`](https://github.com/CodeEditorLand/Mountain), and terminates if the
-  parent process exits.
-- [`Service/Effect/Bootstrap.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Effect/Bootstrap.ts) coordinates initialization stages: `RPCServer`
-  binds first, then `MountainConnection` connects to [Mountain](https://github.com/CodeEditorLand/Mountain)'s [Vine](https://github.com/CodeEditorLand/Vine) server.
-  This ordering matters - Mountain waits for Cocoon's gRPC port to be ready
-  before proceeding.
-- The `AppLayer` (wired via [`Service/Mapping.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Service/Mapping.ts)) composes all [Effect-TS](https://effect.website) service
-  layers into a single runnable unit.
-
-### 2. Module Interception
-
-When a VS Code extension calls `require('vscode')`, [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) intercepts the
-module request and returns a sandboxed `vscode` API instance specific to that
-extension. This happens for both CJS `require()` and ESM `import` statements.
-
-The interceptor works at the Node.js module resolution level, before the
-extension code ever sees the module. Each extension gets its own API object
-wired through [Effect-TS](https://effect.website) services, so one extension's API calls do not interfere
-with another's.
-
-```typescript
-// Services/API/Factory/Service.ts
-// Constructs the vscode API object that extensions receive
-// Wires API calls through the Mountain client service for backend execution
+```text
+Coverage matrix is consistent: 105 operations across 16 namespace groups.
 ```
 
-### 3. Service Shims
+| Status                     | Operations |
+| :------------------------- | ---------: |
+| Working                    |     **55** |
+| Working (limits)           |      **6** |
+| Working (always undefined) |      **1** |
+| Partial                    |     **43** |
 
-A comprehensive set of service shims replicates the behavior of the real
-`vscode.workspace`, `vscode.window`, `vscode.commands`, and other VS Code
-extension APIs. Each shim is built on [Effect-TS](https://effect.website) services that route privileged
-calls to [`Mountain`](https://github.com/CodeEditorLand/Mountain) via gRPC.
+The always-undefined row is `vscode.env`'s `remoteName`/`remoteAuthority`,
+counted under limits in the namespace table. The per-operation tables and gap
+register in the matrix are authoritative. The checker validates the summary
+shape and arithmetic; it does not prove that a status claim matches the
+implementation.
 
-The gRPC client in [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) ([`Services/Mountain/gRPC/Client.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Mountain/gRPC/Client.ts)) provides
-Effect-wrapped methods for window, workspace, command, and secret storage
-operations. The gRPC server ([`Services/gRPC/Server/Service.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/gRPC/Server/Service.ts)) implements the
-[Vine](https://github.com/CodeEditorLand/Vine) protocol with bidirectional streaming for real-time event communication.
+The 43 Partial operations are unevenly distributed. `vscode.commands`,
+`vscode.window` editors, `vscode.extensions` and `vscode.l10n` are fully Working
+in the matrix. `vscode.languages` has 14 of 18 operations Partial, `vscode.debug`
+5 of 7, `vscode.tasks` 3 of 4, and `vscode.authentication`, `vscode.notebooks`,
+`vscode.tests` and `vscode.chat`/`vscode.lm` are all Partial. In several
+Partial families registrations and notifications are acknowledged while backend
+behavior or queries remain incomplete. An extension using those APIs may
+activate without getting full behavior.
+
+## Metadata and Routing Are Not Semantic Parity
+
+Two other numbers are useful for routing but are not a compatibility
+percentage:
+
+- **Effective `VSCodeAPI` routing table: 223 rows** — 74 Native, 41 Relay,
+  108 Discard, 0 Passthrough. This classifies how each surface is handled
+  (native Mountain, relayed through the host, explicitly discarded, or passed
+  through), not whether every behavior is complete.
+- **Conformance report: 61 suites, 2,645 checks, 2,645 passed, 0 failed,
+  0 gaps, 0 unsupported; 2,327 certificates, 305 exact certificates/surfaces,
+  61 families.** Only behavioural suites can grant `Exact`; structural
+  routing/schema/coverage checks never do. So only **305 of 2,327** certificates
+  are exact.
+
+Routing and metadata coverage can therefore look high while semantic parity is
+uneven, concentrated in language features, debug, authentication, notebooks,
+tests and chat. The 105-operation matrix is the readable summary; the
+conformance artifact is evidence about the covered families, not a claim of
+full VS Code parity.
+
+## How Cocoon Hosts Extensions
+
+The current compatibility architecture is:
+
+1. **Vanilla extension host compiled by Rest.** Rest compiles the vendored VS
+   Code source with OXC and publishes the tree at
+   `Element/Rest/Target/Microsoft/VSCode`, including
+   `out/vs/workbench/api/node/extensionHostProcess.js`. Cocoon resolves that
+   output (or `LAND_VSCODE_OUT`), sets `_VSCODE_FILE_ROOT`, and imports the
+   extension host in the Cocoon process on the default `CocoonInProcess` route.
+2. **Stock protocol over a private loopback transport.** Cocoon opens a Unix
+   socket or Windows named pipe, sets `VSCODE_EXTHOST_IPC_HOOK` and
+   `VSCODE_PARENT_PID`, and runs the `Ready` → `InitData` → `Initialized` →
+   `RPCProtocol` handshake (30-second default timeout). It speaks the stock
+   `RPCProtocol` / `MainContext` / `ExtHostContext` protocol rather than
+   reimplementing the extension API.
+3. **Relay and reverse bridge.** `MainContext` calls are classified by Cocoon;
+   calls that need the native host are relayed over `Vine.CocoonService` gRPC
+   to Mountain's `ProcessMountainRequest`. Mountain sends reverse
+   `cocoon:notify` / `cocoon:request` calls back through Cocoon's
+   `Source/Protocol/Reverse.ts` onto the hosted extension host's
+   `ExtHostContext` proxies. Cocoon also serves `Vine.CocoonService` gRPC on
+   loopback `127.0.0.1:${COCOON_GRPC_PORT || 50052}`.
+
+Hosting alternatives remain available: `CocoonChild` (`LAND_EXTHOST_CHILD=1`),
+`WebWorker`, `Stdio`, `ServerChild` (the vanilla server owns the child) and
+`None`. A crash in the hosted extension host exits the Cocoon process; Mountain
+owns health monitoring and restart. See [Cocoon](/Doc/cocoon) and
+[Extension Host Deep Dive](/Blog/ExtensionHostDeepDive) for the module-level
+walkthrough.
 
 ## What Is Source-Backed Today
 
-Weighted coverage across the actively measured namespaces is approximately 88%:
-
-| Namespace                    | Coverage |
-| ---------------------------- | -------- |
-| `vscode.window` (TextEditor) | ~95%     |
-| `vscode.workspace`           | ~96%     |
-| `vscode.scm`                 | ~95%     |
-| `vscode.window` (overall)    | ~95%     |
-| `vscode.languages` / LSP     | ~95%     |
-
-Source-backed surfaces include:
-
-- [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) hosts existing extension code instead of asking authors to fork or
-  rewrite their extension.
-- [`Mountain`](https://github.com/CodeEditorLand/Mountain) contains extension scanning, manifest parsing, local VSIX install
+- Cocoon hosts existing extension code rather than asking authors to fork or
+  rewrite it; activation, dependency ordering and `ExtensionContext` come from
+  the vanilla extension host.
+- Mountain contains extension scanning, manifest parsing, local VSIX install
   and uninstall routes, and extension-state updates.
-- [`Output`](https://github.com/CodeEditorLand/Output) ships the bundled `VS Code` platform code, including the
-  extension-gallery service helpers used by sideloaded extensions.
-- Core surfaces such as commands, workspace, window, terminals, webviews,
-  language providers, diagnostics, output channels, and document events have
-  active source paths.
-- File system event notifications: `$acceptDidCreateFiles`,
-  `$acceptDidDeleteFiles`, and `$acceptDidRenameFiles` are fired to [`Cocoon`](https://github.com/CodeEditorLand/Cocoon)
-  when the underlying operations complete.
-- Encrypted secret storage (`encryption:encrypt` / `encryption:decrypt`) backed
-  by AES-256-GCM with a machine-stable key.
-- File descriptor table (`file:open`, `file:close`) and file watcher
-  registration (`file:watch`, `file:unwatch`).
-- Expanded PTY handlers: `localPty:attachToProcess`,
-  `localPty:detachFromProcess`, `localPty:reviveTerminalProcesses`,
-  `localPty:freePortKillProcess`.
-- Terminal shell integration: OSC 633 sequences handled end-to-end.
-- Fifteen-plus `nativeHost:*` handlers covering clipboard, dialog, environment
-  paths, process management, shell command installation, and window control.
+- Rest owns the compiled VS Code tree consumed by Cocoon, Sky and Wind; the
+  Output Element is retired and does not ship the platform bundle.
+- Core command, editor/window surface, workspace, extension and l10n paths have
+  Working rows in the matrix, subject to the limits above.
+- Local and sideloaded extension paths work without connecting to the Microsoft
+  Marketplace. Open registry and enterprise registry flows are not complete.
 
-## In Progress
+## In Progress and Limits
 
-- Marketplace browsing and install flows beyond local or sideloaded extension
-  sources.
-- `vscode.lm.*`, `vscode.chat.*`, and `vscode.notebook.*` are not implemented.
-  Extensions using these APIs activate but the specific features silently
-  no-op. The `vscode.tests.*` and `vscode.authentication` namespaces have
-  handler paths but are not complete.
-- A public extension validation matrix that names extensions, versions,
-  platforms, and the APIs they exercised.
-- Debug and task APIs are partially implemented: `activeDebugSession`,
-  `breakpoints`, and `executeTask` have live getters and event plumbing, but
-  debug adapter server/pipe transport and full task execution are not complete.
-- Inline completion provider registration
-  (`register_inline_completion_item_provider`) requires a Mountain gRPC entry;
-  Copilot inline completions do not yet work end-to-end.
-- Real OAuth flows for `vscode.authentication` (GitHub, Copilot); the current
-  implementation returns empty session lists.
-
-## Marketplace Integration
-
-[Land](https://github.com/CodeEditorLand/Land) does not need to connect to the Microsoft Visual Studio Marketplace to run
-installed extension code. The current source is oriented around local extension
-paths and sideloaded packages. Open registry and enterprise registry flows are
-in development and not yet available in the editor.
-
-## Code Generation Pipeline
-
-[`Cocoon`](https://github.com/CodeEditorLand/Cocoon) includes a code generation pipeline ([`Codegen/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Codegen)) that walks the VS Code
-extension-host source subtree and emits `IExtHost*Upstream` schemas grounded in
-real upstream definitions. This reuses [`Wind`](https://github.com/CodeEditorLand/Wind)'s extractor and resolver
-infrastructure. The schemas ensure that the API shims in [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) stay aligned
-with the actual VS Code extension-host types, reducing drift.
-
-## Type Conversion
-
-Type definitions used by VS Code extensions (`Range`, `Position`, `URI`,
-`Dialog`, `TreeView`, `Webview`, `Task`, `WorkspaceEdit`) are serialized through
-pure conversion functions in [`TypeConverter/`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/TypeConverter) into plain DTOs suitable for gRPC
-transport. This avoids serializing rich objects across process boundaries in an
-unstructured way -- every type has a documented conversion path.
+- `vscode.languages` is the largest Partial group (14 of 18 operations), with
+  provider registrations and queries at varying levels of completeness.
+- `vscode.debug` is 5 of 7 Partial: live getters and some adapter/task plumbing
+  exist while end-to-end debug behavior has limits.
+- `vscode.authentication` (3), `vscode.notebooks` (3), `vscode.tests` (2) and
+  `vscode.chat`/`vscode.lm` (3) are Partial; registrations may be acknowledged
+  and queries may return empty typed results without a complete backend.
+- `vscode.tasks` is 3 of 4 Partial; task execution has local support and limits.
+- Marketplace browsing and install flows beyond local or sideloaded sources are
+  not complete.
+- A public extension validation matrix naming specific extensions, versions,
+  platforms and exercised APIs is still pending. The operation matrix is not a
+  substitute for running real extensions.
 
 ## Reporting Compatibility Issues
 
-If an extension that works in `VS Code` fails in [Land](https://github.com/CodeEditorLand/Land), open an issue with the
-extension name, version, platform, activation event, and the API that failed.
+If an extension that works in VS Code fails in Land, open an issue with the
+extension name, version, platform, activation event and the API that failed.
 That keeps compatibility work tied to real behavior instead of broad promises.
+For the architecture behind the routing and conformance evidence, see
+[Reactor and Proactor Cores](/Doc/reactor).
+
+## Source References
+
+- `Land/Documentation/GitHub/VSCode-API-Coverage-Matrix.md` (105-operation
+  summary, per-operation statuses, gap register).
+- `Land/Script/CheckCoverageMatrix.mjs` (read-only run at HEAD:
+  `Coverage matrix is consistent: 105 operations across 16 namespace groups.`).
+- `Land/Element/Cocoon/README.md`, `Source/Bootstrap/Implementation/Cocoon/Main.ts`,
+  `Source/Protocol/{MainContext,Relay,Reverse,Server,Drive}.ts`.
+- `Land/Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/`.
+- `Land/.notes/docs/reactor-backend-research/migration-wave-10.md` for the
+  2026-12-26/27 conformance artifact counts and parity limits.
+- `Site/Source/Content/Doc/cocoon.md`, `deep-dive-cocoon.md` and
+  `Site/.cache/site-refresh/coverage/frontend-docs.md`.

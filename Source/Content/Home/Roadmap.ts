@@ -173,11 +173,11 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 
 				Role: "Extension Host",
 
-				Before: "Unmodified VS Code extensions through",
+				Before: "Unmodified VS Code extensions on a",
 
-				Badge: "Effect-TS",
+				Badge: "Node.js",
 
-				After: "routes",
+				After: "in-process host",
 
 				Href: DocPath("Cocoon"),
 
@@ -187,13 +187,13 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 			{
 				Name: "Wind",
 
-				Role: "Workbench Shell",
+				Role: "Compatibility Layer",
 
-				Before: "",
+				Before: "Renderer-side",
 
-				Badge: "Effect-TS",
+				Badge: "TypeScript",
 
-				After: "layers for native workbench services",
+				After: "preload and Electron→Tauri IPC routes",
 
 				Href: DocPath("Wind"),
 
@@ -209,7 +209,7 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 
 				Badge: "Astro",
 
-				After: "Workbench routes and WebView bridge",
+				After: "Workbench routes and SkyBridge Tauri events",
 
 				Href: DocPath("Sky"),
 
@@ -239,7 +239,7 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 
 				Badge: "Rust",
 
-				After: "services",
+				After: "async tasks in Mountain",
 
 				Href: DocPath("Echo"),
 
@@ -252,7 +252,7 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 
 			Row("WEBVIEW", "OS NATIVE", "TAURI"),
 
-			Row("FIBERS", "CANCELLABLE SERVICE WORK"),
+			Row("REACTOR", "OPT-IN", "FEATURE-GATED"),
 
 			Row("TELEMETRY", "COMPILE-GATED", "RUST"),
 
@@ -321,7 +321,7 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 
 				Role: "Protocol Backbone",
 
-				Before: "Canonical contract; streaming multiplexer expanding",
+				Before: "gRPC contracts for every inter-process link; loopback, token auth, optional TLS",
 
 				After: "",
 
@@ -335,7 +335,7 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 
 				Role: "Extension Compatibility Pass",
 
-				Before: "Long-tail VS Code API coverage",
+				Before: "Long-tail VS Code API coverage; 43 of 105 headline operations partial",
 
 				After: "",
 
@@ -351,9 +351,9 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 
 				Before: "",
 
-				Badge: "WASM",
+				Badge: "Wasmtime",
 
-				After: "Wasmtime capability-based isolation, active",
+				After: "sandbox for WASM-compiled VS Code extensions",
 
 				Href: DocPath("Grove"),
 
@@ -369,7 +369,7 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 
 				Badge: "OXC",
 
-				After: "compile, bundling coverage expanding",
+				After: "compiler owns the compiled VS Code tree; Rolldown bundles the workbench",
 
 				Href: DocPath("Rest"),
 
@@ -379,9 +379,9 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 			{
 				Name: "Echo",
 
-				Role: "Scheduler Optimization",
+				Role: "Task Scheduler",
 
-				Before: "Priority-aware work stealing, tuning in progress",
+				Before: "Priority-aware work stealing for Mountain's async workloads",
 
 				After: "",
 
@@ -395,7 +395,7 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 
 				Role: "Release Delivery",
 
-				Before: "Signing and distribution path",
+				Before: "Update, signing and authentication path; distribution not yet shipped",
 
 				After: "",
 
@@ -406,17 +406,17 @@ export const ReleaseCards: readonly ReleaseCard[] = [
 		],
 
 		Manifest: [
-			Row("MARKETPLACE", "UNDER REVIEW"),
+			Row("MARKETPLACE", "NOT PUBLISHED"),
 
 			Row("COCOON", "LONG-TAIL API COVERAGE"),
 
-			Row("VINE", "TYPED IPC", "EXPANDING"),
+			Row("VINE", "GRPC CONTRACTS", "LOOPBACK + TOKEN"),
 
 			Row("INSTALLERS", "CROSS-PLATFORM", "TAURI"),
 
-			Row("ECHO", "WORK-STEALING", "TUNING"),
+			Row("ECHO", "PRIORITY", "WORK STEALING"),
 
-			Row("DISTRIBUTION", "VERIFICATION PUBLISHING"),
+			Row("DISTRIBUTION", "SIGNING", "VERIFICATION"),
 		],
 	},
 ];

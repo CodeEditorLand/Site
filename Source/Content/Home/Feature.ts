@@ -7,11 +7,17 @@
  * ledger - so the six cards are uniform by construction and no sentence is
  * authored here.
  *
- * The six are the six the composition printed, in its own order. The other nine
- * elements are not lost: they print in the architecture band two bands below this
- * one, where all sixteen do - and `FeatureBand` hands that sixteen to the plate
- * as its universe, so the plate states the relation rather than leaving it to
- * this docstring: `# RECORDS / 06` and `SELECTION: 06 OF 15` under the seam.
+ * The six are the six the composition printed, in its own order. The other
+ * eleven elements are not lost: they print in the architecture band two bands
+ * below this one, where all seventeen do - and `FeatureBand` hands that
+ * seventeen to the plate as its universe, so the plate states the relation
+ * rather than leaving it to this docstring: `# RECORDS / 06` and
+ * `SELECTION: 06 OF 17` under the seam.
+ *
+ * THE SET IS THE CURRENT SEVENTEEN ELEMENTS: Air, Cache, Cocoon, Common, Echo,
+ * Exchange, Grove, Maintain, Mist, Mountain, Rest, SideCar, Sky, Vine, Water,
+ * Wind and Worker. Exchange and Water were added to `Element/`; Output is no
+ * longer an Element, because Rest owns the compiled VS Code output.
  */
 import { Air } from "../Record/Air.js";
 

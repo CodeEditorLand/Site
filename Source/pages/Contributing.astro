@@ -24,19 +24,55 @@ import {
 const T = GetI18n();
 
 /** The four steps of the contribution process, resolved through the page's `T`. */
-const Steps = ResolveSteps(Process, (Key, Default) =>
+const ResolvedSteps = ResolveSteps(Process, (Key, Default) =>
 	T(Key, { defaultValue: Default }),
 );
 
 /**
- * The sixteen, filed under the wall's five territories.
+ * Step two follows the Maintain CLI's one-invocation build, matching
+ * `Library/Document/Contributing/Data.ts` and `Documentation/GitHub/Building.md`.
+ */
+const Steps = ResolvedSteps.map((Step) =>
+	Step.index === "2"
+		? {
+				...Step,
+				line: T("contributing.step2.description", {
+					defaultValue:
+						"Install Rust nightly, Node.js 24, and pnpm. Then, from the Land repository root, run:",
+				}),
+				command: "Maintain Build --Profile debug-mountain",
+			}
+		: Step,
+);
+
+/** The elements heading, resolved once so the rail and the clause agree. */
+const ElementsHeading = T("contributing.elements.heading", {
+	defaultValue: "Seventeen Elements, One Editor",
+});
+
+/**
+ * The part table's elements row, relabelled from the localized heading above
+ * and pointed at the current anchor, so the rail and the clause cannot disagree.
+ */
+const Parts = Index.map((Item) =>
+	Item.number === "03"
+		? {
+				...Item,
+				label: ElementsHeading,
+				href: "#seventeen-elements-one-editor",
+			}
+		: Item,
+);
+
+/**
+ * The seventeen, filed under the wall's five territories.
  *
  * `Content/Home/Architecture.ts` owns the classification - five groups, each
  * with its own name, count and one-line note - and this page reads it rather
  * than inventing a second filing. The guide's own array supplies the one-phrase
  * role each cell has always printed (`Native backend`, `Workbench shell`); the
  * membership, the order inside a group and the count are the wall's, so a
- * sixteenth Element and the group it belongs to arrive here together.
+ * seventeenth Element and the group it belongs to arrive here together.
  *
  * The join is by the element's id, which is its identity in both modules. A
  * name that does not match falls back to the card's own glyph, chips and
@@ -113,7 +149,7 @@ const Card =
 /**
  * The element chip's surface: the same card, at a chip's distance.
  *
- * The sixteen element cells are names, not boxes - the card is the surface they
+ * The seventeen element cells are names, not boxes - the card is the surface they
  * share with the two quick links and the four ways in, and a chip that paid the
  * group inset would stand as tall as the paragraph beside it. One custom-property
  * set, one distance changed: the fill, the radius and the inherited type size
@@ -159,7 +195,7 @@ const Support = LinkFor("support");
 			railLabel="The guide's parts"
 			measure="full"
 		>
-			<ReadingRail slot="rail" items={Index} label="Parts" />
+			<ReadingRail slot="rail" items={Parts} label="Parts" />
 
 		<ReadingDocument
 			kicker="/CONTRIBUTING"
@@ -296,34 +332,33 @@ const Support = LinkFor("support");
 			<!-- Elements Architecture -->
 			<section class="reading-document__part" data-interval="beat">
 				{/*
-				 * The section's id moved with its heading when the sixteenth
-				 * element joined the set. The old slug is kept as an empty
-				 * anchor beside it: an in-page link to
-				 * `#fifteen-elements-one-editor` was a working address for as
-				 * long as the site printed fifteen, and an address that stops
-				 * resolving because a count changed is a broken link with a
-				 * tidy cause. Both spellings land here.
+				 * The section's id moved with its heading when the seventeenth
+				 * element joined the set. The old slugs are kept as empty
+				 * anchors beside it: `#fifteen-elements-one-editor` and
+				 * `#sixteen-elements-one-editor` were working addresses for as
+				 * long as the site printed those counts, and an address that
+				 * stops resolving because a count changed is a broken link with
+				 * a tidy cause. Every spelling lands here.
 				 */}
 				<a id="fifteen-elements-one-editor" aria-hidden="true"></a>
+				<a id="sixteen-elements-one-editor" aria-hidden="true"></a>
 
-				<TrustClause number="03" id="sixteen-elements-one-editor">
-					{T("contributing.elements.heading", {
-						defaultValue: "Sixteen Elements, One Editor",
-					})}
+				<TrustClause number="03" id="seventeen-elements-one-editor">
+					{ElementsHeading}
 				</TrustClause>
 				<p
 					class="mb-6 whitespace-pre-line text-muted-foreground"
 					set:html={LinkMentions(
 						T("contributing.elements.description", {
 							defaultValue:
-								"Land is built from sixteen modular Elements, each a standalone Rust crate or TypeScript package. Each element can be developed, tested, and published independently without touching the others.",
+								"Land is built from seventeen modular Elements, each a standalone Rust crate or TypeScript package. Each element can be developed, tested, and published independently without touching the others.",
 						}),
 					)}
 				/>
 				{/*
 				 * The element index, filed under the wall's five territories.
 				 *
-				 * Sixteen cells were typed by hand here, each one a
+				 * Seventeen cells were typed by hand here, each one a
 				 * `StaccatoCard` on `bg-card` - the vendor scatter skin the page's
 				 * own `Card` constant forbids for static content (`DESIGN.md`
 				 * §2.9), and the same `<a>` plus utilities the page had already
@@ -625,9 +660,9 @@ const Support = LinkFor("support");
 						reason: "technical support, when the build or the editor is what is broken",
 					},
 				]}
-				{/* The count is the part table's own length - `Index` is the list
+				{/* The count is the part table's own length - `Parts` is the list
 				    the rail prints - and the source is the module that holds it. */}
-				figure={{ value: String(Index.length), unit: "PARTS" }}
+				figure={{ value: String(Parts.length), unit: "PARTS" }}
 				source="SOURCE/LIBRARY/DOCUMENT/CONTRIBUTING/DATA.TS"
 			/>
 		</ReadingDocument>

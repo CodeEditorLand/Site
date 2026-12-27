@@ -157,7 +157,7 @@ const HeroBandFor = (T: Translate): HeroBand => ({
 
 			line: T("home:hero.step.wind.line", {
 				defaultValue:
-					"Effect-TS workbench services, one typed layer stack per runtime target.",
+					"TypeScript Electron-to-Tauri compatibility layer: preload globals, route selection and renderer IPC bridge.",
 			}),
 		},
 	],

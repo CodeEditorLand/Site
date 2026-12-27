@@ -13,6 +13,17 @@ events. [Cocoon](https://github.com/CodeEditorLand/Cocoon) receives the same out
 observe terminal data. User keystrokes take the reverse path: [Sky](https://github.com/CodeEditorLand/Sky) → [Mountain](https://github.com/CodeEditorLand/Mountain) IPC
 → PTY master → shell stdin.
 
+> [!NOTE]
+> **Historical mechanism note (verified 2026-12-27).** Current Cocoon hosts the
+> vanilla VS Code extension host compiled by Rest in-process; terminal creation
+> and `$acceptTerminal*` notifications are stock extension-host protocol calls
+> carried through the `RPCProtocol`/`MainContext` relay and Cocoon's reverse
+> routes, not a hand-written Cocoon `Source/Services/` terminal service or
+> `__terminals` cache. Wind is the renderer-side Electron → Tauri compatibility
+> layer (route/transport selection), not the old Effect-TS/Track path. The
+> `Mountain/Source/...`, `track.rs` and `Cocoon/Source/Services/` names below
+> are historical orientation for the PTY → renderer/extension-host concept.
+
 ## Phase 1 - Creation request ([Cocoon](https://github.com/CodeEditorLand/Cocoon) or [Wind](https://github.com/CodeEditorLand/Wind) → [Mountain](https://github.com/CodeEditorLand/Mountain))
 
 ### 1. Request origin

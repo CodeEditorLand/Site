@@ -15,23 +15,30 @@ one answers "where does this Element write?".
 
 ## At-a-Glance Matrix 🗺️
 
-| Element                                                | Owns paths?                | Writes to disk? | Primary destinations                                                                                        |
-| :----------------------------------------------------- | :------------------------- | :-------------- | :---------------------------------------------------------------------------------------------------------- |
-| [Mountain](https://github.com/CodeEditorLand/Mountain) | 🟢 yes (most)              | yes             | `~/.fiddee/*`, `<app_data_dir>/<bundle>/*`, `<temp_dir>/land-*`                                             |
-| [Cocoon](https://github.com/CodeEditorLand/Cocoon)     | 🟢 yes (via FiddeeRoot)    | yes             | `~/.fiddee/extensionStorage`, `~/.fiddee/globalStorage`, `~/.fiddee/logs`, `<temp_dir>/vine_fallback.proto` |
-| [Sky](https://github.com/CodeEditorLand/Sky)           | 🟡 no (writes via webview) | no (fs)         | WKWebView localStorage / IndexedDB (managed by OS at `<webview-storage>/<bundle>/`)                         |
-| [Wind](https://github.com/CodeEditorLand/Wind)         | ⚪ build-time only         | no (runtime)    | `Target/` output; no runtime writes                                                                         |
-| [Output](https://github.com/CodeEditorLand/Output)     | ⚪ build-time only         | no (runtime)    | `Target/` output; no runtime writes                                                                         |
-| [Air](https://github.com/CodeEditorLand/Air)           | 🟢 yes (separate root!)    | yes             | `<config_dir>/FIDDEE/*`, `<data_local_dir>/FIDDEE/*`, cache/staging/backups, update history JSON            |
-| [SideCar](https://github.com/CodeEditorLand/SideCar)   | 🟢 yes (DNS override)      | yes             | `<data_dir>/SideCar/dns_override.txt` (Mist DNS data dir), download cache                                   |
-| [Grove](https://github.com/CodeEditorLand/Grove)       | 🟡 minimal                 | yes (configs)   | `ConfigurationService` writes via `tokio::fs::write`; IPCTransport socket via `temp_dir`                    |
-| [Maintain](https://github.com/CodeEditorLand/Maintain) | ⚪ build-time only         | no (runtime)    | Bash-script edits during build; no runtime writes                                                           |
-| [Vine](https://github.com/CodeEditorLand/Vine)         | ⚪ no                      | no              | Proto files shipped; no runtime writes                                                                      |
-| [Mist](https://github.com/CodeEditorLand/Mist)         | ⚪ no                      | no              | DNS / WebSocket; no fs writes                                                                               |
-| [Common](https://github.com/CodeEditorLand/Common)     | ⚪ no                      | no              | Abstract crate; no fs writes                                                                                |
-| [Echo](https://github.com/CodeEditorLand/Echo)         | ⚪ no                      | no              | Scheduler; no fs writes                                                                                     |
-| [Worker](https://github.com/CodeEditorLand/Worker)     | ⚪ no                      | no              | Service Worker; no fs writes                                                                                |
-| [Rest](https://github.com/CodeEditorLand/Rest)         | ⚪ no                      | no              | OXC bindings; no fs writes                                                                                  |
+| Element                                                | Owns paths?                | Writes to disk? | Primary destinations                                                                                              |
+| :----------------------------------------------------- | :------------------------- | :-------------- | :---------------------------------------------------------------------------------------------------------------- |
+| [Mountain](https://github.com/CodeEditorLand/Mountain) | 🟢 yes (most)              | yes             | `~/.fiddee/*`, `<app_data_dir>/<bundle>/*`, `<temp_dir>/land-*`                                                   |
+| [Cocoon](https://github.com/CodeEditorLand/Cocoon)     | 🟢 yes (via FiddeeRoot)    | yes             | `~/.fiddee/extensionStorage`, `~/.fiddee/globalStorage`, `~/.fiddee/logs`, `<temp_dir>/vine_fallback.proto`       |
+| [Sky](https://github.com/CodeEditorLand/Sky)           | 🟡 no (writes via webview) | no (fs)         | WKWebView localStorage / IndexedDB (managed by OS at `<webview-storage>/<bundle>/`)                               |
+| [Wind](https://github.com/CodeEditorLand/Wind)         | ⚪ build-time only         | no (runtime)    | `Target/` output; no runtime writes                                                                               |
+| [Exchange](https://github.com/CodeEditorLand/Exchange) | ⚪ build-time only         | yes (generated) | `Configuration/Generated/Catalog.json` and `Generation.json`; no runtime writes                                   |
+| [Water](https://github.com/CodeEditorLand/Water)       | ⚪ build-time / probe only | yes (ledgers)   | `Target/Coverage.json`, `Policy.json`, `Parity.json`, `Replay.json`, `RouteState.json`; generated Mountain tables |
+| [Air](https://github.com/CodeEditorLand/Air)           | 🟢 yes (separate root!)    | yes             | `<config_dir>/FIDDEE/*`, `<data_local_dir>/FIDDEE/*`, cache/staging/backups, update history JSON                  |
+| [SideCar](https://github.com/CodeEditorLand/SideCar)   | 🟢 yes (DNS override)      | yes             | `<data_dir>/SideCar/dns_override.txt` (Mist DNS data dir), download cache                                         |
+| [Grove](https://github.com/CodeEditorLand/Grove)       | 🟡 minimal                 | yes (configs)   | `ConfigurationService` writes via `tokio::fs::write`; IPCTransport socket via `temp_dir`                          |
+| [Maintain](https://github.com/CodeEditorLand/Maintain) | ⚪ build-time only         | yes (build)     | Generated Cargo profiles/aliases and bounded `Target/build-reactor/` caches; no runtime writes                    |
+| [Vine](https://github.com/CodeEditorLand/Vine)         | ⚪ no                      | no              | Proto files shipped; no runtime writes                                                                            |
+| [Mist](https://github.com/CodeEditorLand/Mist)         | ⚪ no                      | no              | DNS / WebSocket; no fs writes                                                                                     |
+| [Common](https://github.com/CodeEditorLand/Common)     | ⚪ no                      | no              | Abstract crate; no fs writes                                                                                      |
+| [Echo](https://github.com/CodeEditorLand/Echo)         | ⚪ no                      | no              | Scheduler; no fs writes                                                                                           |
+| [Worker](https://github.com/CodeEditorLand/Worker)     | ⚪ no                      | no              | Service Worker; no fs writes                                                                                      |
+| [Rest](https://github.com/CodeEditorLand/Rest)         | ⚪ build-time only         | yes (build)     | Compiled VS Code tree, extension output and server tree under `Target/`; no editor-runtime writes                 |
+
+The matrix lists the 17 current Elements. **Output is retired**: it was removed
+from the Element submodule on 2026-12-22, and Rest owns the compiled VS Code
+tree. Its section below is kept as a historical record. PostHog is also
+retired; current telemetry is OTLP-only and dev-opt-in, so rows naming the old
+PostHog bridge describe older builds only.
 
 ---
 
@@ -91,13 +98,13 @@ destination is the webview's per-bundle storage tree
 (`~/Library/WebKit/<bundle>/` on macOS, `~/.local/share/<bundle>/` on Linux,
 `%LOCALAPPDATA%\<bundle>\EBWebView\` on Windows).
 
-| Producer                                                                                                                                                                     | localStorage key   | Purpose                                                                                                                            |
-| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------- | :--------------------------------------------------------------------------------------------------------------------------------- |
-| `Workbench/Bundled/Electron/Entry.ts`, `Sky/Bridge.ts`                                                                                                                       | `Disable`          | UI-fix toggle. Survives reload.                                                                                                    |
-| [`Sky/Function/SmokeTest/Auto/Diagnose/Input.ts`](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/SmokeTest/Auto/Diagnose/Input.ts)                       | `Disable`          | Smoke-test side reads the same key.                                                                                                |
-| [`Sky/Function/SmokeTest/Run/Command/Catalog/Smoke/Test.ts`](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/SmokeTest/Run/Command/Catalog/Smoke/Test.ts) | `Smoke`            | Sticky smoke-test gate.                                                                                                            |
-| `Workbench/Electron/Post/Hog/Bridge.ts`                                                                                                                                      | PostHog distinctId | Per-install PostHog telemetry identifier. Separate from [Mountain](https://github.com/CodeEditorLand/Mountain)'s `machine-id.txt`. |
-| Workbench-internal (VS Code `LocalStorageService`)                                                                                                                           | (many)             | Editor state, layout, opened editors, ... Not enumerable from source without runtime inspection.                                   |
+| Producer                                                                                                                                                                     | localStorage key   | Purpose                                                                                          |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------- | :----------------------------------------------------------------------------------------------- |
+| `Workbench/Bundled/Electron/Entry.ts`, `Sky/Bridge.ts`                                                                                                                       | `Disable`          | UI-fix toggle. Survives reload.                                                                  |
+| [`Sky/Function/SmokeTest/Auto/Diagnose/Input.ts`](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/SmokeTest/Auto/Diagnose/Input.ts)                       | `Disable`          | Smoke-test side reads the same key.                                                              |
+| [`Sky/Function/SmokeTest/Run/Command/Catalog/Smoke/Test.ts`](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/SmokeTest/Run/Command/Catalog/Smoke/Test.ts) | `Smoke`            | Sticky smoke-test gate.                                                                          |
+| Former `Workbench/Electron/Post/Hog/Bridge.ts` (retired)                                                                                                                     | PostHog distinctId | Historical only. The PostHog bridge is retired; current telemetry is OTLP-only and dev-opt-in.   |
+| Workbench-internal (VS Code `LocalStorageService`)                                                                                                                           | (many)             | Editor state, layout, opened editors, ... Not enumerable from source without runtime inspection. |
 
 Sky does **not** make direct filesystem writes. Every "write" goes through the
 webview's storage layer or via `MountainIPCInvoke` IPC to [Mountain](https://github.com/CodeEditorLand/Mountain) (which then
@@ -107,20 +114,24 @@ writes the file).
 
 ## Wind 🍃
 
-Build-time only. Reads `process.env` and `import.meta.env` to compose the
-ESBuild config and PostHog telemetry constants. No runtime filesystem writes.
+Build-time only. Reads `process.env` and `import.meta.env` to compose its
+bundle configuration. The former PostHog constants are retired with the move
+to the OTLP-only telemetry pipe. No runtime filesystem writes.
 
-| Producer                                              | Reads (build-time)                                                                      | Purpose                                                   |
-| :---------------------------------------------------- | :-------------------------------------------------------------------------------------- | :-------------------------------------------------------- |
-| `Source/ESBuild.ts`                                   | `Clean`, `Meta`, `NODE_ENV`, `TAURI_ENV_DEBUG`                                          | Bundle build configuration.                               |
-| `Source/Telemetry/PostHog/Configuration.ts`           | `import.meta.env` + `process.env` fallback for PostHog config                           | Telemetry constants baked into the bundle.                |
-| `Source/Configuration/ESBuild/Config/TargetConfig.ts` | `Authorize`, `Beam`, `Capture`, `Report`, `Brand`, `Buffer`, `Batch`, `Throttle`, `Cap` | esbuild `define` keys; substitute literals at build time. |
+| Producer                                                     | Reads (build-time)                             | Purpose                                           |
+| :----------------------------------------------------------- | :--------------------------------------------- | :------------------------------------------------ |
+| `Source/ESBuild.ts`                                          | `Clean`, `Meta`, `NODE_ENV`, `TAURI_ENV_DEBUG` | Bundle build configuration.                       |
+| Former `Source/Telemetry/PostHog/Configuration.ts` (retired) | —                                              | Historical PostHog bridge; not current telemetry. |
+| `Source/Configuration/ESBuild/Config/TargetConfig.ts`        | Build configuration and bundle defines         | Substitute literals at build time.                |
 
 ---
 
-## Output ⚫
+## Output (Retired) ⚫
 
-Build-time only. Same shape as Wind - reads env, no runtime writes.
+Output is no longer an Element and is not present in `Element/.gitmodules`.
+Rest owns the compiled VS Code tree and the output consumed at runtime. The
+former Output build-time configuration is recorded here only for older logs
+and checkouts; its PostHog rows are retired with the rest of that bridge.
 
 | Producer                        | Reads (build-time)                                                                           | Purpose                                              |
 | :------------------------------ | :------------------------------------------------------------------------------------------- | :--------------------------------------------------- |

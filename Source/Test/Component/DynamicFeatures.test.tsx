@@ -170,7 +170,7 @@ describe("FeatureBand", () => {
 
 	it("prints the band's standfirst under its heading", () => {
 		expect(Text(One(".home-band__standfirst"))).toBe(
-			"The workbench is the one you already know; the floor is not. Tauri renders it in the operating system's WebView - WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux - and the Mountain-native path runs a Rust host instead of an Electron main process and bundles no Chromium; Sky also builds Browser and Electron layouts, and Documentation/GitHub/Building.md's profile table lists all three.",
+			"The workbench is the one you already know; the floor is not. Tauri renders it in the operating system's WebView - WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux - and the Mountain-native path runs a Rust host instead of an Electron main process and bundles no Chromium; Sky also builds Browser and Electron layouts, and Documentation/GitHub/Building.md's shell variant list names all three.",
 		);
 	});
 

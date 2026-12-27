@@ -5,12 +5,13 @@ order: 0
 description:
     "What Land is, what FIDDEE is, what is working today, what is not yet
     complete, and the architectural philosophy behind replacing the VS Code
-    backend with Rust, Tauri and Effect-TS."
+    backend with Rust, Tauri, TypeScript/Node.js and Astro."
 ---
 
 [Land](https://github.com/CodeEditorLand/Land) is an open-source code editor that replaces the Electron/Node.js backend of
 VS Code with a native Rust implementation running on Tauri, while keeping the
-VS Code extension API intact through a TypeScript sidecar built with [`Effect-TS`](https://effect.website).
+VS Code extension API intact through a TypeScript extension host running on
+Node.js. The webview layer is TypeScript and Astro.
 The product name for the compiled desktop application is **FIDDEE**; [Land](https://github.com/CodeEditorLand/Land) is the
 repository and project name.
 
@@ -20,7 +21,7 @@ dialogs, keychain access, clipboard - in a Node.js main process bridged through
 JSON IPC. That architecture works, but it imposes a serialization round-trip on
 every interaction and ties the editor's performance to the V8 garbage collector.
 [Land](https://github.com/CodeEditorLand/Land) replaces the Node.js main process with [Mountain](https://github.com/CodeEditorLand/Mountain) (Rust/Tauri) and runs the
-extension host through [Cocoon](https://github.com/CodeEditorLand/Cocoon) (Node.js sidecar), keeping the API surface
+extension host through [Cocoon](https://github.com/CodeEditorLand/Cocoon) (TypeScript on Node.js), keeping the API surface
 identical while replacing the substrate underneath.
 
 ---
@@ -45,9 +46,12 @@ The distribution's current scope and the decision between those pages are stated
 once in [Choosing a Build Path](/Doc/choosing-a-build-path); this block is the
 short form.
 
-**What you should see:** by the end of the build page, `Build.sh` has written the
-binary and the `.app` bundle under `Element/Mountain/Target/debug/` and the
-editor window opens. Every page after this one assumes that build exists.
+**What you should see:** by the end of the build page, `Maintain Build --Profile
+<name>` has written the binary and the bundle under
+`Element/Mountain/Target/<level>/` (`debug` for dev-compiler routes, `release`
+for production/release routes) and the editor window opens. The build is driven
+by the Maintain CLI in `Element/Maintain`, not by shell scripts. Every page after
+this one assumes that build exists.
 
 The system those elements form - the process model, the component map, the IPC
 matrix and the data flow - is [Architecture](/Doc/architecture)'s subject. This
@@ -78,9 +82,9 @@ figure, the figure's source is the module that owns it, not the page that prints
 it.
 
 The manual describes the current source tree, not a released installer. The
-coverage figures on this page are the project's stated weighted VS Code API
-coverage; [Coverage](/Doc/coverage) owns the per-surface matrix, and neither
-figure is a compatibility guarantee for every extension. For the distribution
+coverage figure on this page is the dated 2026-12-27 operation-count snapshot
+from the coverage matrix; [Coverage](/Doc/coverage) owns the per-operation
+matrix, and the count is not a compatibility guarantee for every extension. For the distribution
 record - what is published, what is prepared and what is unavailable - read
 [Reading the Status and Release Records](/Doc/reading-the-status-and-release-records).
 
@@ -114,8 +118,8 @@ Three principles guide every design decision in Land.
 
 **Replace the substrate, keep the API.** VS Code extensions represent millions
 of lines of tested, working code. Throwing them away is not practical. [Land](https://github.com/CodeEditorLand/Land)
-reimplements the `vscode` API in [Cocoon](https://github.com/CodeEditorLand/Cocoon) using [`Effect-TS`](https://effect.website) and routes OS-level
-operations to [Mountain](https://github.com/CodeEditorLand/Mountain) through gRPC. Extensions that talk to the `vscode` API
+reimplements the `vscode` API in [Cocoon](https://github.com/CodeEditorLand/Cocoon) in TypeScript on Node.js and routes OS-level
+operations to [Mountain](https://github.com/CodeEditorLand/Mountain) through Vine gRPC. Extensions that talk to the `vscode` API
 continue to work; the host that dispatches their calls is fundamentally
 different underneath.
 
@@ -127,28 +131,39 @@ through a Node.js event loop. The performance difference is measurable on every
 interaction: reading a 1 MB file takes ~2 ms in Mountain versus ~200 ms through
 the Electron/Node.js bridge.
 
-**Composable abstractions over monolithic services.** [Cocoon](https://github.com/CodeEditorLand/Cocoon) reimplements the
-~40 VS Code workbench services as individual [`Effect-TS`](https://effect.website) layers. Each service has
-a defined lifecycle, explicit dependencies, and a testable interface. [Wind](https://github.com/CodeEditorLand/Wind)
-mirrors this for the UI service layer. The `ActionEffect` system in [Common](https://github.com/CodeEditorLand/Common)
-allows effects to be composed, routed, and traced without coupling to any
-specific runtime.
+**Composable abstractions over monolithic services.** [Cocoon](https://github.com/CodeEditorLand/Cocoon) implements the
+VS Code extension-host API in TypeScript on Node.js, [Wind](https://github.com/CodeEditorLand/Wind) is the
+TypeScript/Tauri compatibility layer for the webview, and [Sky](https://github.com/CodeEditorLand/Sky) composes the Astro
+pages. On the Rust side, [Common](https://github.com/CodeEditorLand/Common) and the shared
+`Substrate/*` crates provide the typed, reusable foundations - including the
+opt-in Reactor/Proactor cores in `Substrate/Reactor`.
+
+The shared Rust foundation is **Substrate**, a workspace layer separate from the
+17 Elements (13 Rust Element crates plus Cocoon, Sky, Wind and Worker in
+TypeScript). `Substrate/Reactor` owns the opt-in **Reactor** (state ownership)
+and **Proactor** (completion-driven operations) cores; see
+[Substrate](/Doc/substrate), [Reactor and Proactor](/Doc/reactor) and
+[Reactor Build](/Doc/reactor-build).
 
 ---
 
 ## What Is Working Today ✅
 
-The current build is source-first. Core components are functional and the
-weighted VS Code API coverage is approximately 88%.
+The current build is source-first. Core components are functional. As of
+**2026-12-27**, the coverage matrix records **105 operations across 16
+namespace groups**: **55 Working**, **6 Working (limits)**, **1 Working (always
+undefined)** and **43 Partial**. [Coverage](/Doc/coverage) owns the
+per-operation matrix and the status vocabulary; the count is not a
+compatibility guarantee for every extension. Earlier weighted-percentage
+summaries are historical and are not the current coverage measure.
 
-| API Surface             | Coverage |
-| ----------------------- | -------- |
-| `TextEditor` object     | 95%      |
-| `Workspace` API         | 96%      |
-| SCM (source control)    | 95%      |
-| `Window` API            | 95%      |
-| LSP / Language features | 95%      |
-| Overall weighted        | ~88%     |
+The build system is the Maintain CLI (`Element/Maintain`). `Maintain Build
+--Profile <name>` accepts 48 base route profiles mapped onto 23 presets, plus a
+generated `-reactor` variation of each (96 generated builds), alongside 10 shell
+variants, 6 flavor entries (Default plus `RustOnly`, `NodeFirst`, `Full`,
+`Bundled`, `Reactor`) and 7 icon variants. Generated Cargo aliases
+`cargo land-<route>` / `cargo land-check-<route>` (and their `-reactor` forms)
+cover Mountain-only Rust builds and checks.
 
 The following capabilities are operational in the current build:
 
@@ -165,6 +180,10 @@ The following capabilities are operational in the current build:
 - `TierIPC` routing - [Mountain](https://github.com/CodeEditorLand/Mountain) (Tauri IPC), `Node` ([Cocoon](https://github.com/CodeEditorLand/Cocoon) only),
   `NodeDeferred` ([Mountain](https://github.com/CodeEditorLand/Mountain) first, [Cocoon](https://github.com/CodeEditorLand/Cocoon) fallback), and per-subsystem overrides
   (`TierTerminal`, `TierSCM`, `TierAuth`)
+- Opt-in Reactor/Proactor cores in `Substrate/Reactor` and Mountain's
+  `Reactor*`-gated integration: the `ReactorBackend` umbrella is off by default,
+  all 48 `-reactor` generated profiles enable it, and the `Reactor` flavor is a
+  composable feature overlay
 
 ---
 
@@ -190,6 +209,10 @@ The following items remain in progress:
   planned for reduced latency on bulk operations
 - [Grove](https://github.com/CodeEditorLand/Grove) native WASM extension host - Wasmtime sandbox is work in progress for
   running WASM-compiled extensions without the Node.js sidecar
+- Reactor/Proactor default runtime cutover - the cores are implemented behind
+  opt-in Cargo gates and legacy paths remain the default. No Reactor release
+  build or live `ReactorRuntime` Tauri smoke is recorded, and the `-reactor`
+  variations are generated builds rather than published packages
 
 ---
 
@@ -201,12 +224,11 @@ optional daemon:
 | Process           | Element                                                                                           | Language             | Purpose                                                                  |
 | ----------------- | ------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------ |
 | Native Backend    | [`Mountain`](https://github.com/CodeEditorLand/Mountain)                                          | Rust (Tauri)         | Application lifecycle, OS operations, gRPC server, sidecar orchestration |
-| Extension Host    | [`Cocoon`](https://github.com/CodeEditorLand/Cocoon)                                              | TypeScript (Node.js) | VS Code extension execution, `vscode` API shim with Effect-TS            |
-| UI Renderer       | [`Wind`](https://github.com/CodeEditorLand/Wind) + [`Sky`](https://github.com/CodeEditorLand/Sky) | TypeScript (WebView) | Editor UI rendering, ~40 workbench services, Astro page composition      |
+| Extension Host    | [`Cocoon`](https://github.com/CodeEditorLand/Cocoon)                                              | TypeScript (Node.js) | VS Code extension execution, `vscode` API shim in TypeScript on Node.js  |
+| UI Renderer       | [`Wind`](https://github.com/CodeEditorLand/Wind) + [`Sky`](https://github.com/CodeEditorLand/Sky) | TypeScript (WebView) | TypeScript/Tauri compatibility layer and Astro page composition          |
 | Background Daemon | [`Air`](https://github.com/CodeEditorLand/Air)                                                    | Rust                 | Persistent sidecar for update downloads, indexing, cryptographic signing |
 
-[Mountain](https://github.com/CodeEditorLand/Mountain) starts first, reads environment files, launches [Cocoon](https://github.com/CodeEditorLand/Cocoon) as a child
-process over gRPC, opens the WebView ([Wind](https://github.com/CodeEditorLand/Wind) + [Sky](https://github.com/CodeEditorLand/Sky)), and optionally spawns [Air](https://github.com/CodeEditorLand/Air).
+[Mountain](https://github.com/CodeEditorLand/Mountain) starts first, reads environment files, starts [Cocoon](https://github.com/CodeEditorLand/Cocoon) (in-process by default, with child, worker and server hosting variants available), opens the WebView ([Wind](https://github.com/CodeEditorLand/Wind) + [Sky](https://github.com/CodeEditorLand/Sky)), and optionally spawns [Air](https://github.com/CodeEditorLand/Air).
 All IPC between processes uses the [Vine](https://github.com/CodeEditorLand/Vine) protocol - gRPC with protobuf
 serialization defined in `Element/Vine/Proto/Vine.proto`.
 
@@ -225,9 +247,13 @@ per-operation data-flow diagrams.
   backend language
 - [Why Tauri](/Doc/why-tauri) - why Electron was replaced
   as the desktop shell
-- [Why Effect-TS](/Doc/why-effect-ts) - why Cocoon and Wind
-  use Effect-TS for the TypeScript layer
-- [Quickstart](/Doc/quickstart) - build and run in two steps
+- [Why Effect-TS](/Doc/why-effect-ts) - historical design vocabulary from an
+  earlier Effect-TS architecture; not a current Cocoon or Wind dependency
+- [Quickstart](/Doc/quickstart) - build and run from source
+- [Reactor and Proactor](/Doc/reactor) - opt-in Rust execution cores and the
+  `Reactor` flavor
+- [Substrate](/Doc/substrate) - shared domain-neutral Rust layer
+- [Reactor Build](/Doc/reactor-build) - build-script gate, caches and timings
 
 ## Funding 💎
 

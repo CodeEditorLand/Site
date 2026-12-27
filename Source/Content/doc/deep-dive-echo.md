@@ -4,322 +4,187 @@ navTitle: "Echo"
 section: "Deep Dive"
 order: 3
 description:
-    "Deep dive into Echo, the work-stealing scheduler that provides efficient
-    task execution for Mountain's ApplicationRunTime and the other components
-    that need asynchronous task management."
+    "Verified architecture of Echo, the priority-aware work-stealing scheduler in
+    Mountain, its audit limits, and its relationship to Tokio and the opt-in
+    ReactorLanes execution lanes."
 ---
 
 <a id="echo--deep-dive--architecture"></a>
 
-**[Echo](https://github.com/CodeEditorLand/Echo)** provides the technical foundation for implementing
-high-performance task scheduling within the [Land](https://github.com/CodeEditorLand/Land) platform. It serves as
-the work-stealing scheduler that provides efficient task execution for
-[Mountain](https://github.com/CodeEditorLand/Mountain)'s ApplicationRunTime and other components requiring asynchronous task
-management.
+**[Echo](https://github.com/CodeEditorLand/Echo)** is the priority-aware work-stealing task scheduler embedded in
+[Mountain](https://github.com/CodeEditorLand/Mountain)'s `Rust` binary. It serves as the default scheduler for
+[Mountain](https://github.com/CodeEditorLand/Mountain)'s `ApplicationRunTime` and IPC fallback. This page records what the
+current `Element/Echo` source actually does, the limits the December 2026
+audit identified, and how the opt-in `ReactorLanes` slice relates to it.
 
 ---
 
 ## Core Architecture Principles
 
-| Principle                          | Description                                                                                                                                  | Key Components Involved                               |
-| :--------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------- |
-| **Work-Stealing Scheduling**       | Implement a modern, lock-free work-stealing algorithm to efficiently distribute tasks across a pool of worker threads.                       | `Queue::StealingQueue`, `Scheduler::Worker`           |
-| **Priority-Aware Task Management** | Support submitting tasks with different priorities (`High`, `Normal`, `Low`) to ensure latency-sensitive operations are handled immediately. | `Task::Priority`, `Scheduler::Submit`                 |
-| **Structured Concurrency**         | Manage all asynchronous operations within a supervised pool of workers, providing graceful startup and shutdown.                             | `Scheduler::Scheduler`, `Scheduler::SchedulerBuilder` |
-| **Decoupled Architecture**         | Separate the generic queueing logic from the application-specific scheduler implementation for maximum reusability.                          | `Queue::StealingQueue<TTask>`, `Task::Task`           |
-| **Performance Optimization**       | Use lock-free data structures (`crossbeam-deque`) and efficient algorithms to achieve maximum throughput and low-latency task execution.     | `crossbeam-deque`, `num_cpus`, `rand`                 |
-| **Resilient Design**               | Ensure the scheduler's design is inherently resilient; failure of one task doesn't crash the worker pool.                                    | `Scheduler::Worker::Run`                              |
+| Principle                                | What the code does                                                                                                                                  | Key Components                              |
+| :--------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------ |
+| **Work-stealing scheduling**             | Three priority injectors plus per-worker FIFO deques built on `crossbeam-deque`; idle workers steal a batch from the injector or a peer.            | `Queue::StealingQueue`, `Scheduler::Worker` |
+| **Priority at dequeue**                  | `High`, `Normal`, `Low` are checked in order. Priority is applied only when a task is first taken; an awaited continuation wakes directly on Tokio. | `Task::Priority`, `Worker::NextTask`        |
+| **Cooperative Tokio workers**            | Each worker is one `tokio::spawn` task that pops a task and executes it inline. Workers are not dedicated OS threads.                               | `Scheduler::Methods::Create`, `Worker::Run` |
+| **Bounded shutdown, not bounded queues** | The injector and local deques are unbounded. `Stop` waits at most 5 s per worker and abandons stragglers.                                           | `StopTimeout`, `Scheduler::Methods::Stop`   |
+| **Named-queue concurrency limits**       | `SubmitTo` wraps a task so it waits for a per-name `Semaphore` permit inside the task. Only tasks submitted through `SubmitTo` are gated.           | `Scheduler::Methods::SubmitTo`              |
+| **Unwind-only panic isolation**          | Task polling runs inside `catch_unwind`. This keeps a worker alive only in unwinding builds; Land's dev and release profiles use `panic = "abort"`. | `Worker::Guarded`, `Worker::Execute`        |
 
 ---
 
-## Deep Dive into `Echo`'s Components
+## Components
 
-### 1. `Task` Module (The Unit of Work)
+The crate root is `Configuration/Source/Library.rs`; all paths below are under `Element/Echo/Configuration/Source/`.
 
-- **Role:** Defines the fundamental unit of work that the scheduler executes.
-- **Advanced Implementation:**
-    - **Priority System:** Tasks carry explicit priority levels (`High`,
-      `Normal`, `Low`) that influence execution order.
-    - **Generic Future Support:** Each `Task` wraps any `Future<Output = ()>`,
-      making it compatible with arbitrary asynchronous Rust code.
-    - **Execution Context:** Tasks maintain execution context including creation
-      time, priority, and optional metadata for observability.
-    - **Error Handling:** Designed to contain failures within individual tasks
-      without affecting the broader scheduler operation.
+### 1. `Task`
 
-### 2. `Queue` Module (The Core Data Structure)
+- `Task::Struct { Operation, Priority }`.
+- `Operation` is `Pin<Box<dyn Future<Output = ()> + Send>>`, created by `Task::Struct::Create`; the scheduler accepts any `Future<Output = ()> + Send + 'static`.
+- `Task::Priority::Enum` is ordered `High`, `Normal`, `Low`; `ImplPrioritized` maps it to `Queue::Priority::Enum`.
+- A task carries no execution context, creation time, metadata, cancellation token or error channel. Its output is `()`; callers that need a result use their own reply channel (as `ApplicationRunTime` does with a oneshot).
 
-- **Role:** Provides the sophisticated work-stealing queue implementation using
-  `crossbeam-deque`.
-- **Advanced Architecture:**
-    - **Lock-Free Operations:** All queue operations (push, pop, steal) are
-      implemented using atomic operations without traditional locks.
-    - **Double-Ended Queue:** Uses a `crossbeam_deque::Worker` for local
-      pushes/pops and `crossbeam_deque::Stealer`s for work stealing.
-    - **Efficiency Optimizations:** Implements sophisticated algorithms for
-      minimizing contention and maximizing throughput under high load.
-    - **Memory Management:** Efficient allocation and recycling of queue entries
-      to minimize memory overhead.
+### 2. `Queue`
 
-### 3. `Scheduler` Module (The Application Logic)
+- `StealingQueue::Struct<TTask>` is a handle over `Arc<Share::Struct<TTask>>`.
+- `Share` holds one `crossbeam_deque::Injector` per priority level, one `Vec<Stealer>` per level (one stealer per worker), and a `tokio::sync::Notify`.
+- `Create` allocates one `Worker::new_fifo()` per worker per level. These FIFO deques and the injectors are unbounded.
+- `Submit` pushes to the injector named by `Rank()` and calls `Notify::notify_one()`. There is no separate local-submission path.
+- `Context::Steal` first loops on `Injector.steal_batch_and_pop(Local)` (retrying `Steal::Retry` immediately), then walks every peer once from a random start, skipping its own index. With one worker there is no peer to steal from.
+- `Worker::NextTask` checks local `High`, steals `High`, local `Normal`, steals `Normal`, local `Low`, steals `Low`. A worker holding lower-priority local work therefore checks higher-priority injector/peer work first.
 
-- **Role:** Orchestrates the entire scheduling system, managing worker threads
-  and task submission.
-- **Advanced Components:**
-    - **SchedulerBuilder:** Fluent builder API for configuring worker count and
-      other scheduler parameters.
-    - **Worker Pool Management:** Creates and manages a pool of worker threads,
-      each with its own work-stealing queue.
-    - **Task Submission API:** Provides the public `Submit` method for external
-      code to submit tasks for execution.
-    - **Graceful Shutdown:** Implements comprehensive shutdown logic that
-      ensures all worker threads complete their current tasks before
-      termination.
+### 3. `Scheduler`
 
-### 4. Concrete Concurrency Patterns
+- `Builder::Struct::Create()` (and `Default`) sets the worker count to `num_cpus::get().max(2)`.
+- `WithWorkerCount(n)` sets the count; `0` falls back to the CPU count, at least two.
+- `WithQueue(name, Limit(n))` records a named-queue concurrency limit; `Limit(0)` is refused and not recorded. `Unlimited` and unknown names submit ungated.
+- `Build()` emits `land:echo:scheduler:start` and starts the pool. It panics outside a Tokio runtime because workers use `tokio::spawn`.
+- `Create` spawns one Tokio task per worker and creates one `Arc<Semaphore>` per finite named queue.
+- `Submit(future, priority)` wraps the future in a task and submits it to the priority injector.
+- `SubmitTo(name, future, priority)` queues a task that awaits the named queue's permit inside its own future. A waiting task therefore occupies its worker until a permit is released.
+- `InWorker::Fn()` is true while executing inside an Echo worker; `ApplicationRunTime` uses it to apply nested effects inline and avoid self-stalling on the pool.
+- `Stop().await` is idempotent and bounded per worker; `Drop` flips the flag, warns and wakes workers without awaiting them.
 
-- **Work-Stealing Algorithm:** Concrete implementation that balances load across
-  all available CPU cores.
-- **Priority Handling:** Concrete algorithms for interleaving high-priority
-  tasks with normal-priority work.
-- **Backpressure Management:** Intelligent task queuing to prevent memory
-  exhaustion under high load.
-- **Load Balancing:** Dynamic work distribution based on current system load and
-  worker availability.
+### 4. Worker loop
+
+`Worker::Run` repeatedly calls `NextTask`. A returned task is executed inline through `RunInside` and `Guarded`, which sets the in-worker marker and catches panics at the poll boundary. When no task exists anywhere: if the stop flag is false the worker exits; otherwise it waits on `Share.Wake.notified()` for at most 5 ms and checks again. A task that never yields blocks its worker; a task awaiting I/O leaves the worker parked on that future.
 
 ---
 
-## Concrete Technical Architecture
+## Data Flow
 
-### Core Architectural Components
+```
+Submit(future, priority)
+  -> Task::Struct::Create: Box::pin(future)
+  -> Injector[priority].push(task)
+  -> Notify::notify_one()
 
-#### 1. Work-Stealing Scheduler Architecture
+Worker::Run (one Tokio task per worker)
+  -> NextTask:
+       local High -> injector High -> peers High
+       local Normal -> injector Normal -> peers Normal
+       local Low -> injector Low -> peers Low
+  -> Execute inline inside catch_unwind, with InWorker marker set
+  -> on await: Tokio owns the continuation; Echo lane priority no longer applies
+  -> idle: Notify wait up to 5 ms
+```
 
-[Echo](https://github.com/CodeEditorLand/Echo)'s scheduler implements concrete concurrency patterns for optimal
-performance:
-
-<img src="/Mermaid/f66d6d1b22e4006b.svg" alt="Mermaid diagram" />
-
-**Concrete Work-Stealing Efficiency**
-
-[Echo](https://github.com/CodeEditorLand/Echo)'s work-stealing algorithm ensures optimal CPU utilization through:
-
-1. **Load Balancing:** Idle workers steal tasks from busy workers' queues
-2. **Lock-Free Operations:** Queue operations use atomic instructions,
-   minimizing contention
-3. **Locality Preservation:** Tasks are preferentially executed by the
-   submitting worker when possible
-4. **Scalability:** Algorithm scales linearly with number of CPU cores
-
-#### 2. Priority-Based Execution Flow
-
-[Echo](https://github.com/CodeEditorLand/Echo) implements sophisticated priority handling to ensure timely execution of
-critical tasks:
-
-<img src="/Mermaid/790d374d558cfc15.svg" alt="Mermaid diagram" />
-
-#### 3. Memory Management Architecture
-
-[Echo](https://github.com/CodeEditorLand/Echo) employs sophisticated memory management strategies for optimal performance:
-
-<img src="/Mermaid/c26d16134db1b19e.svg" alt="Mermaid diagram" />
-
-### Advanced Technical Proofs
-
-#### Performance Analysis: Task Execution Latency
-
-**Latency Breakdown:**
-
-- **Task Submission:** T_submit = 0.05ms (queue push operation)
-- **Queue Operations:** T_queue = 0.02ms (lock-free push/pop)
-- **Work-Stealing:** T_steal = 0.1ms (cross-worker task transfer)
-- **Task Execution:** T_execute = variable (task-dependent)
-- **Context Switching:** T_context = 0.01ms (minimal overhead)
-
-**Total Task Latency:** T_total ≈ 0.18ms + T_execute
-
-#### Scalability Proof
-
-**Theorem:** [Echo](https://github.com/CodeEditorLand/Echo) scales linearly with available CPU cores.
-
-**Proof:**
-
-1. **Independent Workers:** Each worker operates independently with minimal
-   coordination
-2. **Work-Stealing:** Idle workers can help overloaded workers, preventing
-   bottlenecks
-3. **Lock-Free Queues:** Queue operations scale without contention
-4. **Memory Locality:** Each worker preferentially executes locally submitted
-   tasks
-
-### Ecosystem Integration Mapping
-
-<img src="/Mermaid/7bd604f5f52994da.svg" alt="Mermaid diagram" />
-
-### Performance Optimization Strategies
-
-#### 1. Advanced Work-Stealing Algorithms
-
-- **Randomized Stealing:** Implement random selection of victim queues to reduce
-  contention
-- **Age-Based Prioritization:** Prefer stealing older tasks to prevent
-  starvation
-- **Adaptive Thresholds:** Dynamic stealing thresholds based on system load
-
-#### 2. Memory Optimization Techniques
-
-- **Task Object Pooling:** Reuse task objects to minimize allocation overhead
-- **Cache-Friendly Data Structures:** Optimize memory layout for CPU cache
-  efficiency
-- **Smart Allocation:** Use appropriate allocation strategies for different task
-  types
-
-#### 3. Concurrency Optimization
-
-- **Batch Processing:** Group small tasks into batches for improved efficiency
-- **Priority Inversion Prevention:** Ensure high-priority tasks aren't blocked
-  by lower-priority work
-- **Deadlock Avoidance:** Design patterns to prevent circular dependencies
-
-### Advanced Integration Patterns
-
-#### Integration with Mountain's ApplicationRunTime
-
-<img src="/Mermaid/9fe4573a31bb5d94.svg" alt="Mermaid diagram" />
-
-#### Multi-Priority Task Execution
-
-<img src="/Mermaid/98932cae4e0dc4af.svg" alt="Mermaid diagram" />
+`ApplicationRunTime::Run` off an Echo worker submits at `Priority::Normal` and awaits a oneshot. When the feature `ReactorLanes` is compiled in, the default path changes: see [Execution lanes](#execution-lanes).
 
 ---
 
-## Advanced Usage Patterns
+## Audit Findings and Limits
 
-### Custom Task Submission
+The December 25, 2026 architecture research (`reactor-backend-research/README.md`)
+audited Echo's deployment; the wave-9 static audit later reported no actionable
+code gaps in Echo. The following are the verified limits to design around:
 
-[Echo](https://github.com/CodeEditorLand/Echo) provides flexible APIs for advanced task submission scenarios:
+| Finding                            | Evidence and consequence                                                                                                                                                                                                                                                                                                                                    |
+| :--------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Unbounded queues**               | `Queue/StealingQueue/Create.rs` uses `Injector::new()` and `Worker::new_fifo()`; `Submit.rs` pushes with no capacity check. Memory grows without bound if producers outrun workers.                                                                                                                                                                         |
+| **Workers await external I/O**     | `Worker/Run.rs` executes a task inline to completion. `Mountain`'s IPC dispatcher submits every non-fast-path command to the pool, including the Cocoon-deferred path that may await a client connection for up to 3 s and a response for up to 15 s. If all workers are parked, a High-priority task waits in the injector.                                |
+| **Priority is not pre-emptive**    | `NextTask` chooses priority only when dequeuing. Once a task is pending on a Tokio resource, Tokio wakes its enclosing worker task directly; the continuation is not re-queued through Echo's lanes.                                                                                                                                                        |
+| **Named queues are not deployed**  | `Mountain` configures no `WithQueue` limits. Even if it did, untagged `Submit` tasks bypass them, and `SubmitTo` waiting tasks occupy workers. Named queues limit concurrency, not queue depth.                                                                                                                                                             |
+| **Panic isolation is unwind-only** | `Worker/Guarded/ImplFuture.rs` catches panics per poll. `.cargo/config.toml` sets `panic = "abort"` for dev and release, so in product builds a panicking task aborts the process; only unwinding test builds demonstrate worker survival.                                                                                                                  |
+| **Shutdown can abandon work**      | `StopTimeout::Const` is 5 s per worker handle. `Stop` drains queued tasks while workers cooperate, but a straggler is warned about, its handle dropped and shutdown continues. A stuck non-yielding task cannot be pre-empted.                                                                                                                              |
+| **Two Tokio runtimes in process**  | `Mountain` builds its own multi-thread Tokio runtime and enters it in `Boot`; Tauri's `async_runtime` lazily creates a separate multi-thread runtime. Echo workers are spawned on Mountain's runtime. A typical async IPC call can hop from Tauri's runtime to Echo and back through a oneshot.                                                             |
+| **No product benchmark**           | Echo ships no benchmark harness. The out-of-tree replica measured about 23–28% better trivial batch throughput, about 0.2–0.3 µs worse sequential p50 and about one extra allocation per job. This is directional evidence about the worker-loop shape, not a benchmark of Echo or Mountain. Do not publish throughput or latency figures as product facts. |
+
+The research recommended removing awaiting async work from Echo's pool, keeping
+the worker-loop shape for short CPU work in a typed lane, and revisiting Echo's
+role after measurement. The shipped response so far is opt-in: `ReactorLanes`
+and the Reactor/Proactor slices. Echo has **not** been deleted or removed from
+the default path, and the research's recommendations are not a claim that the
+whole backend was converted.
+
+---
+
+## Execution Lanes
+
+`Mountain`'s `RunTime/Execute/ReactorLanes/` slice is compiled only with the
+`ReactorLanes` Cargo feature (a leaf of `ReactorBackend`, off by default).
+
+| Aspect           | Behavior                                                                                                                                                                                                                                       |
+| :--------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lanes            | `Interactive`, `Normal`, `Background`; default permits 64, 128, 32. `LAND_REACTOR_LANES_INTERACTIVE_CAPACITY`, `_NORMAL_CAPACITY` and `_BACKGROUND_CAPACITY` override them when they parse as a positive `usize`; invalid values are ignored.  |
+| Priority mapping | Echo `High`/`Normal`/`Low` and channel `High`/`Normal`/`Low` map one-to-one to `Interactive`/`Normal`/`Background`. Lane priority orders admission only; lanes carry no numeric scheduling rank.                                               |
+| Submission       | `ReactorLanes::Submit::Fn` awaits a permit on the lane and returns the `JoinHandle` of a task spawned directly on Tokio. It does not clone or touch Echo's scheduler and does not box the operation.                                           |
+| Nested work      | `ApplicationRunTime::Run` applies effects inline when `Echo::Scheduler::InWorker::Fn()` holds, and under `ReactorLanes` also when `ReactorLanes::InLane::Fn()` holds, so a nested effect cannot deadlock on a permit its caller already holds. |
+| Default path     | Without `ReactorLanes`, `ApplicationRunTime::Run` submits the boxed effect to Echo at `Priority::Normal`. With it, the same work is admitted on the `Normal` lane and spawned directly on Tokio.                                               |
+| Scope            | The feature changes the awaiting effect/IPC admission path only. Tokio remains the I/O runtime; Echo remains present for its other call sites and for default builds. It is not a separate executor.                                           |
+
+`ReactorLanes` is not the same thing as Reactor/Proactor. The latter adds
+single-owner state reactors and completion-driven operations on top of Tokio;
+the lanes are a bounded admission mechanism. All of them are opt-in Cargo
+features. See [Reactor](/Doc/reactor) and [ReactorBuild](/Doc/reactor-build).
+
+---
+
+## Usage
 
 ```rust
-use Echo::Scheduler::SchedulerBuilder;
-use Echo::Task::Priority;
+use Echo::Scheduler::{Builder::Struct as SchedulerBuilder, Concurrency::Enum as Concurrency};
+use Echo::Task::Priority::Enum as Priority;
 
-// Advanced scheduler configuration
-let scheduler = SchedulerBuilder::Create()
-    .WithWorkerCount(num_cpus::get()) // Use all available cores
+let mut scheduler = SchedulerBuilder::Create()
+    .WithWorkerCount(8)
+    .WithQueue("index", Concurrency::Limit(2))
     .Build();
 
-// Submit tasks with different priorities
-scheduler.Submit(async {
-    // High-priority UI operation
-    update_ui().await;
-}, Priority::High);
+scheduler.Submit(async { handle_user_input().await }, Priority::High);
+scheduler.SubmitTo("index", async { reindex().await }, Priority::Low);
 
-scheduler.Submit(async {
-    // Normal-priority background processing
-    process_data().await;
-}, Priority::Normal);
-
-scheduler.Submit(async {
-    // Low-priority cleanup task
-    cleanup_resources().await;
-}, Priority::Low);
+scheduler.Stop().await;
 ```
 
-### Performance Monitoring Integration
-
-Echo supports comprehensive performance monitoring:
-
-```rust
-// Monitor scheduler performance
-let metrics = scheduler.GetPerformanceMetrics();
-println!("Tasks executed: {}", metrics.tasks_executed);
-println!("Queue depth: {}", metrics.average_queue_depth);
-println!("Stealing rate: {}", metrics.stealing_rate);
-```
-
-### Advanced Error Handling
-
-Sophisticated error handling patterns for resilient operation:
-
-```rust
-// Task with comprehensive error handling
-scheduler.Submit(async {
-    match critical_operation().await {
-        Ok(result) => handle_success(result),
-        Err(error) => {
-            log_error(error);
-            // Task failure doesn't affect scheduler
-        }
-    }
-}, Priority::High);
-```
-
-## Performance Benchmarks
-
-### Throughput Characteristics
-
-- **Single-threaded performance:** 1M tasks/second
-- **Multi-threaded scaling:** Linear scaling up to available CPU cores
-- **Memory overhead:** < 64 bytes per task
-- **Context switch cost:** ~100 nanoseconds
-
-### Scalability Testing
-
-[Echo](https://github.com/CodeEditorLand/Echo) has been tested with:
-
-- **Small workloads:** 1-100 tasks with mixed priorities
-- **Medium workloads:** 1K-10K tasks simulating real application patterns
-- **Large workloads:** 100K+ tasks for stress testing and scalability validation
-
-### Real-world Integration Performance
-
-When integrated with [Mountain](https://github.com/CodeEditorLand/Mountain)'s ApplicationRunTime:
-
-- **Effect execution overhead:** < 1 microsecond
-- **gRPC integration latency:** < 100 microseconds added
-- **Memory usage:** Minimal increase over baseline Mountain operation
+There is no `GetPerformanceMetrics`, `spawn_high`, `shutdown`, `with_queue_capacity`
+or supervised-scope API in the current crate. Metrics belong to the opt-in
+Reactor `Operation`/`BestEffort` modules, not Echo.
 
 ---
 
-## Concrete Integration Patterns
+## Test Coverage
 
-### ApplicationRunTime Integration
+The crate's unit tests live under `Configuration/Source/Test/` (`NamedQueues`,
+`Queue`, `Scheduler`, `Stop`, `Support`); Cargo integration targets are
+`Test/Assembly.rs` and `Test/Boundary.rs`. They cover:
 
-<img src="/Mermaid/d2954fdd8424a8e5.svg" alt="Mermaid diagram" />
+- priority order, low-priority non-starvation after a High burst, and a local Low batch not delaying a High injector task;
+- named-queue limits: independent limits, a zero limit refused while the task still runs, priority across named queues;
+- stealing from a peer but never self; one context per worker; many workers stealing every priority without losing tasks;
+- a panicking task not killing its worker (unwinding test build), zero-worker fallback, `InWorker` truth inside/outside a task;
+- shutdown draining queued tasks, abandoning a stuck worker after the timeout, and idempotence.
 
-#### Scheduler Integration Table
-
-| Component                                                          | Echo Integration        | Communication Pattern | Performance Characteristics      |
-| :----------------------------------------------------------------- | :---------------------- | :-------------------- | :------------------------------- |
-| ApplicationRunTime                                                 | Direct integration      | Task submission API   | < 1μs overhead                   |
-| ActionEffect                                                       | Task wrapping           | Future execution      | Native async support             |
-| [Mountain](https://github.com/CodeEditorLand/Mountain) Environment | Capability resolution   | Worker thread access  | Concurrent capability access     |
-| gRPC Integration                                                   | Background task support | Async I/O operations  | Optimized for network operations |
-
-[Echo](https://github.com/CodeEditorLand/Echo) represents a concrete foundation for high-performance task execution in the
-[Land](https://github.com/CodeEditorLand/Land) platform, providing efficient work-stealing scheduling for [Mountain](https://github.com/CodeEditorLand/Mountain)'s
-ApplicationRunTime and other asynchronous operations.
+No Echo-specific test count was recorded in the wave-10 closeout; the
+`cargo test -p Echo` suite was not part of the recorded verification set. The
+behaviour above is read from the current source and its declared tests.
 
 ---
 
-## Concrete Task Scheduling Architecture
+## Related Documentation
 
-<img src="/Mermaid/2d67f67ca7b5dbe8.svg" alt="Mermaid diagram" />
-
-### Performance Characteristics Table
-
-| Metric                  | [Echo](https://github.com/CodeEditorLand/Echo) Performance | [Mountain](https://github.com/CodeEditorLand/Mountain) Integration | Notes                     |
-| :---------------------- | :--------------------------------------------------------- | :----------------------------------------------------------------- | :------------------------ |
-| Task Submission Latency | ~0.05ms                                                    | ~0.10ms                                                            | Includes queue operations |
-| Task Execution Overhead | ~0.18ms                                                    | ~1μs                                                               | Effect execution overhead |
-| Memory per Task         | < 64 bytes                                                 | Minimal increase                                                   | Efficient memory usage    |
-| Scalability             | Linear with CPU cores                                      | Full utilization                                                   | Optimal CPU usage         |
-| Priority Handling       | High/Normal/Low                                            | Native support                                                     | Preemptive scheduling     |
-
-### Component Block Map
-
-<img src="/Mermaid/6177871da7f0ba32.svg" alt="Mermaid diagram" />
-
-### Task Execution Patterns
-
-<img src="/Mermaid/7bcbde5ff32ca8e5.svg" alt="Mermaid diagram" />
+- [Echo overview](/Doc/echo)
+- [Reactor](/Doc/reactor) - Opt-in state reactors and proactor operations
+- [ReactorBuild](/Doc/reactor-build) - Gates, generated profiles and Rest's single-parse lane
+- [Mountain deep dive](/Doc/deep-dive-mountain) - ApplicationRunTime and Reactor integration
+- [Mountain](/Doc/mountain)
+- [Architecture](/Doc/architecture)

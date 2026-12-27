@@ -449,13 +449,15 @@ pub fn GetConfiguration_effect(section: Option<String>)
 
 ### Service Migration Table
 
-| VSCode Service          | [Common](https://github.com/CodeEditorLand/Common) Trait | [Mountain](https://github.com/CodeEditorLand/Mountain) Implementation | [Effect-TS](https://effect.website) Layer |
-| :---------------------- | :------------------------------------------------------- | :-------------------------------------------------------------------- | :---------------------------------------- |
-| `IFileService`          | `FileSystemService`                                      | `MountainFileSystem`                                                  | `FileService`                             |
-| `IWorkspaceService`     | `WorkspaceService`                                       | `MountainWorkspace`                                                   | `WorkspaceService`                        |
-| `IConfigurationService` | `ConfigurationService`                                   | `MountainConfiguration`                                               | `ConfigurationService`                    |
-| `ICommandService`       | `CommandService`                                         | `MountainCommand`                                                     | `CommandService`                          |
-| `IDocumentService`      | `DocumentProvider`                                       | `MountainDocument`                                                    | `DocumentService`                         |
+The last column records the historical Effect-TS layer names. Effect-TS is not a dependency of the current Cocoon or Wind checkouts; the surviving TypeScript companions are dependency-free helpers under `Element/Common/Configuration/Source/` (`EffectSmol.ts`, `Container.ts`, `PubSub.ts`, `Ref.ts`, `Result.ts`, `Errors.ts`), not an Effect-TS runtime or `Layer` implementation.
+
+| VSCode Service          | [Common](https://github.com/CodeEditorLand/Common) Trait | [Mountain](https://github.com/CodeEditorLand/Mountain) Implementation | Historical Effect-TS Layer (now dependency-free TS helper, not Effect-TS) |
+| :---------------------- | :------------------------------------------------------- | :-------------------------------------------------------------------- | :------------------------------------------------------------------------ |
+| `IFileService`          | `FileSystemService`                                      | `MountainFileSystem`                                                  | `FileService` (historical name)                                           |
+| `IWorkspaceService`     | `WorkspaceService`                                       | `MountainWorkspace`                                                   | `WorkspaceService` (historical name)                                      |
+| `IConfigurationService` | `ConfigurationService`                                   | `MountainConfiguration`                                               | `ConfigurationService` (historical name)                                  |
+| `ICommandService`       | `CommandService`                                         | `MountainCommand`                                                     | `CommandService` (historical name)                                        |
+| `IDocumentService`      | `DocumentProvider`                                       | `MountainDocument`                                                    | `DocumentService` (historical name)                                       |
 
 ### Component Block Map
 
@@ -488,17 +490,18 @@ tokio-tungstenite, and wasmtime dependencies.
 
 ## Telemetry Module
 
-[Common](https://github.com/CodeEditorLand/Common)'s `Telemetry/` module provides a dual-pipe emit surface shared across all
-Rust sidecars:
+[Common](https://github.com/CodeEditorLand/Common)'s telemetry lives under `Configuration/Source/Communication/Telemetry/` and is **OTLP-only and development opt-in**, shared across the Rust sidecars:
 
-| Pipe    | Crate           | Controlled By                                  |
-| ------- | --------------- | ---------------------------------------------- |
-| PostHog | `posthog-rs`    | `TELEMETRY_POSTHOG_KEY` environment variable   |
-| OTLP    | `opentelemetry` | `TELEMETRY_OTLP_ENDPOINT` environment variable |
+| Aspect        | Current behaviour                                                                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transport     | OTLP spans through `EmitOTLPSpan` -> `Console::Telemetry::Emit::Traces::Span_Gated` -> OTLP HTTP collector                                                                                                            |
+| Configuration | `Telemetry::Configuration::Load` reads `Capture`, `Emit` and `Pipe`; unset values fall back to `Capture=false`, `Emit=false`, `Pipe=http://127.0.0.1:4318`                                                            |
+| Gate          | `Allowed::OTLP::Fn()` is `true` only in a debug build with `Capture && Emit`; `Allowed::Cached` reads the configuration once per process with `OnceLock`                                                              |
+| Capture       | `Capture::Event`, `Capture::Error` (`land:<tier>:error`) and `Capture::Session` (`land:<tier>:session:start`, called once by `Initialize`)                                                                            |
+| Helpers       | `EmitOTLPSpan` builds `service.name` `land-editor-<Tier>`, `service.version` and `land.tier`; `Traceparent` parses/builds W3C `traceparent`; `Tier` covers Mountain, Air, Echo, Rest, Grove, Mist, SideCar and Common |
+| Removed       | `posthog-rs` is not a dependency and no PostHog pipe exists in the current checkout; earlier dual-pipe PostHog + OTLP descriptions are historical                                                                     |
 
-Both pipes honor the `Disable=true` build-time flag, which the [Maintain](https://github.com/CodeEditorLand/Maintain) build
-pipeline sets to completely strip telemetry from production binaries when the
-flag is present. Neither pipe is enabled in debug builds by default.
+Release builds emit nothing. `Initialize` stores the tier once and emits the session-start span; a second call warns and emits nothing. `.env.Land.Telemetry` ships `Emit=false`, `Capture=false`, `Pipe=http://127.0.0.1:4318`, `Trace` empty and `Record=0`; `Common`'s loader reads only `Capture`, `Emit` and `Pipe` (`Record` gates Mountain's dev-log file sink, not an OTLP mirror). A set but unrecognised boolean reads as `false`, never as the fallback.
 
 ---
 
@@ -576,9 +579,48 @@ let metrics = {
 
 ---
 
+## Current-Checkout Contract Extensions (December 2026)
+
+Only changes verified in the checked-out `Element/Common` source are recorded here. They were committed in the Common submodule (`15fbf85` "feat(Common): Add diagnostic query helpers and extend UI surface DTOs", 2026-12-26; `bc38b9e` aligned the quick-pick session DTO with the quick-pick shape). The Common working tree is clean, but the Element checkout (`a0dcb14`) is one pin ahead of the Land root gitlink (`cc2ebac`), so these changes are committed in Common and checked out, not yet pinned by a new Land root commit.
+
+### Diagnostic query helpers
+
+`Configuration/Source/Contract/Diagnostic/Manager.rs` keeps the existing `SetDiagnostics`, `ClearDiagnostics` and `GetAllDiagnostics` surface and adds four default async methods:
+
+- `QueryDiagnostics` — structured query over the filter keys `uri`, `severity`/`minSeverity`, `owner`, `source`, `code`, `tag`/`tags`, `scheme`, `authority`/`remoteAuthority`, `workspaceFolder`/`under`, `suppress`/`applySuppression`, `history`, `export`.
+- `GetDiagnosticHistory` — history envelope as returned by the provider.
+- `ExportDiagnostics` — export object (JSON, summary or SARIF 2.1.0 on Mountain's provider).
+- `GetDiagnosticsSuppressed` — markers filtered by query-time suppression.
+
+The default bodies forward `GetAllDiagnostics(Some(Query))`, so Mountain's `DiagnosticProvider`, which already parses these keys, serves the new methods without overriding them; a provider that ignores a key keeps its historic payload. Limits stated in the contract: entry and result shapes are `serde_json::Value` and the implementation owns decoding; no storage or ordering is prescribed; history/export envelopes are returned as-is; suppression is a query-time view only and does not rewrite stored diagnostics or change events; event delivery remains out-of-band. The wave-10 notes record four inline tests on this file.
+
+### UI surface DTOs
+
+| File                                                      | Added fields                                                      | Wire behavior                                                                                                                                                                                                                                                                             |
+| --------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Services/Surface/UserInterface/DTO/QuickPickItem.rs`     | `Kind`, `IconPath`, `Buttons`, `Tooltip`, `ResourceUri`, `Handle` | All optional and omitted when `None`; `Kind` serializes as `type` (the name Sky's quick-input bridge reads); `Handle` is the host-assigned numeric item handle. Historic-field-only items serialize byte-identically. The extended values are opaque `Value`s and are not validated here. |
+| `Services/Surface/UserInterface/DTO/Message.rs`           | `UseCustom: Option<bool>`, `NotificationID: Option<String>`       | Omitted when `None`; `NotificationID` serializes under the exact wire name `notificationId`; other options remain camelCase.                                                                                                                                                              |
+| `Services/Surface/Window/DTO/Session/InputBoxSession.rs`  | `ValueSelection: Option<(u32, u32)>`, `Busy: Option<bool>`        | `valueSelection` is a two-number JSON array; `busy` is a boolean; both omitted when `None`. Not clamped to `Value`; the controller owns presentation.                                                                                                                                     |
+| `Services/Surface/Window/DTO/Session/QuickPickSession.rs` | `ValueSelection: Option<(u32, u32)>`, `Busy: Option<bool>`        | Same wire shape and omission rule as the input box. Not clamped to `Value`; the controller owns filtering/presentation.                                                                                                                                                                   |
+
+The wave-10 notes record six inline tests on `QuickPickItem`, five on `Message`, five on `InputBoxSession`, five on `QuickPickSession` and the quick-pick alignment follow-up. These are contract/wire-shape tests, not end-to-end UI tests.
+
+### Status
+
+| Item                   | Status                                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Common contract source | Committed in Common `15fbf85` / `bc38b9e`; checked-out Common HEAD `4b62e1a` is clean                                                            |
+| Common tests           | `cargo test -p Common --offline --lib` → **200 passed, 0 failed** (wave-10 closeout lead run)                                                    |
+| Downstream wiring      | Mountain quick-pick/input-box providers were wired and Sky generated DTO declarations regenerated in the same wave; not verified end-to-end here |
+| TypeScript checks      | Wave-10 TS agents ran Prettier and `node --check` only; no `vitest` or `tsc` result was recorded by the lead                                     |
+| Land root pin          | Element checkout `a0dcb14` ahead of root gitlink `cc2ebac`; not yet pinned upward                                                                |
+
+---
+
 ## Related Documentation
 
 - [Common overview](/Doc/common)
 - [Mountain deep dive](/Doc/deep-dive-mountain)
 - [Echo deep dive](/Doc/deep-dive-echo)
+- [Reactor](/Doc/reactor) - Opt-in Reactor/Proactor execution layer
   Related: [Architecture](/Doc/architecture/)

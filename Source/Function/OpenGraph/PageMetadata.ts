@@ -15,7 +15,7 @@ import { HrefOf } from "../../Library/Contact/Purpose.js";
 import EnglishHome from "../../Library/I18n/Locale/En/Home.json";
 
 /*
- * The sixteen element records, for the per-element share cards below.
+ * The seventeen element records, for the per-element share cards below.
  *
  * One import per record rather than a barrel: the records have no index module,
  * and adding one so this file could import a list would be a second name for a
@@ -32,6 +32,8 @@ import { Common } from "../../Content/Record/Common.js";
 
 import { Echo } from "../../Content/Record/Echo.js";
 
+import { Exchange } from "../../Content/Record/Exchange.js";
+
 import { Grove } from "../../Content/Record/Grove.js";
 
 import { Maintain } from "../../Content/Record/Maintain.js";
@@ -40,8 +42,6 @@ import { Mist } from "../../Content/Record/Mist.js";
 
 import { Mountain } from "../../Content/Record/Mountain.js";
 
-import { Output } from "../../Content/Record/Output.js";
-
 import { Rest } from "../../Content/Record/Rest.js";
 
 import { SideCar } from "../../Content/Record/SideCar.js";
@@ -49,6 +49,8 @@ import { SideCar } from "../../Content/Record/SideCar.js";
 import { Sky } from "../../Content/Record/Sky.js";
 
 import { Vine } from "../../Content/Record/Vine.js";
+
+import { Water } from "../../Content/Record/Water.js";
 
 import { Wind } from "../../Content/Record/Wind.js";
 
@@ -315,13 +317,13 @@ const PageMetadata: Record<string, PageMeta> = {
 
 	/**
 	 * The compatibility reading. The card names the two things the page has:
-	 * the two tracks an extension can take, and the one measured figure.
+	 * the two tracks an extension can take, and the checked 2026-12-27 count.
 	 */
 	Compatibility: {
 		Title: "Compatibility | Code Editor Land",
 
 		Description:
-			"Land runs VS Code extensions through two tracks - the stock extension host and a native backend - with weighted API coverage of about 88% as of June 2026, the gaps the project documents, and the line between open-source code and marketplace licensing.",
+			"Land runs VS Code extensions through two tracks - the stock extension host and a native backend - with a checked coverage matrix of 105 headline operations across 16 namespace groups (55 Working, 6 with limits, 1 always undefined, 43 Partial) as of 2026-12-27, the gaps the project documents, and the line between open-source code and marketplace licensing.",
 
 		Section: "Compatibility",
 
@@ -329,19 +331,19 @@ const PageMetadata: Record<string, PageMeta> = {
 
 		License: "CC0",
 
-		Target: "2 TRACKS / 1 FIGURE",
+		Target: "2 TRACKS / 105 OPERATIONS",
 	},
 
 	/**
 	 * The engineering record. The card names the two things the page has that
 	 * no other page prints together: the four kinds of progress as figures, and
-	 * the sixteen elements' own evidence rows.
+	 * the seventeen elements' own evidence rows.
 	 */
 	Progress: {
 		Title: "Progress | Code Editor Land",
 
 		Description:
-			"What the project has built, what it has observed, what it has published, and what evidence exists for each: sixteen repositories, eleven crates, no published artifact, and seven placeholder manifests with no plate beside them.",
+			"What the project has built, what it has observed, what it has published, and what evidence exists for each: seventeen repositories, thirteen Rust Element crates in a 63-member Cargo workspace, no published artifact, seven placeholder manifests with no plate beside them, and ten elements with no manifest at all.",
 
 		Section: "Progress",
 
@@ -349,7 +351,7 @@ const PageMetadata: Record<string, PageMeta> = {
 
 		License: "CC0",
 
-		Target: "16 REPOS / 0 ARTIFACTS",
+		Target: "17 REPOS / 0 ARTIFACTS",
 	},
 
 	/**
@@ -507,7 +509,7 @@ const PageMetadata: Record<string, PageMeta> = {
 		Title: "Elements | Code Editor Land",
 
 		Description:
-			"Sixteen Elements, filed by what each one does: the workbench, the two extension hosts, the contracts they share, the services that run under the window, and the chain that builds and ships the result.",
+			"Seventeen Elements, filed by what each one does: the workbench, the two extension hosts, the contracts they share, the services that run under the window, and the chain that builds and ships the result.",
 
 		Section: "Elements",
 
@@ -540,8 +542,9 @@ const PageMetadata: Record<string, PageMeta> = {
 
 	/**
 	 * The status board. Its card names the four columns, because the board's
-	 * whole answer is its shape: sixteen in force, four on the way, none
-	 * retired, one claimed and not measured.
+	 * whole answer is its shape: seventeen current Elements in force, the
+	 * releases and targets on the way, no active Element retired, one artifact
+	 * claimed and not measured. The retired Output record is kept off the board.
 	 */
 	Status: {
 		Title: "Status | Code Editor Land",
@@ -566,7 +569,7 @@ const PageMetadata: Record<string, PageMeta> = {
 		Title: "Glossary | Code Editor Land",
 
 		Description:
-			"The document's own words: the sixteen elements, the grammar's nouns, and the five words this site used and retired.",
+			"The document's own words: the seventeen elements, the grammar's nouns, and the five words this site used and retired.",
 
 		Section: "Glossary",
 
@@ -693,34 +696,41 @@ for (const Request of Object.values(Requests)) {
 }
 
 /*
- * The sixteen element pages, derived from the records themselves.
+ * The seventeen element pages, derived from the records themselves.
  *
  * Each element's share card is its own title, its own containment stamps and the
  * first sentence of its own description - not a sentence written here. The
  * description lives in `Locale/En/Home.json` under `architecture.<id>` and is
  * read directly, because this module has no translator and the alternative is a
- * sixteenth copy of sixteen paragraphs.
+ * seventeenth copy of seventeen paragraphs.
  */
 const EnglishArchitecture = EnglishHome.architecture as unknown as Readonly<
 	Record<string, { readonly subtitle: string; readonly description: string }>
 >;
 
-/** The sixteen records, in the wall's reading order. */
+/**
+ * The seventeen active records, in the wall's reading order.
+ *
+ * `Output` is retired and is deliberately not registered here: there is no
+ * `/Element/output` share card, and `/Doc/output` stays a manual page. Rest owns
+ * the compiled VS Code tree; Exchange and Water take the two new share cards.
+ */
 const ElementRecords = [
 	Air,
 	Cache,
 	Cocoon,
 	Common,
 	Echo,
+	Exchange,
 	Grove,
 	Maintain,
 	Mist,
 	Mountain,
-	Output,
 	Rest,
 	SideCar,
 	Sky,
 	Vine,
+	Water,
 	Wind,
 	Worker,
 ] as const;

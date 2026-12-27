@@ -42,17 +42,15 @@ export const Index: readonly ReadingIndexItem[] = [
 	{
 		number: "03",
 
-		label: "Sixteen Elements, One Editor",
+		label: "Seventeen Elements, One Editor",
 
 		/*
-		 * The anchor keeps the slug the section had when it printed fifteen. It
-		 * is an identifier, not a sentence: a link to
-		 * `/Contributing#fifteen-elements-one-editor` still lands on the
-		 * elements, and renaming the id to match the new count would break every
-		 * link to the section to fix a word nobody reads. The clause prints the
-		 * new id as well, so both spellings land.
+		 * The anchor matches the id the page prints today:
+		 * `#seventeen-elements-one-editor`, beside the legacy
+		 * `#fifteen-elements-one-editor` and `#sixteen-elements-one-editor`
+		 * anchors the page keeps for old links.
 		 */
-		href: "#sixteen-elements-one-editor",
+		href: "#seventeen-elements-one-editor",
 	},
 
 	{ number: "04", label: "Ways to Contribute", href: "#ways-to-contribute" },
@@ -93,10 +91,9 @@ export const Process: readonly ProcessRow[] = [
 
 		lineKey: "contributing.step1.description",
 
-		line: "Fork the Land repository on GitHub and clone it locally with submodules:",
+		line: "Fork the Land repository on GitHub and clone it locally without pulling submodules recursively; each submodule is managed independently on its own branch:",
 
-		command:
-			"git clone --recurse-submodules https://github.com/YOUR_USERNAME/Land.git",
+		command: "git clone https://github.com/YOUR_USERNAME/Land.git",
 	},
 
 	{
@@ -108,10 +105,9 @@ export const Process: readonly ProcessRow[] = [
 
 		lineKey: "contributing.step2.description",
 
-		line: "Install Rust nightly and Node.js 24. Then compile the VS Code Editor submodule first (see Installation guide), then run:",
+		line: "Install Rust nightly, Node.js 24, and pnpm. Then, from the Land repository root, run:",
 
-		command:
-			"cd Land && pnpm install && ./Maintain/Debug/Build.sh --profile debug-electron-bundled",
+		command: "Maintain Build --Profile debug-mountain",
 	},
 
 	{
@@ -180,11 +176,13 @@ export const ResolveSteps = (
  * `glyph` is printed after a U+2001 EM QUAD, the site's one separator, so the
  * name and its mark are one line and the mark is not welded to the word.
  *
- * The set is the site's own sixteen - every Element under `Land/Element/`, and
- * the same sixteen the architecture band, the directory and the manual present.
- * `Cache` joined it last: the site published fifteen records while the tree
- * carried sixteen gitlinks, and the omission was the site's. Its glyph is the
- * one the element's own README prints.
+ * The set is the site's own seventeen - every Element under `Land/Element/`, and
+ * the same seventeen the architecture band, the directory and the manual
+ * present. `Cache` joined when the site published fifteen records while the tree
+ * carried sixteen gitlinks, and the omission was the site's. The tree has since
+ * moved to seventeen: `Exchange` and `Water` joined, `Output` was retired (Rest
+ * owns the compiled VS Code tree) and is no longer listed here. Each glyph is
+ * the one the element's own README prints.
  *
  * The order is this guide's own, kept from before the band filed its records
  * into territories; the band's order is `Content/Home/Architecture.ts`'s and the
@@ -208,7 +206,7 @@ export interface ElementRoute {
 const RepoOf = (Name: string): string =>
 	`https://github.com/CodeEditorLand/${Name}`;
 
-/** The sixteen, in the order this guide lists them. */
+/** The seventeen, in the order this guide lists them. */
 export const Elements: readonly ElementRoute[] = [
 	{ name: "Mountain", glyph: "\u26F0\uFE0F", role: "Native backend" },
 	{ name: "Cocoon", glyph: "\uD83E\uDD8B", role: "Extension host" },
@@ -232,7 +230,20 @@ export const Elements: readonly ElementRoute[] = [
 	},
 	{ name: "Vine", glyph: "\uD83C\uDF3F", role: "gRPC protocol" },
 	{ name: "Rest", glyph: "\u26F1\uFE0F", role: "TypeScript compiler" },
-	{ name: "Output", glyph: "\u26AB", role: "Build output" },
+	{
+		name: "Exchange",
+
+		glyph: "\uD83D\uDD01",
+
+		role: "Export registry",
+	},
+	{
+		name: "Water",
+
+		glyph: "\uD83D\uDCA7",
+
+		role: "Parity ledger",
+	},
 	{ name: "Mist", glyph: "\uD83C\uDF2B\uFE0F", role: "DNS resolver" },
 	{ name: "Grove", glyph: "\uD83C\uDF33", role: "WASM sandbox" },
 	{

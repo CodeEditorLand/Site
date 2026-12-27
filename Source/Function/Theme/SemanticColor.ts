@@ -226,6 +226,9 @@ export const ELEMENT_INK: Record<string, string> = {
 
 	Echo: INK.Yellow,
 
+	/* Exchange - export registry and catalog -> registry green. */
+	Exchange: SPINE_GREEN_INK,
+
 	Grove: SPINE_PURPLE_INK,
 
 	Common: INK.Gray,
@@ -241,6 +244,9 @@ export const ELEMENT_INK: Record<string, string> = {
 	SideCar: SPINE_BLUE_INK,
 
 	Vine: SPINE_GREEN_INK,
+
+	/* Water - parity ledger and probe -> ledger blue. */
+	Water: SPINE_BLUE_INK,
 
 	Worker: SPINE_BLUE_INK,
 };
@@ -261,6 +267,8 @@ export const ELEMENT_FILL: Record<string, string> = {
 
 	Echo: "var(--OSLinuxMute)", // trumpet yellow (user)
 
+	Exchange: "var(--SpinegRPCMute)", // green tint - export registry
+
 	Grove: "var(--SpineWASMMute)", // purple tint - wasm sandbox
 
 	Common: "var(--Mute)", // creme - pure abstract foundation
@@ -276,6 +284,8 @@ export const ELEMENT_FILL: Record<string, string> = {
 	SideCar: "var(--Card)", // pure white - service family
 
 	Vine: "var(--SpinegRPCMute)", // green tint - gRPC backbone
+
+	Water: "var(--SpineIPCMute)", // sky-blue tint - parity ledger
 
 	Worker: "var(--Card)", // pure white - service family
 };

@@ -35,7 +35,7 @@ description:
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Language     | `Rust` (edition 2024)                                                                                                                                                                                                                                                                                                                                                      |
 | Crate type   | Library (no binary)                                                                                                                                                                                                                                                                                                                                                        |
-| Dependencies | `tauri`, `async-trait`, `serde`, `thiserror`, `url`, `prometheus`, `posthog-rs`                                                                                                                                                                                                                                                                                            |
+| Dependencies | Substrate crates (`Composite`, `Compositional`, `Connective`, `Console`, `Hosted`, `Lexeme`, `Store`), `tauri`, `async-trait`, `serde`, `serde_json`, `thiserror`, `url`, `tokio`, `futures`, `rand`, `uuid`, `anyhow`, `log` - no `posthog-rs`, no `prometheus`                                                                                                           |
 | Consumers    | [`Mountain`](https://github.com/CodeEditorLand/Mountain), [`Air`](https://github.com/CodeEditorLand/Air), [`Echo`](https://github.com/CodeEditorLand/Echo), [`Mist`](https://github.com/CodeEditorLand/Mist), [`Rest`](https://github.com/CodeEditorLand/Rest), [`SideCar`](https://github.com/CodeEditorLand/SideCar), [`Grove`](https://github.com/CodeEditorLand/Grove) |
 
 ---
@@ -246,14 +246,17 @@ pub trait TransportStrategy: Send + Sync {
 
 ## Telemetry Module 📡
 
-[`Common`](https://github.com/CodeEditorLand/Common)'s telemetry module provides a dual-pipe emit surface:
+[`Common`](https://github.com/CodeEditorLand/Common)'s telemetry lives under `Configuration/Source/Communication/Telemetry/` and is **OTLP-only and development opt-in**. `Telemetry::Allowed::OTLP::Fn()` returns `true` only when `cfg!(debug_assertions)` is true and both `Capture` and `Emit` are true; release builds emit nothing.
 
-| Pipe    | Crate           | Configuration                                  |
-| ------- | --------------- | ---------------------------------------------- |
-| PostHog | `posthog-rs`    | `TELEMETRY_POSTHOG_KEY`, `TELEMETRY_DISABLE`   |
-| OTLP    | `opentelemetry` | `TELEMETRY_OTLP_ENDPOINT`, `TELEMETRY_DISABLE` |
+| Aspect        | Current behaviour                                                                                                                                                 |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Transport     | OTLP spans through `EmitOTLPSpan` -> `Console::Telemetry::Emit::Traces::Span_Gated` -> OTLP HTTP collector                                                        |
+| Configuration | `Telemetry::Configuration::Load` reads `Capture`, `Emit` and `Pipe`; unset values fall back to `Capture=false`, `Emit=false`, `Pipe=http://127.0.0.1:4318`        |
+| Gate          | `Allowed::OTLP` = debug build && `Capture` && `Emit`; the cached gate reads configuration once per process                                                        |
+| Modules       | `Allowed`, `Capture` (`Event`, `Error`, `Session`), `Client`, `Configuration`, `EmitOTLPSpan`, `Initialize`, `Tier`, `Traceparent`                                |
+| Removed       | `posthog-rs` is not a dependency and there is no PostHog pipe; earlier dual-pipe PostHog + OTLP descriptions are historical and do not match the current checkout |
 
-- Honors the `Disable=true` build-time flag to completely remove telemetry from the binary
+The `Tier` enum covers `Mountain`, `Air`, `Echo`, `Rest`, `Grove`, `Mist`, `SideCar` and `Common`. `.env.Land.Telemetry` ships `Emit=false`, `Capture=false`, `Pipe=http://127.0.0.1:4318`, `Trace` empty and `Record=0`; `Common`'s loader reads only `Capture`, `Emit` and `Pipe`.
 
 ---
 
@@ -283,7 +286,7 @@ Common/
 +-- StatusBar/          - Status bar item management
 +-- Storage/            - Key-value storage
 +-- Synchronization/    - User data synchronization
-+-- Telemetry/          - PostHog + OTLP telemetry
++-- Communication/Telemetry/ - OTLP-only, development opt-in telemetry
 +-- Terminal/           - PTY terminal management
 +-- Testing/            - Test controller
 +-- Transport/          - Agnostic communication layer
@@ -295,12 +298,28 @@ Common/
 
 ---
 
+## Recent Contract Additions 🆕
+
+The following additive changes are present in the current `Element/Common` checkout and were committed in the Common submodule on 2026-12-26 (`15fbf85`, followed by `bc38b9e` for the quick-pick session shape). They extend existing contracts without changing the historic wire shape when the new optional fields are absent.
+
+| Contract                                                                           | Addition                                                                                                                                                                                                                                                                                                                                                                                                   | Status / limits                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Contract/Diagnostic/Manager.rs` (`Diagnostic::Manager::Trait`)                    | Four additive default async methods: `QueryDiagnostics`, `GetDiagnosticHistory`, `ExportDiagnostics`, `GetDiagnosticsSuppressed`. Their defaults forward structured filter keys (`uri`, `severity`/`minSeverity`, `owner`, `source`, `code`, `tag`/`tags`, `scheme`, `authority`/`remoteAuthority`, `workspaceFolder`/`under`, `suppress`/`applySuppression`, `history`, `export`) to `GetAllDiagnostics`. | A provider that already parses those keys serves the queries, history, export and suppression without overriding the methods; one that ignores a key keeps its historic payload. Entries and results are opaque `serde_json::Value`; no storage, ordering or event delivery is prescribed. Suppression is a query-time view only: stored diagnostics and change events are not rewritten. |
+| `Services/Surface/UserInterface/DTO/QuickPickItem.rs`                              | Six optional fields: `Kind` (wire name `type`, open string such as `"item"`/`"separator"`), `IconPath`, `Buttons`, `Tooltip`, `ResourceUri`, `Handle`.                                                                                                                                                                                                                                                     | Every field is `Option` and omitted when `None`, so an item built from only the historic fields serializes identically. The extended values stay opaque and are not validated by Common.                                                                                                                                                                                                  |
+| `Services/Surface/UserInterface/DTO/Message.rs`                                    | Optional `UseCustom: Option<bool>` and `NotificationID: Option<String>` (serialized under the exact wire name `notificationId`).                                                                                                                                                                                                                                                                           | Omitted when `None`; camelCase for the other options.                                                                                                                                                                                                                                                                                                                                     |
+| `Services/Surface/Window/DTO/Session/InputBoxSession.rs` and `QuickPickSession.rs` | Optional `ValueSelection: Option<(u32, u32)>` (JSON two-number array `valueSelection`) and `Busy: Option<bool>` (`busy`).                                                                                                                                                                                                                                                                                  | Omitted when `None`. Common does not clamp `ValueSelection` to `Value`; the window provider stores the snapshot and the Sky bridge applies it to the live widget.                                                                                                                                                                                                                         |
+
+The Common submodule tests were recorded at **200 passed, 0 failed** in the wave-10 closeout (`cargo test -p Common --offline --lib`). Downstream consumption is separate: Mountain's quick-pick/input-box providers were wired in the same wave and the generated Sky DTO declarations were regenerated, but the wave-10 TypeScript agents ran only formatting and `node --check`, not `vitest` or `tsc`. The Common-side contract is committed and tested; end-to-end UI behaviour is not established by the Common tests alone. The current Element checkout (`a0dcb14`) is ahead of the gitlink recorded by Land root (`cc2ebac`) and has not yet been pinned upward.
+
+---
+
 ## Related Documentation 📖
 
 - [Mountain](/Doc/mountain) -- Trait implementations
 - [Echo](/Doc/echo) -- Task scheduler integration
 - [Air](/Doc/air) -- Background daemon ([`Common`](https://github.com/CodeEditorLand/Common) consumer)
 - [RustInfrastructure](/Doc/architecture) -- `Rust` backend components
+- [Common deep dive](/Doc/deep-dive-common) -- Contract details and current-checkout additions
 
 ## Funding 💎
 

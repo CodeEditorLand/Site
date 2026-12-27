@@ -4,7 +4,7 @@
  *
  * ─── WHAT THIS FILE OWNS ──────────────────────────────────────────────────
  * Every sentence `/Progress` prints, and no figure it can read from a module
- * that already states it. The four measures are computed from the sixteen
+ * that already states it. The four measures are computed from the seventeen
  * records and the release manifest; the evidence register is the elements'
  * own working registers; the territory ledger is the wall's five groups. A
  * number typed beside a set is the one fact on a record page that can drift
@@ -14,9 +14,10 @@
  * `Source/Content/More/Status.ts` files every record under a state word and
  * prints the four kinds of progress as a frame for reading that board. This
  * page does the other half of the same argument: it prints what each kind
- * actually holds, as a figure with the module it was read from. Sixteen
- * repositories exist, eleven of them are Rust crates in one Cargo workspace,
- * nothing has been published, and seven of the sixteen carry a manifest whose
+ * actually holds, as a figure with the module it was read from. Seventeen
+ * repositories exist, thirteen of them are Rust Element crates in one
+ * 63-member Cargo workspace (38 Element paths and 25 shared Substrate paths),
+ * nothing has been published, and seven of the seventeen carry a manifest whose
  * plate has never been made. That is the record, and the page states it in
  * that order rather than the flattering one.
  *
@@ -24,9 +25,9 @@
  * `Content/Element/Working.ts` gives every element a six-key working register,
  * and its `EVIDENCE` row is the one that says `MANIFEST␁PLACEHOLDER` with
  * `PLATE NOT IN BUILD`, or `UNAVAILABLE` with `NO MANIFEST IN THE BUILD`. This
- * page files those sixteen rows as one archive, each row opening the element's
+ * page files those seventeen rows as one archive, each row opening the element's
  * own record, so a reader can go from "the site says seven manifests" to the
- * seven in one click - and can see the nine that carry none at all.
+ * seven in one click - and can see the ten that carry none at all.
  *
  * ─── THE TERRITORIES ARE THE WALL'S, NOT A SECOND CLASSIFICATION ──────────
  * The five groups are `Content/Home/Architecture.ts`'s own - workbench,
@@ -76,7 +77,7 @@ const WorkingSource = "SOURCE/CONTENT/ELEMENT/WORKING.TS";
 /** The wall's own table, read here rather than restated. */
 const Groups = (T: HomeTranslate): readonly ElementGroup[] => ElementGroups(T);
 
-/** The sixteen records, in the wall's reading order. */
+/** The seventeen records, in the wall's reading order. */
 const Records = (T: HomeTranslate): readonly ElementCard[] =>
 	Groups(T).flatMap((Group) => Group.Cards);
 
@@ -93,7 +94,7 @@ const NoteOf = (Card: ElementCard, Label: string): string =>
 const HasManifest = (Card: ElementCard): boolean =>
 	FactOf(Card, "EVIDENCE").startsWith("MANIFEST");
 
-/** How many of the sixteen the build carries a manifest for. */
+/** How many of the seventeen the build carries a manifest for. */
 const Manifested = (T: HomeTranslate): number =>
 	Records(T).filter(HasManifest).length;
 
@@ -101,14 +102,15 @@ const Manifested = (T: HomeTranslate): number =>
  * The four kinds of progress, as figures.
  *
  * One measure per kind, and each names the module it was read out of: the
- * gitlinks that name the sixteen repositories, the Cargo workspace that lists
- * eleven of them as crates, the release manifest that has no row in it, and
- * the working register whose evidence column is seven placeholders wide.
+ * gitlinks that name the seventeen repositories, the Cargo workspace that lists
+ * thirteen of them as Rust Element crates (63 members, 25 of them shared
+ * Substrate paths), the release manifest that has no row in it, and the working
+ * register whose evidence column is seven placeholders wide.
  *
  * `SOURCE` leads because it is the only one of the four that is complete: the
  * page then reads left to right as a thinning record, which is the argument.
  *
- * The two figures this file cannot derive - the eleven crates and the zero
+ * The two figures this file cannot derive - the thirteen Rust Element crates and the zero
  * plates - are the two the tree states in a file outside the site: the Cargo
  * workspace is `Land/Cargo.toml`'s own member list, and the absence of a plate
  * is `Working.ts`'s own header, which says no manifest in the build has one
@@ -135,9 +137,9 @@ export const Measures = (T: HomeTranslate): readonly Measure[] => {
 		{
 			label: "IMPLEMENTATION",
 
-			value: "11",
+			value: "13",
 
-			unit: "RUST CRATES",
+			unit: "RUST ELEMENT CRATES",
 
 			provenance: "LAND/CARGO.TOML",
 		},
@@ -167,7 +169,7 @@ export const Measures = (T: HomeTranslate): readonly Measure[] => {
 /**
  * The evidence register: one filed observation per element.
  *
- * An archive rather than a matrix, because the subject is sixteen records read
+ * An archive rather than a matrix, because the subject is seventeen records read
  * one at a time - each row is a destination as well as a fact, and a matrix
  * cell cannot be a link. The note carries the three facts a reader compares:
  * what the element is made as, what evidence the build holds for it, and what
@@ -408,7 +410,7 @@ export interface RailRow {
 /**
  * The rail: the page's four chapters as positions.
  *
- * Each figure is the count of what the chapter files - four measures, sixteen
+ * Each figure is the count of what the chapter files - four measures, seventeen
  * evidence rows, five territories, eight method rows - and each is derived from
  * the set it counts rather than typed beside it.
  */
@@ -482,7 +484,7 @@ export const Bands = {
 		heading: "What the record holds, by kind",
 
 		standfirst:
-			"Four kinds of progress, and three of them are thin. The source is complete and public; the implementation is a workspace of crates; nothing has been published; and the evidence is a set of manifests whose plates have never been made. Each figure is read from the module named under it, and no kind is allowed to stand in for the next.",
+			"Four kinds of progress, and three of them are thin. The source is complete and public; the implementation is a 63-member Cargo workspace with thirteen Rust Element crates and 25 shared Substrate paths beside them; nothing has been published; and the evidence is a set of manifests whose plates have never been made. Each figure is read from the module named under it, and no kind is allowed to stand in for the next.",
 
 		footnote: `SOURCE: LAND/ELEMENT/.GITMODULES${Quad}LAND/CARGO.TOML${Quad}SOURCE/CONTENT/ARTIFACT/MANIFEST.TS${Quad}${WorkingSource}${Quad}A COMMIT IS NOT A FEATURE AND AN EMPTY MANIFEST IS NOT A CAPTURE`,
 
@@ -571,7 +573,7 @@ export const ProgressOnward = {
 		{
 			mark: "/",
 
-			want: "THE SIXTEEN, FILED BY TERRITORY",
+			want: "THE SEVENTEEN, FILED BY TERRITORY",
 
 			where: "ELEMENTS",
 
@@ -599,7 +601,7 @@ export const ProgressOnward = {
 		label: "/THE BOARD, THE RELEASE, THE DIRECTORY, THE GUIDE",
 
 		statement:
-			"A record is only useful if the reader can leave it for the thing it points at: the board that files every state, the release that has published nothing, the directory of the sixteen, and the guide that says how to change one of them.",
+			"A record is only useful if the reader can leave it for the thing it points at: the board that files every state, the release that has published nothing, the directory of the seventeen, and the guide that says how to change one of them.",
 
 		note: `SOURCE: SOURCE/CONTENT/PROGRESS/PAGE.TS${Quad}EVERY DESTINATION IS A ROUTE THIS BUILD SERVES`,
 

@@ -13,9 +13,9 @@ export const Cocoon: FieldRecord = {
 
 	Index: "# COCOON_01",
 
-	Stamp: ["EXTENSION HOST", "DUAL-TRACK"],
+	Stamp: ["EXTENSION HOST", "NODE.JS IN-PROCESS"],
 
-	Route: ["/HOST:COCOON", "EFFECT-TS"],
+	Route: ["/HOST:COCOON", "NODE.JS"],
 
 	Status: {
 		Label: "STATUS",
@@ -26,13 +26,13 @@ export const Cocoon: FieldRecord = {
 	},
 
 	Metadata: [
-		{ Label: "ROLE", Value: "SHELL" },
+		{ Label: "ROLE", Value: "EXTENSION HOST" },
 
 		{ Label: "STATE", Value: "RUNNING" },
 
 		{ Label: "COMPAT", Value: "VS CODE" },
 
-		{ Label: "TRACKS", Value: "A + B" },
+		{ Label: "HOSTING", Value: "IN-PROCESS" },
 	],
 
 	Evidence: {

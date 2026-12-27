@@ -63,6 +63,7 @@ export type FieldRecord = {
 		| "Air"
 		| "Cache"
 		| "Echo"
+		| "Exchange"
 		| "Grove"
 		| "Common"
 		| "Maintain"
@@ -71,6 +72,7 @@ export type FieldRecord = {
 		| "Rest"
 		| "SideCar"
 		| "Vine"
+		| "Water"
 		| "Worker";
 
 	Action?: {

@@ -113,6 +113,15 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 				}),
 			},
 			{
+				Id: "reactor-build",
+
+				Line: T("path.start.reactorBuild", {
+					ns: "doc",
+					defaultValue:
+						"selecting the opt-in Reactor/Proactor cores through flavors, features and generated -reactor profiles, with the separate cache switch",
+				}),
+			},
+			{
 				Id: "troubleshooting",
 
 				Line: T("path.start.troubleshooting", {
@@ -160,12 +169,48 @@ export const DocPaths = (T: DocTranslate): readonly DocPathSource[] => [
 				}),
 			},
 			{
+				Id: "substrate",
+
+				Line: T("path.understand.substrate", {
+					ns: "doc",
+					defaultValue:
+						"the shared domain-neutral Rust crates every Element builds on, and how Reactor, Eliminate and Store relate",
+				}),
+			},
+			{
+				Id: "reactor",
+
+				Line: T("path.understand.reactor", {
+					ns: "doc",
+					defaultValue:
+						"the opt-in Reactor state-ownership and Proactor completion-driven cores, the gates that compile them, and their limits",
+				}),
+			},
+			{
 				Id: "project-structure",
 
 				Line: T("path.understand.projectStructure", {
 					ns: "doc",
 					defaultValue:
 						"the Element monorepo, each element's role, and the rules that hold it",
+				}),
+			},
+			{
+				Id: "exchange",
+
+				Line: T("path.understand.exchange", {
+					ns: "doc",
+					defaultValue:
+						"the Element-agnostic construction and export plane that projects declared capabilities into a shared catalog",
+				}),
+			},
+			{
+				Id: "water",
+
+				Line: T("path.understand.water", {
+					ns: "doc",
+					defaultValue:
+						"the VS Code parity ledger and probe that reconciles declared surfaces, generated tiles and a live run",
 				}),
 			},
 			{

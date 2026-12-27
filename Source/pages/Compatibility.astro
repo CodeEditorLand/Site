@@ -1,19 +1,20 @@
 ---
 /**
  * Compatibility - the reading a reader needs before they trust "extensions run
- * unmodified": the two tracks an extension can take, the coverage figure with
- * its source and its date, the gaps the tree documents, and the line between
+ * unmodified": the two tracks an extension can take, the verified coverage
+ * counts with their source and check date, the gaps the tree documents, and the line between
  * open-source code and marketplace licensing.
  *
  * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
  * The claim is on the homepage (`EXTENSIONS / UNMODIFIED`), argued in
  * `Content/blog/VSCodeCompatibility.md`, measured in
- * `Content/doc/vscode-api-coverage.md`, and worked through for a developer in
- * `Content/doc/extension-development.md`. A reader deciding whether to switch
- * had no single page where those four meet, and the one sentence they are most
- * likely to leave with - "88% of extensions work" - is the sentence none of the
- * four says. This page is that meeting place, and it adds no claim of its own:
- * every row names the file it was read from.
+ * `Land/Documentation/GitHub/VSCode-API-Coverage-Matrix.md`, and worked through
+ * for a developer in `Content/doc/extension-development.md`. A reader deciding
+ * whether to switch had no single page where those four meet, and the sentence
+ * they are most likely to leave with - "88% of extensions work" - is a
+ * historical blog figure, not a current measurement. This page is that meeting
+ * place, and it adds no claim of its own: every row names the file it was read
+ * from.
  *
  * ─── THE LANGUAGE: READING, AT THE FULL ARM ───────────────────────────────
  * `Language.ts` files this route as `reading`: a rail of the page's four
@@ -30,12 +31,10 @@
  * tracks are two paths through one host, not a winner, and a ranking between
  * them would be a verdict this page does not have.
  *
- * ─── THE FIGURE IS PRINTED WITH BOTH ITS DATES ────────────────────────────
- * The matrix says `2026-06` and the post says `2026-05-23` for the same
- * measurement. They are two documents' own dates and the page prints both
- * rather than reconciling them: a reader can check a date, and cannot check a
- * date this page chose for them. The instrument carries the matrix's date per
- * measure; the interpretation matrix carries both.
+ * ─── THE CURRENT READING IS A COUNT, NOT A PERCENTAGE ──────────────────────
+ * The checked matrix reports 105 headline operations across 16 namespace
+ * groups on 2026-12-27. The instrument carries that check date per measure;
+ * the interpretation matrix labels the 2026-05-23 post's ~88% as historical.
  *
  * ─── WHAT THE PAGE REFUSES TO DO ──────────────────────────────────────────
  * It prints no share of published extensions, no runtime pass rate and no
@@ -77,19 +76,19 @@ import {
 const MetaTitle = "Compatibility | Code Editor Land";
 
 const MetaDescription =
-	"Land runs VS Code extensions through two tracks - the stock extension host and a native backend - with weighted API coverage of about 88% as of June 2026, the gaps the project documents, and the line between open-source code and marketplace licensing.";
+	"Land runs VS Code extensions through two tracks - the stock extension host and a native backend - with a checked coverage matrix of 105 headline operations across 16 namespace groups (55 Working, 6 with limits, 1 always undefined, 43 Partial) as of 2026-12-27, the gaps the project documents, and the line between open-source code and marketplace licensing.";
 
 /** The page's position in the dossier, printed above the record. */
 const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/COMPATIBILITY" }];
 
 /**
- * The panel's caption: what the six cells are the extent of.
+ * The panel's caption: what the six counts are the extent of.
  *
- * It names the order and the one figure that is a sum, and it does not repeat
- * either date - the measures carry their own `AS OF:` lines and the matrix
- * under the panel is where the two documents' dates are compared.
+ * It names the one leading count and the fact that the panel is not a weighted
+ * percentage; the measures carry their own `AS OF:` lines and the matrix under
+ * the panel keeps the historical 88% post labelled as history.
  */
-const CoverageCaption = `The ${Measures.length} groups of the matrix's coverage summary, in its own order. ${CoverageFigure} is weighted across them, not summed from them.`;
+const CoverageCaption = `The ${Measures.length} verified readings from the coverage matrix, checked 2026-12-27. ${CoverageFigure} headline operations are counted across them; no weighted percentage is derived.`;
 ---
 
 <Base Title={MetaTitle} Description={MetaDescription}>

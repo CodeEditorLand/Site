@@ -5,8 +5,9 @@
  * trace is the build's six stages, each one a path or a command the manual
  * names; the register is what that build produces, row by row, with the rows
  * that cannot be answered printed as `UNAVAILABLE` rather than left out; the
- * failures are the three ways a reader's first run goes wrong, each one quoted
- * from the manual's own troubleshooting page with its cause and its fix.
+ * failures are the three documented ways a reader's first run goes wrong, each
+ * one read from the manual's own troubleshooting entries with its cause and its
+ * fix.
  *
  * WHY A BAND AND NOT A SENTENCE. The page states `SOURCE ACTIVE` and
  * `STATUS: PREPARING`, and a reader deciding whether the thing is real needs the
@@ -15,14 +16,17 @@
  * makes the claim.
  *
  * THE SIX STAGES ARE THE MANUAL'S SIX STAGES, in the manual's order and with the
- * manual's own paths (`Content/doc/build-pipeline.md` § Pipeline Overview). None
- * of them is a step this card invented, and none is a command this site runs: the
- * band is a reading of the pipeline, not a runner.
+ * manual's own paths (`Documentation/GitHub/BuildPipeline.md` § Pipeline
+ * Overview). All six are driven by `Maintain Build`; the distribution verbs are
+ * separate and never called by the build. None of them is a step this card
+ * invented, and none is a command this site runs: the band is a reading of the
+ * pipeline, not a runner.
  *
- * THE THREE FAILURES ARE DOCUMENTED FAILURES. `Content/doc/troubleshooting.md`
- * files each one as symptom, cause and fix; the band prints the same three
- * fields in the record grammar and cites the page. `STATUS: INTERRUPTED` is the
- * vocabulary's word for a failed action - not a word this module chose.
+ * THE THREE FAILURES ARE DOCUMENTED FAILURES. `Documentation/GitHub/Building.md`
+ * § Troubleshooting (and the site's `/Doc/troubleshooting`) files each one as
+ * symptom, cause and fix; the band prints the same three fields in the record
+ * grammar and cites the page. `STATUS: INTERRUPTED` is the vocabulary's word for
+ * a failed action - not a word this module chose.
  *
  * Every string is upper case and compact because it is a record, and every
  * separator is U+2001. Nothing here is a marketing sentence: the standfirst and
@@ -55,7 +59,7 @@ export interface FailureNote {
 }
 
 /**
- * The build's six stages, from `Content/doc/build-pipeline.md`.
+ * The build's six stages, from `Documentation/GitHub/BuildPipeline.md`.
  *
  * The `Path` is what the manual gives for the stage: a submodule path, a
  * command, a generated file, a script. It is printed in the mono register
@@ -65,17 +69,17 @@ export const BuildTrace: readonly WorkingStep[] = [
 	{
 		Index: "01",
 
-		Path: "Dependency/Microsoft/Dependency/Editor",
+		Path: "Dependency/Microsoft/Dependency/Editor/src",
 
-		Note: "VS CODE PLATFORM COMPILE",
+		Note: "VS CODE PLATFORM COMPILE\u2001REST SERVER\u2001OXC",
 	},
 
 	{
 		Index: "02",
 
-		Path: "pnpm prepublishOnly",
+		Path: "Rest Compile\u2001Rest Bundle\u2001Maintain Pages",
 
-		Note: "WIND\u2001COCOON\u2001OUTPUT\u2001SKY\u2001WORKER",
+		Note: "TYPESCRIPT BUILD\u2001WIND\u2001COCOON\u2001WORKER\u2001SKY",
 	},
 
 	{
@@ -83,7 +87,7 @@ export const BuildTrace: readonly WorkingStep[] = [
 
 		Path: "extensions.manifest.json",
 
-		Note: "PREBAKE WRITES THE EXTENSION INDEX",
+		Note: "DERIVED BY REST SERVER FROM THE EXTENSIONS IT PLACES",
 	},
 
 	{
@@ -91,7 +95,7 @@ export const BuildTrace: readonly WorkingStep[] = [
 
 		Path: "cargo build -p Mountain",
 
-		Note: "THE NATIVE BACKEND",
+		Note: "RUST WORKSPACE\u2001THE NATIVE BACKEND",
 	},
 
 	{
@@ -99,25 +103,26 @@ export const BuildTrace: readonly WorkingStep[] = [
 
 		Path: "pnpm tauri build",
 
-		Note: "THE APPLICATION BUNDLE",
+		Note: "TAURI BUNDLE\u2001OR THE PROFILE'S CONFIGURED BUILD COMMAND",
 	},
 
 	{
 		Index: "06",
 
-		Path: "Maintain/Script/SignBundle.sh",
+		Path: "Maintain Script Sign",
 
-		Note: "QUARANTINE STRIPPED\u2001ENTITLEMENTS RE-APPLIED",
+		Note: "DISTRIBUTION\u2001NOT CALLED BY MAINTAIN BUILD\u2001RUN ON THE SIGNING HOST",
 	},
 ];
 
 /**
  * What the build produces, as twelve facts.
  *
- * Six of the twelve cannot be answered today and print `UNAVAILABLE` with the
- * reason under them. That is the band's honest centre: the source builds, and no
- * release artifact exists to describe. A register that dropped those six rows
- * would be a shorter lie.
+ * Four of the twelve cannot be answered today and print `UNAVAILABLE` with the
+ * reason under them. The rest describe the source tree: no release artifact
+ * exists to describe, and one profile has been built and smoke-tested for
+ * startup and static serving only. A register that dropped those four rows would
+ * be a shorter lie.
  */
 export const ReleaseRegister = [
 	{
@@ -135,7 +140,7 @@ export const ReleaseRegister = [
 
 		Value: "0",
 
-		Note: "NOTHING TO DOWNLOAD",
+		Note: "NO PUBLIC ARTIFACTS",
 	},
 
 	{ Label: "SIGNATURE", Value: "UNAVAILABLE", Note: "NOTHING TO SIGN" },
@@ -149,13 +154,13 @@ export const ReleaseRegister = [
 
 		Value: "3",
 
-		Note: "MACOS\u2001WINDOWS\u2001LINUX",
+		Note: "MACOS\u2001WINDOWS\u2001LINUX\u2001SOURCE TARGETS",
 	},
 
 	{
 		Label: "TOOLCHAIN",
 
-		Value: "RUST\u2001TAURI\u2001NODE 24",
+		Value: "RUST NIGHTLY\u2001TAURI\u2001NODE 24",
 	},
 
 	{ Label: "STAGES", Value: "6", Note: "/DOC/BUILD-PIPELINE" },
@@ -163,46 +168,48 @@ export const ReleaseRegister = [
 	{
 		Label: "BUILT BY",
 
-		Value: "Maintain/Debug/Build.sh",
+		Value: "Maintain Build",
 
 		Code: true,
+
+		Note: "PROFILE OR ALIAS\u2001GENERATED CONFIG",
 	},
 
 	{
 		Label: "VERIFIED BY",
 
-		Value: "UNAVAILABLE",
+		Value: "SOURCE SMOKE TEST",
 
-		Note: "NO PUBLISHED DIGEST",
+		Note: "production-server-node\u2001STARTUP + STATIC SERVING ONLY\u2001NOT A RELEASE",
 	},
 
 	{
 		Label: "AS OF",
 
-		Value: "c0ebf97fc",
+		Value: "d8c80b5f7",
 
 		Code: true,
 
-		Note: "THE BASELINE THIS PAGE DESCRIBES",
+		Note: "LAND HEAD\u2001THE BASELINE THIS PAGE DESCRIBES",
 	},
 ];
 
 /**
- * The three documented failures, in the order a first run meets them: the window
- * opens blank, the bundle crashes on a missing field, the signed app is refused.
+ * The three documented failures, in the order a first run meets them: the build
+ * cannot resolve Rest, a port is already held, the macOS app lacks the
+ * entitlements its ad-hoc signature did not embed.
  */
 export const Failures: readonly FailureNote[] = [
 	{
 		Index: "FAILURE_01",
 
-		Name: "BLANK WORKBENCH",
+		Name: "REST BINARY NOT FOUND",
 
-		Symptom:
-			"THE WINDOW OPENS AND THE WORKBENCH STAYS BLANK\u2001THE EXTENSION HOST NEVER ACTIVATES",
+		Symptom: "THE ELEMENT BUILD SCRIPTS CANNOT RESOLVE THE Rest BINARY",
 
-		Cause: "COCOON DID NOT CONNECT WITHIN THE 30 SECOND GRPC BUDGET\u2001PORT 50051 OR 50052 ALREADY IN USE",
+		Cause: "RestBinary IS UNSET\u2001Rest IS NOT ON PATH\u2001NO WORKSPACE Target/debug OR Target/release BINARY",
 
-		Next: "lsof -i :50051 -i :50052\u2001KILL THE ORPHAN\u2001OR CHANGE THE PORTS IN .env.Land",
+		Next: "export REST_BINARY_PATH=/path/to/Rest\u2001OR BUILD Rest BEFORE THE ELEMENTS",
 
 		State: "INTERRUPTED",
 
@@ -212,14 +219,14 @@ export const Failures: readonly FailureNote[] = [
 	{
 		Index: "FAILURE_02",
 
-		Name: "PATH ARGUMENT",
+		Name: "PORT CONFLICT",
 
 		Symptom:
-			"THE BUNDLED WORKBENCH CRASHES AT STARTUP WITH THE path ARGUMENT MUST BE OF TYPE STRING",
+			"NetworkMountainPort OR NetworkCocoonPort IS ALREADY IN USE FROM A PREVIOUS RUN",
 
-		Cause: "ISandboxConfiguration.profiles WAS MISSING IN MOUNTAIN'S ConstructSandboxConfiguration",
+		Cause: "AN ORPHANED PROCESS STILL HOLDS THE PORT\u2001COCOON READS MOUNTAIN_GRPC_PORT 50051 AND COCOON_GRPC_PORT 50052",
 
-		Next: "REBUILD MOUNTAIN AFTER ANY CHANGE TO InitializationData.rs\u2001THEN WIPE THE VITE CACHE",
+		Next: "KILL THE ORPHANED PROCESSES\u2001OR CHANGE THE PORT NUMBERS IN .env.Land",
 
 		State: "INTERRUPTED",
 
@@ -229,14 +236,14 @@ export const Failures: readonly FailureNote[] = [
 	{
 		Index: "FAILURE_03",
 
-		Name: "DAMAGED BUNDLE",
+		Name: "MISSING ENTITLEMENTS",
 
 		Symptom:
-			"GATEKEEPER REFUSES THE APP AS DAMAGED OR INCOMPLETE\u2001codesign --verify REPORTS not signed",
+			"THE APP CRASHES IMMEDIATELY ON MACOS WITH Permission denied\u2001COCOON'S V8 JIT CRASHES\u2001FILE PICKERS DO NOTHING",
 
-		Cause: "TAURI DOES NOT RE-SIGN THE BUNDLE AFTER IT COPIES THE COCOON NODE BINARY INTO THE .app",
+		Cause: "TAURI'S AD-HOC SIGNATURE DOES NOT EMBED Element/Mountain/Entitlements.plist",
 
-		Next: "BundleLevel=debug sh Maintain/Script/SignBundle.sh\u2001AFTER EVERY BUILD",
+		Next: "BundleLevel=debug Element/Maintain/Target/release/Maintain Script Sign\u2001AFTER EVERY TAURI BUILD",
 
 		State: "INTERRUPTED",
 
@@ -254,7 +261,7 @@ export const Failures: readonly FailureNote[] = [
  */
 export const WorkingBandCopy = {
 	Footnote:
-		"SOURCE: /DOC/BUILD-PIPELINE\u2001/DOC/TROUBLESHOOTING\u2001EVERY FIGURE ON THIS BAND IS READ FROM THE MANUAL, NOT MEASURED AT RUNTIME",
+		"SOURCE: /DOC/BUILD-PIPELINE\u2001/DOC/TROUBLESHOOTING\u2001EVERY FIGURE ON THIS BAND IS READ FROM LAND'S MANUAL AND SOURCE, NOT MEASURED AT RUNTIME",
 
 	TraceLabel: "BUILD",
 

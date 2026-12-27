@@ -3,12 +3,25 @@ title: "VS Code Source Validation Checklist for Cocoon"
 section: "Elements"
 order: 2
 description:
-    "Validates Cocoon's implementation against the original VS Code source to
-    ensure compatibility and correctness. Covers extension host architecture, API
-    compatibility and communication patterns."
+    "Historical 2025-01-28 validation checklist comparing the Cocoon of that
+    time against the original VS Code source. Retained for record; not a
+    current test report or a description of the current Cocoon architecture."
 ---
 
 <a id="vs-code-source-validation-checklist-for-cocoon"></a>
+
+> [!WARNING]
+> **SUPERSEDED ARCHITECTURE — historical checklist (2025-01-28).** This
+> checklist records a validation pass
+> dated **2025-01-28**. It has not been re-run or re-validated on 2026-12-27 and
+> must not be read as current test results. The architecture it assumes - a
+> custom Effect-TS API shim, `ApiFactory`/`RequireInterceptor` and gRPC as the
+> extension-host wire protocol - no longer describes Cocoon. Current Cocoon is
+> a Node.js host that imports the vanilla VS Code extension host compiled by
+> Rest in-process and speaks the stock `RPCProtocol`/`MainContext` protocol;
+> see [Cocoon](/Doc/cocoon) and [Cocoon - Deep Dive](/Doc/deep-dive-cocoon).
+> The rows below are preserved as the historical record, with superseded
+> architecture sections marked in place.
 
 This document validates [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s implementation against the original VS Code
 source to ensure compatibility and correctness.
@@ -40,6 +53,10 @@ source to ensure compatibility and correctness.
 
 ### API Factory ✅
 
+> **Superseded.** Current Cocoon has no `ApiFactory` or per-extension API
+> construction; the hosted vanilla extension host supplies the stock `vscode`
+> API. The row below is historical.
+
 **VS Code Source Reference**: `src/vs/workbench/api/common/extHost.api.impl.ts`
 
 | Feature           | Cocoon Implementation       | VS Code Equivalent      | Status | Notes                 |
@@ -49,6 +66,10 @@ source to ensure compatibility and correctness.
 | Context injection | `ExtensionContext` creation | `ExtensionContext`      | ✅     | Compatible context    |
 
 ### Module Interception ✅
+
+> **Superseded.** Current Cocoon has no `RequireInterceptor`/`ESMInterceptor`;
+> it imports the Rest-compiled `extensionHostProcess.js` directly. The row
+> below is historical.
 
 **VS Code Source Reference**:
 `src/vs/workbench/api/common/extHostRequireInterceptor.ts`
@@ -64,6 +85,11 @@ source to ensure compatibility and correctness.
 ## Communication Layer Validation
 
 ### IPC Communication ✅
+
+> **Superseded.** Current Cocoon uses the stock `RPCProtocol` over a private
+> loopback socket or named pipe for extension-host IPC, and `Vine.CocoonService`
+> gRPC only for the Mountain-facing relay/reverse surface. The row below is
+> historical.
 
 **VS Code Source Reference**:
 `src/vs/workbench/services/extensions/common/extensionHostProtocol.ts`
@@ -91,18 +117,23 @@ source to ensure compatibility and correctness.
 
 ---
 
-## Architecture Validation
+## Architecture Validation (historical — superseded)
 
-### Effect-TS Integration ✅
+### Effect-TS Shim / Layer Comparison (historical — superseded)
 
-**Innovation**: [Cocoon](https://github.com/CodeEditorLand/Cocoon) uses [Effect-TS](https://effect.website) while VS Code uses traditional OOP
+> **Superseded.** The current Cocoon package has no `effect` / `@effect/*`
+> dependency and no Effect imports in `Source/`; its bootstrap is plain
+> `async`/`await` Node.js code. The table below is historical and is not a
+> current compatibility claim.
 
-| Aspect               | Cocoon Approach                            | VS Code Approach      | Compatibility   |
-| -------------------- | ------------------------------------------ | --------------------- | --------------- |
-| Dependency injection | [Effect-TS](https://effect.website) Layers | Service collection    | ✅ (Bridged)    |
-| Error handling       | Effect error types                         | Exception handling    | ✅ (Mapped)     |
-| Async operations     | Effect pipelines                           | Promises/async-await  | ✅ (Compatible) |
-| Service composition  | Layer composition                          | Service instantiation | ✅ (Similar)    |
+**Historical innovation (no longer current)**: [Cocoon](https://github.com/CodeEditorLand/Cocoon) used an [Effect-TS](https://effect.website) shim/Layer pattern while VS Code uses traditional OOP. The current host has no Effect-TS dependency or imports.
+
+| Aspect               | Cocoon Approach (historical)               | VS Code Approach      | Historical compatibility note |
+| -------------------- | ------------------------------------------ | --------------------- | ----------------------------- |
+| Dependency injection | [Effect-TS](https://effect.website) Layers | Service collection    | ✅ (Bridged)                  |
+| Error handling       | Effect error types                         | Exception handling    | ✅ (Mapped)                   |
+| Async operations     | Effect pipelines                           | Promises/async-await  | ✅ (Compatible)               |
+| Service composition  | Layer composition                          | Service instantiation | ✅ (Similar)                  |
 
 ### Process Management ✅
 
@@ -163,6 +194,10 @@ source to ensure compatibility and correctness.
 ---
 
 ## Performance Comparison
+
+> **Not measured / historical expectations.** The table below lists expected
+> characteristics from the 2025-01-28 checklist, not benchmark results. No
+> current performance claim is made here.
 
 ### Expected Performance Characteristics
 
@@ -261,6 +296,9 @@ architectural improvements:
 - **2025-01-28**: Initial validation completed
 - **Findings**: High compatibility with core VS Code architecture
 - **Recommendations**: Proceed with integration testing
+- **2026-12-27**: Page retained as a historical checklist; architecture
+  superseded by the vanilla-host design documented in [Cocoon](/Doc/cocoon).
+  No new tests were run for this page and its ✅ marks are not refreshed.
 
 ---
 

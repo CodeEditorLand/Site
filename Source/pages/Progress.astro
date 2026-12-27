@@ -15,7 +15,7 @@
  * ─── THE LANGUAGE: READING, AT THE FULL ARM ───────────────────────────────
  * `Language.ts` files this route as `reading`: a rail of the page's four
  * chapters, a measure, and `measure="full"` because the evidence register is a
- * list of sixteen rows and the territory ledger holds five sets of links - both
+ * list of seventeen rows and the territory ledger holds five sets of links - both
  * read across their own columns. No band is marked `PageShell__wide`: the
  * register is a list rather than a table, and it reads at the band's measure.
  *
@@ -91,7 +91,7 @@ const Rail = RailOf(T);
 const MetaTitle = "Progress | Code Editor Land";
 
 const MetaDescription =
-	"What the project has built, what it has observed, what it has published, and what evidence exists for each: sixteen repositories, eleven crates, no published artifact, and seven placeholder manifests with no plate beside them.";
+	"What the project has built, what it has observed, what it has published, and what evidence exists for each: seventeen repositories, thirteen Rust Element crates in a 63-member workspace, no published artifact, and seven placeholder manifests with no plate beside them.";
 
 /** The page's position in the dossier, printed above the record. */
 const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/PROGRESS" }];
@@ -147,7 +147,7 @@ const ScopeCaption = `The ${MeasureRows.length} kinds of progress this site file
 			/>
 		</RecordBand>
 
-		{/* Sixteen rows, one per Element, each a destination. The archive's own
+		{/* Seventeen rows, one per Element, each a destination. The archive's own
 		    marker is the block's; the chapter's heading is the band's, so the
 		    archive prints no second one. */}
 		<RecordBand band={Bands.Evidence}>

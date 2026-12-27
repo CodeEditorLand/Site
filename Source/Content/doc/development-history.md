@@ -12,6 +12,11 @@ Each entry follows the same structure: the problem that prompted the decision,
 the solution chosen, and why that solution was selected over alternatives. These
 decisions are stable - they reflect deliberate trade-offs, not accidents.
 
+Older entries name the scripts and component ownership of the time they record.
+For current commands and ownership, read [Maintain](/Doc/maintain),
+[Build Pipeline](/Doc/build-pipeline) and the entries below from 2026-12-25 to
+2026-12-27.
+
 ## Bootstrap Stage Order: `RPCServer` Before `MountainConnection` ⏳
 
 **Problem:** [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s bootstrap previously ran `MountainConnection` (Stage 3,
@@ -172,4 +177,95 @@ mid-2026. Per-surface coverage at that milestone:
 The largest remaining gaps at this point were the OAuth authentication backend
 (no live OAuth flow), `registerWebviewPanelSerializer` (panel state not restored
 across reloads), and debug server/pipe adapters for configuration types beyond
-`executable`.
+`executable`. The ~88% figure is the mid-2026 milestone this entry records, not
+the current measured state; the later coverage reading and its scope are in
+[Coverage](/Doc/coverage).
+
+## Opt-In Reactor/Proactor Core and Shared Substrate (2026-12-25 to 2026-12-27)
+
+**Problem:** Mountain's state was spread across many independently locked maps
+and shared values, and the Rust backend needed a way to test state ownership,
+typed command routing, bounded backpressure and completion-driven work without
+turning the whole application into one global reactor or replacing Tokio.
+
+**Solution:** A domain-neutral `Substrate/Reactor` crate landed with bounded
+rings, byte-budgeted ports, a coalescing latest-value cell, generational request
+slabs, state-reactor and proactor actors, an operation runtime, a typed shape
+codec, capability/coverage/routing/best-effort layers, schema and conformance
+primitives, and a JoinSet-based supervisor. Mountain integrated these behind
+opt-in Cargo features: `ReactorBackend` enables 43 `Reactor*` leaves (42 runtime
+slices plus the build-only `ReactorBuild`), and none is in the default feature
+set. The 48 base generated profiles remain non-Reactor; each has a separate
+`-reactor` variation. `LAND_REACTOR_BUILD` is a different axis: a build-cache
+and timing switch that is enabled by default and compiles no Reactor gate.
+
+**Why this solution:** Tokio remains the shared I/O runtime. Per-aggregate
+reactors own one state boundary; proactors own in-flight operations; unrelated
+aggregates do not queue behind one mailbox. Keeping the legacy paths intact
+while a slice is off lets each feature be checked independently. The trade-off
+is that the implementation is broad but still opt-in: the Reactor gates are not
+the default runtime, there is no Reactor release build or live Tauri smoke, and
+panic-restart supervision relies on unwinding even though product dev/release
+profiles set `panic = "abort"`. Recorded wave-10 runs reported 120 passing
+Reactor Round tests, 400 Mountain Reactor-filtered tests, and a conformance
+artifact of 61 suites / 2,645 passing checks / 305 exact surfaces out of 2,327
+certificates. The full Mountain suite with `ReactorBackend` reported 1,033
+passed and six known platform failures. Those are dated test snapshots, not a
+claim of complete VS Code behavioural parity.
+
+## Generated Route Profiles, Maintain CLI and Bounded Caches (2026-12-25 to 2026-12-27)
+
+**Problem:** Route selection, environment overlays, Cargo compiler settings and
+build aliases were spread across shell wrappers and hand-maintained tables.
+Enabling incremental compilation and build caches globally then grew
+regenerable build state to tens of gigabytes.
+
+**Solution:** Maintain became the single PascalCase CLI for build, run, manual,
+icon, codegen and eliminate operations. `Maintain Codegen Profiles` emits the
+per-route Cargo configs, pairings and aliases from `.config/land/profiles.toml`
+and the live route tables: 48 base route profiles expand to 96 generated builds
+(48 base plus 48 `-reactor` variations), with 96 profile TOMLs, 96 pairings and
+192 Cargo aliases. The catalog has 23 presets, 10 shell variants, six flavor
+entries (`Default`, `RustOnly`, `NodeFirst`, `Full`, `Bundled`, `Reactor`) and
+seven icon variants. `Maintain Manual` generates the build manual from those
+live tables. Incrementality was bounded to workspace dev crates; dependencies
+and release builds do not write incremental state, Turborepo retention is capped
+at 7 days / 4 GB, and the content-addressed Reactor caches have explicit entry,
+age and byte limits.
+
+**Why this solution:** Maintain still owns resolution and non-Rust pipeline
+stages, Cargo owns compiler profiles and real Cargo features, and generated
+aliases make a Rust-only check reproducible without pretending to package the
+application. The route/tier runtime override path remains for one-off routing
+experiments. CI workflows for Rust, JavaScript and Python were added during this
+work and then removed at the maintainer's request; only `Auto.yml`, `GitHub.yml`
+and `Dependabot.yml` remain. Local `FormatCheck`, `MatrixCheck`, `TypeCheck` and
+`Test` scripts are therefore the available checks, not a GitHub gate. A
+`production-server-node` build was completed and smoke-tested for loopback
+startup and static serving on 2026-12-26; that is not an interactive end-to-end
+test, and no public installer or current release package followed from it.
+
+## Seventeen Elements: Exchange and Water In, Output Retired (2026-12-22 to 2026-12-27)
+
+**Problem:** The Element set changed while the Site still published the earlier
+sixteen-card wall. Output was removed from the Element submodule on
+2026-12-22, Exchange and Water were added, and Rest took ownership of the
+compiled VS Code tree. The Land Cargo workspace also grew beyond its Element
+crates into a shared Substrate layer.
+
+**Solution:** The current Element checkout declares 17 Elements: thirteen Rust
+crates (Air, Cache, Common, Echo, Exchange, Grove, Maintain, Mist, Mountain,
+Rest, SideCar, Vine and Water) and four TypeScript packages (Cocoon, Sky, Wind
+and Worker). The Cargo workspace lists 63 member paths: 25 under `Substrate/`
+and 38 under `Element/`, including subcrates. Exchange is the Element-agnostic
+construction/export plane; Water owns the parity ledgers, generator and live
+probe. The Site's wall, records, progress counts and docs now carry those 17
+and keep Output only as a retired record.
+
+**Why this solution:** The published architecture should describe the tree a
+reader can check out. Exchange and Water are real Elements with their own
+source, manifests and verification; hiding them would leave the catalogs and
+coverage ledgers without an owner. The 2026-12-27 checkout has the Element
+submodule ahead of the gitlink recorded in Land root HEAD, so the Site states
+the current checkout and does not claim those newer submodule pins are already
+published from root HEAD.

@@ -9,6 +9,18 @@ description:
 
 ## Workflow Example: Opening a File from the UI
 
+> [!NOTE]
+> **Historical mechanism note (verified 2026-12-27).** Current Wind is the
+> renderer-side Electron → Tauri compatibility layer (preload, route/transport
+> selection and IPC bridge), with no `Wind/Source/Effect/` service
+> implementation, `TauriDiskFileSystemProvider` or `Effect.runPromise(ReadFile)`
+> path. The workbench loads the Rest-compiled tree and its stock
+> `IFileService`/file providers; requests route through Wind's
+> `TauriMainProcessService`/transport selection to Mountain (or Cocoon on a
+> `Node` tier). The `Wind/Source/...` and `Mountain/Source/...` paths and
+> `TauriInvoke("plugin:fs|ReadFile")` call below are historical orientation for
+> the click → read → render concept.
+
 **Goal:** The user clicks on a file in the File Explorer ([Wind](https://github.com/CodeEditorLand/Wind)/[Sky](https://github.com/CodeEditorLand/Sky) UI), and the
 file's content is loaded into an editor.
 

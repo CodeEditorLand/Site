@@ -27,10 +27,7 @@
  */
 import type { TFunction } from "i18next";
 
-import {
-	BuildMatrixPermutation,
-	BuildProfileRows,
-} from "../../Component/Download/Data.js";
+import { BuildProfileRows } from "../../Component/Download/Data.js";
 
 import { Targets } from "../Artifact/Manifest.js";
 
@@ -43,18 +40,23 @@ import type { BadgeTone } from "../../Component/Surface/Badge.js";
 /** The field-record separator: U+2001, never U+00B7. */
 const Quad = "\u2001";
 
+/** The base route profiles, counted from the Download register's data rows. */
+const BaseProfileCount = BuildProfileRows.filter((Row) => !Row.section).length;
+
+/** Every base profile generates the base build and a `-reactor` variation. */
+const GeneratedBuildCount = BaseProfileCount * 2;
+
 /*
  * The release's own build table, read once.
  *
  * The Dashboard's build region is a compact summary of the build facts the
  * release states in full on `/Download`'s `/BUILD` region
- * (`Component/Download/Data.ts`). The profile count and the permutation figure
- * are read from that module's register, so the summary cannot say `16` about a
- * release that declares a different number. The permutation is a DECLARATION -
- * the register's caption says so - and this card no longer calls it verified:
- * no test result in the repository backs that word. The two rows that describe
- * the active profile and its deployment stay this page's own: they are the
- * current build's, not the release's catalogue.
+ * (`Component/Download/Data.ts`). The base-profile count is counted from that
+ * module's register and the generated-build count is twice it, because every
+ * base route profile also generates a separate `-reactor` variation: 48 base
+ * profiles expand to 96 generated builds. The two cards that describe the
+ * active profile and its deployment stay this page's own: they are the current
+ * build's, not the release's catalogue.
  */
 
 /** A state word and the tint it carries. */
@@ -83,10 +85,10 @@ export interface TelemetryPath {
 
 /** One key/value row inside a build-configuration card. */
 export interface BuildRow {
-	/** `Profile`, `Workbench`, `Permutations`. */
+	/** `Profile`, `Workbench`, `Profiles`, `Builds`. */
 	readonly key: string;
 
-	/** `production`, `Mountain`, `16 verified`. */
+	/** `production`, `Mountain`, `48 base`. */
 	readonly value: string;
 
 	/** Print the value as a code token. */
@@ -98,10 +100,10 @@ export interface BuildRow {
 
 /** One build-configuration card. */
 export interface BuildCard {
-	/** `Active Profile`, `Deployment Mode`, `Test Matrix`. */
+	/** `Active Profile`, `Deployment Mode`, `Build Catalog`. */
 	readonly title: string;
 
-	/** `Recommended`, `Active`, `16 Permutations`. */
+	/** `Recommended`, `Active`, `96 Generated Builds`. */
 	readonly badge: DashboardBadge;
 
 	/** The four rows the card justifies. */
@@ -546,10 +548,10 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 				},
 
 				{
-					title: "Test Matrix",
+					title: "Build Catalog",
 
 					badge: {
-						label: `${BuildMatrixPermutation} Permutations`,
+						label: `${GeneratedBuildCount} Generated Builds`,
 
 						tone: "mute",
 					},
@@ -558,19 +560,25 @@ export const DashboardPage = (T: TFunction): DashboardSurface => {
 						{
 							key: "Profiles",
 
-							value: `${BuildProfileRows.filter((Row) => !Row.section).length} named`,
+							value: `${BaseProfileCount} base`,
 						},
 
-						{ key: "Workbenches", value: "5 variants" },
+						{
+							key: "Builds",
 
-						{ key: "Compilers", value: "esbuild, OXC" },
+							value: `${GeneratedBuildCount} generated`,
+						},
 
 						{
-							key: "Permutations",
+							key: "Presets",
 
-							value: `${BuildMatrixPermutation} declared`,
+							value: "23 route presets",
+						},
 
-							strong: true,
+						{
+							key: "Shells",
+
+							value: "10 variants",
 						},
 					],
 				},

@@ -1,4 +1,15 @@
 {
+	"build": {
+		"kicker": "/BUILD",
+		"heading": "A profile names the route; a shell or a flavor names the rest.",
+		"standfirst": "Which workbench, which packaging, which tier: the register lists the 48 base route profiles with the preset, shell, default flavor, icon and Cargo profile each resolves. Every row also generates a separate -reactor variation, for 96 generated build profiles. The cards below give the commands that run them, and the install region walks through the debug-electron-bundled build step by step. Mountain is the native path - a Rust host and the system WebView, no Electron main process and no bundled Chromium - while Browser runs the workbench in a plain web context and Electron is the compatibility layout Sky still builds.",
+		"footnote": "The register is read from the generated build manual's profile table: 48 base route profiles (39 Mountain route-table entries plus 9 configured extras) over 23 route presets, with 10 shell variants, 6 flavor entries (5 overlays plus Default) and 7 icon variants. Every profile also generates a -reactor variation, for 96 build profiles. The commands are Maintain Build and Maintain Run invocations; generated Cargo aliases (cargo land-<profile>, cargo land-check-<profile>) build or check only the Rust Mountain target and do not package the full app, and none replaces the debug-electron-bundled build the install region walks through.",
+		"profiles": "Build Profiles",
+		"strategies": "Deployment Strategies",
+		"register": {
+			"caption": "The 48 base route profiles from Documentation/Manual/Profiles/README.md, one row each, with the preset, shell variant, shell default flavor, icon and Cargo profile they resolve to. Every row also generates a separate -reactor variation that prepends ReactorBackend and selects the reactor icon, for 96 generated build profiles. Maintain Build --Profile <name> builds the base row; Maintain Build --Profile <name>-reactor builds its Reactor variation."
+		}
+	},
 	"card": {
 		"platform": {
 			"linux": {
@@ -32,7 +43,7 @@
 		"kicker": "SOURCE ACTIVE\u2001INSTALLERS IN PROGRESS",
 		"heading": "Land builds from source today. No installer is available to download yet.",
 		"standfirst": "macOS, Windows and Linux all build from the repository. None has a published installer, signature or checksum, so a source build is the only way to run Land today.",
-		"footnote": "Source build: the two-step build in the Land repository's Documentation/GitHub/Building.md. Installer, signing and checksum status is quoted from this page's release manifest.",
+		"footnote": "Source build: the one-invocation Maintain Build flow in the Land repository's Documentation/GitHub/Building.md. Installer, signing and checksum status is quoted from this page's release manifest.",
 		"sentence": "Nothing here is downloadable yet. Land builds from source on macOS, Windows and Linux; public installers, signing and verification artifacts are still in preparation.",
 		"well": "BUILD FROM SOURCE"
 	},
@@ -62,10 +73,10 @@
 	"install": {
 		"kicker": "/INSTALL",
 		"heading": "The source build is the only install path today.",
-		"standfirst": "Two steps in the Land repository, then one command to run the app. Every line is copied from the repository's own building document.",
-		"footnote": "Commands are quoted from the Land repository's Documentation/GitHub/Building.md: Step 1, Step 2, and Running the Application. The well prints each line as the document writes it and copies it without the shell prompt or the trailing annotation.",
+		"standfirst": "Pin the vendored VS Code source, then build with one Maintain Build invocation. Every line is copied from the repository's own building document.",
+		"footnote": "Commands are quoted from the Land repository's Documentation/GitHub/Building.md: VS Code Source, Building the Application, and Running the Application. The well prints each line as the document writes it and copies it without the shell prompt or the trailing annotation.",
 		"step": {
-			"one": "STEP 01 / COMPILE VS CODE SOURCE",
+			"one": "STEP 01 / PIN VS CODE SOURCE",
 			"two": "STEP 02 / BUILD LAND APPLICATION"
 		}
 	},
@@ -76,7 +87,7 @@
 		"heading": "Nothing to go back to yet.",
 		"state": "RECORD: EMPTY"
 	},
-	"subtitle": "Source builds are active today. Public installers, signing and verification artifacts are still in preparation; until they ship, the build from source is the only install path, and the method band above names the six stages that build it.",
+	"subtitle": "Source builds through Maintain Build are the public path today. Public installers, signing and verification artifacts have not shipped; until they do, building from source is the only public install path, and the method band above names the six stages that build it.",
 	"systemRequirements": {
 		"minimum": "Minimum Requirements",
 		"recommended": "Recommended for the Best Experience",

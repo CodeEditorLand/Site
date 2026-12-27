@@ -17,7 +17,7 @@ gives the debug profile that logs the active values at boot. Cross-references th
 Per the canonical [`EnvironmentVariables.md`](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub/EnvironmentVariables.md):
 
 - **Single-word PascalCase verbs** (e.g. `Lodge`, `Extend`, `Record`, `Trace`, `Browser`, `Electron`).
-- **No `LAND_` prefix.** Names describe what the variable does, not where it comes from.
+- **Product and runtime variables use single-word PascalCase** (`Lodge`, `Extend`, `Record`, `Trace`). Explicit namespaced switches exist for build infrastructure, such as `LAND_REACTOR_BUILD`, `LAND_REACTOR_BUILD_CACHE`, `LAND_RUNTIME_WORKERS` and `LAND_ORIG_ZDOTDIR`; those names are intentional.
 - **External-daemon vars** ([Air](https://github.com/CodeEditorLand/Air)) keep their conventional `AIR_LOG_*` SCREAMING_SNAKE_CASE prefix - permitted by the convention because [Air](https://github.com/CodeEditorLand/Air) is an external tool.
 - **Third-party / Tauri vars** (`NODE_ENV`, `TAURI_ENV_DEBUG`, `USER`, `USERNAME`, `HOME`, `USERPROFILE`, `ZDOTDIR`, `XDG_*`) keep their standard names.
 
@@ -31,7 +31,7 @@ These redirect where [Land](https://github.com/CodeEditorLand/Land) reads or wri
 | :------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
 | `Lodge`                         | Override the user-extensions root (replaces `~/.fiddee/extensions/`).                                                              | `Binary/Extension/ScanPathConfigure.rs:200`, `ExtensionManagement/Scanner.rs::IsUserExtensionScanPath`                                                                                                 | (unset, falls back to `~/.fiddee/extensions/`)                                |
 | `Extend`                        | Append extra extension scan paths. POSIX `:`-separated; Windows `;`.                                                               | `Binary/Extension/ScanPathConfigure.rs:245`                                                                                                                                                            | (unset)                                                                       |
-| `MountainDir`                   | Override the [Mountain](https://github.com/CodeEditorLand/Mountain) element root for nested builds.                                | `Maintain/*/Build.sh`                                                                                                                                                                                  | [`Element/Mountain`](https://github.com/CodeEditorLand/Mountain/tree/Current) |
+| `MountainDir`                   | Override the [Mountain](https://github.com/CodeEditorLand/Mountain) element root for nested builds.                                | `Element/Maintain` build resolution (no root shell-script wrappers remain)                                                                                                                             | [`Element/Mountain`](https://github.com/CodeEditorLand/Mountain/tree/Current) |
 | `HOME` / `USERPROFILE`          | Fallback when `dirs::home_dir()` returns `None`. Last-resort home resolution.                                                      | [`FiddeeRoot.rs:27`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/IPC/WindServiceHandlers/Utilities/FiddeeRoot.rs), `Utilities/UserdataDir.rs:25`, `IPC/DevLog/AppDataPrefix.rs:101` | OS-provided                                                                   |
 | `VSCODE_COCOON_GLOBAL_STORAGE`  | Override globalStorage root in Cocoon-side extension activation.                                                                   | [`Cocoon/Source/Services/Extension/Context.ts:491`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension/Context.ts)                                                        | `${FiddeeRoot()}/globalStorage`                                               |
 | `ZDOTDIR`                       | Overridden per integrated-terminal launch with the temp dir from `ShellIntegration.rs`. Original preserved in `LAND_ORIG_ZDOTDIR`. | `Environment/Terminal/ShellIntegration.rs`                                                                                                                                                             | (user-set)                                                                    |
@@ -68,6 +68,12 @@ Drops ~97 % of `*-verbose` volume while keeping the storage / vfs / lifecycle ev
 
 These change the [Maintain](https://github.com/CodeEditorLand/Maintain) bundle identifier (the long `land.editor.binary....mountain` string), which is the leaf of every per-bundle path. Read at **build time only**; not runtime.
 
+> [!NOTE]
+> Output is retired as an Element; Rest owns the compiled VS Code tree. Rows
+> below that cite `Output/Source/...` record the former owner of the bundle
+> composer and are retained for provenance, not as current source paths. Use
+> the current Maintain/Wind/Rest sources to verify a particular build flag.
+
 | Variable          | Affects bundle identifier?       | Reader                                                                                                                                                                                                        |
 | :---------------- | :------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Browser`         | yes (adds `.browser.`)           | [`Output/Source/ESBuild.ts`](https://github.com/CodeEditorLand/Output/tree/Current/Source/ESBuild.ts), [Maintain](https://github.com/CodeEditorLand/Maintain) bundle-identifier composer                      |
@@ -84,9 +90,12 @@ Cleanup recipes that target `*land.editor*` cover every profile naturally - no n
 
 ---
 
-## Webview localStorage Growth (PostHog Telemetry) 📈
+## Webview localStorage Growth (Legacy PostHog Variables) 📈
 
-Build-time env baked into the bundle via Vite's `define`. Affects how much data [Sky](https://github.com/CodeEditorLand/Sky) writes into the OS-managed webview storage tree (`Library/WebKit/<bundle>/` on macOS, `~/.local/share/<bundle>/` on Linux, `%LOCALAPPDATA%\<bundle>\EBWebView\` on Windows).
+The former PostHog bridge has been retired: current telemetry is OTLP-only and
+dev-opt-in (see [Telemetry Overview](/Doc/telemetry/overview)). The variable
+names below are retained only to interpret older builds and logs; they are not
+a current configuration surface.
 
 | Variable    | Effect on storage growth                                                        | Reader                                                                                                                                                                                                                                                                    |
 | :---------- | :------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -135,7 +144,7 @@ Subset of the broader tier system that touches paths. See the canonical [`Enviro
 export DisableUIFixes=true \
 	Trace=ipc,grpc,extensions,storage,vfs,lifecycle,breaker,tree-view,mountain-client \
 	Record=1 Disable=false Inspect=1 DebugServer=both
-./Maintain/Debug/Build.sh --profile debug-electron-bundled
+cargo run -p Maintain -- Build --Profile debug-electron-bundled
 ```
 
 `Record=1` + `Trace=...` produces ~5-50 MB session logs at `<app_data_dir>/<bundle>/logs/<ts>/Mountain.dev.log`. `Trace=all` produces ~200 MB.

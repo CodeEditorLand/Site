@@ -4,18 +4,18 @@ section: "Guide"
 order: 1
 description:
     "Step-by-step build instructions for the Land code editor from source,
-    covering prerequisites, environment setup, VS Code platform compilation,
-    Land application assembly, and troubleshooting."
+    covering prerequisites, environment setup, the Maintain Build flow,
+    route profiles, generated Cargo aliases, and troubleshooting."
 ---
 
 This guide walks through building the **[Land](https://github.com/CodeEditorLand/Land)** code editor from source. The
-build is a **two-step linear flow** - do **not** pull submodules recursively;
+build is **one `Maintain Build` invocation** - do **not** pull submodules recursively;
 each submodule is managed independently on its own branch.
 
-1. **Compile VS Code Source** - build the VS Code platform code that the
-   extension host consumes
-2. **Build [Land](https://github.com/CodeEditorLand/Land) Application** - compile the native Rust backend and bundle the
-   TypeScript frontend into a runnable Tauri application
+1. **Compile VS Code Source** - Rest Server compiles the vendored VS Code platform
+   source with OXC into the tree that Cocoon and Sky consume.
+2. **Build [Land](https://github.com/CodeEditorLand/Land) Application** - Maintain compiles the TypeScript layers and
+   the native Rust backend, then bundles them into a runnable Tauri application.
 
 ---
 
@@ -23,12 +23,13 @@ each submodule is managed independently on its own branch.
 
 Before building, ensure you have the following installed:
 
-- **Rust** (MSRV `1.95.0`; the workspace pins the `nightly` channel in
+- **Rust** (MSRV `1.85.0`; the workspace pins the `nightly` channel in
   [`rust-toolchain.toml`](https://github.com/CodeEditorLand/Land/tree/Current/rust-toolchain.toml)) -
   [rustup.rs](https://rustup.rs/)
-- **Node.js** (v24 required for building the Editor submodule) -
+- **Node.js** (v24; root `.nvmrc` pins `24.22.3`, Editor submodule pins `24.23.0`) -
   [nodejs.org](https://nodejs.org/)
-- **pnpm** - `npm install -g pnpm`
+- **pnpm** (`12.30.1`, pinned in root `package.json` `packageManager`) -
+  `npm install -g pnpm@12.30.1`
 - **Git** (with LFS support) - `git lfs install`
 - **Protocol Buffer compiler** (optional, only if modifying `.proto` files)
 
@@ -40,10 +41,10 @@ nvm use 24
 ```
 
 > [!NOTE]
-> Node 24 is required specifically to compile the VS Code Editor submodule
-> (Step 1). The pinned version is tracked in
+> Node 24 is required for the TypeScript Elements and the VS Code Editor
+> submodule's own tooling. The Editor's pinned version is tracked in
 > [`Dependency/Microsoft/Dependency/Editor/.nvmrc`](https://github.com/DependencyCodeEditorLand/Editor/tree/Current/.nvmrc),
-> which currently names `24.22.1`.
+> which currently names `24.23.0`; the Land root `.nvmrc` names `24.22.3`.
 
 ### Rust Toolchain & Targets
 
@@ -70,10 +71,11 @@ rustup target add aarch64-unknown-linux-gnu
 
 > [!IMPORTANT]
 > `Land/rust-toolchain.toml` pins the `nightly` channel and the component set
-> (`rustfmt`, `clippy`, `rust-src`, `rust-analyzer`, `miri`, `llvm-tools`).
+> (`rustfmt`, `clippy`, `rust-src`, `rust-analyzer`, `miri`, `llvm-tools`,
+> `rust-docs`), plus the project's Apple, Android and wasm targets.
 > `rustup` reads that file first inside the checkout, so `rustup default stable`
 > only affects commands run outside it. `Cargo.toml` declares the separate
-> floor, `rust-version = "1.95.0"`. Neither number should be raised without
+> floor, `rust-version = "1.85"`. Neither number should be raised without
 > auditing the `[patch.crates-io]` redirects in `Cargo.toml`.
 
 > [!TIP]
@@ -84,11 +86,11 @@ rustup target add aarch64-unknown-linux-gnu
 
 ### Shell Environment
 
-The Editor submodule's npm install fetches large platform-specific binaries for
+The Editor submodule's own `npm install` fetches large platform-specific binaries for
 its test infrastructure. These binaries (Electron ~200 MB, Playwright Chromium
 ~300 MB) are only needed for running integration tests - **not** for
-compilation. Without the flags below, `npm install` will stall indefinitely on
-the download.
+compilation. The Land build does not run that install; the flags below matter
+only if you run `npm install` inside the Editor submodule yourself.
 
 Add to your shell profile (`~/.zshrc`, `~/.bashrc`, or equivalent) and reload:
 
@@ -106,177 +108,261 @@ source ~/.zshrc  # or restart your terminal
 
 ## Build Overview
 
-The Land build is a **two-step linear flow**. Do NOT pull submodules
+The Land build is **one `Maintain Build` invocation**. Do NOT pull submodules
 recursively - each submodule is managed independently on its own branch.
 
-1. **Compile VS Code Source** - Build the VS Code platform code that [`Cocoon`](https://github.com/CodeEditorLand/Cocoon)
-   consumes. This runs in [`Dependency/Microsoft/Dependency/Editor`](https://github.com/DependencyCodeEditorLand/Editor/tree/Current).
-2. **Build [Land](https://github.com/CodeEditorLand/Land) Application** - Compile the native Rust backend ([`Mountain`](https://github.com/CodeEditorLand/Mountain))
-   and bundle the TypeScript frontend ([`Wind`](https://github.com/CodeEditorLand/Wind) + [`Sky`](https://github.com/CodeEditorLand/Sky)) into a runnable Tauri
-   application.
+`Maintain Build` resolves the requested route, variant, profile and flavor,
+then:
 
-The submodules are compiled in this order because each subsequent layer depends
-on artifacts produced by the previous one:
+1. Compiles [`Wind`](https://github.com/CodeEditorLand/Wind) with `Rest Compile` and `tsc` so its IPC tables
+   are current.
+2. Runs `Rest Server`, which compiles `Dependency/Microsoft/Dependency/Editor/src`
+   with `OXC` into `Element/Rest/Target/Microsoft/VSCode` (`out/vs/**`,
+   `extensions/`, `extensions.manifest.json`, `product.json`, `package.json`,
+   runtime `node_modules`, `node_modules.asar`, `serve.js`).
+3. Compiles [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) (`Rest Compile` + `Rest Bundle`) when the route spawns the
+   extension host.
+4. Builds [`Sky`](https://github.com/CodeEditorLand/Sky) pages (`Maintain Pages`) and materializes the frontend.
+5. Builds [`Mountain`](https://github.com/CodeEditorLand/Mountain) (Rust) and packages the `Tauri` application.
 
-- `Editor` → produces compiled VS Code platform code consumed by [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) and
-  [`Output`](https://github.com/CodeEditorLand/Output)
-- [`Output`](https://github.com/CodeEditorLand/Output) (via [`Rest`](https://github.com/CodeEditorLand/Rest)) → bundles the platform code as
-  [`@codeeditorland/output`](https://github.com/CodeEditorLand/Output) for the extension host
+The layers depend on each other in this order:
+
+- `Editor/src` → compiled by [`Rest`](https://github.com/CodeEditorLand/Rest) into `Element/Rest/Target/Microsoft/VSCode`
+- `Rest` tree → consumed by [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) and [`Sky`](https://github.com/CodeEditorLand/Sky); Rest also owns the extension
+  manifest and extension compile phases
+- [`Wind`](https://github.com/CodeEditorLand/Wind) → compiled IPC tables and modules consumed by Sky and the webview
 - [`Mountain`](https://github.com/CodeEditorLand/Mountain) + [`Air`](https://github.com/CodeEditorLand/Air) → native Rust binaries compiled via `cargo`
-- [`Wind`](https://github.com/CodeEditorLand/Wind) + [`Sky`](https://github.com/CodeEditorLand/Sky) → TypeScript frontend assets compiled and bundled into the
-  Tauri app
+- `Tauri` → packages the app with the materialized frontend under
+  `Element/Mountain/Target/frontend`
 
-**What you should see:** both steps finish without errors, the binaries and the
-`.app` bundle land under `Element/Mountain/Target/`, and
-`./Element/Mountain/Target/debug/Mountain` opens the editor. The full artifact
-tree is enumerated under Build Artifacts below.
+The workspace has **17 Elements** (13 Rust Element crates plus Cocoon, Sky, Wind
+and Worker in TypeScript) and the separate shared `Substrate/*` layer. `Output`
+is no longer an Element; Rest owns the compiled VS Code tree. Signing,
+notarization and the updater manifest are separate `Maintain Script` operations,
+not automatic build stages.
+
+**What you should see:** the build finishes without errors, the binary and
+bundle land under `Element/Mountain/Target/<level>/`, the compiled VS Code tree
+lands under `Element/Rest/Target/Microsoft/VSCode/`, and
+`./Element/Mountain/Target/debug/Mountain` (`.exe` on Windows) opens the editor.
+The full artifact tree is enumerated under Build Artifacts below.
 
 ---
 
 ## Step 1: Compile VS Code Source
 
 The VS Code source is vendored as a Git submodule at
-[`Dependency/Microsoft/Dependency/Editor`](https://github.com/DependencyCodeEditorLand/Editor/tree/Current). **This step is mandatory** - [Land](https://github.com/CodeEditorLand/Land)
-cannot build without it. [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) (the extension host) and [`Output`](https://github.com/CodeEditorLand/Output) (the
-platform bundle) both consume the compiled output produced here.
+[`Dependency/Microsoft/Dependency/Editor`](https://github.com/DependencyCodeEditorLand/Editor/tree/Current). **This layer is mandatory** - [Land](https://github.com/CodeEditorLand/Land)
+cannot build without it. [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) (the extension host) and [`Sky`](https://github.com/CodeEditorLand/Sky) consume the
+compiled tree.
 
-> [!IMPORTANT]
-> You must be on **Node 24** for this step. The submodule's `.nvmrc` pins the
-> exact version (`24.15.0`). Switch before running any commands below.
+The submodule is read as **source**: `Rest Server` compiles
+`Dependency/Microsoft/Dependency/Editor/src` with `OXC` in one process and
+places the result at `Element/Rest/Target/Microsoft/VSCode`. There is no
+`npm install`, no `npm run compile`, and no separate `compile-extensions-build`
+step. Pin the submodule before building:
 
 ```sh
 cd Dependency/Microsoft/Dependency/Editor
 
-# Switch to the required Node version (reads .nvmrc automatically)
-nvm use 24
-
-# Required by the VS Code build system
-export NODE_ENV=development
-
-# Reset to the expected upstream commit and clean all generated files
+# Reset to the expected upstream commit and clean all built files
 git fetch --all
 git reset --hard Parent/main
 git clean -dfx
 
-# Install dependencies and compile
-npm install
-npm run compile
-npm run compile-extensions-build
+cd ../../..
 ```
 
 > [!NOTE]
-> The Editor submodule uses **npm**, not pnpm. Do not substitute `pnpm install`
-> here - the submodule's `package-lock.json` and `.npmrc` are npm-native.
+> The Editor submodule uses **npm**, not pnpm, when you run its own tooling. Do
+> not substitute `pnpm install` there - the submodule's `package-lock.json` and
+> `.npmrc` are npm-native. The Land build does not run that install.
 
 > [!IMPORTANT]
-> The `compile-extensions-build` step produces the `out-<platform>`
-> directories that [`Rest`](https://github.com/CodeEditorLand/Rest) bundles into [`@codeeditorland/output`](https://github.com/CodeEditorLand/Output). Without it,
-> [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) will fail to locate the VS Code platform code at runtime.
+> `Rest Server` runs the extension phases as part of the same verb:
+> `Extension::Packages` places runtime packages, `Extension::Manifest` derives
+> `extensions.manifest.json` from the extensions now in the tree, and
+> `Extension::Compile` compiles each extension's `src`. Without that tree,
+> Cocoon cannot locate `vs/workbench/api/node/extensionHostProcess.js`.
 
-**What you should see:** `npm install`, `npm run compile` and
-`npm run compile-extensions-build` all finish without errors, and the
-`out-<platform>` directories exist inside the Editor submodule. If
-`npm install` appears to hang, the skip flags under Shell Environment were not
-applied.
+**What you should see:** after Step 2, `Element/Rest/Target/Microsoft/VSCode/`
+contains `out/vs`, `extensions/`, `extensions.manifest.json`, `product.json`,
+`package.json`, runtime `node_modules`, `node_modules.asar` and `serve.js`. If
+`npm install` appears to hang, that is the Editor's own tooling and the skip
+flags under Shell Environment were not applied.
 
 ---
 
 ## Step 2: Build Land Application
 
-Return to the repository root and invoke the build script with the desired
-profile.
+Return to the repository root and invoke `Maintain Build` with the desired
+profile or shell variant.
 
 ```sh
 cd Land  # back to repository root
 
-# For a debug build with bundled electron
-export Trace=all Record=1 Disable=false
-./Maintain/Debug/Build.sh --profile debug-electron-bundled
+# Recommended daily development route
+Maintain Build --Profile debug-mountain
 
-# For a production build - release profiles live on the release script
-export Trace= Record= Disable=
-./Maintain/Release/Build.sh --profile release-electron-bundled
+# Electron workbench with the full feature flavor
+Maintain Build --Profile debug-electron-bundled
+
+# Production route (release compiler profile)
+Maintain Build --Profile production
+
+# Shell variant selection instead of a named route profile
+Maintain Build --Variant Mountain
 ```
 
-> [!IMPORTANT]
-> A profile is valid only on the script that declares it.
-> `Maintain/Debug/Build.sh` accepts the fifteen `debug-*` profiles;
-> `Maintain/Release/Build.sh` accepts `production`, `web-browser` and the
-> `release-*` profiles. The debug script exits with `Unknown profile` when given
-> a release name, so a mistyped profile fails loudly rather than building the
-> default.
+`Maintain` is the Rust CLI in `Element/Maintain`; the old
+`Maintain/Debug/Build.sh` and `Maintain/Release/Build.sh` scripts no longer
+exist. `Maintain Build --help` prints the flags; `Maintain Build ListProfiles`,
+`ShowProfile <profile>`, `ValidateProfile <profile>`, `Resolve --Profile
+<profile>` and `--DryRun` inspect a configuration without building it.
 
-**What you should see:** `Build.sh` echoes the resolved tier set, then finishes
-and writes the artifacts under `Element/Mountain/Target/`. On macOS the debug
-bundle is re-signed during the same run; a signing failure appears here, not at
-launch.
+> [!IMPORTANT]
+> The current catalog is **48 base route profiles** (39 Mountain route-table
+> entries plus nine configured extras) mapped onto **23 route presets**. Every
+> base profile also has a generated **`<profile>-reactor` variation**, for
+> **96 generated builds** (48 base + 48 `-reactor`). The same catalog has
+> **10 shell variants**, **6 flavor entries** (Default plus `RustOnly`,
+> `NodeFirst`, `Full`, `Bundled`, `Reactor`) and **7 icon variants**.
+> `--Variant` selects a shell or flavor expression; `--Flavor` composes overlays
+> with `+`; `--Profile` selects a route or its `-reactor` variation.
+
+**What you should see:** `Maintain Build` prints the resolved route/profile and
+runs the stages, then writes the artifacts under `Element/Mountain/Target/<level>/`
+and `Element/Rest/Target/Microsoft/VSCode/`. On macOS the build does not re-sign
+the bundle; a signing failure appears when you run `Maintain Script Sign`, not
+during `Maintain Build`.
 
 ### Build Profiles
 
-The `Build.sh` script accepts several profiles that control feature flags and
-optimization levels. See
-[`BuildMatrix.md`](/Doc/build-matrix) for the full matrix
-of environment variables and tier configurations.
+The profile catalog controls the route preset (shell, workbench, extension host,
+transport and compile dimensions), Cargo features, environment and icon. The
+full 48-row route table is in
+[Installation](/Doc/installation#step-2---build-land-application); the generated
+`Documentation/Manual` is the authoritative per-build reference produced by
+`Maintain Manual`, and the generator's catalog covers all 96 generated builds.
 
-| Profile                   | Workbench                                                                                                   | Coverage                                                                                                                                                                                  | Notes                             |
-| :------------------------ | :---------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------- |
-| `debug`                   | Browser                                                                                                     | 70-80%                                                                                                                                                                                    | Default debug                     |
-| `debug-mountain`          | [Mountain](https://github.com/CodeEditorLand/Mountain)                                                      | 80-90%                                                                                                                                                                                    | Recommended for daily development |
-| `debug-electron`          | Electron                                                                                                    | 95%+                                                                                                                                                                                      | Full feature set                  |
-| `debug-electron-rest`     | Electron + OXC                                                                                              | 95%+                                                                                                                                                                                      | Fastest TypeScript compile        |
-| `debug-electron-minimal`  | Electron                                                                                                    | No built-in extensions                                                                                                                                                                    | Atom J1                           |
-| `debug-mountain-only`     | [Mountain](https://github.com/CodeEditorLand/Mountain)                                                      | No [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) subprocess                                                                                                                        | Atom N3                           |
-| `debug-cocoon-headless`   | [Mountain](https://github.com/CodeEditorLand/Mountain) + [Cocoon](https://github.com/CodeEditorLand/Cocoon) | [`Wind`](https://github.com/CodeEditorLand/Wind) preload disabled                                                                                                                         | Atom N3b                          |
-| `debug-kernel`            | None                                                                                                        | Pure [`Mountain`](https://github.com/CodeEditorLand/Mountain), no built-ins, no [`Cocoon`](https://github.com/CodeEditorLand/Cocoon), no [`Wind`](https://github.com/CodeEditorLand/Wind) | Atom N3c                          |
-| `debug-electron-compiled` | Electron                                                                                                    | Single-binary embedded resources                                                                                                                                                          | Debug symbols + `Compile=true`    |
-| `debug-mountain-compiled` | [Mountain](https://github.com/CodeEditorLand/Mountain)                                                      | Single-binary embedded resources                                                                                                                                                          | Debug symbols + `Compile=true`    |
-| `debug-electron-bundled`  | Electron                                                                                                    | Vite/Astro compiled workbench                                                                                                                                                             | Full bundled Electron debug build |
-| `debug-browser-bundled`   | Browser                                                                                                     | Vite/Astro compiled workbench                                                                                                                                                             |                                   |
-| `debug-sessions-bundled`  | Sessions                                                                                                    | Vite/Astro compiled workbench                                                                                                                                                             |                                   |
-| `debug-workbench-bundled` | Base workbench                                                                                              | Vite/Astro compiled workbench                                                                                                                                                             |                                   |
-| `debug-bundled-all`       | All four                                                                                                    | Single Rollup pass                                                                                                                                                                        |                                   |
+| Profile                  | Preset          | Shell / workbench                  | Notes                                         |
+| :----------------------- | :-------------- | :--------------------------------- | :-------------------------------------------- |
+| `debug`                  | `Sidecar`       | `Mountain` / RustOnly              | Standard debug route                          |
+| `debug-mountain`         | `Sidecar`       | `Mountain` / RustOnly              | Recommended for daily development             |
+| `debug-electron`         | `Electron`      | `Electron` / Full                  | Electron route with the full feature flavor   |
+| `debug-electron-bundled` | `Electron`      | `Electron` / Full                  | Electron route with bundled workbench assets  |
+| `debug-bundled`          | `Bundled`       | `Bundled/Workbench` / Full+Bundled | Bundled Vite/Astro workbench                  |
+| `debug-headless`         | `Headless`      | `Node` / NodeFirst                 | Node-first extension host with no workbench   |
+| `debug-minimal`          | `Minimal`       | `Bundled/Workbench` / Full+Bundled | Embedded/minimal route with the Embedded icon |
+| `debug-grove`            | `Grove`         | `Mountain` / RustOnly              | Grove Rust/WASM extension-host route          |
+| `debug-worker`           | `Worker`        | `Mountain` / RustOnly              | WebWorker extension-host route                |
+| `production`             | `Sidecar`       | `Mountain` / RustOnly              | Default production route                      |
+| `production-bundled`     | `Bundled`       | `Bundled/Workbench` / Full+Bundled | Production bundled workbench                  |
+| `production-server-node` | `ServerNode`    | `Node` / NodeFirst                 | Node server route                             |
+| `release`                | `Sidecar`       | `Mountain` / RustOnly              | Release route                                 |
+| `web-browser`            | `ServerBrowser` | `Browser` / Default                | Browser deployment without Tauri packaging    |
 
-The release script declares the same shape at release quality -
-`release-electron-bundled`, `release-browser-bundled`, `release-sessions-bundled`,
-`release-workbench-bundled`, `release-bundled-all` - plus `production`, `release`
-and `web-browser`. [Installation](/Doc/installation)
-prints both tables in full.
+Every base profile has a generated `-reactor` variation
+(`debug-mountain-reactor`, `debug-electron-reactor`, …) that prepends
+`ReactorBackend`, publishes `CargoFeatures=ReactorBackend,...` and
+`IconVariant=reactor`, and resolves the Reactor icon. Base profiles stay
+non-Reactor. The `Reactor` flavor is an orthogonal feature overlay that composes
+with `RustOnly`, `NodeFirst`, `Full` and `Bundled` (and Embedded/Minimal via
+profiles/Cargo features):
+
+```sh
+Maintain Build --Variant Mountain --Flavor RustOnly+Reactor --Profile debug-mountain
+Maintain Build --Variant Bundled/Workbench --Flavor Full+Reactor+Bundled --Profile debug-bundled
+Maintain Build --Profile debug-electron-reactor
+Maintain Build --Profile debug-bundled --Env CargoFeatures=ReactorBackend
+```
+
+Reactor/Proactor runtime is opt-in and feature-gated; legacy paths remain the
+default. `LAND_REACTOR_BUILD` is enabled by default but is only a
+build-system cache/timing switch: it enables no Cargo feature and does not
+select the Reactor icon or compile any `Reactor*` gate. See
+[Reactor and Proactor](/Doc/reactor), [Substrate](/Doc/substrate) and
+[Reactor Build](/Doc/reactor-build).
+
+### Generated Cargo Config and Aliases
+
+The authored source is `.config/land/profiles.toml`. `Maintain Codegen Profiles`
+writes the generated files under `.config/land/generated/`:
+
+- `profiles/<route>.toml` and `profiles/<route>-reactor.toml` — 96 configs
+  (48 base + 48 Reactor variations);
+- `pairings.toml` — 96 pairings;
+- `aliases.toml` — 192 Cargo aliases (96 `land-<route>` build + 96
+  `land-check-<route>` check, including the `-reactor` forms).
+
+The root `.cargo/config.toml` optionally includes
+`../.config/land/generated/aliases.toml`:
+
+```sh
+cargo land-debug-mountain            # Mountain-only build
+cargo land-check-debug-mountain      # Mountain-only check
+cargo land-debug-electron-reactor    # Reactor variation
+cargo land-check-debug-electron-reactor
+```
+
+Each alias runs `cargo --config .config/land/generated/profiles/<route>.toml
+build|check -p Mountain --features …`. Aliases never invoke `Maintain.exe` and
+do not run Wind, Rest, Cocoon, Sky, sidecar staging or Tauri packaging — the
+full pipeline remains `Maintain Build`. Do not add `--profile` to an alias
+invocation: it overrides only compiler settings while keeping the generated
+environment. Shell variables win over generated `[env]` unless forced, so a
+one-off `TierStorage=Node cargo land-debug-electron` works while a stale shell
+export can silently win. Regenerate after changing `.env.Land*`, the route table
+or `.vscode/land-config.json`; `Maintain Codegen Profiles --Check` is the
+currency gate. (Generated headers still say "Maintain Template"; the actual
+generator verb is `Maintain Codegen Profiles`.)
 
 ---
 
 ## Environment Variables
 
-[Land](https://github.com/CodeEditorLand/Land) uses a tier-gated system of environment variables to control build and
-runtime behavior. All variables are read from `.env.Land*` files in the
-repository root. Copy `.env.Land.Sample` to `.env.Land` to customize your
-local environment.
+[Land](https://github.com/CodeEditorLand/Land) uses a multi-file `.env.Land*` system. The resolver merges the
+checked-in `.Sample` defaults, any gitignored local overrides, production
+overlays when the run is a production build, and accepted caller variables.
+Files are parsed strictly and are not shell-sourced. Copy `.env.Land.Sample` to
+`.env.Land` to customize your local environment.
 
-For a complete reference, see [Configuration](/Doc/configuration).
+For a complete reference, see [Configuration](/Doc/configuration) and
+[Build Matrix](/Doc/build-matrix).
 
 Common variables:
 
-| Variable                  | Default    | Description                                                                        |
-| :------------------------ | :--------- | :--------------------------------------------------------------------------------- |
-| `ProductVersion`          | `1.118.0`  | [Land](https://github.com/CodeEditorLand/Land) version and feature tier gate       |
-| `Bundle`                  | (unset)    | Set to `true` to trigger [`Rest`](https://github.com/CodeEditorLand/Rest) bundling |
-| `NetworkMountainPort`     | `50051`    | gRPC port for [`Mountain`](https://github.com/CodeEditorLand/Mountain) backend     |
-| `NetworkCocoonPort`       | `50052`    | gRPC port for [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) extension host  |
-| `TierFileSystem`          | `Layer2`   | Filesystem implementation tier                                                     |
-| `TierFileWatcher`         | `Layer4`   | File watching implementation tier                                                  |
-| `TierRemoteProcedureCall` | `gRPC`     | IPC transport mechanism                                                            |
-| `TierIPC`                 | `Mountain` | IPC routing: `Mountain` / `NodeDeferred` / `Node`                                  |
+| Variable                  | Default                 | Description                                                                       |
+| :------------------------ | :---------------------- | :-------------------------------------------------------------------------------- |
+| `ProductVersion`          | `1.118.0`               | [Land](https://github.com/CodeEditorLand/Land) version and feature tier gate      |
+| `Bundle`                  | `true`                  | Build-driver flag that triggers bundling                                          |
+| `NetworkMountainPort`     | `50051`                 | gRPC port for [`Mountain`](https://github.com/CodeEditorLand/Mountain) backend    |
+| `NetworkCocoonPort`       | `50052`                 | gRPC port for [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) extension host |
+| `TierFileSystem`          | `Layer2`                | Filesystem implementation tier                                                    |
+| `TierFileWatcher`         | `Layer4`                | File watching implementation tier                                                 |
+| `TierRemoteProcedureCall` | `gRPC`                  | IPC transport mechanism                                                           |
+| `TierIPC`                 | `Mountain`              | IPC routing: `Mountain` / `NodeDeferred` / `Node`                                 |
+| `TierSchemeAssets`        | `FileSystem`            | Asset scheme tier (production overlay sets `Embedded`)                            |
+| `Pipe`                    | `http://127.0.0.1:4318` | OTLP collector endpoint (`.env.Land.Telemetry`)                                   |
+| `Emit`                    | `false`                 | OTLP exporter toggle (shipped default; telemetry is development opt-in)           |
+| `Capture`                 | `false`                 | Master telemetry kill switch                                                      |
+| `LAND_REACTOR_BUILD`      | `1`                     | Build-system cache/timing switch (default on); not a Reactor runtime opt-in       |
+
+`Tier*` values are runtime environment constants with compile-time defaults
+baked by Substrate/Compositional; no `Tier*` value currently activates a Cargo
+feature. Route and Reactor features are separate Cargo features selected by
+profiles and generated configs.
 
 ---
 
 ## Running the Application
 
 ```sh
-# From the repository root (after a debug-electron build)
+# From the repository root (after a debug-profile build)
 cd Land
 ./Element/Mountain/Target/debug/Mountain
 
-# After a debug-electron-bundled build
-./Element/Mountain/Target/debug/Mountain
+# On Windows the binary is Mountain.exe
 
 # The .app bundle (for Finder launch or codesign verification)
 # The bundle is named by the resolved product identity, so list the directory
@@ -285,52 +371,59 @@ ls Element/Mountain/Target/debug/bundle/macos/
 open Element/Mountain/Target/debug/bundle/macos/*.app
 ```
 
-Or use the development launcher, which builds nothing and starts a hot-reloading
-session against an existing build:
+Or start the development server through Maintain:
 
 ```sh
-./Maintain/Debug/Run.sh --profile debug-mountain
+Maintain Run --Profile debug-mountain
 ```
 
-`Build.sh` has no run flag - it only builds. `Run.sh` accepts `--no-hot-reload`
-and `--no-watch` for a session that should not reload.
+`Maintain Build` has no run flag - it only builds. `Maintain Run` accepts
+`--HotReload` (default `true`), `--Watch` (default `true`) and
+`--LiveReloadPort` (default `3001`), plus the shared profile flags; it does not
+accept `--Variant` or `--Flavor`.
 
-For verbose runtime logging, prefix the binary invocation with debug flags:
+For verbose runtime logging, prefix the binary invocation with diagnostics
+environment variables:
 
 ```sh
-# Enable full trace logging at startup
+# Enable full trace logging and persist the dev log at startup
 Trace=all Record=1 Disable=false ./Element/Mountain/Target/debug/Mountain
-
-# Launch with Electron developer tools visible (electron-based profiles only)
-./Element/Mountain/Target/debug/Mountain --debug
 ```
 
 > [!NOTE]
-> All debug profiles write to `Target/debug/`. The profile name affects which
-> env vars are set and which [Sky](https://github.com/CodeEditorLand/Sky) assets are produced - not the target directory
-> name.
+> All profiles write to the level of their Cargo compiler profile: dev routes to
+> `Target/debug/`, production/release routes to `Target/release/`. The route
+> name affects which Cargo features, environment variables and Sky assets are
+> produced - not the target directory name. Use `Inspect=1` in
+> `.env.Land.Diagnostics` to open Mountain's WebKit DevTools at boot.
 
 ---
 
 ## Build Artifacts
 
-After a successful build, artifacts are placed in:
+After a successful build, artifacts are placed in the shared Cargo target
+directory and per-Element target directories:
 
 ```
 Land/
+├── Target/                                  # shared Cargo workspace target-dir
 ├── Element/
-│   ├── Mountain/Target/debug/...   # Native Tauri binary and .app bundle
-│   ├── Air/Target/debug/Air        # Background daemon binary
-│   ├── Output/Source/...           # @codeeditorland/output platform bundle sources
-│   ├── Cocoon/Target/Main.js       # Built extension host entry point
-│   └── Sky/Target/Static/...       # UI static assets (Application/, Bundled/)
-└── Maintain/Debug/Build.sh         # Build orchestration script
+│   ├── Mountain/Target/<level>/             # Native Tauri binary, bundle/, manifest, frontend/
+│   ├── Rest/Target/Microsoft/VSCode/        # Compiled VS Code tree (out/vs, extensions/, manifest, ...)
+│   ├── Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js  # Built extension host bundle
+│   ├── Sky/Target/Static/                   # UI static assets (Application/, Bundled/<Variant>/)
+│   ├── Wind/Target/                         # Compiled Wind modules
+│   ├── Worker/Target/                       # Compiled service worker
+│   └── Air/Target/                          # Background daemon build output
+└── .config/land/generated/                  # Generated Cargo profiles, pairings and aliases
 ```
 
-Every `debug-*` profile writes to `Target/debug/`; the profile changes the tier
-flags and the Sky assets produced, not the directory name. The `.app` bundle is
-named by the product identity resolved from `.env.Land`, so `Mountain.app` is the
-default and not a guarantee.
+`<level>` is `debug` for dev-compiler profiles and `release` for
+production/release profiles. The `.app` bundle is named by the product identity
+resolved from the environment, so `Mountain.app` is the default and not a
+guarantee. Generated Cargo config is owned by `.config/land/profiles.toml` and
+written by `Maintain Codegen Profiles`; never hand-edit files under
+`.config/land/generated/`.
 
 ---
 
@@ -339,16 +432,17 @@ default and not a guarantee.
 Each Element may have additional build details. Refer to the specific README for
 element-specific workflows:
 
-| Element                                                | Build Instructions                                                                                                                   |
-| :----------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| [`Air`](https://github.com/CodeEditorLand/Air)         | [`Element/Air/README.md`](https://github.com/CodeEditorLand/Air/tree/Current/README.md) - Background daemon build & daemon lifecycle |
-| [`Grove`](https://github.com/CodeEditorLand/Grove)     | [`Element/Grove/README.md`](https://github.com/CodeEditorLand/Grove/tree/Current/README.md) - Native Rust/WASM extension host build  |
-| [`Mist`](https://github.com/CodeEditorLand/Mist)       | [`Element/Mist/README.md`](https://github.com/CodeEditorLand/Mist/tree/Current/README.md) - DNS server build & testing               |
-| [`Rest`](https://github.com/CodeEditorLand/Rest)       | [`Element/Rest/README.md`](https://github.com/CodeEditorLand/Rest/tree/Current/README.md) - CLI compiler usage                       |
-| [`SideCar`](https://github.com/CodeEditorLand/SideCar) | [`Element/SideCar/README.md`](https://github.com/CodeEditorLand/SideCar/tree/Current/README.md) - Download tool for runtime binaries |
-| [`Sky`](https://github.com/CodeEditorLand/Sky)         | [`Element/Sky/README.md`](https://github.com/CodeEditorLand/Sky/tree/Current/README.md) - Astro UI development                       |
-| [`Wind`](https://github.com/CodeEditorLand/Wind)       | [`Element/Wind/README.md`](https://github.com/CodeEditorLand/Wind/tree/Current/README.md) - Effect-TS service layer                  |
-| [`Cocoon`](https://github.com/CodeEditorLand/Cocoon)   | [`Element/Cocoon/README.md`](https://github.com/CodeEditorLand/Cocoon/tree/Current/README.md) - Extension host details               |
+| Element                                                  | Build Instructions                                                                                                                    |
+| :------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------ |
+| [`Air`](https://github.com/CodeEditorLand/Air)           | [`Element/Air/README.md`](https://github.com/CodeEditorLand/Air/tree/Current/README.md) - Background daemon build & daemon lifecycle  |
+| [`Grove`](https://github.com/CodeEditorLand/Grove)       | [`Element/Grove/README.md`](https://github.com/CodeEditorLand/Grove/tree/Current/README.md) - Native Rust/WASM extension host build   |
+| [`Maintain`](https://github.com/CodeEditorLand/Maintain) | [`Element/Maintain/README.md`](https://github.com/CodeEditorLand/Maintain/tree/Current/README.md) - CLI verbs and build orchestration |
+| [`Mist`](https://github.com/CodeEditorLand/Mist)         | [`Element/Mist/README.md`](https://github.com/CodeEditorLand/Mist/tree/Current/README.md) - DNS server build & testing                |
+| [`Rest`](https://github.com/CodeEditorLand/Rest)         | [`Element/Rest/README.md`](https://github.com/CodeEditorLand/Rest/tree/Current/README.md) - CLI compiler usage                        |
+| [`SideCar`](https://github.com/CodeEditorLand/SideCar)   | [`Element/SideCar/README.md`](https://github.com/CodeEditorLand/SideCar/tree/Current/README.md) - Download tool for runtime binaries  |
+| [`Sky`](https://github.com/CodeEditorLand/Sky)           | [`Element/Sky/README.md`](https://github.com/CodeEditorLand/Sky/tree/Current/README.md) - Astro UI development                        |
+| [`Wind`](https://github.com/CodeEditorLand/Wind)         | [`Element/Wind/README.md`](https://github.com/CodeEditorLand/Wind/tree/Current/README.md) - Electron→Tauri compatibility layer        |
+| [`Cocoon`](https://github.com/CodeEditorLand/Cocoon)     | [`Element/Cocoon/README.md`](https://github.com/CodeEditorLand/Cocoon/tree/Current/README.md) - Extension host details                |
 
 ---
 
@@ -356,16 +450,17 @@ element-specific workflows:
 
 ### `npm install` stalls or never completes
 
-The Editor submodule includes packages that download large platform-specific
-binaries during installation:
+This only applies when you run the Editor submodule's own npm install. The
+submodule includes packages that download large platform-specific binaries
+during installation:
 
 - **`electron`** (~200 MB) - a devDependency of the Copilot extension, only
   needed for running Electron integration tests
 - **`@playwright/browser-chromium`** (~300 MB) - only needed for running
   browser-based e2e tests
 
-Neither binary is needed for compilation. Without the skip flags, `npm install`
-will stall indefinitely downloading them on every fresh install.
+Neither binary is needed for compilation, and the Land build does not run that
+install.
 
 **Fix:** add these to your shell profile and reload:
 
@@ -407,32 +502,34 @@ considers non-standard. The keys are still read correctly by the build tooling
 
 ### Compilation errors in `Dependency/Editor`
 
-If the VS Code compilation fails, ensure you have cleaned the directory
-properly and are on Node 24:
+If the VS Code source layer fails, ensure the submodule is clean and pinned, then
+rebuild with `Maintain Build`:
 
 ```sh
 cd Dependency/Microsoft/Dependency/Editor
-nvm use 24
-export NODE_ENV=development
+git fetch --all
+git reset --hard Parent/main
 git clean -dfx
-rm -rf node_modules
-npm install
-npm run compile
+cd ../../..
+Maintain Build --Profile debug-mountain
 ```
 
-### [`Rest`](https://github.com/CodeEditorLand/Rest) binary not found
+### `Rest` binary not found
 
-The build script expects the [`rest`](https://github.com/CodeEditorLand/Rest) CLI compiler to be on `PATH` or pointed to
-by `REST_BINARY_PATH`. If you see errors about a missing [`Rest`](https://github.com/CodeEditorLand/Rest) binary:
+Element build scripts resolve Rest from `RestBinary`, then `Rest` on `PATH`, then
+the workspace `Target/debug` and `Target/release` binaries. The Rest package's
+own `Element/Rest/Configuration/Source/prepublishOnly.sh` also accepts
+`REST_BINARY_PATH`. Point it at the compiled binary when needed:
 
 ```sh
-export REST_BINARY_PATH=/path/to/rest
+export REST_BINARY_PATH=/path/to/Rest
 ```
 
 ### Missing environment variables
 
-The build reads `.env.Land` from the repository root. If variables appear
-missing, verify the file exists and is formatted correctly. See
+The build resolves `.env.Land` from the repository root, falling back to
+`.env.Land.Sample`, then merges the domain files in order. The parser refuses a
+malformed line or a `$`/backtick outside single quotes with `file:line`. See
 [Configuration](/Doc/configuration) for syntax.
 
 ```sh
@@ -440,8 +537,20 @@ missing, verify the file exists and is formatted correctly. See
 ls -la .env.Land
 
 # Check for common issues
-cat .env.Land | grep -E '^(ProductVersion|Bundle|Network)'
+grep -E '^(ProductVersion|Bundle|Network)' .env.Land
 ```
+
+### Unknown profile or stale generated config
+
+```sh
+Maintain Build ListProfiles
+Maintain Build ShowProfile debug-mountain
+Maintain Codegen Profiles --Check
+```
+
+`-reactor` is a generated variation suffix, not a `--Flavor` overlay. Use
+`--Flavor Reactor` or `--Profile <route>-reactor` to enable Reactor; setting
+`LAND_REACTOR_BUILD=1` alone only enables build caches and timings.
 
 ### Port conflicts
 
@@ -468,15 +577,16 @@ Tauri's ad-hoc signature does not embed the entitlements from
 [`Cocoon`](https://github.com/CodeEditorLand/Cocoon)'s V8 JIT crashes, extension helpers fail to spawn, and file pickers
 silently do nothing.
 
-Re-sign the `.app` after any `tauri build`:
+`Maintain Build` does not re-sign the bundle. Re-sign the `.app` after a build:
 
 ```sh
-BundleLevel=debug sh Maintain/Script/SignBundle.sh
+BundleLevel=debug Maintain Script Sign
 ```
 
 The script runs `xattr -cr` to strip quarantine bits, then re-signs with
-`codesign --force --deep --sign -` using the entitlements file. `Build.sh`
-calls this automatically at the end of every build.
+`codesign --force --deep --sign -` using the entitlements file. On other hosts
+`Maintain Script Sign` signs with `signtool` or `gpg`; `Maintain Script
+Notarize` and `Maintain Script Updater` are separate operations.
 
 ---
 
@@ -485,22 +595,17 @@ calls this automatically at the end of every build.
 To perform a clean rebuild:
 
 ```sh
+# Wipe generated artefacts and output caches
+Maintain Script Clean
+
 # Clean Rust artifacts
-cd Element/Mountain
-cargo clean
+cargo clean -p Mountain
 
-# Clean TypeScript builds
-cd ../Sky
-rm -rf .tina .astro Target
+# Remove the compiled VS Code tree and Sky pages
+rm -rf Element/Rest/Target/Microsoft/VSCode Element/Sky/Target
 
-# Clean VS Code recompilation
-cd ../../Dependency/Microsoft/Dependency/Editor
-git clean -dfx
-rm -rf node_modules out
-
-# Rebuild everything from the repository root
-cd ../../../..
-./Maintain/Debug/Build.sh --profile debug-electron-bundled
+# Rebuild
+Maintain Build --Variant Mountain
 ```
 
 > [!WARNING]
@@ -511,30 +616,47 @@ cd ../../../..
 > Editor submodule you have not modified - and read what `git status` reports
 > before the clean, not after.
 
-The build script also has a generated-artefact clean of its own. Setting
-`Clean=true` makes it wipe the generated trees under `Wind`, `Cocoon`, `Sky` and
-`Mountain` and bump every `.proto` mtime so each `build.rs` re-emits its
-bindings; leaving `Clean` unset skips that step.
+Cargo incremental compilation is bounded: `[profile.dev] incremental = true`
+applies to the workspace's own dev crates, while `[profile.dev.package."*"]
+incremental = false` and `[profile.release] incremental = false` keep
+dependencies and release builds from writing per-crate incremental state. There
+is no global `CARGO_INCREMENTAL` in `.cargo/config.toml`. Build caches and stage
+timings default on through `LAND_REACTOR_BUILD = "1"`; opt out with
+`LAND_REACTOR_BUILD=0`. Turbo cache retention is capped at `7d` / `4GB` in
+`turbo.json`.
 
 ---
 
 ## CI/CD & Automation
 
-The repository's GitHub Actions definitions live under `.github/workflows/`
-(`Auto.yml`, `Dependabot.yml`, `GitHub.yml`, `Node.yml`, `NPM.yml`, `Rust.yml`).
-They cover dependency upkeep and per-language checks; they do not invoke
-`Maintain/Debug/Build.sh`, so a green workflow run is not a statement that the
-desktop application builds. Read [CI/CD Pipeline](/Doc/ci-cd-pipeline) for the
-build pipeline itself - the environment-file cascade and the profile-to-file
-mapping.
+The repository's GitHub Actions definitions under `.github/workflows/` are
+`Auto.yml` (a scheduled auto-commit job that refreshes `.github/Update.md`),
+`GitHub.yml` (issue and pull-request assignment) and `Dependabot.yml`
+(dependabot PR approval and auto-merge). The former Rust, JavaScript and Python
+workflows were removed; **no build, test, lint or format CI workflow remains**,
+and no workflow invokes `Maintain Build`. A green workflow run is not a statement
+that the desktop application builds.
+
+The local `FormatCheck` and `MatrixCheck` package scripts remain. `pnpm
+MatrixCheck` (or `node Script/CheckCoverageMatrix.mjs`) verifies the coverage
+matrix's derived counts; at verification it reported 105 operations across 16
+namespace groups. It is not wired into CI and does not verify that a coverage
+status matches the implementation. Read [CI/CD Pipeline](/Doc/ci-cd-pipeline)
+for the pipeline narrative and [Build Pipeline](/Doc/build-pipeline) for the
+stages.
 
 ---
 
 ## Further Reading
 
 - [Quickstart](/Doc/quickstart) - Concise build reference with minimal setup
-- [Configuration](/Doc/configuration) - Complete environment variable reference
+- [Configuration](/Doc/configuration) - Complete environment variable reference and build cache defaults
 - [CI/CD Pipeline](/Doc/ci-cd-pipeline) - Pipeline stages and automation
+- [Build Matrix](/Doc/build-matrix) - Environment-file cascade, profiles and per-element reference
+- [Build Pipeline](/Doc/build-pipeline) - Stages, generated Cargo config and artifact layout
+- [Reactor and Proactor](/Doc/reactor) - Opt-in Rust execution cores and the `Reactor` flavor
+- [Substrate](/Doc/substrate) - Shared domain-neutral Rust layer
+- [Reactor Build](/Doc/reactor-build) - Build-script gate, caches and timings
 - [Deep Dives](/Doc/deep-dive-sky) - Component architecture details
 - [`Documentation/GitHub/BuildMatrix.md`](/Doc/build-matrix) -
   Full build variant matrix

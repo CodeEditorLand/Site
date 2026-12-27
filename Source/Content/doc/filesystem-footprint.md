@@ -87,9 +87,9 @@ tour, or jump to whichever matches the task at hand.
 
 | Document                                                                    | Topic                                                                                | Lines |
 | :-------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- | :---- |
-| [`User Dotfile`](/Doc/filesystem-footprint-user-dotfile/)                   | `~/.fiddee/` tree, `~/.land/` legacy, cross-OS resolution, Cocoon-side mirror        | 166   |
+| [`User Dotfile`](/Doc/filesystem-footprint-user-dotfile/)                   | `~/.fcd/` primary tree, compatibility roots, cross-OS resolution                     | 166   |
 | [`Platform Paths`](/Doc/filesystem-footprint-platform-paths/)               | Per-OS Library / XDG / AppData paths, OS-managed state, temp-dir conventions         | 203   |
-| [`Per-Element`](/Doc/filesystem-footprint-per-element/)                     | Write-site index by Element (Mountain, Cocoon, Sky, Wind, Output, Air, SideCar, ...) | 214   |
+| [`Per-Element`](/Doc/filesystem-footprint-per-element/)                     | Write-site index by the 17 current Elements (Mountain, Cocoon, Exchange, Water, ...) | 214   |
 | [`Environment Variables`](/Doc/filesystem-footprint-environment-variables/) | Path-shaping env vars catalogued by Element + role                                   | 149   |
 | [`Cleanup`](/Doc/filesystem-footprint-cleanup/)                             | Per-OS cleanup recipes, archive pattern, what each `rm -rf` removes                  | 326   |
 | [`Encapsulation`](/Doc/filesystem-footprint-encapsulation/)                 | Potential directions for compaction, versioning, self-uninstall, foreign-tool gating | 245   |
@@ -104,29 +104,34 @@ tour, or jump to whichever matches the task at hand.
   `~/.fiddee/logs/<extId>/`. No central rotation, no max-size enforcement.
   `Trace=all` debug sessions of ~200 MB compound quickly.
 - **Two userdata bases per profile.** `<app_data_dir>/<bundle>/` (Tauri,
-  per-profile, holds machine-id + workbench userdata) coexists with `~/.fiddee/`
-  (product, shared across profiles, holds extensions + per-extension storage).
-  "Wipe the app's state" requires touching both plus four OS-managed locations.
-- **Two extension roots.** `~/.fiddee/extensions/` (primary) and
-  `~/.land/extensions/` (legacy). Both scanned; only the former is written.
-- **Two FIDDEE roots.** Mountain owns `~/.fiddee/` (dotfile, lowercase). The
-  `Air` background daemon writes to `<config_dir>/FIDDEE/` (uppercase, under the
-  OS config root). Different conventions; same product. Reconciliation is a
-  Branch H encapsulation candidate.
-- **Two install identifiers.** `<app_data_dir>/<bundle>/machine-id.txt`
-  (Mountain UUID) is separate from the PostHog `distinctId` (Sky-side, lives in
-  webview localStorage). Analytics see two identities per install.
+  per-profile, holds machine-id + workbench userdata) coexists with the primary
+  product dotfile `~/.fcd/` (shared across profiles, holds extensions,
+  per-extension storage, logs and secrets). `~/.fiddee/` and `~/.land/` remain
+  compatibility roots. "Wipe the app's state" requires touching all relevant
+  roots plus the OS-managed locations.
+- **Extension roots.** `~/.fcd/extensions/` is the primary root;
+  `~/.fiddee/extensions/` and `~/.land/extensions/` are compatibility roots.
+  The per-element footprint page lists the current read/write sites.
+- **Two product roots.** Mountain's primary dotfile is `~/.fcd/` (lowercase).
+  The `Air` background daemon also writes to `<config_dir>/FIDDEE/` and
+  `<data_local_dir>/FIDDEE/` (uppercase, under the OS config/data roots).
+  Different conventions; same product. Reconciliation remains an
+  encapsulation direction.
+- **Install identifier.** `<app_data_dir>/<bundle>/machine-id.txt` is the
+  Mountain-generated install UUID. The former PostHog `distinctId` is retired
+  with the move to an OTLP-only, dev-opt-in telemetry pipe; do not expect a
+  second analytics identity in the current tree.
 - **Backup files accumulate.** Memento corruption recovery writes
   `<state>.json.backup` and `<state>.json.corrupted.<YYYYMMDD_HHMMSS>` siblings
   but never prunes them.
 - **Temp-dir leakage.** `<tmp>/land-zsh-integration-<pid>/` accumulates (one per
   integrated-terminal launch); `<tmp>/vine_fallback.proto` is overwritten but
   never removed.
-- **Cocoon writes inside the extension bundle dir**
-  (`~/.fiddee/extensions/<id>/.storage/`). Removing or version-bumping an
-  extension destroys that state - subtle, since Land's three other storage paths
-  (`extensionStorage`, `globalStorage`, `logs`) live outside the bundle and
-  would survive a reinstall.
+- **Cocoon storage is host-supplied.** Current Cocoon no longer resolves the
+  product dotfile itself or writes extension state inside an extension bundle;
+  Mountain supplies the global, workspace and log roots through the init-data
+  file. Older checkouts did keep `<extensions>/<id>/.storage/`, so historical
+  cleanup notes may still mention it.
 - **Bundle identifier explosion.** Each Maintain profile produces its own
   per-bundle tree. A developer running debug, release, and a browser variant
   accumulates three full sets.

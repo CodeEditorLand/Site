@@ -3,8 +3,8 @@
  *
  * ─── WHY THE PAGE HAS THIS BAND ───────────────────────────────────────────
  * The page asserts a claim (the hero), files the six records that carry it, and
- * states what is released (the roadmap). Between that and the wall of sixteen
- * there was no sentence saying WHY the editor is made of sixteen things - the
+ * states what is released (the roadmap). Between that and the wall of seventeen
+ * there was no sentence saying WHY the editor is made of seventeen things - the
  * wall arrived as an appendix to a claim the reader had only been shown, never
  * told. This band is that sentence, and it is one movement rather than a
  * paragraph added to a band: an open field, one assertion, one paragraph of
@@ -16,17 +16,20 @@
  * every clause in it is a territory the wall prints: a native host (Mountain),
  * two extension hosts (Cocoon, Grove), the contracts they share (Common, Vine),
  * the services under the window (Cache, Air, Echo, Mist, Worker), and the chain
- * that builds and ships the result (Maintain, Rest, Output, SideCar). The five
- * territory heads below repeat the same five phrases, so the proposition
+ * that builds and ships the result (Maintain, Rest, Exchange, Water, SideCar).
+ * The five territory heads below repeat the same five phrases, so the proposition
  * introduces the wall's structure instead of describing it loosely.
  *
  * ─── THE PROVENANCE LINE IS THE HONEST COUNT ──────────────────────────────
- * `Land/Element/.gitmodules` declares sixteen submodules and the site publishes
- * sixteen records, so the two numbers agree and the note says so. They did not
- * agree for most of this site's life: the tree carried sixteen gitlinks and the
- * wall printed fifteen, because `Cache` had no record. The sixteenth record
- * (`Content/Record/Cache.ts`) closed that, and this line is where a reader can
- * count the claim - which is why it names the file it was read from rather than
+ * `Land/Element/.gitmodules` declares seventeen submodules and the site publishes
+ * seventeen active records, so the two numbers agree and the note says so. They
+ * did not agree for most of this site's life: the tree carried sixteen gitlinks
+ * and the wall printed fifteen, because `Cache` had no record. The sixteenth
+ * record (`Content/Record/Cache.ts`) closed that. The Element set then moved to
+ * seventeen: `Exchange` and `Water` joined, and `Output` was retired (Rest owns
+ * the compiled VS Code tree), so the wall now files the seventeen current
+ * Elements and no longer prints `Output`. This line is where a reader can count
+ * the claim - which is why it names the file it was read from rather than
  * asserting a figure.
  *
  * Every string is `T(key, { defaultValue })` and the English lives both here and
@@ -83,7 +86,7 @@ export const PropositionFor = (T: HomeTranslate): Proposition => ({
 
 	Prose: T("home:proposition.prose", {
 		defaultValue:
-			"Land is not one program but a set of Elements, each a repository of its own: a native host, two extension hosts, the contracts they share, the services that run under the window, and the chain that builds and ships the result. The wall below files all sixteen, and every record names the repository it lives in.",
+			"Land is not one program but a set of Elements, each a repository of its own: a native host, two extension hosts, the contracts they share, the services that run under the window, and the chain that builds and ships the result. The wall below files all seventeen, and every record names the repository it lives in.",
 	}),
 
 	SourceKey: T("home:proposition.source.label", { defaultValue: "SOURCE" }),
@@ -94,6 +97,6 @@ export const PropositionFor = (T: HomeTranslate): Proposition => ({
 
 	Note: T("home:proposition.source.note", {
 		defaultValue:
-			"Sixteen submodules declare the set, and every one of them has a record in the wall below.",
+			"Seventeen submodules declare the set, and every one of them has a record in the wall below.",
 	}),
 });

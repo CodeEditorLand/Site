@@ -5,12 +5,12 @@
  * This project names its parts after weather and landscape: Air, Mist, Vine,
  * Wind, Grove, Mountain. It also uses ordinary English words - record, form,
  * band, ledger, matrix - in senses that are not ordinary, because the site's
- * grammar gives each one a job. A reader arriving from the manual meets sixteen
+ * grammar gives each one a job. A reader arriving from the manual meets seventeen
  * capitalised nouns and twenty-one lower-case ones that look like English and are
  * not, and this page is where either is looked up.
  *
  * ─── THE THREE RUNS ARE THREE KINDS OF WORD ───────────────────────────────
- *   /THE ELEMENTS          the sixteen named parts, defined from the records
+ *   /THE ELEMENTS          the seventeen named parts, defined from the records
  *   /THE DOCUMENT'S WORDS  the grammar's own nouns, defined from its rules
  *   /THE RETIRED WORDS     words this site used and does not any more
  *
@@ -42,6 +42,8 @@ import { Common } from "../Record/Common.js";
 
 import { Echo } from "../Record/Echo.js";
 
+import { Exchange } from "../Record/Exchange.js";
+
 import { Grove } from "../Record/Grove.js";
 
 import { Maintain } from "../Record/Maintain.js";
@@ -50,8 +52,6 @@ import { Mist } from "../Record/Mist.js";
 
 import { Mountain } from "../Record/Mountain.js";
 
-import { Output } from "../Record/Output.js";
-
 import { Rest } from "../Record/Rest.js";
 
 import { SideCar } from "../Record/SideCar.js";
@@ -59,6 +59,8 @@ import { SideCar } from "../Record/SideCar.js";
 import { Sky } from "../Record/Sky.js";
 
 import { Vine } from "../Record/Vine.js";
+
+import { Water } from "../Record/Water.js";
 
 import { Wind } from "../Record/Wind.js";
 
@@ -119,7 +121,14 @@ export interface LexiconRun {
 	readonly terms: readonly Term[];
 }
 
-/** The sixteen element records, in the architecture band's order. */
+/**
+ * The seventeen active element records, in the architecture band's order.
+ *
+ * `Output` is retired and is not a word in the element run any more: Rest owns
+ * the compiled VS Code tree, and the record is kept only as history at
+ * `/Doc/output`. The element run therefore defines the seventeen current
+ * Elements, including `Exchange` and `Water`.
+ */
 const Elements: readonly FieldRecord[] = [
 	Air,
 
@@ -131,6 +140,8 @@ const Elements: readonly FieldRecord[] = [
 
 	Echo,
 
+	Exchange,
+
 	Grove,
 
 	Maintain,
@@ -139,8 +150,6 @@ const Elements: readonly FieldRecord[] = [
 
 	Mountain,
 
-	Output,
-
 	Rest,
 
 	SideCar,
@@ -148,6 +157,8 @@ const Elements: readonly FieldRecord[] = [
 	Sky,
 
 	Vine,
+
+	Water,
 
 	Wind,
 
@@ -183,7 +194,7 @@ const Expansion = (Subtitle: string): string =>
 		.filter((Chip) => Chip.length > 0)
 		.join(" / ");
 
-/** The element run: sixteen words, each defined by its own record. */
+/** The element run: seventeen words, each defined by its own record. */
 const ElementTerms: readonly Term[] = Elements.map((Record) => {
 	const Copy = ElementCopy[Record.Id] ?? { subtitle: "", description: "" };
 

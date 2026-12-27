@@ -39,9 +39,11 @@
  * - `CHECKSUM:` is `UNAVAILABLE` because there is no published artifact to
  *   digest. It is printed rather than omitted: a manifest that leaves the row
  *   out says the fact does not exist, and this one exists and is empty.
- * - `TOOLCHAIN:` is the Rust MSRV from that page's build-toolchain list. It is
- *   not a runtime requirement; it is what a reader needs before the source-build
- *   commands can run.
+ * - `TOOLCHAIN:` is the Rust channel and workspace MSRV from that page's
+ *   build-toolchain list: `rust-toolchain.toml` pins the `nightly` channel and
+ *   `Cargo.toml` declares `rust-version = "1.85"`. It is not a runtime
+ *   requirement; it is what a reader needs before the source-build commands can
+ *   run.
  */
 import type { PlatformCard } from "./Type.js";
 
@@ -72,7 +74,7 @@ export const PlatformCards: readonly PlatformCard[] = [
 
 		Checksum: "UNAVAILABLE",
 
-		Toolchain: "RUST 1.95.0+",
+		Toolchain: "RUST NIGHTLY\u2001MSRV 1.85",
 
 		Note: "NO PUBLIC ARTIFACT: NOTHING TO VERSION, SIZE OR DIGEST.",
 
@@ -106,7 +108,7 @@ export const PlatformCards: readonly PlatformCard[] = [
 
 		Checksum: "UNAVAILABLE",
 
-		Toolchain: "RUST 1.95.0+",
+		Toolchain: "RUST NIGHTLY\u2001MSRV 1.85",
 
 		Note: "NO PUBLIC ARTIFACT: NOTHING TO VERSION, SIZE OR DIGEST.",
 
@@ -140,7 +142,7 @@ export const PlatformCards: readonly PlatformCard[] = [
 
 		Checksum: "UNAVAILABLE",
 
-		Toolchain: "RUST 1.95.0+",
+		Toolchain: "RUST NIGHTLY\u2001MSRV 1.85",
 
 		Note: "NO PUBLIC ARTIFACT: NOTHING TO VERSION, SIZE OR DIGEST.",
 

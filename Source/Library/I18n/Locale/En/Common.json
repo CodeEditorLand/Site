@@ -38,7 +38,7 @@
 		"pageSubtitle": "Every page the manual carries, in the order the sidebar walks it - from /START to the deep dives. Each card is one page, and each page names the file it was set from; the strip under this sentence prints the layer, the source and the counts.",
 		"gettingStarted": {
 			"title": "Get Started in Minutes",
-			"description": "The README walks you through installation, first build, and the sixteen-element architecture. No prior Rust or Tauri knowledge required."
+			"description": "The README walks you through installation, first build, and the seventeen-element architecture. No prior Rust or Tauri knowledge required."
 		},
 		"issueTracker": {
 			"title": "Report a Bug or Request a Feature",
@@ -74,7 +74,7 @@
 		},
 		"rustApi": {
 			"title": "Rust API Reference",
-			"description": "Browse generated rustdoc output for Mountain, Echo, Air, and 7 more Rust crates."
+			"description": "Browse generated rustdoc output for the Element crates and the Land workspace aggregate, Substrate crates included."
 		},
 		"repositories": {
 			"viewAll": "View all repositories"
@@ -91,9 +91,9 @@
 		"followNote": "Follow progress on GitHub or check back here for published articles.",
 		"topic": {
 			"architecture": "How Mountain, Cocoon, Wind, Sky, Air, and Echo replace Electron one element at a time",
-			"effectTS": "Why Effect-TS powers the UI layer: typed services, structured concurrency, and traced errors",
+			"effectTS": "Why TypeScript powers the UI layer: a thin host over typed Rust effects, not a second effect runtime",
 			"grpc": "gRPC IPC at native speed: how Rust and TypeScript communicate without overhead",
-			"extensions": "Running VS Code extensions without modification: how Cocoon achieves high-fidelity compatibility",
+			"extensions": "Hosting VS Code extensions in Cocoon: the vanilla extension host and the documented compatibility surfaces",
 			"ngi": "Building with the NGI0 Commons Fund: open-source sustainability and the European open internet initiative"
 		},
 		"upcomingTopicsHeading": "Upcoming Topics"
@@ -116,8 +116,8 @@
 			"description": "Browse issues labeled \"good first issue\" to find approachable tasks for new contributors. The team triages and labels these weekly."
 		},
 		"elements": {
-			"heading": "Sixteen Elements, One Editor",
-			"description": "Land is built from sixteen modular Elements, each a standalone Rust crate or TypeScript package. Each element can be developed, tested, and published independently without touching the others.",
+			"heading": "Seventeen Elements, One Editor",
+			"description": "Land is built from seventeen modular Elements, each a standalone Rust crate or TypeScript package. Each element can be developed, tested, and published independently without touching the others.",
 			"docs": "Every Element has its own README with architecture details. Find them in Land/Element/"
 		},
 		"howToContribute": {
@@ -125,11 +125,11 @@
 		},
 		"step1": {
 			"title": "Fork and Clone",
-			"description": "Fork the Land repository on GitHub and clone it locally with submodules:"
+			"description": "Fork the Land repository on GitHub and clone it locally without pulling submodules recursively; each submodule is managed independently on its own branch:"
 		},
 		"step2": {
 			"title": "Set Up the Environment",
-			"description": "Install Rust nightly and Node.js 24. Then compile the VS Code Editor submodule first (see Installation guide), then run:"
+			"description": "Install Rust nightly, Node.js 24, and pnpm. Then, from the Land repository root, run:"
 		},
 		"step3": {
 			"title": "Make Your Changes",

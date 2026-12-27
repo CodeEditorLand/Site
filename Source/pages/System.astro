@@ -1,10 +1,10 @@
 ---
 /**
- * System - the boundaries between the sixteen elements, and who owns which
+ * System - the boundaries between the seventeen elements, and who owns which
  * capability on the far side of each one.
  *
  * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
- * `/Elements` classifies the sixteen as records, `/Element/<id>` gives one of
+ * `/Elements` classifies the seventeen as records, `/Element/<id>` gives one of
  * them its own working register, and `/Doc/architecture` narrates the process
  * model. None of the three answers the question a reader who wants to CHANGE
  * something asks: which element owns this capability, and where is the seam I
@@ -58,6 +58,7 @@ import {
 	ResponsibilityRows,
 	RootRows,
 	SourceTrace,
+	SubstrateRows,
 	SystemOnward,
 } from "../Content/System/Page.js";
 
@@ -142,11 +143,14 @@ const SystemCaption = `The ${Measures.length} extents of the system this page ca
 			/>
 		</RecordBand>
 
-		{/* Declarations, not a call graph. The three roots and the longest chain
+		{/* Declarations, not a call graph. The four roots and the longest chain
 		    are derived from the same table the element records print, so the two
-		    cannot disagree about what an element needs. */}
+		    cannot disagree about what an element needs. The Substrate ledger
+		    beside them is the shared workspace layer, not an Element edge. */}
 		<RecordBand band={Bands.Dependency}>
 			<RecordLedger rows={RootRows} columns={1} />
+
+			<RecordLedger rows={SubstrateRows} columns={1} />
 
 			<RecordTrace trace={SourceTrace} />
 		</RecordBand>

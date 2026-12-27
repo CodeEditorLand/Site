@@ -15,11 +15,15 @@ export const MentionMap: Readonly<Record<string, string>> = {
 
 	Air: ElementRepos.Air.Base,
 
+	Cache: ElementRepos.Cache.Base,
+
 	Cocoon: ElementRepos.Cocoon.Base,
 
 	Common: ElementRepos.Common.Base,
 
 	Echo: ElementRepos.Echo.Base,
+
+	Exchange: ElementRepos.Exchange.Base,
 
 	Grove: ElementRepos.Grove.Base,
 
@@ -29,6 +33,7 @@ export const MentionMap: Readonly<Record<string, string>> = {
 
 	Mountain: ElementRepos.Mountain.Base,
 
+	/* Retired Element: kept so prose that still names Output resolves to its repo. */
 	Output: ElementRepos.Output.Base,
 
 	Rest: ElementRepos.Rest.Base,
@@ -38,6 +43,8 @@ export const MentionMap: Readonly<Record<string, string>> = {
 	Sky: ElementRepos.Sky.Base,
 
 	Vine: ElementRepos.Vine.Base,
+
+	Water: ElementRepos.Water.Base,
 
 	Wind: ElementRepos.Wind.Base,
 

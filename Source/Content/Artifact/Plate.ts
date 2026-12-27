@@ -6,12 +6,12 @@
  * caption and no figure is invented in markup.
  *
  * ─── WHAT IS IN HERE ──────────────────────────────────────────────────────
- * - **The element plate-set** (`ElementPlateSet`) - sixteen cells, one per
+ * - **The element plate-set** (`ElementPlateSet`) - seventeen cells, one per
  *   element record the architecture wall carries, each printing its own manifest
- *   state. Seven of the sixteen have an `Evidence/<Element>/manifest.yaml` with
- *   `status: placeholder`; the other nine have no manifest at all; **none** of
- *   the sixteen has a capture in the build. The set says that, per cell, instead
- *   of drawing sixteen empty frames.
+ *   state. Seven of the seventeen have an `Evidence/<Element>/manifest.yaml` with
+ *   `status: placeholder`; the other ten have no manifest at all; **none** of
+ *   the seventeen has a capture in the build. The set says that, per cell,
+ *   instead of drawing seventeen empty frames.
  * - **The release plate** (`ReleasePlate`) - the one capture that *is* in the
  *   build (`Public/Evidence/Land/NightGlass-01.png`, `status: verified`), printed
  *   at plate scale with its manifest's own facts. It is evidence of the Land
@@ -28,8 +28,9 @@
  * ─── THE ONE RULE ─────────────────────────────────────────────────────────
  * A plate's `source` is always a file that exists in the repository. The
  * manifest path is derived from the record's own `Evidence.Src` rather than from
- * its id, because the directories are not uniformly cased (`SideCar`, `Output`)
- * and a derived path that guesses would print a 404 as a citation.
+ * its id, because the directories are not uniformly cased (`SideCar` keeps its
+ * inner capital) and a derived path that guesses would print a 404 as a
+ * citation. `Output` is retired and is no longer in this set at all.
  */
 
 import { ElementWorking } from "../Element/Working.js";
@@ -44,6 +45,8 @@ import { Common } from "../Record/Common.js";
 
 import { Echo } from "../Record/Echo.js";
 
+import { Exchange } from "../Record/Exchange.js";
+
 import { Grove } from "../Record/Grove.js";
 
 import { Maintain } from "../Record/Maintain.js";
@@ -52,8 +55,6 @@ import { Mist } from "../Record/Mist.js";
 
 import { Mountain } from "../Record/Mountain.js";
 
-import { Output } from "../Record/Output.js";
-
 import { Rest } from "../Record/Rest.js";
 
 import { SideCar } from "../Record/SideCar.js";
@@ -61,6 +62,8 @@ import { SideCar } from "../Record/SideCar.js";
 import { Sky } from "../Record/Sky.js";
 
 import { Vine } from "../Record/Vine.js";
+
+import { Water } from "../Record/Water.js";
 
 import { Wind } from "../Record/Wind.js";
 
@@ -78,13 +81,17 @@ import type {
 const Quad = "\u2001";
 
 /**
- * The sixteen element records, in the order this set files them.
+ * The seventeen element records, in the order this set files them.
  *
  * The order is the list's own and alphabetical by id, not the wall's: the wall
  * files by territory, and a plate set's cell numbers are positions in this
  * table. It is spelled here rather than derived from the filesystem because a
  * directory listing has no order, and a set whose cells renumbered when a
  * directory was renamed would be a set whose citations moved.
+ *
+ * `Output` is deliberately absent: it is retired, and the active set files
+ * `Exchange` and `Water` in its place. The seventeen cells are therefore the
+ * wall's seventeen cards, in the same membership.
  */
 const Elements: readonly FieldRecord[] = [
 	Air,
@@ -97,6 +104,8 @@ const Elements: readonly FieldRecord[] = [
 
 	Echo,
 
+	Exchange,
+
 	Grove,
 
 	Maintain,
@@ -105,8 +114,6 @@ const Elements: readonly FieldRecord[] = [
 
 	Mountain,
 
-	Output,
-
 	Rest,
 
 	SideCar,
@@ -114,6 +121,8 @@ const Elements: readonly FieldRecord[] = [
 	Sky,
 
 	Vine,
+
+	Water,
 
 	Wind,
 
@@ -124,9 +133,9 @@ const Elements: readonly FieldRecord[] = [
  * The evidence directory a record's capture would live in, taken from the
  * record's own `Src` (`/Evidence/SideCar/Track-01.webp` -> `SideCar`).
  *
- * Derived rather than cased from the id: `sidecar` -> `SideCar` and `output` ->
- * `Output` are two different rules, and a manifest path that guesses is a
- * citation to a file that is not there.
+ * Derived rather than cased from the id: `sidecar` -> `SideCar` is not the id's
+ * spelling, and a manifest path that guesses is a citation to a file that is
+ * not there. `Output`'s retired record is no longer in this set.
  */
 const DirectoryOf = (Record: FieldRecord): string =>
 	Record.Evidence.Src.split("/")[2] ?? Record.Title;
@@ -140,12 +149,12 @@ const EvidenceOf = (Record: FieldRecord) =>
 	ElementWorking[Record.Id]?.Register.find((Row) => Row.Label === "EVIDENCE");
 
 /**
- * The element plate-set: sixteen cells, each printing what its own manifest says
- * and the state the plate itself is in.
+ * The element plate-set: seventeen cells, each printing what its own manifest
+ * says and the state the plate itself is in.
  *
  * The cell's `subject` is the record's own title and `alt` text - the sentence
  * written for the capture - because a set of plates is read by its subjects and an
- * invented caption per cell would be sixteen inventions. The `note` is the
+ * invented caption per cell would be seventeen inventions. The `note` is the
  * working register's own value and reason (`MANIFEST␁PLACEHOLDER` /
  * `PLATE NOT IN BUILD`, or `UNAVAILABLE` / `NO MANIFEST IN THE BUILD`), so the
  * cell and the element's page cannot disagree about what evidence exists.
@@ -171,7 +180,7 @@ export const ElementPlates: readonly PlateCell[] = Elements.map(
 /**
  * The plate-set the index prints.
  *
- * `columns: 3` is the field's own reading - sixteen cells at three across are
+ * `columns: 3` is the field's own reading - seventeen cells at three across are
  * five rows and a remainder, which is a page of plates; at two across they are a
  * list of pairs.
  */
@@ -185,7 +194,7 @@ export const ElementPlateSet: PlateSet = {
 	columns: 3,
 
 	caption:
-		"Sixteen element records, sixteen manifest states, not one capture: seven manifests are `placeholder` with no plate beside them, nine elements have no manifest at all, and the set prints each cell's own state rather than a gallery of empty frames. The one verified capture in the build belongs to the product record; it prints as PLATE_01 on /Download.",
+		"Seventeen element records, seventeen manifest states, not one capture: seven manifests are `placeholder` with no plate beside them, ten elements have no manifest at all, and the set prints each cell's own state rather than a gallery of empty frames. The one verified capture in the build belongs to the product record; it prints as PLATE_01 on /Download.",
 
 	source: `PUBLIC/EVIDENCE/*/MANIFEST.YAML${Quad}SOURCE/CONTENT/ELEMENT/WORKING.TS`,
 
@@ -371,7 +380,7 @@ export const ReleasePlateSet: PlateSet = {
 };
 
 /**
- * The element record a manual slug is about, when it is one of the sixteen.
+ * The element record a manual slug is about, when it is one of the seventeen.
  *
  * Two spellings are accepted - `deep-dive-air` (the manual's own page) and `air`
  * (the element's name) - because the manual files its element pages under
@@ -387,9 +396,11 @@ export const ElementForSlug = (Slug: string): FieldRecord | undefined =>
 /**
  * The plate a manual page carries, when the page is about an element.
  *
- * `undefined` for every other page - the manual documents the sixteen elements
- * twice over, as sixteen pages filed under the element's own name and fourteen
- * deep dives, and every other page is about something that is not an element.
+ * `undefined` for every other page - the manual documents the seventeen active
+ * elements twice over, as seventeen pages filed under the element's own name and
+ * fourteen deep dives, and every other page is about something that is not an
+ * element. `output.md` is kept as retired history and resolves to no active
+ * record, so it carries no element plate and no working register.
  * Returning `undefined` rather than a default plate is what keeps the shell
  * honest: a page with no plate prints no plate.
  */

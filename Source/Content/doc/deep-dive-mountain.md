@@ -852,9 +852,9 @@ handlers).
 
 ### Boot-time cache (`LoadFromCache.rs`)
 
-`Maintain/Build/Manifest/PreBake.ts` runs as a `beforeBundleCommand` hook (fires
-in all build paths: direct `pnpm tauri build`, `Build.sh`, CI). It walks every
-extension root and writes `extensions.manifest.json` into the bundle resources.
+The extension pre-bake hook runs as a `beforeBundleCommand` hook in
+`Maintain Build`'s packaging path. It walks every extension root and writes
+`extensions.manifest.json` into the bundle resources.
 
 At runtime [`ApplicationState/Internal/ExtensionScanner/LoadFromCache.rs`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/ApplicationState/Internal/ExtensionScanner/LoadFromCache.rs) reads
 that pre-baked manifest. Cold load time: **<50 ms** vs ~1 200 ms for a live
@@ -921,6 +921,87 @@ Data flow:
   Environment → VineServer
   ProcessManager → VineServer
 ```
+
+---
+
+## Reactor and Proactor Execution Layer
+
+`Mountain` includes an opt-in `Rust` execution layer that is compiled only when a `Reactor*` Cargo feature is enabled. It is an addition to, not a replacement for, the existing runtime: Tokio remains the I/O runtime (async I/O, timers and the Reactor/Proactor tasks themselves), Echo remains the default scheduler for `ApplicationRunTime` and IPC fallback, and the legacy implementation stays in place for every slice that is not compiled in.
+
+### Roles
+
+| Role         | Owns                                                                                                                                                                                                                                                                          | Key API / location                                                                                                                                                                  |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Reactor**  | Single-owner aggregate state. One reactor owns a typed command enum and its state; commands drain in FIFO batches of at most 64, each batch's outbox events are emitted in order, and readers observe immutable snapshots.                                                    | `Substrate/Reactor/Source/Actor` (`Reactor`, `ReactorHandle`, `Outbox`, `spawn`); state slices beside their owning state                                                            |
+| **Proactor** | In-flight work rather than domain state. Typed completions settle each operation once; the operation runtime owns retries, cancellation, deadlines, correlation, outcomes and metrics. Panics in the attempt factory/future are contained as `Cancelled` in unwinding builds. | `Reactor::Actor` (`Proactor`, `ProactorHandle`, `spawn_proactor`); `Reactor::Operation` (`Operations`, `Completion`, `Outcome`, `RetryPolicy`, `OperationHandle`, `OperationError`) |
+
+The domain-neutral crate also supplies bounded `Ring<T>` (drop-oldest) and `ByteRing` (newest-bytes suffix), bounded `Port<T>`, the byte-budgeted/credit `BytePort<T>` (item bound plus shared byte budget; `Full`/`TooLarge`/`Closed`), coalescing `Latest<T>`, generational `RequestSlab<T>`, safe `Scratch`, and `Supervisor<T>` over a Tokio `JoinSet` (restart only on panic up to policy, normal return/abort/cancel never restarted). Reactor state is in-process and non-durable; capacities are fixed at construction; `Latest` keeps no history.
+
+### Feature Gates
+
+`Mountain` declares **44** `Reactor*` features: `ReactorBackend` plus **43 leaves** = 42 runtime slices + the build-script-only `ReactorBuild`. Every leaf is a member of the umbrella. The default feature set and all 48 base generated profiles exclude Reactor; all 48 generated `-reactor` profiles enable `ReactorBackend`.
+
+The 42 runtime leaves, in Cargo order: `ReactorIPC`, `ReactorTerminal`, `ReactorConfiguration`, `ReactorCommands`, `ReactorRegistry`, `ReactorWorkspaceState`, `ReactorOutput`, `ReactorExtensionLock`, `ReactorDocuments`, `ReactorUIState`, `ReactorDiagnostics`, `ReactorKeybindings`, `ReactorDecorations`, `ReactorRuntime`, `ReactorSessions`, `ReactorLanes`, `ReactorSearch`, `ReactorTerminalFanout`, `ReactorTauriFanout`, `ReactorTasks`, `ReactorNavigation`, `ReactorDebug`, `ReactorTerminalState`, `ReactorWindSync`, `ReactorCapabilities`, `ReactorCoverage`, `ReactorBestEffort`, `ReactorParity`, `ReactorSchema`, `ReactorConformance`, `ReactorRpc`, `ReactorProviders`, `ReactorLifecycle`, `ReactorTestProvider`, `ReactorSurfaceState`, `ReactorCodecs`, `ReactorObservation`, `ReactorExtensionState`, `ReactorMainThread`, `ReactorExtensionMetadata`, `ReactorMementos`, `ReactorDomainCommands`. The 43rd leaf is `ReactorBuild = []` (build script only; no runtime dependency). `ReactorRuntime = []` tunes the Tokio runtime without `dep:Reactor`; the other 41 runtime leaves include `dep:Reactor`.
+
+| Switch                                              | Kind                                    | Effect                                                                                                                                                |
+| --------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ReactorBackend`                                    | `Mountain` Cargo umbrella               | Enables all 43 `Reactor*` leaves. Use for integration builds and experiments.                                                                         |
+| `Reactor*` leaves                                   | `Mountain` Cargo features               | Each compiles one independently testable state-reactor or proactor slice. Off by default; legacy path remains when off.                               |
+| `ReactorBuild`                                      | `Mountain` build-script gate            | Selects the typed incremental build-script lane; already in `ReactorBackend`.                                                                         |
+| `RestReactorBuild`                                  | `Rest` Cargo feature                    | Selects Rest's single-parse AST rebase path. Not a `Mountain` runtime gate.                                                                           |
+| `LAND_REACTOR_BUILD`                                | Environment / Cargo `[env]`             | Build caches and stage timings, **on by default** (`1` in `.cargo/config.toml`); falsy values opt out. Not a Cargo feature; enables no Reactor slice. |
+| `LAND_RUNTIME_WORKERS`, `LAND_RUNTIME_MAX_BLOCKING` | Environment, only with `ReactorRuntime` | Tuned Tokio worker count (default available parallelism) and blocking cap (default 64), each clamped to `[1, 512]`.                                   |
+
+Gates are compile-time: with a leaf on, its alternative path is compiled in and there is generally no second runtime switch. `LAND_REACTOR_BUILD` is independent and default-on even in non-Reactor builds.
+
+### Enabling It
+
+```sh
+# Feature overlay combined with a base identity
+Maintain Build --Variant Mountain --Flavor RustOnly+Reactor --Profile debug-mountain
+Maintain Build --Variant Bundled/Workbench --Flavor Full+Reactor+Bundled --Profile debug-bundled
+
+# Generated -reactor variation of any of the 48 base route profiles
+Maintain Build --Profile debug-electron-reactor
+
+# Direct Cargo feature opt-in
+Maintain Build --Profile debug-bundled --Env CargoFeatures=ReactorBackend
+
+# Cargo aliases generated for each route (Mountain build/check only)
+cargo land-debug-electron-reactor
+cargo land-check-debug-electron-reactor
+```
+
+`Maintain Codegen Profiles` emits 96 generated builds (48 base + 48 `-reactor`), 96 pairings and 192 aliases (96 build + 96 check). A `-reactor` variation adds `CargoFeatures = "ReactorBackend,…"` and `IconVariant = "reactor"`; base profiles keep their original icon. The aliases build or check `Mountain` only and do not package Tauri; full pipeline builds still go through `Maintain Build`.
+
+### Relationship to Echo and Execution Lanes
+
+Echo remains `Mountain`'s default scheduler. In `RunTime/Execute/Run.rs`, `ApplicationRunTime::Run` applies an effect inline when already on an Echo worker (and, with `ReactorLanes`, when already inside an admitted lane task); otherwise it either submits the boxed effect to Echo at `Priority::Normal` or, only under `ReactorLanes`, admits it on the `Normal` lane and spawns it directly on Tokio. `ReactorLanes` has three admission lanes with compiled defaults `Interactive` 64, `Normal` 128 and `Background` 32 permits (overridable with `LAND_REACTOR_LANES_INTERACTIVE_CAPACITY`, `_NORMAL_CAPACITY`, `_BACKGROUND_CAPACITY`); an unparsable, zero or negative override is ignored. Lanes carry no numeric scheduling rank: priority orders admission only, and Tokio schedules continuations. The feature replaces Echo's role on that awaiting path only when compiled in; it does not remove Echo or replace Tokio.
+
+### Verification and Limits
+
+Recorded in the wave-10 closeout (2026-12-26/27):
+
+| Check                                                                         | Recorded result                                                                                                 |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `cargo test -p Reactor --offline --test Round`                                | 120 passed, 0 failed (lib target has 0 tests)                                                                   |
+| `cargo check -p Mountain --offline --lib --features ReactorBackend`           | passed                                                                                                          |
+| `cargo test -p Mountain --offline --lib --features ReactorBackend Reactor`    | 400 passed, 0 failed                                                                                            |
+| Mountain full lib suite with `ReactorBackend`                                 | 1,033 passed, 6 failed (known pre-existing platform expectations)                                               |
+| Default-feature `cargo check -p Mountain --offline --lib` and `--lib --tests` | passed                                                                                                          |
+| `cargo test -p Mountain --offline --test FeatureGates`                        | feature-gate honesty check                                                                                      |
+| `LAND_CONFORMANCE_WRITE=1 … ReactorConformance` refresh                       | 7 passed; 61 suites, 2,645 checks passed, 0 failed, 0 gaps; 2,327 certificates, 305 exact certificates/surfaces |
+
+The six full-suite failures were `Debug::ResolvesPendingDapRequestsBySequence`, `TerminalEnvironmentCollection`, `ShowMessageBox` mnemonics and `PathExtraction` ×3. They are recorded as pre-existing platform expectations, not fixed by this work. The Reactor filter run and the full run are separate: the 400-pass result does not imply the whole suite is green.
+
+Limits to keep explicit:
+
+- **Panic policy.** `Supervisor` restart-on-panic and `Operation` panic containment rely on unwinding. Both dev and release profiles set `panic = "abort"`, so in product builds a panicking supervised child or attempt aborts the process; the contracts are verified in unwinding test builds only.
+- **No full parity claim.** Conformance grants `Exact` only to behavioural suites; 305 of 2,327 certificates are exact. Wave-10 recorded 43 partial headline `VS Code` API operations, three missing `EmptyShapeMethods` RPC shapes and provider gaps `InlineEdit`/`MappedEdits` as not implemented. Routing/structural checks are not semantic proof.
+- **No current Reactor package.** No Reactor release build or live `ReactorRuntime` Tauri smoke was recorded. Only `production-server-node` was rebuilt after the disk cleanup, and that smoke verified startup/static serving only. Do not claim Reactor variants are packaged or shipped as release artifacts.
+- **In-process only.** State is non-durable; capacities are fixed at construction; `Port::close` does not close the receiver; `Latest` coalesces; `Scratch` allocations live until reset/drop.
+
+See [Reactor](/Doc/reactor), [ReactorBuild](/Doc/reactor-build), [Substrate](/Doc/substrate) and the [Echo deep dive](/Doc/deep-dive-echo) for the execution-lane relationship.
 
 ---
 

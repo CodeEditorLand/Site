@@ -5,36 +5,45 @@
  * state what the element is made of, how a call reaches it, what it needs to
  * run, where the claim is documented or what evidence the build carries for it.
  * Those six facts are the working, and they are one register per element with
- * the same six keys in the same order - which is what makes sixteen records
- * comparable rather than sixteen paragraphs.
+ * the same six keys in the same order - which is what makes seventeen records
+ * comparable rather than seventeen paragraphs.
  *
  * THE KEYS ARE THE SCHEMA, NOT A LABEL SET. `FORM`, `WRITTEN IN`, `BOUNDARY`,
  * `DEPENDS ON`, `MANUAL` and `EVIDENCE` answer what, on what, reached how, with
  * what, documented where and evidenced how. A key that only some elements could
  * answer would make the register a prose list with gaps; every one of the six is
- * answerable for all sixteen, and the answer is `UNAVAILABLE` when the tree does
+ * answerable for all seventeen, and the answer is `UNAVAILABLE` when the tree does
  * not carry it.
  *
  * THE TRACE IS THE PATH THE CLAIM CAN BE CHECKED ALONG. Three files the
- * element's own manual names, in the order the manual names them, each with the
- * one thing it carries. It is not a build transcript and it is not invented
- * output: every path below is quoted from the element's manual page
- * (`Content/doc/deep-dive-<element>.md`, or the bare `output.md` where the manual
- * files the element under its own name) and every note is the file's own role, so
- * a reader can open the file and the manual and find both saying the same thing.
- * `Cache` is filed under the crate's own name rather than under a deep dive, and
- * its three paths are the crate's own `Source/AssetMemoryMap/Map.rs`,
- * `Source/PathCanon/Canonicalize.rs` and `Source/Library.rs`, read from
- * `Land/Element/Cache/`. Its `MANUAL` row is `/Doc/cache`, the same shape as
- * every other element's.
+ * element's own manual names, or - where the manual page summarises the element
+ * instead of listing its parts - the files its own README names under Key
+ * Components, each with the one thing it carries. It is not a build transcript
+ * and it is not invented output: every path below is a real file in the
+ * element's checkout under `Land/Element/<Name>/` (the manual pages are
+ * `Content/doc/deep-dive-<element>.md` and the bare `<element>.md` filed under
+ * the element's own name) and every note is the file's own role, so a reader can
+ * open the file and the manual and find both saying the same thing. `Cache` is
+ * filed under the crate's own name rather than under a deep dive, and its three
+ * paths are the crate's own `Configuration/Source/AssetMemoryMap/Map.rs`,
+ * `Configuration/Source/PathCanon/Canonicalize.rs` and
+ * `Configuration/Source/Library.rs`, read from `Land/Element/Cache/`.
+ * `Exchange` and `Water` are the two Elements the site
+ * added when the tree moved to seventeen: their paths are read from
+ * `Land/Element/Exchange/` and `Land/Element/Water/` (both keep their source
+ * under `Configuration/Source/`), and their `MANUAL` rows are `/Doc/exchange`
+ * and `/Doc/water`. Every element's `MANUAL` row is `/Doc/<id>`, the same shape.
  *
- * EVIDENCE IS THE HONEST COLUMN. Seven of the sixteen elements have an
+ * EVIDENCE IS THE HONEST COLUMN. Seven of the seventeen elements have an
  * `Evidence/<Element>/manifest.yaml` in the build and none of those manifests
- * has a plate beside it yet (`status: placeholder`); the other nine have no
+ * has a plate beside it yet (`status: placeholder`); the other ten have no
  * manifest at all. The register prints exactly that, per element, instead of a
  * path that would 404: `MANIFEST␁PLACEHOLDER` with `PLATE NOT IN BUILD`, or
  * `UNAVAILABLE` with `NO MANIFEST IN THE BUILD`. That is the partial state the
  * brief asks for, and it is the reason the row is printed rather than omitted.
+ * `Exchange` and `Water` have no manifest in `Public/Evidence`, so both print
+ * `NoManifest`: `UNAVAILABLE` / `NO MANIFEST IN THE BUILD`, never a path that
+ * would 404. `Output`, retired from the Element set, has no working entry here.
  *
  * The separator is U+2001, the site's only separator. Nothing here is copy: it
  * is a fact table, and a fact table is data.
@@ -113,7 +122,7 @@ const Manual = (Slug: string): WorkingRow => ({
 });
 
 /**
- * The sixteen elements, keyed by the record's `Id` - which is also the locale
+ * The seventeen elements, keyed by the record's `Id` - which is also the locale
  * key the band resolves its copy against, so a card and its working cannot be
  * matched to the wrong element by position.
  *
@@ -121,6 +130,10 @@ const Manual = (Slug: string): WorkingRow => ({
  * wall files its records under five territories (`Content/Home/Architecture.ts`)
  * and reads this table by key, never by walking it, so a territory can be
  * reordered without touching a single fact here.
+ *
+ * `Output` is deliberately absent: it is no longer an Element (Rest owns the
+ * compiled VS Code tree), its record is kept only as retired history, and it
+ * appears on neither the active wall nor the plate set.
  */
 export const ElementWorking: Readonly<Record<string, Working>> = {
 	air: {
@@ -142,7 +155,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "01",
 
-				Path: "Source/Binary.rs",
+				Path: "Configuration/Source/Binary.rs",
 
 				Note: "THE DAEMON BINARY",
 			},
@@ -150,15 +163,15 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "02",
 
-				Path: "Source/HTTP/Client.rs",
+				Path: "Configuration/Source/HTTP.rs",
 
-				Note: "THE UPDATE CLIENT",
+				Note: "THE SECURED HTTP CLIENT",
 			},
 
 			{
 				Index: "03",
 
-				Path: "Source/Library.rs",
+				Path: "Configuration/Source/Library.rs",
 
 				Note: "WHAT THE CRATE EXPORTS",
 			},
@@ -184,7 +197,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "01",
 
-				Path: "Source/AssetMemoryMap/Map.rs",
+				Path: "Configuration/Source/AssetMemoryMap/Map.rs",
 
 				Note: "THE ASSET MAP",
 			},
@@ -192,7 +205,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "02",
 
-				Path: "Source/PathCanon/Canonicalize.rs",
+				Path: "Configuration/Source/PathCanon/Canonicalize.rs",
 
 				Note: "THE PATH CACHE",
 			},
@@ -200,7 +213,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "03",
 
-				Path: "Source/Library.rs",
+				Path: "Configuration/Source/Library.rs",
 
 				Note: "WHAT THE CRATE EXPORTS",
 			},
@@ -209,9 +222,9 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 
 	cocoon: {
 		Register: [
-			Row("FORM", "EXTENSION HOST\u2001SIDECAR"),
+			Row("FORM", "EXTENSION HOST\u2001IN-PROCESS"),
 
-			Row("WRITTEN IN", "TYPESCRIPT\u2001EFFECT-TS"),
+			Row("WRITTEN IN", "TYPESCRIPT\u2001NODE.JS"),
 
 			Row("BOUNDARY", "VINE GRPC\u2001PORT 50052"),
 
@@ -226,20 +239,24 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "01",
 
-				Path: "Effect/Bootstrap.ts",
+				Path: "Source/Bootstrap/Implementation/Cocoon/Main.ts",
 
-				Note: "THE BOOTSTRAP ORDER",
+				Note: "THE BOOTSTRAP ENTRY",
 			},
 
 			{
 				Index: "02",
 
-				Path: "Core/RequireInterceptor.ts",
+				Path: "Source/Bootstrap/Implementation/Cocoon/Port.ts",
 
-				Note: "THE VSCODE MODULE PATCH",
+				Note: "THE RPC HANDSHAKE",
 			},
 
-			{ Index: "03", Path: "Service/Ipc.ts", Note: "THE GRPC CLIENT" },
+			{
+				Index: "03",
+				Path: "Source/Protocol/Relay.ts",
+				Note: "THE GRPC RELAY",
+			},
 		],
 	},
 
@@ -262,12 +279,16 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "01",
 
-				Path: "Error/CommonError.rs",
+				Path: "Configuration/Source/Runtime/Error.rs",
 
 				Note: "THE ONE ERROR ENUM",
 			},
 
-			{ Index: "02", Path: "Vine.proto", Note: "THE WIRE CONTRACT" },
+			{
+				Index: "02",
+				Path: "Configuration/Source/Communication/Transport.rs",
+				Note: "THE TRANSPORT CONTRACT",
+			},
 
 			{ Index: "03", Path: "Cargo.toml", Note: "ITS DEPENDENCIES" },
 		],
@@ -292,7 +313,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "01",
 
-				Path: "Source/Scheduler/Scheduler.rs",
+				Path: "Configuration/Source/Scheduler.rs",
 
 				Note: "THE SCHEDULER",
 			},
@@ -300,7 +321,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "02",
 
-				Path: "Source/Queue/StealingQueue.rs",
+				Path: "Configuration/Source/Queue/StealingQueue.rs",
 
 				Note: "THE WORK-STEALING QUEUE",
 			},
@@ -308,9 +329,57 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "03",
 
-				Path: "Source/Task/Priority.rs",
+				Path: "Configuration/Source/Task/Priority.rs",
 
 				Note: "THE THREE PRIORITIES",
+			},
+		],
+	},
+
+	exchange: {
+		Register: [
+			Row("FORM", "EXPORT PLANE"),
+
+			Row("WRITTEN IN", "RUST\u2001SYN"),
+
+			Row(
+				"BOUNDARY",
+
+				"SOURCE\u2001DECLARATION-LEVEL",
+
+				"NO CRATE IMPORTS",
+			),
+
+			Row("DEPENDS ON", "NONE", "NO ELEMENT DEPENDENCY"),
+
+			Manual("EXCHANGE"),
+
+			NoManifest,
+		],
+
+		Trace: [
+			{
+				Index: "01",
+
+				Path: "Configuration/Source/Library.rs",
+
+				Note: "THE LIBRARY ENTRY",
+			},
+
+			{
+				Index: "02",
+
+				Path: "Configuration/Source/Declare.rs",
+
+				Note: "THE DECLARATION PARSER",
+			},
+
+			{
+				Index: "03",
+
+				Path: "Configuration/Generated/Catalog.json",
+
+				Note: "THE GENERATED CATALOG",
 			},
 		],
 	},
@@ -334,7 +403,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "01",
 
-				Path: "Source/Host/Activation.rs",
+				Path: "Configuration/Source/Host/Runtime/Activation.rs",
 
 				Note: "ACTIVATION",
 			},
@@ -342,7 +411,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "02",
 
-				Path: "Source/Host/APIBridge.rs",
+				Path: "Configuration/Source/Host/Runtime/APIBridge.rs",
 
 				Note: "THE API BRIDGE",
 			},
@@ -350,7 +419,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "03",
 
-				Path: "Source/Host/Lifecycle.rs",
+				Path: "Configuration/Source/Host/Runtime/Lifecycle.rs",
 
 				Note: "LIFECYCLE",
 			},
@@ -373,11 +442,29 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 		],
 
 		Trace: [
-			{ Index: "01", Path: "Debug/Build.sh", Note: "THE BUILD ENTRY" },
+			{
+				Index: "01",
 
-			{ Index: "02", Path: "Debug/Run.sh", Note: "THE RUN ENTRY" },
+				Path: "Configuration/Source/Main.rs",
 
-			{ Index: "03", Path: "Debug/All.sh", Note: "EVERY PROFILE" },
+				Note: "THE BINARY ENTRY",
+			},
+
+			{
+				Index: "02",
+
+				Path: "Configuration/Source/Build.rs",
+
+				Note: "THE BUILD TRANSACTION",
+			},
+
+			{
+				Index: "03",
+
+				Path: "Configuration/Source/Run.rs",
+
+				Note: "THE DEVELOPMENT RUN",
+			},
 		],
 	},
 
@@ -397,12 +484,16 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 		],
 
 		Trace: [
-			{ Index: "01", Path: "Source/Resolver.rs", Note: "THE RESOLVER" },
+			{
+				Index: "01",
+				Path: "Configuration/Source/Resolver.rs",
+				Note: "THE RESOLVER",
+			},
 
 			{
 				Index: "02",
 
-				Path: "Source/Server.rs",
+				Path: "Configuration/Source/Server.rs",
 
 				Note: "THE LOOPBACK SERVER",
 			},
@@ -410,7 +501,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "03",
 
-				Path: "Source/ForwardSecurity.rs",
+				Path: "Configuration/Source/ForwardSecurity.rs",
 
 				Note: "THE ALLOWLIST",
 			},
@@ -433,12 +524,16 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 		],
 
 		Trace: [
-			{ Index: "01", Path: "Binary.rs", Note: "THE TAURI ENTRY" },
+			{
+				Index: "01",
+				Path: "Configuration/Source/Binary.rs",
+				Note: "THE TAURI ENTRY",
+			},
 
 			{
 				Index: "02",
 
-				Path: "IPC/WindServiceHandlers/mod.rs",
+				Path: "Configuration/Source/IPC/WindServiceHandlers.rs",
 
 				Note: "THE WIND IPC SURFACE",
 			},
@@ -446,46 +541,10 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "03",
 
-				Path: "ApplicationState/Internal/ExtensionScanner/LoadFromCache.rs",
+				Path: "Configuration/Source/ApplicationState/Internal/ExtensionScanner/LoadFromCache.rs",
 
 				Note: "THE EXTENSION SCAN",
 			},
-		],
-	},
-
-	output: {
-		Register: [
-			Row("FORM", "BUILD PIPELINE"),
-
-			Row("WRITTEN IN", "TYPESCRIPT"),
-
-			Row("BOUNDARY", "ESBUILD PLUGIN"),
-
-			Row("DEPENDS ON", "REST"),
-
-			Manual("OUTPUT"),
-
-			NoManifest,
-		],
-
-		Trace: [
-			{
-				Index: "01",
-
-				Path: "Source/ESBuild/Output.ts",
-
-				Note: "THE ESBUILD OUTPUT",
-			},
-
-			{
-				Index: "02",
-
-				Path: "Source/Plugin/Apply.ts",
-
-				Note: "THE APPLY PLUGIN",
-			},
-
-			{ Index: "03", Path: "Polyfill/Index.ts", Note: "THE POLYFILLS" },
 		],
 	},
 
@@ -508,14 +567,22 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "01",
 
-				Path: "Source/Fn/OXC/Compiler.rs",
+				Path: "Configuration/Source/Compiler.rs",
 
 				Note: "THE COMPILER",
 			},
 
-			{ Index: "02", Path: "Source/Fn/OXC/Codegen.rs", Note: "CODEGEN" },
+			{
+				Index: "02",
+				Path: "Configuration/Source/Compiler/Stage/Generate.rs",
+				Note: "CODEGEN",
+			},
 
-			{ Index: "03", Path: "Source/Fn/Bundle.rs", Note: "THE BUNDLE" },
+			{
+				Index: "03",
+				Path: "Configuration/Source/Bundle.rs",
+				Note: "THE BUNDLE",
+			},
 		],
 	},
 
@@ -535,20 +602,24 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 		],
 
 		Trace: [
-			{ Index: "01", Path: "Source/Download.rs", Note: "THE DOWNLOAD" },
+			{
+				Index: "01",
+				Path: "Configuration/Source/Download.rs",
+				Note: "THE DOWNLOAD",
+			},
 
 			{
 				Index: "02",
 
 				Path: "SideCar/Cache.json",
 
-				Note: "THE CHECKSUM CACHE",
+				Note: "THE DOWNLOAD CACHE",
 			},
 
 			{
 				Index: "03",
 
-				Path: "GetTauriTargetTriple.rs",
+				Path: "Configuration/Source/CLI/Serve/Run/Support/Binary/Triple.rs",
 
 				Note: "THE TARGET TRIPLE",
 			},
@@ -571,11 +642,23 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 		],
 
 		Trace: [
-			{ Index: "01", Path: "Browser.astro", Note: "THE BROWSER ENTRY" },
+			{
+				Index: "01",
+				Path: "Source/Shell/Browser.astro",
+				Note: "THE BROWSER ENTRY",
+			},
 
-			{ Index: "02", Path: "Electron.astro", Note: "THE ELECTRON SHIM" },
+			{
+				Index: "02",
+				Path: "Source/Shell/Electron.astro",
+				Note: "THE ELECTRON SHIM",
+			},
 
-			{ Index: "03", Path: "InstallCommands.ts", Note: "THE COMMANDS" },
+			{
+				Index: "03",
+				Path: "Source/Function/Sky/Bridge/InstallCommands.ts",
+				Note: "THE COMMANDS",
+			},
 		],
 	},
 
@@ -598,7 +681,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "01",
 
-				Path: "Element/Mountain/Proto/Vine.proto",
+				Path: "Proto/Vine.proto",
 
 				Note: "THE CANONICAL PROTO",
 			},
@@ -606,7 +689,7 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "02",
 
-				Path: "Cocoon/Source/Services/gRPC/Server/Service.ts",
+				Path: "Configuration/Source/Server.rs",
 
 				Note: "THE SERVER",
 			},
@@ -614,18 +697,72 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "03",
 
-				Path: "Cocoon/Source/Services/Mountain/gRPC/Client.ts",
+				Path: "Configuration/Source/Client.rs",
 
 				Note: "THE CLIENT",
 			},
 		],
 	},
 
+	water: {
+		Register: [
+			Row("FORM", "PARITY LEDGER"),
+
+			Row("WRITTEN IN", "RUST\u2001NAPI"),
+
+			Row(
+				"BOUNDARY",
+
+				"TARGET\u2001GENERATED TREES",
+
+				"NEVER MOUNTAIN SOURCE",
+			),
+
+			Row(
+				"DEPENDS ON",
+
+				"REST\u2001COMMON",
+
+				"SCHEMA FACADE\u2001SHARED TYPES",
+			),
+
+			Manual("WATER"),
+
+			NoManifest,
+		],
+
+		Trace: [
+			{
+				Index: "01",
+
+				Path: "Configuration/Source/Library.rs",
+
+				Note: "THE LIBRARY ENTRY",
+			},
+
+			{
+				Index: "02",
+
+				Path: "Configuration/Source/Fabric.rs",
+
+				Note: "THE FABRIC MODEL",
+			},
+
+			{
+				Index: "03",
+
+				Path: "Configuration/Source/Splash.rs",
+
+				Note: "THE SPLASH LOOP",
+			},
+		],
+	},
+
 	wind: {
 		Register: [
-			Row("FORM", "SERVICE LAYER"),
+			Row("FORM", "RENDERER COMPATIBILITY\u2001LAYER"),
 
-			Row("WRITTEN IN", "TYPESCRIPT\u2001EFFECT-TS"),
+			Row("WRITTEN IN", "TYPESCRIPT"),
 
 			Row("BOUNDARY", "IN-PROCESS"),
 
@@ -640,20 +777,24 @@ export const ElementWorking: Readonly<Record<string, Working>> = {
 			{
 				Index: "01",
 
-				Path: "Effect/Configuration.ts",
+				Path: "Source/Configuration/Route.ts",
 
-				Note: "CONFIGURATION",
+				Note: "THE ROUTE MANIFEST",
 			},
 
 			{
 				Index: "02",
 
-				Path: "Effect/Editor.ts",
+				Path: "Source/Workbench/Implementation/WorkbenchIntegrationImplementation.ts",
 
-				Note: "THE EDITOR SERVICE",
+				Note: "THE WORKBENCH SERVICE",
 			},
 
-			{ Index: "03", Path: "Effect/Clipboard.ts", Note: "THE CLIPBOARD" },
+			{
+				Index: "03",
+				Path: "Source/Service/TauriMainProcessService.ts",
+				Note: "THE NATIVE HOST BRIDGE",
+			},
 		],
 	},
 

@@ -1,364 +1,266 @@
 ---
-title: "Build System Design: Two-Stage Pipeline, Tier Gating, and Deterministic
-    Builds"
-summary: "How Land's build system coordinates VS Code compilation, Rust backend
-    assembly and TypeScript bundling through a tier-gated, profile-driven pipeline,
-    and what the two-stage ordering and the 18-file environment cascade must agree
-    on for a build to be deterministic."
+title: "Build System Design: One Invocation, Generated Profiles, and Bounded Builds"
+summary: "How Land's build system now works: one Maintain Build invocation, Rest
+    compiling the vendored VS Code source with OXC in a single process, generated
+    route profiles and real Cargo features, and bounded incrementality - with the
+    superseded two-stage shell-script model kept as history."
 publishedAt: "2026-05-15"
-tags: ["Build System", "CI/CD", "Maintain", "Tier Gating"]
+tags: ["Build System", "Maintain", "Profiles", "Cargo", "Architecture"]
 author: "CodeEditorLand"
-readTime: 9
+readTime: 10
 ---
 
-Deterministic builds require more than pinning dependency versions. They require
-that every tool, every feature flag, and every environment variable resolves
-identically on every machine, in CI, and across build profiles. [Land](https://github.com/CodeEditorLand/Land)'s build
-system achieves this through a two-stage pipeline, an 18-file environment
-cascade, and compile-time tier gating that touches Rust, TypeScript, and the
-shell simultaneously.
+> **Updated 2026-12-27.** This article was first published on 2026-05-15 and
+> described a two-stage build: manually compiling the vendored VS Code source
+> with npm, then running `Maintain/Debug/Build.sh --profile ...` or
+> `Maintain/Release/Build.sh --profile ...`. That model is superseded. Land's
+> build is now one `Maintain Build` invocation, `Maintain/Debug` and
+> `Maintain/Release` shell scripts are gone, and the current `Maintain` binary
+> lives at `Element/Maintain`. This rewrite describes the current design; the
+> final section keeps the old model clearly labelled as history.
 
-## The Two-Stage Model
+A deterministic build starts with one resolved description of what is being
+built. In Land that description is owned by **Maintain**, a Rust CLI at
+`Element/Maintain`, and the current build is one `Maintain Build` invocation.
+The design has three cooperating layers: Maintain resolves a route, variant,
+profile and flavor; generated Cargo configs and aliases compile Mountain with
+real Cargo features; and the host performs packaging and signing steps. The
+compiler work that used to be a separate npm stage is now part of the pipeline.
 
-Every [Land](https://github.com/CodeEditorLand/Land) build is a two-stage linear flow. The stages are strictly ordered:
-Stage 1 output is required before Stage 2 can proceed.
+## One Invocation, One Pipeline
 
-```mermaid
-flowchart TD
-    Editor["Dependency/Microsoft/Dependency/Editor - the VS Code source submodule"] --> Stage1["Stage 1 - nvm use 24, npm install, npm run compile, npm run compile-extensions-build"]
-    Stage1 --> Out["out-platform directories - compiled extension JavaScript"]
-    Out --> Stage2["Stage 2 - Maintain/Debug/Build.sh --profile debug-electron-bundled"]
-    Stage2 --> Rust["Rust workspace - Common, Echo, Mist, Mountain, Rest, SideCar, Vine, Grove"]
-    Stage2 --> Output["Output artifact bundling - esbuild primary, Rest OXC selectable"]
-    Stage2 --> Cocoon["Cocoon compilation via ESBuild"]
-    Stage2 --> Worker["Worker compilation"]
-    Stage2 --> Ui["Wind and Sky compilation via Vite and Astro"]
-    Ui --> Tauri["Tauri bundling - the .app bundle"]
-```
-
-### Stage 1: VS Code Platform Compilation
-
-The VS Code source is vendored as a Git submodule at
-[`Dependency/Microsoft/Dependency/Editor`](https://github.com/DependencyCodeEditorLand/Editor/tree/Current). This step produces the compiled
-JavaScript platform code that [`Cocoon`](https://github.com/CodeEditorLand/Cocoon) (the extension host) and [`Output`](https://github.com/CodeEditorLand/Output) (the
-platform bundle) consume.
+The current build entry point is:
 
 ```sh
-cd Dependency/Microsoft/Dependency/Editor
-nvm use 24           # .nvmrc pins Node 24
-export NODE_ENV=development
-npm install
-npm run compile
-npm run compile-extensions-build
+# Build a named route profile
+Maintain Build --Profile debug-electron-bundled
+
+# Or choose a shell variant and flavor overlays
+Maintain Build --Variant Mountain --Flavor RustOnly+Reactor --Profile debug-mountain
+
+# Start the development server against an existing build
+Maintain Run --Profile debug-mountain
 ```
 
-Node 24 is a hard requirement. The submodule uses npm, not pnpm; the two package
-managers use incompatible lockfile formats and the submodule's `.npmrc` carries
-upstream VS Code build keys read by `node-gyp` and native module compilers.
+`Maintain Build` resolves the requested route, variant, profile and flavor and
+drives the stages in order. The build manual's flow is:
 
-The `compile-extensions-build` step produces `out-<platform>` directories
-containing compiled extension JavaScript. Without it, [Cocoon](https://github.com/CodeEditorLand/Cocoon) cannot locate the
-VS Code platform code at runtime.
+1. Compile **Wind** with `Rest Compile` and `tsc` so its IPC tables and renderer
+   code are generated.
+2. Run **Rest Server**, which compiles the vendored VS Code source at
+   `Dependency/Microsoft/Dependency/Editor/src` with **OXC in one process** and
+   publishes the tree at `Element/Rest/Target/Microsoft/VSCode` (`out/vs/**`,
+   `extensions/`, `extensions.manifest.json`, `product.json`, `package.json`,
+   runtime `node_modules`, `node_modules.asar`, `serve.js`).
+3. Compile **Cocoon** with `Rest Compile` + `Rest Bundle` when the selected
+   route includes the extension host.
+4. Build **Sky** pages with `Maintain Pages` (Astro) and materialize the
+   workbench assets.
+5. Build **Mountain** (Rust + Tauri) and assemble the application.
+6. Run per-host signing, notarization and updater steps where the selected
+   profile calls for them.
 
-### Stage 2: Land Application Assembly
+The important change from the original article is step 2. Land reads the
+vendored VS Code source as **source**; there is no `npm install`, no
+`npm run compile` and no pre-compiled `out/` prerequisite. Cocoon, Sky and Wind
+consume the compiled tree Rest Server produces. The old Stage 1 shell commands
+and the old `Maintain/Debug/Build.sh --profile ...` Stage 2 command no longer
+exist and should not be followed.
 
-With Stage 1 complete, the [Land](https://github.com/CodeEditorLand/Land) application itself compiles:
+## Maintain: Build Orchestrator and Generator
 
-```sh
-cd Land
-./Maintain/Debug/Build.sh --profile debug-electron-bundled
-```
+Maintain is a Rust binary at `Element/Maintain`. Its configuration-driven CLI
+uses PascalCase flags (`--Profile`, `--Variant`, `--Flavor`, `--Env`,
+`--DryRun`, `--Verbose`, `--MergeEnv`) with lowercase aliases. `Maintain Build`
+and `Maintain Run` each have five subcommands (`Build`/`Run`, `ListProfiles`,
+`ShowProfile`, `ValidateProfile`, `Resolve`); the top-level CLI declares 66
+verbs.
 
-The build script drives, in sequence:
+Build-relevant verbs include:
 
-1. Rust workspace compilation for [`Common`](https://github.com/CodeEditorLand/Common),
-   [`Echo`](https://github.com/CodeEditorLand/Echo), [`Mist`](https://github.com/CodeEditorLand/Mist), [`Mountain`](https://github.com/CodeEditorLand/Mountain), [`Rest`](https://github.com/CodeEditorLand/Rest), [`SideCar`](https://github.com/CodeEditorLand/SideCar), [`Vine`](https://github.com/CodeEditorLand/Vine), and [`Grove`](https://github.com/CodeEditorLand/Grove) (the [`Air`](https://github.com/CodeEditorLand/Air)
-   daemon is a separate crate with its own target directory).
-2. [Output](https://github.com/CodeEditorLand/Output) artifact bundling (esbuild primary, Rest OXC selectable).
-3. [Cocoon](https://github.com/CodeEditorLand/Cocoon) compilation via ESBuild.
-4. [Worker](https://github.com/CodeEditorLand/Worker) compilation.
-5. [Wind](https://github.com/CodeEditorLand/Wind) and [Sky](https://github.com/CodeEditorLand/Sky) compilation via Vite and Astro.
-6. And finally Tauri bundling for the `.app` bundle.
+- **`Build`** — resolve a route/profile/flavor and run the full pipeline.
+- **`Run`** — start the development server against an existing build; defaults
+  include `--HotReload` and `--Watch` true and `--LiveReloadPort 3001`.
+- **`Manual`** — render the build manual, machine-readable index and icon copies
+  from the live tables (`--Check`, `--DryRun`).
+- **`Icon`** — render one icon identity from its SVG source (`--Check`).
+- **`Codegen`** — run one of 12 generators, including `Profiles`, which emits
+  the generated Cargo profile configs, pairings and aliases.
+- **`Eliminate`** — invoke the shared `Substrate/Eliminate` source inliner
+  through Maintain's CLI wrapper.
 
-## [Maintain](https://github.com/CodeEditorLand/Maintain): Build Orchestrator
+There is no embedded Rhai engine in the current Maintain crate and no
+`Maintain/Debug/Build.sh` or `Maintain/Release/Build.sh`. The old root
+`Maintain/` directory is absent. The authoritative CLI surface is the source in
+`Element/Maintain/Configuration/Source/CLI/`; the README's older counts ("64
+verbs", "39 profiles") trail the current code.
 
-[Maintain](https://github.com/CodeEditorLand/Maintain) is a Rust binary at [`Element/Maintain/`](https://github.com/CodeEditorLand/Maintain/tree/Current) that provides build
-orchestration, dead-code elimination, and a development runner. Its build
-side resolves named profiles from [`.vscode/land-config.json`](https://github.com/CodeEditorLand/Land/tree/Current/.vscode/land-config.json) (JSON5, comments
-and trailing commas allowed) and drives the compile:
+## Profiles, Presets, Shells, Flavors and Icons
 
-- **CLI layer** ([`Source/Build/CLI/Cli.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/CLI/Cli.rs)) -- a `clap`-based interface with
-  `build`, `eliminate`, and `run` subcommands; each resolves a named profile
-  from [`land-config.json`](https://github.com/CodeEditorLand/Land/tree/Current/.vscode/land-config.json).
-- **Embedded Rhai engine** ([`Source/Build/Rhai/`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/Rhai)) -- an in-process interpreter
-  used by the config loader and environment resolver. There are no standalone
-  `.rhai` scripts to author or invoke.
-- **Configuration editing** ([`Source/Build/TomlEdit.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/TomlEdit.rs),
-  [`Source/Build/JsonEdit.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/JsonEdit.rs), [`Source/Build/PlistEdit.rs`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Build/PlistEdit.rs)) -- non-lossy
-  `Cargo.toml`, JSON5, and `Info.plist` editing that preserves formatting,
-  comments, and structure through version bumps and CI modifications.
-- **Dead-code elimination** ([`Source/Eliminate/`](https://github.com/CodeEditorLand/Maintain/tree/Current/Source/Eliminate)) -- AST-level inlining of
-  single-use `let` bindings (non-mutated, no closure captures), with a dry-run
-  mode for preview.
+Land separates several dimensions that are easy to conflate:
 
-The shell entry points are:
+| Dimension           | Current count | What it selects                                                                                            |
+| :------------------ | :------------ | :--------------------------------------------------------------------------------------------------------- |
+| Base route profiles | **48**        | Named routes from the Mountain table plus configured extras; each maps to a preset and a compiler profile. |
+| Generated builds    | **96**        | Every base route profile plus its separate `<route>-reactor` variation.                                    |
+| Route presets       | **23**        | Fixes the shell, workbench, extension host, transport and compile dimensions.                              |
+| Shell variants      | **10**        | The shell/workbench combination selected with `--Variant`.                                                 |
+| Flavor entries      | **6**         | `Default` plus overlays `RustOnly`, `NodeFirst`, `Full`, `Bundled` and `Reactor`.                          |
+| Icon variants       | **7**         | `default`, `rustonly`, `nodefirst`, `full`, `bundled`, `embedded`, `reactor`.                              |
 
-| Script                                                                                                               | Purpose                                    |
-| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| [`Maintain/Debug/Build.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Debug/Build.sh)             | Debug build; auto-signs `.app` after tauri |
-| [`Maintain/Release/Build.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Release/Build.sh)         | Release build with the same signing step   |
-| [`Maintain/Script/SignBundle.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Script/SignBundle.sh) | Ad-hoc re-sign with xattr clear + codesign |
-| [`Maintain/Debug/Run.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Debug/Run.sh)                 | Launch the built binary without rebuilding |
+`--Profile` selects a route and its resolved environment. `--Variant` selects a
+shell; `--Flavor` applies overlays joined with `+`. `Reactor` is a **feature
+overlay**, not a tier or packaging choice: it contributes
+`CargoFeatures=ReactorBackend` and composes with the tier and packaging
+overlays. Every authored base route profile has a generated `-reactor`
+variation that prepends `ReactorBackend` and publishes
+`IconVariant = "reactor"`. Base profiles stay non-Reactor and keep their
+original icons.
 
-## Build Profiles
+The authored profile pairings live in `.config/land/profiles.toml` (48
+`[pair.*]` tables). `Maintain Codegen Profiles` expands them into 96 profile
+TOMLs, 96 pairings and 192 Cargo aliases (96 build + 96 check, half of them
+Reactor variations). Generated files are tracked; the current header still
+says "Generated by Maintain Template", but the command that produces them is
+`Maintain Codegen Profiles`. The generated aliases run Cargo only — for
+example `cargo land-debug-electron-reactor` builds `-p Mountain` with
+`ReactorBackend,DevLog` under the generated profile config. They do not run the
+full pipeline and do not package.
 
-The `Build.sh` script accepts a `--profile` flag that selects the workbench
-variant and feature coverage. Debug profiles:
+## Environment Resolution
 
-| Profile                   | Workbench                                              | Notes                                                                                                                  |
-| ------------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `debug`                   | Browser                                                | Default; 70-80% feature coverage                                                                                       |
-| `debug-mountain`          | [Mountain](https://github.com/CodeEditorLand/Mountain) | 80-90% coverage; recommended                                                                                           |
-| `debug-electron`          | Electron                                               | 95%+ coverage; full workbench                                                                                          |
-| `debug-electron-rest`     | Electron                                               | 95%+ class; [Rest](https://github.com/CodeEditorLand/Rest) OXC compiler path                                           |
-| `debug-electron-minimal`  | Electron                                               | No bundled built-in extensions                                                                                         |
-| `debug-mountain-only`     | [Mountain](https://github.com/CodeEditorLand/Mountain) | No [Cocoon](https://github.com/CodeEditorLand/Cocoon) subprocess                                                       |
-| `debug-electron-bundled`  | Electron                                               | Workbench bundled via Vite/Astro                                                                                       |
-| `debug-electron-compiled` | Electron                                               | Single-binary embedded resources                                                                                       |
-| `debug-kernel`            | Electron                                               | No built-ins, no [Cocoon](https://github.com/CodeEditorLand/Cocoon), no [Wind](https://github.com/CodeEditorLand/Wind) |
+The current build does not source a fixed cascade of shell files in a build
+script. `Maintain Build` merges the resolved profile environment from the route
+tables, `.vscode/land-config.json`, `.config/land/profiles.toml` and the
+`.env.Land*` files, then publishes the resolved snapshot into the generated
+profile TOML (`[build] profile` plus sorted `[env]`). Shell variables still win
+over `[env]` unless a key is marked `force = true`; that is useful for an
+override such as `TierStorage=Node cargo land-debug-electron`, and dangerous
+when a stale shell variable silently wins.
 
-Release profiles ([`Maintain/Release/Build.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Release/Build.sh)) are `production` (default,
-[Mountain](https://github.com/CodeEditorLand/Mountain) workbench), `release`, `release-electron` (Electron + [Rest](https://github.com/CodeEditorLand/Rest) OXC),
-`release-electron-bundled`, and `web-browser` (no Tauri). The full profile list
-is defined in [`.vscode/land-config.json`](https://github.com/CodeEditorLand/Land/tree/Current/.vscode/land-config.json) and printed by
-[`Maintain/Debug/Build.sh --help`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Debug/Build.sh).
+All public environment names are PascalCase (`TierFileSystem`, `TierIPC`,
+`Bundle`, `HotReload`, `ProductFlavor`, `CargoFeatures`, `IconVariant`), while
+external conventions such as `TAURI_*`, `NODE_*` and `RUST_LOG` stay uppercase.
+The old article's six-domain table with PostHog files is historical: PostHog
+telemetry is retired, the current telemetry path is OTLP-only and development
+opt-in, and the checked-in `.env.Land*` set includes current overlays such as
+`.env.Land.Reactor`, `.env.Land.Full`, `.env.Land.NodeFirst` and
+`.env.Land.RustOnly`.
 
-To launch the built application without rebuilding, use [`Maintain/Debug/Run.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Debug/Run.sh)
-(or `Maintain Run --Profile <name>`).
+## Compile-Time Features and Runtime Tiers
 
-## Environment Variable System
+Land has two different kinds of selection, and conflating them causes bad build
+advice:
 
-[Land](https://github.com/CodeEditorLand/Land) uses 18 `.env` files across 6 domains, resolved in a fixed priority order:
+- **Compile-time Cargo features.** Route gates (`RouteServer`, `RouteWindow`,
+  `RouteEmbedded`, `RouteIPC`, `RouteCocoon`), `DevLog` for debug profiles, and
+  the opt-in `Reactor*` gates are real Cargo features. Generated aliases pass
+  them explicitly; `Maintain Build` derives the route features from the preset
+  and profile. `ReactorBackend` is an umbrella over 43 other `Reactor*` leaves,
+  all off by default.
+- **Runtime environment tiers.** `Tier*` and `ProductFlavor` values are resolved
+  into the profile environment and read by the host. Runtime tier reads remain
+  an intentional no-rebuild override path; they do not all become compile-time
+  feature switches.
 
-1. `$Land_Env_File` (if explicitly exported)
-2. `.env.Land` (local gitignored overrides)
-3. `../.env.Land` (one level up)
-4. `.env.Land.Sample` (checked-in defaults)
-5. `../.env.Land.Sample`
+The old 2026-05 description of a single `PropagateTierGating()` pass in every
+Rust `build.rs`, and of a Cocoon ESBuild define blob, does not describe the
+current pipeline. Wind and Cocoon are compiled through Rest Compile; route
+gates are selected by the generated Cargo features above.
 
-The resolved file is sourced via `set -a; . "$EnvFile"; set +a`, exporting
-every key-value pair into the shell environment so every child tool inherits the
-same variable set.
+## Turborepo, Pre-Baked Extension Manifests and Artifacts
 
-The six env domains and their per-profile file combinations:
+Turborepo still coordinates the JavaScript tasks, but its current
+`turbo.json` tasks are `Run`, `prepublishOnly`, `test` and `type-check`, with
+top-level cache bounds `cacheMaxAge = "7d"` and `cacheMaxSize = "4GB"`. There is
+no npm `Build` script; builds go through `Maintain Build` or the generated Cargo
+aliases.
 
-| Domain      | Dev File                | Production File                    |
-| ----------- | ----------------------- | ---------------------------------- |
-| Core        | `.env.Land`             | `.env.Land.Production`             |
-| Node        | `.env.Land.Node`        | `.env.Land.Production.Node`        |
-| Extensions  | `.env.Land.Extensions`  | `.env.Land.Production.Extensions`  |
-| PostHog     | `.env.Land.PostHog`     | `.env.Land.Production.PostHog`     |
-| Diagnostics | `.env.Land.Diagnostics` | `.env.Land.Production.Diagnostics` |
-| Bundled     | `.env.Land.Bundled`     | `.env.Land.Production.Bundled`     |
+Sky's `BakeExtensionManifest` integration still pre-bakes
+`extensions.manifest.json` during the Sky build so Mountain can load the
+extension list from the bundle when the manifest is present, falling back to a
+live scan when it is missing or stale. That is why the extension scan is fast on
+a warm bundle and slower on a first launch.
 
-All environment variable names are PascalCase (`BundleLevel`, `HotReload`,
-`Watch`, `TierFileSystem`). External tool conventions (`TAURI_*`, `CARGO__`,
-`NODE_*`) stay uppercase.
+A successful current build leaves artifacts in places such as:
 
-Common variables:
-
-| Variable                  | Default    | Description                                                                  |
-| ------------------------- | ---------- | ---------------------------------------------------------------------------- |
-| `ProductVersion`          | `1.118.0`  | [Land](https://github.com/CodeEditorLand/Land) version and feature tier gate |
-| `TierFileSystem`          | `Layer2`   | Filesystem implementation tier                                               |
-| `TierFileWatcher`         | `Layer4`   | File watching implementation tier                                            |
-| `TierRemoteProcedureCall` | `gRPC`     | IPC transport mechanism                                                      |
-| `NetworkMountainPort`     | `50051`    | gRPC port for Mountain backend                                               |
-| `NetworkCocoonPort`       | `50052`    | gRPC port for Cocoon extension host                                          |
-| `BundleLevel`             | `debug`    | Passed to `SignBundle.sh`                                                    |
-| `HotReload`               | `false`    | File watch in dev mode                                                       |
-| `TierIPC`                 | `Mountain` | IPC routing: Mountain / NodeDeferred / Node                                  |
-
-## Tier Gating
-
-Tier gating is the mechanism by which every capability with multiple
-implementations -- gRPC vs shared memory, native glob vs `globset`, JS file
-watcher vs `notify` -- lives in the codebase simultaneously and is selected at
-build time. No duplicated call sites, no preprocessor macros in source files.
-
-The cascade from env var to compiled binary works differently for each language:
-
-### Rust: [Mountain](https://github.com/CodeEditorLand/Mountain), [Common](https://github.com/CodeEditorLand/Common), [Echo](https://github.com/CodeEditorLand/Echo), [Mist](https://github.com/CodeEditorLand/Mist), [Rest](https://github.com/CodeEditorLand/Rest), [SideCar](https://github.com/CodeEditorLand/SideCar), [Air](https://github.com/CodeEditorLand/Air), [Grove](https://github.com/CodeEditorLand/Grove), [Vine](https://github.com/CodeEditorLand/Vine)
-
-Each Rust element with tier-gated features has a `build.rs` that calls
-`PropagateTierGating()`. This function scans the resolved env file and emits:
-
-- `cargo:rustc-env=Tier<Capability>=<Value>` for every row (defaults and
-  overrides), making values available as compile-time `env!()` constants.
-- `cargo:rustc-cfg=feature="Tier<Capability><Value>"` for non-default values,
-  activating `Cargo.toml` feature gates.
-- `cargo:rerun-if-changed=<envfile>` for correct incremental invalidation.
-- `cargo:warning=` for any unrecognized `(Key, Value)` pair.
-
-Default values do not activate features, keeping the baseline compilation lean.
-Non-default values activate named Cargo features:
-
-```toml
-[features]
-default = []
-TierFileSystemLayer4 = []
-TierGlobNative = []
-```
-
-### TypeScript: [Cocoon](https://github.com/CodeEditorLand/Cocoon)
-
-The build script serializes every `Tier*` variable into a `CocoonEsbuildDefine`
-JSON blob. [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s [`TargetConfig.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Configuration/ESBuild/Cocoon.ts) merges this blob into esbuild's define map.
-At bundle time, `__LandTier_FileSystem__` and similar tokens are substituted
-with their resolved string values. At runtime, [`Cocoon/Source/Utility/Tier.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Utility/Tier.ts)
-reads the substituted globals, falls through to `process.env.Tier<Capability>`,
-and then to hard-coded defaults.
-
-### TypeScript: [Sky](https://github.com/CodeEditorLand/Sky), [Wind](https://github.com/CodeEditorLand/Wind)
-
-[Sky](https://github.com/CodeEditorLand/Sky)'s `astro.config.ts` forwards every `Tier*` env var into Vite's define map.
-At build time, `import.meta.env.TierFileSystem` and similar references are
-substituted. [`Wind/Source/Utility/Tier.ts`](https://github.com/CodeEditorLand/Wind/tree/Current/Source/Utility/Tier.ts) reads these values and emits a boot
-banner.
-
-### Cross-element agreement check
-
-All three runtime banners must report identical tier values:
-
-| Element                                                | Banner mechanism         |
-| ------------------------------------------------------ | ------------------------ |
-| [Mountain](https://github.com/CodeEditorLand/Mountain) | Rust `env!()` banner     |
-| [Cocoon](https://github.com/CodeEditorLand/Cocoon)     | `LandFixLog.Info` banner |
-| [Wind](https://github.com/CodeEditorLand/Wind)         | `console.info` banner    |
-
-A mismatch means one build tool read a different env file.
-
-## turbo.json Task Graph
-
-Turborepo orchestrates the JavaScript build graph. [`turbo.json`](https://github.com/CodeEditorLand/Land/tree/Current/turbo.json) declares:
-
-- The `prepublishOnly` task for all TypeScript elements, with dependency
-  ordering so [Wind](https://github.com/CodeEditorLand/Wind) and [Sky](https://github.com/CodeEditorLand/Sky) compile after their upstream elements.
-- The `build` task that drives Vite and Astro compilation.
-- A `globalEnv` array containing every `Tier*`, `Product*`, `Network*`, and
-  `BundleLevel` variable. Any variable listed in `globalEnv` is hashed into
-  Turborepo's cache key, so a change to `TierFileSystem=Layer4` correctly
-  invalidates downstream element caches.
-
-## Extension Manifest Pre-Bake
-
-The extension list is pre-baked during the [Sky](https://github.com/CodeEditorLand/Sky) build. The [`BakeExtensionManifest`](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/Build/BakeExtensionManifest.ts)
-Astro integration ([`Sky/Source/Function/Build/BakeExtensionManifest.ts`](https://github.com/CodeEditorLand/Sky/tree/Current/Source/Function/Build/BakeExtensionManifest.ts)) runs on
-`astro:build:done`, scans the bundled and user extension roots, and writes
-`extensions.manifest.json` next to the dev binary and into the bundle path that
-[`tauri.conf.json`](https://github.com/CodeEditorLand/Mountain/tree/Current/tauri.conf.json) ships inside the `.app`.
-
-At runtime, [`LoadFromCache.rs`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/ApplicationState/Internal/ExtensionScanner/LoadFromCache.rs)
-([`Mountain/Source/ApplicationState/Internal/ExtensionScanner/`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/ApplicationState/Internal/ExtensionScanner)) reads this
-pre-baked manifest in under 50 ms, compared to the 1200 ms required for a live
-directory scan of the same extensions. [`ScanAndPopulateExtensions.rs`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/ApplicationState/Internal/ExtensionScanner/ScanAndPopulateExtensions.rs) tries the
-cache first and falls back to the live scan when the manifest is missing, stale
-(older than 24 hours for dev builds), or unreadable.
-
-## Code Signing
-
-[`Maintain/Script/SignBundle.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Script/SignBundle.sh) runs after every build. It performs two
-operations in order:
-
-```sh
-xattr -cr "$AppBundle"
-codesign --force --deep --sign "$Identity" --entitlements Entitlements.plist "$AppBundle"
-```
-
-The `xattr -cr` step removes all extended attributes from the bundle tree.
-macOS Gatekeeper rejects bundles with quarantine attributes, and the build
-process routinely stamps them. The `codesign` step then applies either an ad-hoc
-signature (`-`) for debug builds or a named Developer ID certificate for release
-builds.
-
-[`Entitlements.plist`](https://github.com/CodeEditorLand/Mountain/tree/Current/Entitlements.plist) carries the entitlements required for terminal access,
-file-system access, network connections, and the hardened runtime. XML comments
-in the plist must appear outside `<dict>` elements; comments inside `<dict>` are
-silently dropped by `codesign` and can cause entitlement mismatches in debug
-scenarios.
-
-Both [`Maintain/Debug/Build.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Debug/Build.sh) and [`Maintain/Release/Build.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Release/Build.sh) invoke
-`SignBundle.sh` automatically after the Tauri build completes, with
-`BundleLevel=debug` or `BundleLevel=release` respectively.
-
-## Route Manifest Generation
-
-[`Maintain/Script/GenerateRouteManifest.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Script/GenerateRouteManifest.sh) runs on every build (wired into
-[`Maintain/Debug/Build.sh`](https://github.com/CodeEditorLand/Land/tree/Current/Maintain/Debug/Build.sh) and each element's `prepublishOnly`) and scans three
-routing tiers:
-
-- **Tier 1**: [Mountain](https://github.com/CodeEditorLand/Mountain) Rust handlers, extracted from
-  [`Element/Mountain/Source/Track/Effect/CreateEffectForRequest/*.rs`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/Track/Effect/CreateEffectForRequest) by matching
-  `"Name" =>` arms.
-- **Tier 2**: Stock VS Code lifted functions from
-  `Element/Cocoon/Source/Services/Handler/VscodeAPI/StockLift.ts`.
-- **Tier 3**: [Cocoon](https://github.com/CodeEditorLand/Cocoon) bespoke Node fallbacks discovered in `*Fallback.ts` files.
-
-The generated `RouteManifest.ts` exposes three `ReadonlySet<string>` values
-consumed by `Services/DualTrack.ts` at runtime. DualTrack is the progressive
-Rust-migration backstop: it tries [Mountain](https://github.com/CodeEditorLand/Mountain)'s gRPC handler first, and when
-[Mountain](https://github.com/CodeEditorLand/Mountain) does not know the method yet it falls back to a Node implementation
-in [Cocoon](https://github.com/CodeEditorLand/Cocoon), skipping the round-trip for methods no Rust handler exists for and
-raising a typed error for methods no tier covers. A human-readable coverage
-report is written alongside the manifest.
-
-## Artifact Layout
-
-After a successful build:
-
-```
+```text
 Land/
 ├── Element/
-│   ├── Mountain/Target/debug/
-│   │   ├── Mountain              # Native binary
-│   │   └── Mountain.app/         # Tauri application bundle
-│   ├── Air/Target/               # Background daemon binary
-│   ├── Cocoon/Compiled/
-│   │   └── cocoon-bootstrap.js   # Built extension host
-│   ├── Output/Target/
-│   │   └── @codeeditorland/output/  # Bundled VS Code platform
-│   └── Sky/Target/Static/
-│       └── Bundled/Electron/     # Compiled UI assets
-└── Maintain/Debug/Build.sh       # Build orchestration entry point
+│   ├── Rest/Target/Microsoft/VSCode/   # compiled VS Code tree: out/, extensions/, serve.js, manifests
+│   ├── Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js  # compiled extension host entry
+│   ├── Sky/Target/Static/Bundled/       # workbench assets for the selected route
+│   └── Mountain/Target/<profile>/       # native binary / platform bundle
+├── Target/build-reactor/                # bounded content-addressed caches when enabled
+└── .config/land/generated/              # generated profiles, pairings, aliases
 ```
 
-## Key Dependencies
+There is no `Element/Output` artifact directory any more: Output is retired,
+and Rest owns the compiled VS Code tree that Cocoon, Sky and Wind consume.
 
-| Crate / Tool      | Role                                                                                                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tauri` 2.x       | Native window, IPC, and app bundle management                                                                                                                          |
-| `cargo` workspace | Rust element compilation with `[patch.crates-io]` redirects                                                                                                            |
-| `pnpm` workspace  | JS element dependency management and workspace protocol                                                                                                                |
-| `turborepo`       | TypeScript build graph and cache invalidation                                                                                                                          |
-| ESBuild           | [Cocoon](https://github.com/CodeEditorLand/Cocoon), [Output](https://github.com/CodeEditorLand/Output), [Worker](https://github.com/CodeEditorLand/Worker) compilation |
-| Vite + Astro      | [Sky](https://github.com/CodeEditorLand/Sky) and [Wind](https://github.com/CodeEditorLand/Wind) UI compilation                                                         |
-| `rhai`            | Embedded scripting in [Maintain](https://github.com/CodeEditorLand/Maintain)                                                                                           |
-| `toml_edit`       | Non-lossy TOML modification for `Cargo.toml`                                                                                                                           |
-| `json5`           | JSON5 configuration support                                                                                                                                            |
-| `clap`            | CLI argument parsing in Maintain                                                                                                                                       |
+## Incrementality and Caches
 
-## Why This Structure
+Incrementality is deliberately bounded rather than global:
 
-The two-stage model exists because the VS Code platform source is a separate
-compilation unit with its own Node version requirement, its own package manager,
-and its own output format. Folding it into the [Land](https://github.com/CodeEditorLand/Land) build graph would require
-either duplicating its build system or adding a Node version dependency into
-every Land build. Keeping it as an explicit prerequisite preserves the isolation
-and makes the boundary obvious.
+- `[profile.dev] incremental = true` for workspace dev crates.
+- `[profile.dev.package."*"] incremental = false` for dependencies.
+- `[profile.release] incremental = false`.
+- No global `CARGO_INCREMENTAL` in `.cargo/config.toml`.
+- `LAND_REACTOR_BUILD = "1"` by default for content-addressed build caches and
+  stage timings, with a falsy opt-out (`0`, `false`, `off`, `no`, `disabled`).
+  It enables no Cargo feature and no Reactor runtime code.
+- Cache bounds include Eliminate emit and Rest build caches at 4096 entries,
+  30 days and 512 MiB each, a Maintain bundle handoff cache of 8 records, and a
+  registry cache of 64 records, 30 days and 512 MiB. Cache I/O failure degrades
+  to a miss or the unchanged path.
 
-The tier gating system exists because [Land](https://github.com/CodeEditorLand/Land) targets a wide matrix of capability
-tiers -- different filesystem implementations, different IPC transports,
-different extension scanning strategies -- and the correctness of each tier
-combination must be verifiable without runtime feature detection. Compile-time
-selection via Cargo features and esbuild define tokens means a wrong tier
-configuration produces a build error, not a runtime behavior difference.
+The first late-December attempt briefly set a global incremental flag and
+release incremental; the 2026-12-27 tightening in commit `bf79c262` removed
+that after it caused unbounded disk growth. The bounded state above is current.
+The full profile/cache/CLI story, including the generated manual and CI
+removal, is in the companion post
+[Build Manual and Profiles](/Blog/BuildManualAndProfiles).
+
+## Why the Structure Changed
+
+The original two-stage model existed because the VS Code source was a separate
+compilation unit with its own npm workflow. Rest's OXC pipeline now reads that
+source directly and produces the tree in one process, so the npm stage is gone
+and the boundary is cleaner: Maintain resolves and orchestrates, Rest compiles
+the platform and Cocoon, Sky builds pages, Mountain builds the native host.
+
+The cost is that there are more generated artifacts and more switches to keep
+straight. The response is to generate profiles, pairings, aliases and the manual
+from the same tables, to keep the compile-time gates real Cargo features, and to
+bound caches so incremental builds do not trade disk for speed without limit.
+There is no active build/test CI at HEAD; the local coverage-matrix checker and
+feature-on checks are manual gates.
+
+## Historical: The 2026-05 Two-Stage Model (Superseded)
+
+The original 2026-05-15 article described this world, which is kept here only
+as context:
+
+- **Stage 1** ran `npm install`, `npm run compile` and
+  `npm run compile-extensions-build` in
+  `Dependency/Microsoft/Dependency/Editor` to produce `out-<platform>`
+  directories.
+- **Stage 2** ran `Maintain/Debug/Build.sh --profile debug-electron-bundled` or
+  `Maintain/Release/Build.sh --profile ...`, with old profile names such as
+  `debug-electron-rest`, `debug-electron-minimal`, `debug-mountain-only`,
+  `debug-electron-compiled` and `release-electron-bundled` (none of those old
+  names is in the current 48-profile set).
+- The old build drove Output bundling (esbuild primary, Rest OXC selectable),
+  Cocoon via ESBuild, Worker, Wind/Sky via Vite and Astro, and Tauri bundling,
+  with a separate `Maintain/Script/SignBundle.sh` and
+  `Maintain/Script/GenerateRouteManifest.sh`.
+- The old tier-gating description claimed every capability implementation lived
+  in the binary simultaneously and was selected at build time through env vars
+  and Cargo features; the current design distinguishes real compile-time route
+  features from runtime `Tier*` overrides.
+
+None of that is current build instruction. Use `Maintain Build --Profile ...`
+or the generated Cargo aliases, and read the generated manual for the exact
+current profile and route. For the current build procedure, see
+[Building with Reactor](/Doc/reactor-build); for the generated catalog and
+verification scope, see [Build Manual and Profiles](/Blog/BuildManualAndProfiles).

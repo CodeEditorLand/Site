@@ -32,7 +32,7 @@ runs from private correction through temporary and permanent ban.
 | ------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Bug reports                     | A GitHub issue                   | Reproduction steps, the [Land](https://github.com/CodeEditorLand/Land) version, and the platform (macOS/Linux/Windows). Include the FIDDEE log content if the bug involves startup or extension loading | The more specific the reproduction, the faster it gets triaged                                                              |
 | Pull requests                   | A pull request against `Current` | Code fixes, new IPC handlers, TypeScript API coverage improvements, documentation updates, and test additions are all accepted                                                                          | Complex changes benefit from a brief issue or discussion before work begins                                                 |
-| Documentation                   | A pull request against `Current` | Corrections or additions to files under [`Land/Documentation/GitHub/`](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub) and the WebSite source at `WebSite/Source/Content/`    | Documentation PRs have a lower review bar than code PRs                                                                     |
+| Documentation                   | A pull request against `Current` | Corrections or additions to files under [`Land/Documentation/GitHub/`](https://github.com/CodeEditorLand/Land/tree/Current/Documentation/GitHub) and the Site source at `Site/Source/Content/`          | Documentation PRs have a lower review bar than code PRs                                                                     |
 | Extension compatibility reports | A GitHub issue                   | If a VS Code extension fails in [Land](https://github.com/CodeEditorLand/Land), report the extension name, the failing API call, the error message, and the extension version                           | This helps prioritize [Cocoon](https://github.com/CodeEditorLand/Cocoon) API coverage work. Even partial reports are useful |
 
 ---
@@ -49,11 +49,13 @@ runs from private correction through temporary and permanent ban.
    repository. Ensure the PR description explains what the change does, why it
    is needed, and how it was tested. Reference any related issues.
 
-4. All CI checks must pass before merge. The pipeline runs:
-    - `cargo check` across the Rust workspace
-    - `pnpm biome check` across TypeScript sources
-    - Integration smoke tests for [Mountain](https://github.com/CodeEditorLand/Mountain) and [Cocoon](https://github.com/CodeEditorLand/Cocoon)
-    - See [CI/CD Pipeline](/Doc/ci-cd-pipeline)
+4. Run the checks relevant to the tree you changed before requesting review.
+   The repository does not currently have an automated build, test, lint or
+   format workflow that gates a pull request: the remaining workflows handle
+   automatic maintenance, issue/PR assignment and Dependabot. Run the local
+   commands documented below and in [CI/CD Pipeline](/Doc/ci-cd-pipeline),
+   and include the exact commands and results in the PR description. A green
+   workflow list is not evidence that a build or test passed.
 
 5. A maintainer reviews the PR. Review feedback should be addressed with
    additional commits (not rebased force-pushes) to make incremental review
@@ -86,8 +88,9 @@ runs from private correction through temporary and permanent ban.
   submodule; `git add .` converts submodule gitlinks into trees, corrupting the
   index. Always stage files by name: `git add Source/Path/To/File.rs`.
 
-- **Never edit `Target/` directories** inside any Element. These are build
-  outputs generated from `Public/` or `Source/`. Edit the source; rebuild.
+- **Never edit `Target/` directories** inside Land, any Element or any shared
+  Substrate crate. These are build outputs generated from `Public/` or
+  `Source/`. Edit the source; rebuild.
 
 - **Never edit `Dependency/Microsoft/Dependency/Editor/src/vs/**`.**
   This is the vendored VS Code source; changes here are overwritten on every
@@ -96,8 +99,10 @@ runs from private correction through temporary and permanent ban.
 - **Do not recurse submodules** (`git submodule update --recursive`). Each
   Element is managed on its own branch independently.
 
-- **Do not upgrade the Rust toolchain** without auditing 51
-  `[patch.crates-io]` redirects in [`Cargo.toml`](https://github.com/CodeEditorLand/Land/tree/Current/Cargo.toml) that are version-sensitive.
+- **Do not upgrade the Rust toolchain** without auditing the
+  `[patch.crates-io]` redirects and pinned dependencies in
+  [`Cargo.toml`](https://github.com/CodeEditorLand/Land/tree/Current/Cargo.toml)
+  that are version-sensitive.
 
 ---
 
@@ -108,8 +113,9 @@ runs from private correction through temporary and permanent ban.
 - Filenames are PascalCase (`MyModule.ts`). Single `export default` per file,
   anonymous, no named re-exports.
 - Use `import type` for type-only imports; `await import()` for runtime values.
-- Formatter and linter: [Biome](https://biomejs.dev/). Run
-  `pnpm biome check --write` before committing.
+- Formatter: Prettier, configured by the repository. For Site changes, run
+  `pnpm run Format`; the script reports which language passes ran. There is
+  no Biome configuration in Site.
 - Tab indentation, line width 80.
 - Arrow-async functions (`const Fn = async () => { ... }`). Prefer arrow
   functions over `function` declarations.
@@ -119,10 +125,14 @@ runs from private correction through temporary and permanent ban.
 
 ### Rust Style Guide
 
-- Edition 2024, MSRV 1.95.0. The toolchain is pinned in [`rust-toolchain.toml`](https://github.com/CodeEditorLand/Land/tree/Current/rust-toolchain.toml).
+- Edition 2024. The workspace `rust-version` in `Cargo.toml` is the MSRV
+  declaration; the active compiler channel and components are pinned in
+  [`rust-toolchain.toml`](https://github.com/CodeEditorLand/Land/tree/Current/rust-toolchain.toml).
 - Run `cargo fmt` before committing. The workspace [`rustfmt.toml`](https://github.com/CodeEditorLand/Land/tree/Current/rustfmt.toml) sets rules.
-- Never write `pub use` re-exports anywhere in the workspace. Use type aliases,
-  delegating functions, or fresh constants instead.
+- Follow the module's existing ownership and export conventions. Shared
+  Substrate crates such as `Reactor` re-export their public surface from the
+  crate root; do not add a second re-export path that makes one item reachable
+  under two names.
 - Filenames follow the same PascalCase convention as TypeScript.
 - Follow clippy warnings. New code should introduce zero new clippy warnings.
 
@@ -138,17 +148,34 @@ the WebSite, and the application UI.
 
 [Land](https://github.com/CodeEditorLand/Land) uses a tiered testing strategy:
 
-**Rust tests.** Unit tests live alongside the code with `#[cfg(test)]` modules.
-Integration tests for [Mountain](https://github.com/CodeEditorLand/Mountain) verify IPC handler dispatch and gRPC server
-behavior. Run with `cargo test -p mountain`.
+**Rust tests.** Unit tests live alongside the code with `#[cfg(test)]` modules,
+and integration targets live under the owning crate's `Test/` tree. Examples:
 
-**TypeScript tests.** [Cocoon](https://github.com/CodeEditorLand/Cocoon) and [Wind](https://github.com/CodeEditorLand/Wind) use [`Effect-TS`](https://effect.website)'s built-in `TestClock` and
-`TestEnvironment` for service-level tests. Vitest is the test runner. Run with
-`pnpm test` inside [`Element/Cocoon`](https://github.com/CodeEditorLand/Cocoon/tree/Current) or [`Element/Wind`](https://github.com/CodeEditorLand/Wind/tree/Current).
+```sh
+cargo test -p Reactor --offline --test Round
+cargo test -p Maintain --offline --lib
+cargo check -p Mountain --offline --lib --features ReactorBackend
+```
 
-**Smoke tests.** The `Maintain/CI/` directory contains end-to-end tests that
-start [Mountain](https://github.com/CodeEditorLand/Mountain), wait for the gRPC server to accept connections, run a set of
-IPC operations, and validate responses. These require a full build.
+The Reactor gates are opt-in. A passing default build does not prove a
+feature-gated slice compiled; run the feature-on check for the slice you
+changed. The recorded Reactor and Element test results, their scope and known
+platform failures are stated in the [Reactor](/Doc/reactor) and element pages.
+
+**TypeScript tests.** [Cocoon](https://github.com/CodeEditorLand/Cocoon) and [Wind](https://github.com/CodeEditorLand/Wind) use Vitest as the test runner. Their
+`package.json` files each define `test` as `vitest --run` and depend on
+`vitest` 5.1.2; run `pnpm test` inside
+[`Element/Cocoon`](https://github.com/CodeEditorLand/Cocoon/tree/Current) or [`Element/Wind`](https://github.com/CodeEditorLand/Wind/tree/Current).
+Neither package lists an Effect-TS dependency. The earlier description of
+Effect-TS `TestClock`/`TestEnvironment` service tests is historical design
+vocabulary, not the current test tooling.
+
+**Build and launch checks.** A smoke test needs the built artifact for the
+profile you are testing. Builds go through `Maintain Build --Profile <name>`
+(or a generated Cargo alias for a Rust-only check); use
+[Getting Started](/Doc/getting-started) for the full flow. Do not treat a
+compiler check as a launch test, and do not describe an older debug package as
+a build of the current source.
 
 ---
 
@@ -171,8 +198,8 @@ vulnerability reporting workflow for coordinated disclosure.
   layout and naming conventions
 - [CI/CD Pipeline](/Doc/ci-cd-pipeline) - what runs on
   every pull request
-- [Code of Conduct](https://github.com/CodeEditorLand/Land/blob/main/CODE_OF_CONDUCT.md)
-- [Security Policy](https://github.com/CodeEditorLand/Land/blob/main/SECURITY.md)
+- [Code of Conduct](https://github.com/CodeEditorLand/Land/blob/Current/CODE_OF_CONDUCT.md)
+- [Security Policy](https://github.com/CodeEditorLand/Land/blob/Current/SECURITY.md)
 
 ## Funding 💎
 

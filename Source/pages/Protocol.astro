@@ -1,7 +1,7 @@
 ---
 /**
- * Protocol - the Vine contract as a lookup register: two services, 124 methods,
- * six envelope messages, and the constants every bind site reads.
+ * Protocol - the Vine contract as a lookup register: three services, 13 rpc
+ * declarations, 182 messages, and the constants every bind site reads.
  *
  * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
  * The site states that the elements share a strongly-typed schema and that an
@@ -19,9 +19,9 @@
  * widening would be the shell saying the same thing twice.
  *
  * ─── THE ORDER IS THE READER'S, NOT THE FILE'S ────────────────────────────
- * The contract comes first (what the file is and where it lives), then the two
+ * The contract comes first (what the file is and where it lives), then the three
  * services (who answers and on which port), then the envelope (what a call is
- * made of), then the families (which method, in which run). A reader who only
+ * made of), then the declarations (which RPC, in which service). A reader who only
  * wants one method still passes through the first three bands, which is why each
  * one is short and none of them is prose.
  *
@@ -58,6 +58,7 @@ import {
 	ProtocolOnward,
 	Rail,
 	Record,
+	RendererRows,
 	ServiceColumns,
 	ServiceRows,
 	SourceTrace,
@@ -66,7 +67,7 @@ import {
 const MetaTitle = "Protocol | Code Editor Land";
 
 const MetaDescription =
-	"The Vine contract: one protobuf file, two services on two loopback ports, 124 methods, 182 messages and six envelope messages that carry every call between the native host and the extension host.";
+	"The Vine contract: one protobuf file, three generic services on two loopback ports, 13 rpc declarations (4 streaming), 182 messages and the generic envelopes that carry every call between the renderer, native host and extension host.";
 
 /** The page's position in the dossier, printed above the record. */
 const TrailItems = [{ label: "/HOME", href: "/" }, { label: "/PROTOCOL" }];
@@ -125,19 +126,20 @@ const ContractCaption = `The ${Measures.length} figures this page can count from
 			<RecordLedger rows={ContractRows} columns={1} />
 		</RecordBand>
 
-		{/* Two services, five columns. The matrix answers the five questions a
-		    reader has about a service; the ledger under it prints the host's
-		    four methods in full, because four is short enough to read method by
-		    method and the channel semantics are the part worth reading. */}
+		{/* Three services, five columns. The matrix answers the five questions a
+		    reader has about a service; the ledgers under it print the host's
+		    four RPCs and the renderer service's five in full. */}
 		<RecordBand band={Bands.Services}>
 			<RecordMatrix
 				columns={ServiceColumns}
 				corner="SERVICE"
 				rows={ServiceRows}
-				caption="SOURCE: LAND/ELEMENT/VINE/PROTO/VINE.PROTO\u2001PORTS: LAND/ELEMENT/VINE/SOURCE/SERVER/CONSTANTS.RS\u2001EACH HOST BINDS THE PORT ITS OWN SERVICE IS NAMED FOR"
+				caption="SOURCE: LAND/ELEMENT/VINE/PROTO/VINE.PROTO\u2001PORTS: LAND/ELEMENT/VINE/CONFIGURATION/SOURCE/SERVER/CONSTANTS.RS\u2001MOUNTAIN HOSTS MOUNTAINSERVICE AND RENDERERSERVICE ON 50051; COCOON HOSTS COCOONSERVICE ON 50052"
 			/>
 
 			<RecordLedger rows={MountainRows} columns={1} />
+
+			<RecordLedger rows={RendererRows} columns={1} />
 		</RecordBand>
 
 		{/* The envelope: the message verbatim, then its fields. The well first
@@ -155,14 +157,14 @@ const ContractCaption = `The ${Measures.length} figures this page can count from
 			/>
 		</RecordBand>
 
-		{/* 124 methods in the file's own runs. The third column names three per
-		    run so a reader can find the section; the count is the file's. */}
+		{/* The 13 generic rpc declarations, grouped by service in the file's
+		    own order. The total row is counted from the rows above it. */}
 		<RecordBand band={Bands.Families}>
 			<RecordMatrix
 				columns={FamilyColumns}
-				corner="RUN"
+				corner="RPC"
 				rows={FamilyRows}
-				caption="SOURCE: LAND/ELEMENT/VINE/PROTO/VINE.PROTO\u2001RUN NAMES ARE THE FILE'S OWN SECTION HEADERS\u2001THE TWO CHANNEL RUNS HOLD THE FOUR METHODS EACH SERVICE DECLARES FIRST"
+				caption="SOURCE: LAND/ELEMENT/VINE/PROTO/VINE.PROTO\u2001SERVICE NAMES ARE THE FILE'S OWN\u2001EVERY DECLARATION IS GENERIC; NO TYPED PER-METHOD RPC REMAINS"
 			/>
 
 			<RecordTrace trace={SourceTrace} />

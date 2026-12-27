@@ -1,0 +1,1 @@
+import{t}from"./LocaleSwitcher.CiZ3UxL2.js";export{t as LocaleSwitcher,t as default};

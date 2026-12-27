@@ -30,7 +30,7 @@ export const Ledger: readonly LedgerRow[] = [
 	{
 		key: "APPLIES TO:",
 
-		value: "Land's own code - the umbrella repository and the sixteen Element repositories - and their documentation",
+		value: "Land's own code - the umbrella repository and the seventeen Element repositories - and their documentation",
 
 		note: "dedicated to the public domain; vendored upstream keeps its own licence",
 	},

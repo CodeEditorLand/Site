@@ -18,7 +18,7 @@ export const StackTiles: readonly StackTile[] = [
 
 	{ Name: "TAURI UI", Icon: "Box", Ink: "var(--SpineIPC)" },
 
-	{ Name: "EFFECT-TS SERVICES", Icon: "Layers3", Ink: "var(--SpineWASM)" },
+	{ Name: "OXC COMPILER", Icon: "Layers3", Ink: "var(--SpineWASM)" },
 
 	{ Name: "GRPC IPC", Icon: "Network", Ink: "var(--SpinegRPC)" },
 

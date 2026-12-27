@@ -9,16 +9,20 @@ description:
     the highest penalty.
 ---
 
-VS Code with a medium project consumes 500 MB to 1.5 GB of RAM. Three windows
-means three Chromium renderer processes, each carrying a full heap. Every OS
-call crosses a serialized JSON IPC pipe. [Mountain](https://github.com/CodeEditorLand/Mountain) eliminates each of those
-costs by doing the work in Rust directly.
+Each Electron window carries its own Chromium renderer process and heap, and
+native operations cross a serialized JSON IPC pipe to a Node.js main process.
+[Mountain](https://github.com/CodeEditorLand/Mountain) removes that Node.js main
+process from the hot path by doing native work in Rust directly. The argument
+here is structural; this page does not publish memory or latency figures that
+have not been benchmarked on a defined workload.
 
 ## What It Costs
 
 The cost of the choice is scope. Rust does not make the extension host faster. [Cocoon](https://github.com/CodeEditorLand/Cocoon) (Node.js) is still a
-single event loop. That problem is addressed by [Effect-TS](https://effect.website) structured
-concurrency. [Mountain](https://github.com/CodeEditorLand/Mountain)'s role is the native layer - OS calls, IPC dispatch, PTY
+single event loop. Structured concurrency for the native side is an opt-in
+Reactor/Proactor design in `Substrate/Reactor`, not the default backend; the
+TypeScript side currently uses plain `async`/`await` with dependency-free
+helpers, not an [Effect-TS](https://effect.website) runtime. [Mountain](https://github.com/CodeEditorLand/Mountain)'s role is the native layer - OS calls, IPC dispatch, PTY
 management - the operations where a GC runtime pays the highest per-call cost.
 
 ## Memory without a garbage collector
@@ -40,15 +44,18 @@ file indexing (Low) without special-casing the thread pool.
 Zero-cost here means the abstraction compiles to the same machine instructions
 as handwritten state machines. No interpreter, JIT warmup, or VM indirection.
 
-## Concrete operation comparisons
+## Operation paths, not timings
 
-| Operation        | Electron/Node.js                                  | [Mountain](https://github.com/CodeEditorLand/Mountain) (Rust) |
-| ---------------- | ------------------------------------------------- | ------------------------------------------------------------- |
-| Open file dialog | JSON IPC → main process → native bridge (~200 ms) | `tauri::dialog` direct (~2 ms)                                |
-| Read 1 MB file   | JSON IPC round-trip, re-encode in JS heap         | `tokio::fs::read`, zero-copy                                  |
-| Terminal resize  | Bridge serialization → PTY shim → SIGWINCH        | `portable-pty` direct SIGWINCH                                |
-| Keychain read    | `keytar` native addon in Node.js                  | `keyring` crate, OS API direct                                |
-| File watcher     | `chokidar` polling + inotify wrapper              | `notify` crate, OS-level push                                 |
+| Operation        | Electron/Node.js                           | [Mountain](https://github.com/CodeEditorLand/Mountain) (Rust) |
+| ---------------- | ------------------------------------------ | ------------------------------------------------------------- |
+| Open file dialog | JSON IPC → main process → native bridge    | `tauri::dialog` direct                                        |
+| Read a file      | JSON IPC round-trip, re-encode in JS heap  | `tokio::fs::read`                                             |
+| Terminal resize  | Bridge serialization → PTY shim → SIGWINCH | `portable-pty` direct SIGWINCH                                |
+| Keychain read    | `keytar` native addon in Node.js           | `keyring` crate, OS API direct                                |
+| File watcher     | `chokidar` polling + inotify wrapper       | `notify` crate, OS-level push                                 |
+
+These are different call paths. No fixed millisecond comparison is claimed
+without a benchmark on the same machine and workload.
 
 ## Native OS integration without adapters
 
@@ -70,13 +77,34 @@ WebView via `invoke()`. If the TypeScript caller sends the wrong shape, JSON
 deserialization fails before [Mountain](https://github.com/CodeEditorLand/Mountain)'s handler runs. No runtime duck-typing at
 the IPC boundary.
 
-## Edition 2024 and MSRV 1.95
+## Shared Substrate and the opt-in Reactor
 
-[Mountain](https://github.com/CodeEditorLand/Mountain) uses Rust edition 2024, which tightens lifetime elision rules. MSRV is
-1.95.0, which includes stabilized `AsyncFn` traits. Pinned in
-[`rust-toolchain.toml`](https://github.com/CodeEditorLand/Land/tree/Current/rust-toolchain.toml). The workspace carries 51 `[patch.crates-io]` redirects
-that are version-sensitive - do not upgrade the toolchain without auditing
-those patches.
+The Rust side is not one monolith. `Land/Cargo.toml` declares 63 workspace
+members: 25 shared Substrate crates under `Substrate/` plus 38 Element members.
+Elements depend on those domain-neutral Substrate crates (for example `Common`,
+`Composite`, `Compositional`, `Hosted`, `Lexeme`, `Store`) instead of
+re-implementing shared mechanisms in each Element. The [Element Dependency Map](/Doc/element-dependency-map)
+lists the exact build edges.
+
+`Substrate/Reactor` is the newest shared crate: a domain-neutral Reactor/Proactor
+substrate with bounded rings, ports, request slabs, operation runtime, routing,
+schema, codec, coverage and conformance primitives. Mountain integrates it
+behind opt-in Cargo features (`ReactorBackend` plus granular `Reactor*` leaves);
+none is in Mountain's default feature set, and none of the 48 base generated
+route profiles enables `ReactorBackend` (the paired `-reactor` profiles do).
+`LAND_REACTOR_BUILD` is a separate default-on cache/timing switch and does not
+enable Reactor runtime code. Reactor is in-tree architecture, not the default
+backend, and not a claim that the whole backend has been converted.
+
+## Edition 2024 and toolchain
+
+The workspace uses Rust edition 2024. `Land/Cargo.toml` declares
+`rust-version = "1.85"` as the workspace MSRV; `rust-toolchain.toml` selects the
+`nightly` channel with `rustfmt`, `clippy`, `rust-src`, `rust-analyzer`, `miri`,
+`llvm-tools` and `rust-docs`, plus cross-compilation targets including
+`wasm32-unknown-unknown`. The workspace carries 16 `[patch.crates-io]` redirects
+(mostly the vendored Tauri ecosystem) that are version-sensitive - do not
+upgrade the toolchain without auditing those patches.
 
 ## See Also
 

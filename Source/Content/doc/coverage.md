@@ -5,16 +5,66 @@ section: "Coverage"
 order: 510
 ---
 
-> **🔵 COVERAGE SHIM** - Application-level service routing and telemetry
-> **Tier gate**: `TierShim=Proxy` | `TierShim=Replace`
-> **Color**: `#2563EB` (Blue)
-> **Overhead**: <1% (passthrough mode)
+> **🔵 COVERAGE & TELEMETRY REFERENCE**
+> **Current measurement**: [VS Code API Coverage Matrix](/Doc/vscode-api-coverage)
+> **Snapshot**: 2026-12-27
 
-The Coverage Shim intercepts VS Code at the **application service level** - routing
-IPC commands through [Land](https://github.com/CodeEditorLand/Land)'s SwallowMap, proxying the ServiceCollection DI container,
-and tracking coverage across all 474 decorated services. Unlike the 🟠 Low-Level Shim
-(which operates at the JS engine level), the 🔵 Coverage Shim works at the architectural
-boundary between [Wind](https://github.com/CodeEditorLand/Wind) (renderer), [Cocoon](https://github.com/CodeEditorLand/Cocoon) (bridge), and [Mountain](https://github.com/CodeEditorLand/Mountain) (native backend).
+## 🔵 Current coverage snapshot (2026-12-27)
+
+Land's current VS Code API coverage matrix tracks **105 headline operations across 16 namespace groups**:
+
+| Status                     | Operations |
+| -------------------------- | ---------: |
+| Working                    |         55 |
+| Working (limits)           |          6 |
+| Working (always undefined) |          1 |
+| Partial                    |         43 |
+
+Those are operation counts, not a weighted percentage. The earlier **~88%**
+figure and the older 474-service / 67-covered / 14% shim counts on this page are
+historical; neither is the current measurement. `Partial` still covers 43
+headline operations, concentrated in `vscode.languages` (14 of 18),
+`vscode.debug` (5 of 7), `vscode.tasks` (3 of 4), `vscode.workspace` (6 of 18),
+and all operations in authentication, notebooks, tests, chat/lm and comments.
+Scoped statuses (`Working (limits)` and `Working (always undefined)`) are not
+unqualified passes, and these counts are not a claim of full semantic parity.
+
+**Reproduce the reading from the Land root:**
+
+```sh
+node Script/CheckCoverageMatrix.mjs
+# equivalent root package script:
+pnpm MatrixCheck
+```
+
+At this snapshot the checker prints
+`Coverage matrix is consistent: 105 operations across 16 namespace groups.`
+It recomputes the matrix's summary tables and prose operation count from its
+per-operation rows and checks status vocabulary, row shape, duplicates and
+table agreement. It does **not** verify that a status claim matches the
+implementation or exercise an extension. It is local-only and not wired into
+CI (only `Auto.yml`, `Dependabot.yml` and `GitHub.yml` remain at snapshot). The
+matrix is a dated snapshot; rerun the checker after row edits and update the
+date with the counts.
+
+**Behavioural evidence is narrower.** The tracked Mountain conformance artifact
+records **61 suites, 2,645 checks, 2,645 passed, 0 failed and 61 families**,
+with **2,327 certificates**. Only **305 certificates/surfaces are `Exact`**; the
+other 2,022 are non-exact structural/unverified evidence. Only behavioural
+suites can grant `Exact`, so this is not an all-API certificate.
+
+**What this page preserves.** Everything below is the earlier **2026-06
+Coverage/Telemetry shim reference** (SwallowMap, RedirectBus, AuditLog,
+TierShim and Output null services), retained for historical context. The
+Output Element was removed on **2026-12-22** and **Rest now owns the compiled
+VS Code tree**; every Output shim map, CEL null-service, integration path and
+Output-owned code sample below is retired historical material, not current
+ownership or wiring. Its
+474-service / 67-covered / 14% table, 15-of-22 domain count and growth
+trajectory are not current coverage measurements and have not been revalidated
+against current source; several referenced modules/paths have moved or no
+longer exist. Current Reactor/Proactor routing, coverage and conformance work
+is documented in Land; this historical shim is not that layer.
 
 ---
 
@@ -36,7 +86,7 @@ boundary between [Wind](https://github.com/CodeEditorLand/Wind) (renderer), [Coc
 
 ---
 
-## 🔵 Full Domain Coverage Table
+## 🔵 Full Domain Coverage Table (historical 2026-06 shim snapshot)
 
 | #   | Domain                   | Status         | Tier                               | TierShim | Redirect                                               | Notes                                                                                                                      |
 | --- | ------------------------ | -------------- | ---------------------------------- | -------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
@@ -63,13 +113,14 @@ boundary between [Wind](https://github.com/CodeEditorLand/Wind) (renderer), [Coc
 | 21  | **Remote**               | ⚪ PASSTHROUGH | -                                  | -        | None                                                   | Remote development passthrough                                                                                             |
 | 22  | **Testing**              | ⚪ PASSTHROUGH | -                                  | -        | None                                                   | Test runner passthrough                                                                                                    |
 
-**Coverage**: 15 of 22 core domains are actively swallowed. 7 remain passthrough because they involve
+**Historical coverage**: 15 of 22 core domains are actively swallowed. 7 remain passthrough because they involve
 extension-host interactions (Debug, Language Features), the Monaco editor core, or infrastructure that
-[Land](https://github.com/CodeEditorLand/Land) does not replace (Tasks, Remote, Testing).
+[Land](https://github.com/CodeEditorLand/Land) does not replace (Tasks, Remote, Testing). This is the
+2026-06 shim snapshot, not the current API coverage matrix.
 
 ---
 
-## 🔵 Service Coverage Matrix by Category
+## 🔵 Service Coverage Matrix by Category (historical 2026-06 shim snapshot)
 
 | Category              | Total Services | Covered | Coverage % | Swallow Strategy                                                     |
 | --------------------- | -------------- | ------- | ---------- | -------------------------------------------------------------------- |
@@ -84,14 +135,14 @@ extension-host interactions (Debug, Language Features), the Monaco editor core, 
 | **Misc/Specialized**  | 219            | 0       | 0%         | Passthrough                                                          |
 | **Total**             | **474**        | **67**  | **14%**    | Mixed                                                                |
 
-**Coverage growth trajectory**:
+**Historical coverage growth trajectory (2026-06; not a current roadmap or commitment)**:
 
-| Milestone            | Services Covered | %    | Approach                                                                              |
-| -------------------- | ---------------- | ---- | ------------------------------------------------------------------------------------- |
-| **Current**          | 67               | 14%  | SwallowMap rules + CEL null services                                                  |
-| **Phase 2**          | ~120             | 25%  | [Wind](https://github.com/CodeEditorLand/Wind) handler registration for UI domains    |
-| **Phase 3**          | ~200             | 42%  | [Cocoon](https://github.com/CodeEditorLand/Cocoon) bridge for extension-host services |
-| **Full replacement** | 474              | 100% | TierShim=Preempt - [Land](https://github.com/CodeEditorLand/Land) IS the engine       |
+| Milestone                  | Services Covered | %    | Approach                                                                              |
+| -------------------------- | ---------------- | ---- | ------------------------------------------------------------------------------------- |
+| **Then-current (2026-06)** | 67               | 14%  | SwallowMap rules + CEL null services                                                  |
+| **Phase 2**                | ~120             | 25%  | [Wind](https://github.com/CodeEditorLand/Wind) handler registration for UI domains    |
+| **Phase 3**                | ~200             | 42%  | [Cocoon](https://github.com/CodeEditorLand/Cocoon) bridge for extension-host services |
+| **Full replacement**       | 474              | 100% | TierShim=Preempt - [Land](https://github.com/CodeEditorLand/Land) IS the engine       |
 
 Current coverage focuses on **user-facing UI surfaces** (status bar, SCM, search, terminal, notifications,
 dialogs, quick input) and **data-safety domains** (telemetry discarded, file system native, extension
@@ -361,7 +412,14 @@ because they're heavily read but rarely re-instantiated.
 
 ---
 
-## 🔵 [Output](https://github.com/CodeEditorLand/Output) Shim Module Map (9 Modules)
+## 🔵 [Output](https://github.com/CodeEditorLand/Output) Shim Module Map (9 Modules) — retired historical material
+
+> **RETIRED HISTORICAL MATERIAL — Output-owned shim.** The Output Element was
+> removed on **2026-12-22**, and **Rest now owns the compiled VS Code tree**.
+> The module map below, including its CEL null services and build-step
+> references, describes the retired Output layout. It is retained only as
+> history; the Output repository links, source paths and ownership statements
+> are not current and should not be used as build instructions or import paths.
 
 | #   | Module                | TypeScript File                                                                                                                                                                           | Purpose                                                                        |
 | --- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -375,7 +433,7 @@ because they're heavily read but rarely re-instantiated.
 | 8   | **AsyncProxy**        | [`Output/Source/Service/CEL/Land/Shim/Intercept/AsyncProxy.ts`](https://github.com/CodeEditorLand/Output/tree/Current/Source/Service/CEL/Land/Shim/Intercept/AsyncProxy.ts)               | L5: `platform.setTimeout0()` batching                                          |
 | 9   | **TimingProxy**       | [`Output/Source/Service/CEL/Land/Shim/Intercept/TimingProxy.ts`](https://github.com/CodeEditorLand/Output/tree/Current/Source/Service/CEL/Land/Shim/Intercept/TimingProxy.ts)             | L8: `StopWatch` constructor/stop/elapsed                                       |
 
-### CEL Null Service Modules ([Output](https://github.com/CodeEditorLand/Output) 🔵 Replace Tier)
+### CEL Null Service Modules (Output-owned — retired historical material)
 
 | #   | Module                          | TypeScript File                                                                                                                                                             | VS Code Module Replaced                     |
 | --- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
@@ -383,12 +441,20 @@ because they're heavily read but rarely re-instantiated.
 | 11  | **NullExtensionGalleryService** | [`Output/Source/Service/CEL/Null/Extension/Gallery/Service.ts`](https://github.com/CodeEditorLand/Output/tree/Current/Source/Service/CEL/Null/Extension/Gallery/Service.ts) | `vs/platform/extensionManagement/common/`   |
 | 12  | **NullUpdateService**           | `Output/Source/Service/CEL/Null/Update/Service.ts`                                                                                                                          | `vs/platform/update/common/update.ts`       |
 
-These are compiled by [Output](https://github.com/CodeEditorLand/Output)'s esbuild step and dropped into the VS Code tree via `ApplyPipeline.ts`.
-Original module bodies are reduced to one-line re-exports pointing to the CEL null service.
+Historically, these were compiled by the retired Output Element's esbuild step
+and dropped into the VS Code tree via `ApplyPipeline.ts`, with original module
+bodies reduced to one-line re-exports pointing to the CEL null service. Output
+was removed on 2026-12-22; Rest owns the compiled VS Code tree. This describes
+the retired Output pipeline only.
 
 ---
 
-## 🔵 Integration Diagram: [Wind](https://github.com/CodeEditorLand/Wind) / [Output](https://github.com/CodeEditorLand/Output) / [Cocoon](https://github.com/CodeEditorLand/Cocoon) / [Mountain](https://github.com/CodeEditorLand/Mountain)
+## 🔵 Integration Diagram (historical 2026-06; includes retired Output path): [Wind](https://github.com/CodeEditorLand/Wind) / [Output](https://github.com/CodeEditorLand/Output) / [Cocoon](https://github.com/CodeEditorLand/Cocoon) / [Mountain](https://github.com/CodeEditorLand/Mountain)
+
+> Historical 2026-06 diagram. Output was removed on **2026-12-22**; Rest now
+> owns the compiled VS Code tree. The Output participant and Output-to-Mountain
+> diagnostic path below are retired historical material, not current
+> ownership or a current data-flow claim.
 
 <img src="/Mermaid/dda8891a3a241b02.svg" alt="Mermaid diagram" />
 
@@ -398,13 +464,20 @@ Original module bodies are reduced to one-line re-exports pointing to the CEL nu
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------- | -------------------- |
 | [Wind](https://github.com/CodeEditorLand/Wind) → [Mountain](https://github.com/CodeEditorLand/Mountain)                                                    | IPC invoke     | Swallowed events routed via RedirectBus                                     | Per user interaction |
 | [Wind](https://github.com/CodeEditorLand/Wind) → [Mountain](https://github.com/CodeEditorLand/Mountain)                                                    | diagnostic:log | AuditLog flush (30s)                                                        | Every 30 seconds     |
-| [Output](https://github.com/CodeEditorLand/Output) → [Mountain](https://github.com/CodeEditorLand/Mountain)                                                | diagnostic:log | LandDiagnostics flush (30s)                                                 | Every 30 seconds     |
+| [Output](https://github.com/CodeEditorLand/Output) (retired 2026-12-22) → [Mountain](https://github.com/CodeEditorLand/Mountain)                           | diagnostic:log | LandDiagnostics flush (30s) — retired Output path                           | Every 30 seconds     |
 | [Wind](https://github.com/CodeEditorLand/Wind) → [Cocoon](https://github.com/CodeEditorLand/Cocoon)                                                        | gRPC           | SCM operations (git via [Cocoon](https://github.com/CodeEditorLand/Cocoon)) | Per git operation    |
 | [Cocoon](https://github.com/CodeEditorLand/Cocoon) → [Wind](https://github.com/CodeEditorLand/Wind)/[Mountain](https://github.com/CodeEditorLand/Mountain) | esbuild define | `__LandTier_Shim__` constant                                                | Build time only      |
 
 ---
 
-## 🔵 TierShim Propagation Chain: .env.Land → esbuild → Runtime
+## 🔵 TierShim Propagation Chain (historical 2026-06; includes retired Output-owned material): .env.Land → esbuild → Runtime
+
+> Historical 2026-06 propagation reference. Output-owned material below — the
+> old step 4 label, the retired Output `Init.ts` comment and the Output shim
+> bundle column — is retired historical material: Output was removed on
+> **2026-12-22**, and Rest now owns the compiled VS Code tree. Wind, Cocoon and
+> Mountain references here are retained as history and were not revalidated by
+> this note.
 
 <img src="/Mermaid/9373fefd713a8973.svg" alt="Mermaid diagram" />
 
@@ -444,7 +517,7 @@ const CocoonEsbuildDefine = JSON.stringify({
 // Written to disk: CocoonEsbuildDefine = '{"__LandTier_Shim__":"\\\"Proxy\\\""}'
 ```
 
-#### 4. esbuild: Wind/Output/Cocoon `ESBuild.ts`
+#### 4. esbuild: Wind/Cocoon `ESBuild.ts` (historical reference; Output part retired)
 
 ```typescript
 // Wind ESBuild.ts
@@ -464,7 +537,7 @@ declare const __LandTier_Shim__: string;
 const Level: ShimLevel = (__LandTier_Shim__ || "None") as ShimLevel;
 const IsEnabled = Level !== "None";
 
-// Output/Source/Service/CEL/Land/Shim/Init.ts
+// RETIRED historical Output path: Output/Source/Service/CEL/Land/Shim/Init.ts
 const TierShim =
 	typeof __LandTier_Shim__ !== "undefined" ? __LandTier_Shim__ : "None";
 if (TierShim === "None") {
@@ -486,15 +559,15 @@ const TIER_SHIM: &str = env!("TierShim");
 pub fn is_enabled() -> bool { TIER_SHIM != "None" }
 ```
 
-### Dead Code Elimination Guarantee
+### Historical Dead Code Elimination Guarantee (includes retired Output shim bundle)
 
-| TierShim  | esbuild define | [Wind](https://github.com/CodeEditorLand/Wind) Shim bundle | [Output](https://github.com/CodeEditorLand/Output) Shim bundle |
-| --------- | -------------- | ---------------------------------------------------------- | -------------------------------------------------------------- |
-| `None`    | `"None"`       | **0 bytes** (tree-shaken)                                  | **0 bytes** (tree-shaken)                                      |
-| `Proxy`   | `"Proxy"`      | AuditLog + Gate only                                       | Audit-only                                                     |
-| `Replace` | `"Replace"`    | Audit + Replace logic                                      | Null services + Replace                                        |
-| `Own`     | `"Own"`        | Full shim (no BrowserMain)                                 | Full 6 hooks                                                   |
-| `Preempt` | `"Preempt"`    | Full shim + BrowserMain                                    | Full 6 hooks + Preempt                                         |
+| TierShim  | esbuild define | [Wind](https://github.com/CodeEditorLand/Wind) Shim bundle | Retired Output shim bundle (historical) |
+| --------- | -------------- | ---------------------------------------------------------- | --------------------------------------- |
+| `None`    | `"None"`       | **0 bytes** (tree-shaken)                                  | **0 bytes** (tree-shaken)               |
+| `Proxy`   | `"Proxy"`      | AuditLog + Gate only                                       | Audit-only                              |
+| `Replace` | `"Replace"`    | Audit + Replace logic                                      | Null services + Replace                 |
+| `Own`     | `"Own"`        | Full shim (no BrowserMain)                                 | Full 6 hooks                            |
+| `Preempt` | `"Preempt"`    | Full shim + BrowserMain                                    | Full 6 hooks + Preempt                  |
 
 ---
 
@@ -625,7 +698,13 @@ XMLHttpRequest.prototype.send = function (body) {
 
 ---
 
-## 🔵 Service Replacement Strategy (TierShim=Replace)
+## 🔵 Service Replacement Strategy (TierShim=Replace) — Output-owned retired historical material
+
+> **RETIRED HISTORICAL MATERIAL — Output-owned replacement strategy.** This
+> `LandShimInit()` example and the CEL null-service layer below belonged to the
+> Output Element, which was removed on **2026-12-22**. Rest now owns the
+> compiled VS Code tree. The code and paths are preserved for history only;
+> they are not current ownership, wiring or build guidance.
 
 When `TierShim=Replace`, the `LandShimInit()` function in [`Init.ts`](https://github.com/CodeEditorLand/Output/tree/Current/Source/Service/CEL/Land/Shim/Init.ts) performs service-level
 replacement by wrapping `ServiceCollection.get()`:
@@ -670,10 +749,11 @@ module graph), [Land](https://github.com/CodeEditorLand/Land) intercepts the `Se
 VS Code requests a telemetry service. This is less invasive than module replacement and works
 regardless of how VS Code imports the service.
 
-The CEL Null Service modules provide a **second layer** of replacement: [Output](https://github.com/CodeEditorLand/Output) Transform
-reduces the original VS Code module body to a one-line re-export pointing at the CEL null
-service. This double-coverage ensures telemetry is neutralized even if some code imports
-the module directly rather than going through ServiceCollection.
+Historically, the CEL Null Service modules provided a **second layer** of
+replacement: the now-retired Output Transform reduced the original VS Code
+module body to a one-line re-export pointing at the CEL null service. This was
+the retired Output double-coverage design; Output was removed on 2026-12-22 and
+Rest owns the compiled VS Code tree.
 
 ---
 
@@ -682,10 +762,10 @@ the module directly rather than going through ServiceCollection.
 - [Low-Level Shim](/Doc/low-level-shim) - The engine-level prototype hooks (🟠 orange)
 - [VSCode API Coverage Matrix](/Doc/vscode-api-coverage) - API surface coverage
 - [Environment Variables](/Doc/configuration) - TierShim and TierSwallow* vars
-- [Build Pipeline](/Doc/build-pipeline) - Output Transform injection
+- [Build Pipeline](/Doc/build-pipeline) - build stages; the historical Output Transform injection mentioned on this page is retired (Rest owns the compiled VS Code tree)
 - [Deep Dive: Mountain](/Doc/deep-dive-mountain) - Rust-side intercept infrastructure
 - [Architecture](/Doc/architecture) - System architecture overview
 
-🔵 **COVERAGE TELEMETRY - ACTIVE** - This component tracks service resolution,
-event routing, and domain coverage. All data flows through [Land](https://github.com/CodeEditorLand/Land)'s diagnostic
-pipeline (OTLP/PostHog/dev log). No data leaves the local machine.
+🔵 **HISTORICAL SHIM REFERENCE** - Retained for context only; this is not the current coverage
+measurement. For current API coverage, see the [VS Code API Coverage Matrix](/Doc/vscode-api-coverage);
+for current behavioural evidence, see Land's matrix and tracked conformance artifact.

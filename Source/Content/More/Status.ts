@@ -3,14 +3,14 @@
  * grouped by the state it states, and the facts the board is read against.
  *
  * ─── WHY THIS PAGE EXISTS ─────────────────────────────────────────────────
- * The site states a status on sixteen element records, two releases, three
+ * The site states a status on seventeen element records, two releases, three
  * platform records and one absent artifact - and a reader looking for them
  * otherwise opens four surfaces and holds the answers in their head. A manual has
  * one page that answers *what is live, what is coming, what is retired* in one
  * reading, and this is that page.
  *
  * ─── THE ROWS ARE DERIVED, NOT WRITTEN ────────────────────────────────────
- * Nothing below retypes a status. The sixteen rows come from
+ * Nothing below retypes a status. The seventeen rows come from
  * `Content/Record/*.ts`, the three platform rows from `Content/Home/Platform.ts`,
  * and the two release rows from `Content/Home/Roadmap.ts` - the same modules the
  * homepage and the Download page print. A row that disagreed with its record
@@ -44,8 +44,11 @@
  * in this tree reads a commit.
  *
  * ─── THE EMPTY COLUMN IS PART OF THE DESIGN ───────────────────────────────
- * `RETIRED` has no rows, and it prints a composed empty rather than disappearing:
- * what would be here, why it is not, and what to do. A board that hides its empty
+ * `RETIRED` has no rows from the active set, and it prints a composed empty
+ * rather than disappearing: what would be here, why it is not, and what to do.
+ * The one retired Element record is `Output`, deliberately kept off this board
+ * of current Elements; the empty text names it and points to `/Doc/output`, so
+ * the column does not claim nothing was withdrawn. A board that hides its empty
  * column is a board that cannot be trusted about the columns it does show - the
  * reader has no way to tell "nothing is retired" from "retirement is not
  * recorded".
@@ -69,6 +72,8 @@ import { Common } from "../Record/Common.js";
 
 import { Echo } from "../Record/Echo.js";
 
+import { Exchange } from "../Record/Exchange.js";
+
 import { Grove } from "../Record/Grove.js";
 
 import { Maintain } from "../Record/Maintain.js";
@@ -77,8 +82,6 @@ import { Mist } from "../Record/Mist.js";
 
 import { Mountain } from "../Record/Mountain.js";
 
-import { Output } from "../Record/Output.js";
-
 import { Rest } from "../Record/Rest.js";
 
 import { SideCar } from "../Record/SideCar.js";
@@ -86,6 +89,8 @@ import { SideCar } from "../Record/SideCar.js";
 import { Sky } from "../Record/Sky.js";
 
 import { Vine } from "../Record/Vine.js";
+
+import { Water } from "../Record/Water.js";
 
 import { Wind } from "../Record/Wind.js";
 
@@ -193,7 +198,14 @@ export interface BoardColumn {
 	readonly rows: readonly BoardRow[];
 }
 
-/** The sixteen element records, in the architecture band's own order. */
+/**
+ * The seventeen active element records, in the architecture band's own order.
+ *
+ * `Output` is retired and deliberately not filed on this board: it is not a
+ * current Element, Rest owns the compiled VS Code tree, and its history lives
+ * at `/Doc/output`. The RETIRED column therefore has no rows from this set, and
+ * its empty state says so rather than implying nothing was ever withdrawn.
+ */
 const Elements: readonly FieldRecord[] = [
 	Air,
 
@@ -205,6 +217,8 @@ const Elements: readonly FieldRecord[] = [
 
 	Echo,
 
+	Exchange,
+
 	Grove,
 
 	Maintain,
@@ -213,8 +227,6 @@ const Elements: readonly FieldRecord[] = [
 
 	Mountain,
 
-	Output,
-
 	Rest,
 
 	SideCar,
@@ -222,6 +234,8 @@ const Elements: readonly FieldRecord[] = [
 	Sky,
 
 	Vine,
+
+	Water,
 
 	Wind,
 
@@ -395,7 +409,7 @@ export const Sources = SourcesOf(AllRows).length;
  * Each establishes its own fact and none substitutes for the next, which is why
  * this table sits above the board rather than in a footnote under it: the board's
  * four columns are a grouping of the eight state words, and this is the frame
- * that says what a word is worth before a reader meets twenty-one of them.
+ * that says what a word is worth before a reader meets twenty-three of them.
  *
  * ─── THE FIRST ROW IS THIS SITE'S OWN ABSENCE ─────────────────────────────
  * No module in this tree reads a commit, a branch or a merge. This site
@@ -511,9 +525,9 @@ export const Board: readonly BoardColumn[] = [
 
 		words: ["ARCHIVED"],
 
-		note: "The record existed and does not now. A retired record keeps its address.",
+		note: "The record existed and does not now. A retired record keeps its history.",
 
-		empty: "No record has been retired. Nothing on this site has been withdrawn, and the column stays to say so: an empty column is a fact about the site, and hiding it would make the other three unreadable.",
+		empty: "No record on this board has been retired. Output left the Element set and is kept as history at /Doc/output, outside the seventeen current Elements this board files. The column stays to say so: an empty column is a fact about the site, and hiding it would make the other three unreadable.",
 
 		rows: RowsOf(["ARCHIVED"]),
 	},
@@ -815,7 +829,7 @@ export const Reading: Trace = {
 
 			path: "Source/Content/Record/",
 
-			note: "SIXTEEN ELEMENT RECORDS, ONE STATUS EACH",
+			note: "SEVENTEEN ELEMENT RECORDS, ONE STATUS EACH",
 		},
 
 		{
@@ -871,7 +885,7 @@ export const Stages: readonly Stage[] = [
 
 		label: "READ",
 
-		line: "Every record module is imported, not copied: the board reads the same sixteen, two and three the rest of the site prints.",
+		line: "Every record module is imported, not copied: the board reads the same seventeen, two and three the rest of the site prints.",
 	},
 
 	{
@@ -901,7 +915,7 @@ export const Bands = {
 		heading: "Progress has a scope",
 
 		standfirst:
-			"Four kinds of progress, and none of them substitutes for another: the source moving is not a working feature, a feature is not a published build, and a published build is not a verified capability. The board below files records under the state words; this table says what those words are worth before a reader meets twenty-one of them.",
+			"Four kinds of progress, and none of them substitutes for another: the source moving is not a working feature, a feature is not a published build, and a published build is not a verified capability. The board below files records under the state words; this table says what those words are worth before a reader meets twenty-three of them.",
 
 		footnote: `SOURCE: SOURCE/CONTENT/MORE/STATUS.TS${Quad}THE FIRST ROW IS THIS SITE'S OWN ABSENCE${Quad}NO MODULE IN THIS TREE READS A COMMIT`,
 
@@ -927,7 +941,7 @@ export const Bands = {
 		// The tone is `canvas` and not `flush`: the scope band above is the first
 		// band after the head now, so it is the one that drops its top rule. A
 		// board that kept `flush` would drop a rule it needs - the boundary
-		// between the frame and the twenty-one rows it frames.
+		// between the frame and the twenty-three rows it frames.
 		tone: "canvas",
 	} satisfies Band,
 

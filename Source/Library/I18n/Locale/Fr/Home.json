@@ -11,8 +11,8 @@
 				"description": "Your VS Code extensions run unmodified - no forks, no rewrites. A compatibility host implements the VS Code extension API surface."
 			},
 			"documentation": {
-				"title": "Fibers, not Promises.",
-				"description": "Failures are typed, traceable, and cancellable - one supervised fiber never takes down the rest of the editor."
+				"title": "Typed failures, traceable outcomes.",
+				"description": "Failures are typed and traceable. The opt-in Reactor core adds bounded channels, explicit operation outcomes and best-effort degradation behind Cargo feature gates."
 			},
 			"versionControl": {
 				"title": "One source tree, configured targets.",
@@ -27,7 +27,7 @@
 				"description": "Fork it, ship it, build commercial products on top of it. Land's own code is CC0 1.0 public domain - no attribution required; the upstream source it builds on keeps its own licence and notices."
 			}
 		},
-		"subtitle": "The workbench is the one you already know; the floor is not. Tauri renders it in the operating system's WebView - WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux - and the Mountain-native path runs a Rust host instead of an Electron main process and bundles no Chromium; Sky also builds Browser and Electron layouts, and Documentation/GitHub/Building.md's profile table lists all three.",
+		"subtitle": "The workbench is the one you already know; the floor is not. Tauri renders it in the operating system's WebView - WebView2 on Windows, WKWebView on macOS, WebKitGTK on Linux - and the Mountain-native path runs a Rust host instead of an Electron main process and bundles no Chromium; Sky also builds Browser and Electron layouts, and Documentation/GitHub/Building.md's shell variant list names all three.",
 		"title": "VS Code. Without Electron."
 	},
 	"pricing": {
@@ -58,10 +58,10 @@
 					]
 				},
 				"3": {
-					"title": "Effect-TS Services",
+					"title": "OXC Compiler",
 					"tooltip": [
-						"Cocoon and Wind use Effect-TS for typed errors, scoped resources, cancellation, and supervised concurrency.",
-						"Wind composes workbench services into Layer stacks that make dependency paths traceable at compile time - one stack per runtime target."
+						"Rest compiles TypeScript with the OXC toolchain in one process - parser, transformer and codegen.",
+						"Rest owns the compiled VS Code tree and bundles the workbench for Sky with Rolldown."
 					]
 				},
 				"4": {
@@ -75,9 +75,9 @@
 				"5": {
 					"title": "Extension Host",
 					"tooltip": [
-						"Cocoon runs VS Code extensions via dual-track architecture:",
-						"Track A loads unmodified extHost sources for maximum compatibility,",
-						"Track B routes I/O-heavy operations to Mountain through gRPC."
+						"Cocoon hosts the vanilla VS Code extension host compiled by Rest on Node.js, in-process by default.",
+						"MainContext calls are relayed to Mountain over Vine gRPC; Child, Worker and Stdio hosting variants remain available.",
+						"Cocoon does not implement or translate the vscode API itself."
 					]
 				},
 				"6": {
@@ -90,14 +90,14 @@
 				"7": {
 					"title": "VS Code API",
 					"tooltip": [
-						"Cocoon implements the VS Code API surface through Effect-TS services: commands, workspace, terminals, webviews, language providers, and diagnostics.",
-						"The dual-track architecture preserves compatibility with published extension APIs while routing through native services."
+						"Cocoon hosts the vanilla VS Code extensionHostProcess.js from Rest in-process on Node.js.",
+						"Native work crosses the Vine gRPC contract to Mountain; extension dependencies activate in topological order."
 					]
 				},
 				"8": {
 					"title": "Open Source CC0",
 					"tooltip": [
-						"The sixteen Element repositories and the umbrella are CC0 1.0; the vendored upstream keeps its own licence.",
+						"The seventeen Element repositories - Exchange and Water included, Output retired - and the umbrella are CC0 1.0; the vendored upstream keeps its own licence.",
 						"No attribution required, no compliance restrictions.",
 						"Funded by NLnet NGI0 Commons Fund."
 					]
@@ -117,11 +117,11 @@
 		"tiers": {
 			"current": {
 				"name": "Active Now",
-				"description": "A native editor built on Rust and Tauri - no Chromium, no Electron. The active desktop path spans Mountain (backend), Cocoon (extensions), Sky (UI), and Wind (workbench), supported by Vine, Common, Echo, Air, Mist, Rest, Output, SideCar, Maintain, and Cache. Grove hosts Rust and WASM extensions in a Wasmtime sandbox, and Worker serves the web shell.",
+				"description": "A native editor built on Rust and Tauri - no Chromium, no Electron. The active desktop path spans Mountain (backend), Cocoon (extensions), Sky (UI), and Wind (workbench), supported by Vine, Common, Echo, Air, Mist, Rest, Exchange, Water, SideCar, Maintain, and Cache. Grove hosts Rust and WASM extensions in a Wasmtime sandbox, and Worker serves the web shell.",
 				"features": {
 					"1": "Installed extensions run unmodified through Cocoon",
 					"2": "Tauri desktop path uses the operating system WebView",
-					"3": "Effect fibers for cancellable service work",
+					"3": "Opt-in Reactor/Proactor core behind Cargo feature gates",
 					"4": "Telemetry features are compile-gated in Rust",
 					"5": "CC0 public domain no restrictions",
 					"6": "macOS, Windows, and Linux build targets in source"
@@ -129,31 +129,31 @@
 				"button": "View on GitHub",
 				"elements": {
 					"mountain": "Mountain\nNative Backend\nReplaces Electron main process, no bundled Chromium",
-					"cocoon": "Cocoon\nExtension Host\nUnmodified VS Code extensions through Effect-TS routes",
-					"wind": "Wind\nWorkbench Shell\nEffect-TS layers for native workbench services",
-					"sky": "Sky\nAstro UI Layer\nWorkbench routes and WebView bridge",
+					"cocoon": "Cocoon\nExtension Host\nUnmodified VS Code extensions on a Node.js in-process host",
+					"wind": "Wind\nCompatibility Layer\nRenderer-side TypeScript preload and Electron-to-Tauri IPC routes",
+					"sky": "Sky\nAstro UI Layer\nWorkbench routes and SkyBridge Tauri events",
 					"air": "Air\nBackground Services\nUpdates, downloads, auth, indexing, and health",
-					"echo": "Echo\nScheduler Primitives\nPriority-aware work stealing for Rust services"
+					"echo": "Echo\nScheduler Primitives\nPriority-aware work stealing for Rust async tasks in Mountain"
 				}
 			},
 			"future": {
 				"name": "v1.0",
-				"description": "Signed installers, verified downloads, and broad extension compatibility are the v1.0 target. Vine and Grove are already active: the canonical proto contract is in place, and the WASM sandbox runs on Wasmtime. Cocoon rounds out the compatibility pass with long-tail VS Code API coverage, Echo tunes the work-stealing scheduler, Rest tightens the build pipeline, and Air carries the signing and distribution path.",
+				"description": "Signed installers, verified downloads, and broad extension compatibility are the v1.0 target. Vine and Grove are already active: the gRPC contracts are in place, and the WASM sandbox runs on Wasmtime. Cocoon rounds out the compatibility pass with long-tail VS Code API coverage; Rest owns the OXC-compiled VS Code tree and Rolldown workbench bundle; Echo provides priority-aware work stealing; and Air carries the update, signing and distribution path.",
 				"features": {
-					"1": "Marketplace installation path under review",
+					"1": "Marketplace installation path not published",
 					"2": "Long-tail VS Code API coverage through Cocoon",
-					"3": "Vine typed IPC coverage expanding",
+					"3": "Vine gRPC contracts for inter-process links",
 					"4": "Cross-platform public installers via Tauri",
-					"5": "Echo work-stealing scheduler tuning",
-					"6": "Download distribution and verification publishing"
+					"5": "Echo priority-aware work stealing for Mountain's async tasks",
+					"6": "Distribution signing and verification"
 				},
 				"elements": {
-					"vine": "Vine\nProtocol Backbone\nCanonical contract; streaming multiplexer expanding",
-					"cocoon": "Cocoon\nExtension Compatibility Pass\nLong-tail VS Code API coverage",
-					"grove": "Grove\nWASM Sandbox\nWasmtime capability-based isolation, active",
-					"rest": "Rest\nCompilation Pipeline\nOXC compile, bundling coverage expanding",
-					"echo": "Echo\nScheduler Optimization\nPriority-aware work stealing, tuning in progress",
-					"air": "Air\nRelease Delivery\nSigning and distribution path"
+					"vine": "Vine\nProtocol Backbone\ngRPC contracts for every inter-process link; loopback, token auth, optional TLS",
+					"cocoon": "Cocoon\nExtension Compatibility Pass\nLong-tail VS Code API coverage; 43 of 105 headline operations partial",
+					"grove": "Grove\nSandbox\nWasmtime sandbox for WASM-compiled VS Code extensions",
+					"rest": "Rest\nCompilation Pipeline\nOXC compiler owns the compiled VS Code tree; Rolldown bundles the workbench",
+					"echo": "Echo\nTask Scheduler\nPriority-aware work stealing for Mountain's async workloads",
+					"air": "Air\nRelease Delivery\nUpdate, signing and authentication path; distribution not yet shipped"
 				},
 				"button": "Track Progress"
 			}
@@ -161,14 +161,14 @@
 	},
 	"architecture": {
 		"title": "Under the Hood",
-		"subtitle": "Each element replaces one piece of the Electron stack. All inspectable in source.",
+		"subtitle": "Each element owns one piece of the stack, from the editor window to the build chain. All inspectable in source.",
 		"air": {
 			"subtitle": "Background Services\u2001Downloader\u2001Workspace Indexer",
 			"description": "Persistent Rust daemon.\u2001Updates, downloads, signing, and health checks outside the main window.\nStaged updates with automatic rollback.\u2001Warm file index across sessions.\nReplaces restart-to-update and cold-start indexing.\u2001Active."
 		},
 		"cocoon": {
-			"subtitle": "Extension Host\u2001Unmodified VS Code Extensions\u2001Effect-TS Services",
-			"description": "Node.js extension host.\u2001Runs existing VS Code extensions unmodified on the full VS Code API surface.\nEvery extension runs in its own supervised Effect fiber.\u2001Crashes are trapped at the supervision boundary.\nReplaces the single-threaded extension host.\u2001Platform-native sandboxing planned."
+			"subtitle": "Extension Host\u2001Vanilla VS Code Host\u2001Node.js In-Process",
+			"description": "Node.js extension host.\u2001Hosts the vanilla VS Code extensionHostProcess.js compiled by Rest, in-process by default.\nMainContext calls are relayed to Mountain over Vine gRPC.\u2001Cocoon does not implement or translate the vscode API itself.\nChild, Worker and Stdio hosting variants remain available.\u2001Active."
 		},
 		"common": {
 			"subtitle": "Shared Foundation\u2001Traits\u2001Cross-Element Types",
@@ -177,6 +177,10 @@
 		"echo": {
 			"subtitle": "Work-Stealing Scheduler\u2001crossbeam-deque\u2001Supervised Worker Pool",
 			"description": "Priority-aware work-stealing scheduler on crossbeam-deque.\u2001Lock-free queues: no mutex, no contention.\nHigh, Normal, and Low priority tiers.\u2001Workers steal from peers, then fall back to the global queue.\nKeeps UI work responsive under I/O load.\u2001Active."
+		},
+		"exchange": {
+			"subtitle": "Export Plane\u2001Element-Agnostic\u2001Declaration-Level Catalog",
+			"description": "Element-agnostic construction and export plane.\u2001Scans each Element's assembly and dialect declarations as source and never imports another Element's crate.\nProjects declarations into shared export and dialect records, then resolves Requires against Provides.\u2001Publishes one versioned registry into the Store interface families.\nNames every unresolved requirement instead of hiding it.\u2001Active."
 		},
 		"grove": {
 			"subtitle": "WASM Sandbox\u2001Wasmtime Runtime\u2001Capability-Based Isolation",
@@ -194,10 +198,6 @@
 			"subtitle": "Native Rust Backend\u2001Tauri\u2001Replaces Electron Main Process",
 			"description": "Native Rust and Tauri backend.\u2001Implements the Common service traits: files, terminals, dialogs, processes, keychain.\nHosts the gRPC server for the extension host and sidecars.\u2001Manages application state and sidecar lifecycle.\nReplaces the Electron main process.\u2001Active."
 		},
-		"output": {
-			"subtitle": "Compilation Pipeline\u2001Plugin-Routed\u2001Deterministic Build",
-			"description": "Build orchestration for VS Code platform source.\u2001esbuild primary, Rust-native Rest selectable via environment.\nPlugin-routed pipeline.\u2001Node.js API polyfills for the Tauri WebView.\nDeterministic builds.\u2001Shared output for Cocoon, Sky, and Wind.\u2001Active."
-		},
 		"rest": {
 			"subtitle": "TypeScript Transform Pipeline\u2001OXC\u2001Rust-Native",
 			"description": "Rust-native TypeScript compilation on the OXC toolchain.\u2001Parser, transformer, and codegen in one process.\nNo Node.js in the hot path.\u2001Decorators, class fields, and JSX.\u2001Parallel compilation across cores.\nBundles the VS Code platform code for the extension host.\u2001Active."
@@ -214,9 +214,13 @@
 			"subtitle": "gRPC Backbone\u2001Contract-First\u2001.proto Definitions",
 			"description": "The gRPC backbone of Land.\u2001Proto/Vine.proto is the canonical contract between elements.\nGenerates type-safe Rust clients and servers, plus a TypeScript mirror for the extension host.\nConnects Mountain, Cocoon, Air, and Grove.\u2001Active."
 		},
+		"water": {
+			"subtitle": "VS Code Parity Ledger\u2001Generator and Probe\u2001Declared / Observed / Gap",
+			"description": "VS Code parity ledger, generator and probe.\u2001Owns the Target coverage, policy, route-state, replay and parity ledgers.\nForward pass maps schema surfaces to tiles and emits Mountain's generated tree.\u2001Reverse pass probes a live server and classifies replay parity.\nReconciles declared, emitted, observed and gap into one deterministic ledger.\u2001Active."
+		},
 		"wind": {
-			"subtitle": "Workbench Services\u2001Effect-TS Layers\u2001Native Bridges",
-			"description": "Effect-TS service layer.\u2001Recreates the VS Code workbench environment inside the Tauri WebView.\nTyped Tauri commands replace Electron's untyped JSON IPC bridge.\nLayer stacks for Tauri, Electron compatibility, and isolated tests.\u2001Active."
+			"subtitle": "Renderer Compatibility Layer\u2001Electron-to-Tauri\u2001TypeScript Preload",
+			"description": "Renderer-side Electron-to-Tauri compatibility layer in TypeScript.\u2001Installs window.vscode, ipcRenderer, context, process and webFrame for the workbench.\nImplements IMainProcessService and IChannel over MountainIPCInvoke, Vine.RendererService or cocoon:request.\u2001Routes channel prefixes by tier.\nOwns the R1-R43 route manifest consumed by Sky; the optional shim defaults to None.\u2001Active."
 		},
 		"worker": {
 			"subtitle": "Service Worker\u2001Offline Cache\u2001CSS Import Support",

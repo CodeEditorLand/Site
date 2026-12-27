@@ -4,13 +4,13 @@
  *
  *   hero        `# LAND_01`   the two-panel record: the card beside the evidence,
  *                             with the runtime trace and the stack as its foot
- *   #features   `# OBSERVATION_01`      six of the sixteen element records, as one
+ *   #features   `# OBSERVATION_01`      six of the seventeen element records, as one
  *                                       seamed plate, with the specimen observation
  *                                       filed under them
  *   #pricing    `# CONDITIONS_01`       the two release states, as one manifest
  *   #proposition `# PROPOSITION_01`     the premise the wall rests on: one
  *                                       assertion, one paragraph, its provenance
- *   #testimonials `# CLASSIFICATION_01` all sixteen element records, as a wall
+ *   #testimonials `# CLASSIFICATION_01` all seventeen element records, as a wall
  *                                       filed under five territories
  *   #method     `# METHOD_01`           how the claim is checked: the build's
  *                                       trace beside the release's register, and
@@ -39,15 +39,15 @@
  *                                keeper, so the study confirms the opening
  *                                rather than proposing a second one
  *   C12  the seamed collection   the features plate: six cells, a 1px seam of
- *                                the creme field, and `SELECTION: 06 OF 16`
+ *                                the creme field, and `SELECTION: 06 OF 17`
  *                                because the six are drawn from the wall's
- *                                sixteen
+ *                                seventeen
  *   V-II-A  the open proposition  the proposition band: the editorial field's
  *                                one assertion, its measured paragraph and its
  *                                provenance line, placed as the generous turn
  *                                before the wall - the study's own position for
  *                                it, and the page's one unboxed field
- *   C15  the irregular wall      the sixteen at authored spans of four to eight
+ *   C15  the irregular wall      the seventeen at authored spans of four to eight
  *                                columns, four of them at `working` depth (a
  *                                three-step trace under the working register).
  *                                The elements genuinely differ in weight, so the
@@ -79,7 +79,7 @@
  * rest / turn / beat - two registers, and never the same rung twice running. The
  * spread is one screen; the proof and the release state open a subject; the
  * premise turns the page into its architecture; the wall packs; the method opens
- * again, because a reader who has just read sixteen records needs air before the
+ * again, because a reader who has just read seventeen records needs air before the
  * mechanism; the action closes. The premise's rule is the page's second chapter
  * boundary - the first is cancelled, because the hero already ends the page.
  *
@@ -163,7 +163,7 @@ const HeroContent = { PrimaryCTA: { Href: "/Download" } };
 					priceCurrency: "USD",
 				},
 				license: "https://creativecommons.org/publicdomain/zero/1.0/",
-				softwareVersion: "Pre-release",
+				softwareVersion: "Unreleased source",
 				downloadUrl: `${SiteURL}Download`,
 				screenshot: `${SiteURL}Favicon/og-image.png`,
 				author: [
@@ -194,8 +194,9 @@ const HeroContent = { PrimaryCTA: { Href: "/Download" } };
 				},
 				featureList: [
 					"Native Rust backend with gRPC IPC",
-					"VS Code API compatibility through Cocoon",
-					"Effect-TS type-safe UI services",
+					"VS Code extension host through Cocoon on Node.js",
+					"OXC TypeScript compiler and Rolldown workbench bundle in Rest",
+					"Opt-in Reactor/Proactor core behind Cargo feature gates",
 					"Source build targets for macOS, Windows, and Linux",
 					"Open source under CC0 license",
 				],
@@ -230,7 +231,7 @@ const HeroContent = { PrimaryCTA: { Href: "/Download" } };
 		</div>
 	</DynamicHeroSection>
 
-	{/* C12: the six are a seamed plate, and a selection from the wall's sixteen. */}
+	{/* C12: the six are a seamed plate, and a selection from the wall's seventeen. */}
 	<FeatureBand layout="seamed" />
 
 	<RoadmapBand />
@@ -241,9 +242,9 @@ const HeroContent = { PrimaryCTA: { Href: "/Download" } };
 
 	{/* C15: the authored wall, read as a RANKED wall - each territory's lead
 	    record takes the measure and its supports share the rows under it, so
-	    the sixteen arrive as a classification with a rank a reader can see
-	    rather than as sixteen equal cards. Dense packing is kept inside each
-	    territory (the sixteen are a classification, not a sequence), and the
+	    the seventeen arrive as a classification with a rank a reader can see
+	    rather than as seventeen equal cards. Dense packing is kept inside each
+	    territory (the seventeen are a classification, not a sequence), and the
 	    depth is each record's own authored one - the four `working` plates are
 	    four territories' leads, which is the rank the content already stated.
 	    The arm is `ElementWallTreatment`'s `editorial`; the wall's other two

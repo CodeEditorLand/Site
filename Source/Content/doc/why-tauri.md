@@ -8,12 +8,12 @@ description:
     interaction.
 ---
 
-Electron ships its own Chromium and Node.js inside every app bundle. That is
-why VS Code is ~300 MB to download and uses 500 MB-1.5 GB per window: three
-renderer processes, a Node.js main process, and a copy of Chromium duplicating
-what the OS already provides. Tauri uses the system WebView - WKWebView on
-macOS, WebView2 on Windows, WebKitGTK on Linux - and replaces the Node.js main
-process with a Rust backend.
+Electron ships its own Chromium and Node.js inside every app bundle. That means
+a Node.js main process and a copy of Chromium duplicating what the OS already
+provides. Tauri uses the system WebView - WKWebView on macOS, WebView2 on
+Windows, WebKitGTK on Linux - and replaces the Node.js main process with a Rust
+backend. The size and memory advantage is structural; no measured MB figure is
+claimed here without a build artifact to weigh.
 
 ## No bundled Chromium
 
@@ -22,7 +22,7 @@ process with a Rust backend.
 | Bundled runtime               | Chromium + Node.js                 | None - system WebView                                         |
 | Main process language         | JavaScript (Node.js)               | Rust ([Mountain](https://github.com/CodeEditorLand/Mountain)) |
 | Renderer processes per window | 3 (main, renderer, extension host) | 1 WebView                                                     |
-| Binary size baseline          | ~300 MB download                   | Significantly smaller                                         |
+| Binary size baseline          | Bundles Chromium and Node.js       | No bundled Chromium or Node.js main process                   |
 
 The size advantage is structural: nothing to strip, Chromium is not included.
 
@@ -33,9 +33,10 @@ reading the keychain - calls through a Node.js native addon or IPC bridge. In
 Tauri, [Mountain](https://github.com/CodeEditorLand/Mountain) calls OS APIs directly via the `tauri`, `portable-pty`,
 `keyring`, and `notify` crates.
 
-The practical result: dialog open ~2 ms vs ~200 ms. File reads go through
-`tokio::fs::read` rather than a JSON IPC round-trip. Terminal resize sends
-SIGWINCH directly rather than through a bridge serialization layer.
+The practical result is a different call path: file reads go through
+`tokio::fs::read` rather than a JSON IPC round-trip; terminal resize sends
+SIGWINCH directly rather than through a bridge serialization layer. No fixed
+millisecond comparison is claimed without a benchmark on the same workload.
 
 ## What It Costs
 
@@ -44,6 +45,11 @@ NSWindowTabGroup API. The `nativeHost:newWindowTab`, `showPreviousWindowTab`,
 and related handlers are correct no-ops because the underlying API is not in
 Tauri's surface. Some macOS-only APIs that Electron exposes through native
 addons also have no Tauri equivalent and require platform-specific Rust code.
+
+The workspace vendors and patches the Tauri ecosystem under
+`Dependency/Tauri/`; `Land/Cargo.toml` redirects the Tauri crates through
+`[patch.crates-io]` (Tauri itself is pinned to `2.13.1` in that table). Those
+redirects are version-sensitive.
 
 > **WARNING**: WebView2 (Windows) and WebKitGTK (Linux) differ from WKWebView
 > (macOS). macOS is the primary development path; other platforms may have

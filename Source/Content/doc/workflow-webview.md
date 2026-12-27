@@ -13,6 +13,20 @@ shim that proxies property assignments and message events across gRPC. Every
 `panel.webview.html` assignment and every `postMessage` call crosses the full
 [Cocoon](https://github.com/CodeEditorLand/Cocoon) → [Mountain](https://github.com/CodeEditorLand/Mountain) → [Sky](https://github.com/CodeEditorLand/Sky) path.
 
+> [!NOTE]
+> **Historical mechanism note (verified 2026-12-27).** Current Cocoon hosts the
+> vanilla VS Code extension host compiled by Rest in-process and has no
+> hand-written `WebviewPanelProvider`, `WebviewShim` or `IpcProvider` modules;
+> `$createWebviewPanel`, `$setWebviewHtml`, `$onDidReceiveMessage` and
+> `$disposeWebviewPanel` are stock extension-host protocol calls carried over
+> the `RPCProtocol`/`MainContext` relay and Cocoon's reverse routes. Cocoon's
+> `Source/Protocol/Reverse.ts` maps reverse `webview.message`/`webview.dispose`
+> /`webview.viewState` calls onto `ExtHostWebviews`/`ExtHostWebviewPanels`
+> proxies. Sky's current `InstallWebView.ts` handles webview messages,
+> disposal, custom-editor registration and outline/navigation surfaces. The
+> `src/Service/...`, `AppState.ActiveWebviews` and `Mountain/Source/...` names
+> below are historical orientation; the lifecycle concept remains.
+
 <img src="/Mermaid/1ef7c8936e669b2f.svg" alt="Mermaid diagram" />
 
 ---

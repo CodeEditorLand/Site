@@ -2,7 +2,7 @@
 	<tr>
 		<td align="left" valign="middle">
 			<h3 align="left">
-				WebSite
+				Site
 			</h3>
 		</td>
 		<td align="left" valign="middle">
@@ -59,39 +59,41 @@
 
 ---
 
-# **WebSite** 🗾
+# **Site** 🗾
 
-[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/WebSite/tree/Current/LICENSE)
-[![Astro](https://img.shields.io/badge/Astro-5.x-FF5D53.svg)](https://Astro.Build)
+[![License: CC0-1.0](https://img.shields.io/badge/License-CC0_1.0-lightgrey.svg)](https://github.com/CodeEditorLand/Site/tree/Current/LICENSE)
+[![Astro](https://img.shields.io/badge/Astro-7.x-FF5D53.svg)](https://Astro.Build)
 [![React](https://img.shields.io/badge/React-19.x-61DAFB.svg)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6.svg)](https://www.typescriptlang.org)
-[![Tailwind](https://img.shields.io/badge/Tailwind-3.x-38BDF8.svg)](https://tailwindcss.com)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.x-3178C6.svg)](https://www.typescriptlang.org)
+[![Tailwind](https://img.shields.io/badge/Tailwind-4.x-38BDF8.svg)](https://tailwindcss.com)
 
 Marketing, download, and account portal for **Land**, hosted at
-[editor.land](https://Editor.Land). Built with Astro 5, React 19, Tailwind CSS,
-and shadcn/ui. Fully internationalized across 5 locales.
+[editor.land](https://Editor.Land). Built with Astro 7, React 19, Tailwind CSS 4,
+and shadcn/ui. Internationalized across 5 locales.
 
 ---
 
 ## Development 🛠️
 
-**Prerequisites:** Node.js 24+, pnpm 10+
+**Prerequisites:** Node.js 26.14+ (`.node-version` / `.nvmrc`) and pnpm (CI pins
+9.3.0; the local shim reports 10.x)
 
 ```bash
-cd WebSite
+cd Site
 pnpm install
 cp .env.example .env
 
 pnpm run Run                       # Dev server (port 9999)
 pnpm run prepublishOnly            # Production build → Target/
 pnpm run test                      # Unit tests
-npx tsc --noEmit                   # Type check
-npx @biomejs/biome check --write . # Lint + format
+pnpm exec tsc --noEmit             # Type check
+pnpm run Format                    # Format via Maintain/Format.sh
 ```
 
 ### Workers 🔗
 
-WebSite connects to 4 Cloudflare Workers:
+Site's client code connects to 4 Cloudflare Workers (their source is not in this
+repository; URLs come from the `PUBLIC_*_WORKER_URL` variables in `.env.example`):
 
 | Worker        | Port | Purpose                         |
 | :------------ | :--- | :------------------------------ |
@@ -104,23 +106,24 @@ WebSite connects to 4 Cloudflare Workers:
 
 ## Internationalization 🌍
 
-**5 locales:** English (complete), Bulgarian, German, French, Spanish **8
-namespaces:** `common`, `home`, `download`, `account`, `header`, `footer`,
-`meta`, `verify`
+**5 locales:** English (complete), Bulgarian, German, French, Spanish **10
+namespaces:** `account`, `blog`, `common`, `doc`, `download`, `footer`,
+`header`, `home`, `meta`, `verify` (under `Source/Library/I18n/Locale/`)
 
 ---
 
 ## Design System 🎨
 
-Flat white theme enforced in `Base.css` - no shadows, no dark mode, no rounded
-corners. Only exception: `rounded-full` on spinners, badges, and avatars.
+Design tokens live in `Source/Stylesheet/System/_Token.scss` and base rules in
+`_Base.scss` - no dark mode, no gradients, no shadows, and zero-radius corners
+by default. Tailwind CSS v4 enters through `Source/Stylesheet/Tailwind.css`.
 
 ---
 
 ## License ⚖️
 
 Released into the public domain under **Creative Commons CC0 Universal**. See
-[`LICENSE`](https://github.com/CodeEditorLand/WebSite/tree/Current/LICENSE).
+[`LICENSE`](https://github.com/CodeEditorLand/Site/tree/Current/LICENSE).
 
 ---
 
@@ -185,6 +188,6 @@ Funded through [NGI0 Commons Fund](https://NLnet.NL/commonsfund) via
 
 **Project Maintainers**: Source Open
 ([Source/Open@editor.land](mailto:Source/Open@editor.land)) |
-[GitHub Repository](https://github.com/CodeEditorLand/WebSite) |
-[Report an Issue](https://github.com/CodeEditorLand/WebSite/issues) |
-[Security Policy](https://github.com/CodeEditorLand/WebSite/security/policy)
+[GitHub Repository](https://github.com/CodeEditorLand/Site) |
+[Report an Issue](https://github.com/CodeEditorLand/Site/issues) |
+[Security Policy](https://github.com/CodeEditorLand/Site/security/policy)

@@ -13,6 +13,18 @@ flows [Sky](https://github.com/CodeEditorLand/Sky) → [Wind](https://github.com
 acts as the broker that maps language selectors to provider handles and routes
 requests to the correct sidecar.
 
+> [!NOTE]
+> **Historical mechanism note (verified 2026-12-27).** Current Cocoon has no
+> `LanguageFeaturesProvider`/`TypeConverter` shim modules; it hosts the vanilla
+> VS Code extension host compiled by Rest in-process, and `$registerHoverProvider`
+> / `$provideHover` are stock `ExtHostContext` calls carried through the
+> `RPCProtocol`/`MainContext` relay and reverse routes rather than a custom
+> Cocoon gRPC implementation. Wind is the renderer-side Electron → Tauri
+> compatibility layer (route/transport selection, no Effect-TS). The
+> `Cocoon/src/...`, `Wind/src/...` and `Mountain/Source/...` file paths in the
+> tables below are historical and are retained as orientation only; the
+> request/response sequence itself is the conceptual flow.
+
 <img src="/Mermaid/db35696ce4bb1276.svg" alt="Mermaid diagram" />
 
 ---
@@ -52,7 +64,7 @@ requests to the correct sidecar.
    file. Monaco's internal hover controller fires and calls
    `ILanguageFeaturesService.getHover()` in [Wind](https://github.com/CodeEditorLand/Wind).
 
-6. The service constructs an Effect that calls:
+6. The service constructs a request that calls:
 
     ```ts
     TauriInvoke("mountain://language-feature/provide-hover", {
@@ -104,8 +116,8 @@ requests to the correct sidecar.
     The extension's code executes and returns a `Hover` object, e.g.
     `{ contents: ["Hello World"] }`.
 
-12. The handler serialises the result into a `HoverResultDto` via `TypeConverter`
-    and returns it to [Mountain](https://github.com/CodeEditorLand/Mountain) as the gRPC response.
+12. The handler serialises the result into the wire DTO through the stock
+    extension-host protocol and returns it to [Mountain](https://github.com/CodeEditorLand/Mountain) as the response.
 
 | Step  | Component                                          | File                                                   |
 | ----- | -------------------------------------------------- | ------------------------------------------------------ |
@@ -117,7 +129,7 @@ requests to the correct sidecar.
 13. [Mountain](https://github.com/CodeEditorLand/Mountain) receives the `HoverResultDto`, serialises it, and sends it back as
     the response to the original `TauriInvoke` call from step 6.
 
-14. [Wind](https://github.com/CodeEditorLand/Wind)'s `getHover` Effect resolves. The service passes the `Hover` data to
+14. [Wind](https://github.com/CodeEditorLand/Wind)'s `getHover` request resolves. The service passes the `Hover` data to
     Monaco's hover controller.
 
 15. Monaco renders the tooltip widget on screen. The user sees the hover card.

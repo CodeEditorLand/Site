@@ -14,12 +14,24 @@ description:
 all Rust elements, diverging from Rust's traditional `snake_case` conventions.
 This intentional design choice serves critical project requirements:
 
+> [!NOTE]
+> **Verification status (2026-12-27).** The PascalCase convention itself still
+> matches the checked-out Mountain sources (for example
+> `Configuration/Source/Environment/Runtime/Terminal/Computation/Compute.rs`,
+> `.../ApplicationState/Internal/PathResolution.rs` and
+> `.../ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs`).
+> The module tree has since moved from `Mountain/Source/` to
+> `Mountain/Configuration/Source/`, and the module/DTO/provider lists under
+> [Implementation Status](#implementation-status) are a historical snapshot of
+> the earlier layout; their links are retained for the record and are not
+> claimed to resolve against the current tree. Naming rules below are unchanged.
+
 - **Cross-Language DTO Alignment**: All Data Transfer Objects (DTOs) must map
   directly between Rust, TypeScript, and gRPC Protocol Buffers
 - **gRPC/Protocol Buffer Compatibility**: gRPC services and messages use
   PascalCase by specification
-- **Ecosystem Consistency**: Other components ([Cocoon](https://github.com/CodeEditorLand/Cocoon)/Node.js sidecar,
-  [Wind](https://github.com/CodeEditorLand/Wind)/TypeScript UI) use PascalCase
+- **Ecosystem Consistency**: Other components ([Cocoon](https://github.com/CodeEditorLand/Cocoon)/Node.js extension host,
+  [Wind](https://github.com/CodeEditorLand/Wind)/TypeScript renderer compatibility layer) use PascalCase
 - **TypeScript Interoperability**: Seamless translation between Rust types and
   TypeScript interfaces
 
@@ -46,7 +58,7 @@ interoperate seamlessly:
 | ---------------------------------------------------------- | ------------------ | -------------------------------- |
 | **[Mountain](https://github.com/CodeEditorLand/Mountain)** | Rust               | **PascalCase** (this convention) |
 | **[Cocoon](https://github.com/CodeEditorLand/Cocoon)**     | Node.js/TypeScript | **PascalCase**                   |
-| **[Wind](https://github.com/CodeEditorLand/Wind)**         | TypeScript/React   | **PascalCase**                   |
+| **[Wind](https://github.com/CodeEditorLand/Wind)**         | TypeScript         | **PascalCase**                   |
 | **[Common](https://github.com/CodeEditorLand/Common)**     | Rust (shared)      | **PascalCase**                   |
 | **[Vine](https://github.com/CodeEditorLand/Vine) gRPC**    | Protocol Buffers   | **PascalCase**                   |
 
@@ -547,6 +559,11 @@ Before renaming, assess the impact:
 ---
 
 ## Implementation Status
+
+> Historical snapshot (pre-`Configuration/Source` reorganisation). The module
+> names and linked paths in this section describe the earlier `Source/` tree;
+> current Mountain modules live under `Configuration/Source/` and have a
+> different file layout. See the verification note at the top of this page.
 
 ### Core Modules ✅
 

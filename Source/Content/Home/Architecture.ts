@@ -1,6 +1,6 @@
 /**
- * The architecture band: all sixteen elements, one record card each, filed under
- * the five territories they belong to.
+ * The architecture band: all seventeen elements, one record card each, filed
+ * under the five territories they belong to.
  *
  * The band prints every element the product is made of - not a selection - and
  * each card is the element's own `Content/Record/*.ts` entry plus the three
@@ -10,8 +10,8 @@
  * printed whole.
  *
  * ─── THE TERRITORIES ARE THE WALL'S STRUCTURE ─────────────────────────────
- * A flat wall of sixteen records is a classification a reader has to perform:
- * sixteen cards, each with a role chip, and no statement of how they group. The
+ * A flat wall of seventeen records is a classification a reader has to perform:
+ * seventeen cards, each with a role chip, and no statement of how they group. The
  * five territories below are the grouping the tree itself makes - the workbench
  * a reader opens, the two hosts an extension runs in, the contracts every
  * element shares, the services that run under the window, and the chain that
@@ -20,17 +20,29 @@
  * own role chips and its own repository; grouping adds the shape above the
  * cards and removes nothing.
  *
+ * ─── THE SEVENTEENTH: EXCHANGE AND WATER ──────────────────────────────────
+ * `Land/Element/.gitmodules` and the current Element checkout declare seventeen
+ * gitlinks. The site published sixteen for a while: `Cache` closed the first
+ * gap (the history is below), and the Element set then moved on. `Output` left
+ * the checkout - Rest owns the compiled VS Code tree - and `Exchange` and
+ * `Water` joined it. The wall now files the seventeen current Elements:
+ * `Content/Record/Exchange.ts` and `Content/Record/Water.ts` are the two new
+ * records, `Content/Element/Working.ts` carries their registers and traces, and
+ * their glyphs are the repositories' own `🔁` and `💧`. `Output` is retired and
+ * deliberately absent from this wall; its record is kept only as history for
+ * `/Doc/output`, and `/Element/output` is no longer generated.
+ *
  * ─── THE SIXTEENTH: CACHE ─────────────────────────────────────────────────
- * `Land/Element/` carries sixteen gitlinks, and this table now files all
- * sixteen. `Cache` was the one directory the site published no record for: the
- * band printed fifteen, `Content/Element/Working.ts` carried fifteen working
- * registers, and `Library/Document/Contributing/Data.ts` said so beside the
- * guide's element index. It is a real element - `Land/Cargo.toml` lists it as a
- * workspace member, `Land/Element/Cache/` carries a crate with an asset
- * memory-map and a canonical-path cache - so the omission was the site's, not
- * the product's, and it is closed here: `Content/Record/Cache.ts` is the
- * record, `Working.ts` the register and the trace, and the glyph is the
- * repository README's own `📦`.
+ * `Land/Element/` carried sixteen gitlinks, and this table filed all sixteen
+ * once `Cache` joined. `Cache` was the one directory the site published no
+ * record for: the band printed fifteen, `Content/Element/Working.ts` carried
+ * fifteen working registers, and `Library/Document/Contributing/Data.ts` said
+ * so beside the guide's element index. It is a real element -
+ * `Land/Cargo.toml` lists it as a workspace member, `Land/Element/Cache/`
+ * carries a crate with an asset memory-map and a canonical-path cache - so the
+ * omission was the site's, not the product's, and it was closed:
+ * `Content/Record/Cache.ts` is the record, `Working.ts` the register and the
+ * trace, and the glyph is the repository README's own `📦`.
  *
  * ─── THE CARD'S DESTINATION IS THE ELEMENT'S PAGE ─────────────────────────
  * Each card's `Href` is `/Element/<id>` and its `Source` is the repository. The
@@ -57,6 +69,8 @@ import { Common } from "../Record/Common.js";
 
 import { Echo } from "../Record/Echo.js";
 
+import { Exchange } from "../Record/Exchange.js";
+
 import { Grove } from "../Record/Grove.js";
 
 import { Maintain } from "../Record/Maintain.js";
@@ -65,8 +79,6 @@ import { Mist } from "../Record/Mist.js";
 
 import { Mountain } from "../Record/Mountain.js";
 
-import { Output } from "../Record/Output.js";
-
 import { Rest } from "../Record/Rest.js";
 
 import { SideCar } from "../Record/SideCar.js";
@@ -74,6 +86,8 @@ import { SideCar } from "../Record/SideCar.js";
 import { Sky } from "../Record/Sky.js";
 
 import { Vine } from "../Record/Vine.js";
+
+import { Water } from "../Record/Water.js";
 
 import { Wind } from "../Record/Wind.js";
 
@@ -107,6 +121,8 @@ const Glyphs: Readonly<Record<string, string>> = {
 
 	echo: "📣",
 
+	exchange: "🔁",
+
 	grove: "🌳",
 
 	maintain: "💪🏼",
@@ -115,8 +131,6 @@ const Glyphs: Readonly<Record<string, string>> = {
 
 	mountain: "⛰️",
 
-	output: "⚫",
-
 	rest: "⛱️",
 
 	sidecar: "🚃",
@@ -124,6 +138,8 @@ const Glyphs: Readonly<Record<string, string>> = {
 	sky: "🌌",
 
 	vine: "🌿",
+
+	water: "💧",
 
 	wind: "🍃",
 
@@ -141,9 +157,9 @@ const Symbolic: ReadonlySet<string> = new Set(["Common"]);
  *
  * They are the four a reader meets in the order they meet them: the native host,
  * the extension host, the service layer and the build. Each gets its three-step
- * trace under its register; the other twelve print the register alone. That is
- * the band's density rhythm - four annotated entries inside one tight wall of
- * sixteen - and it is a decision per element, not a fallback.
+ * trace under its register; the other thirteen print the register alone. That
+ * is the band's density rhythm - four annotated entries inside one tight wall
+ * of seventeen - and it is a decision per element, not a fallback.
  */
 const Plates: ReadonlySet<string> = new Set([
 	"cocoon",
@@ -179,7 +195,7 @@ const NoWorking: readonly RegisterRow[] = [
  * the English copy lives in the `defaultValue` **and** in `Locale/En/Home.json`
  * (`DESIGN.md` §4.4). An empty default would make the copy depend entirely on the
  * resolver being live at the moment the band renders, and when it is not, the band
- * would print sixteen records with no chips and an empty body instead of failing
+ * would print seventeen records with no chips and an empty body instead of failing
  * loudly. The locale module is the single source of truth and is imported here
  * rather than re-typed, so the two can never drift.
  */
@@ -317,12 +333,25 @@ const Territories: readonly Territory[] = [
 
 		Note: "What builds it and ships it",
 
+		/**
+		 * Five, and the two rows fill exactly: the two build and compiler
+		 * planes lead at six, and the three that export, measure and ship the
+		 * result take four each.
+		 *
+		 * `Exchange` and `Water` are the two Elements the current tree added;
+		 * `Output` is retired and is not filed here. Rest owns the compiled
+		 * VS Code tree, Exchange turns declared assemblies into the export
+		 * catalog, and Water reconciles the parity ledger. The row is
+		 * 6 + 6 = 12 and then 4 + 4 + 4 = 12.
+		 */
 		Members: [
 			{ Record: Maintain, Span: 6 },
 
 			{ Record: Rest, Span: 6 },
 
-			{ Record: Output, Span: 8 },
+			{ Record: Exchange, Span: 4 },
+
+			{ Record: Water, Span: 4 },
 
 			{ Record: SideCar, Span: 4 },
 		],
@@ -447,7 +476,7 @@ export const ElementGroups = (T: HomeTranslate): readonly ElementGroup[] =>
 	}));
 
 /**
- * The sixteen cards, flattened in the wall's reading order.
+ * The seventeen cards, flattened in the wall's reading order.
  *
  * The flat list is what a caller that wants the set without its heads takes -
  * `FeatureBand`'s universe, a lab mount that prints one wall, the specimen's
@@ -461,7 +490,7 @@ export const ElementCards = (T: HomeTranslate): readonly ElementCard[] =>
  * The record for one element, by the id its page is filed under.
  *
  * `/Element/[Slug]` is a collection over the same table the wall prints, so the
- * page reads its record here rather than keeping a second list of sixteen cards
+ * page reads its record here rather than keeping a second list of seventeen cards
  * that could disagree with the wall about what an element is. `undefined` is the
  * honest answer for a slug the table does not hold, and the page states it
  * rather than rendering an empty record.
@@ -490,13 +519,13 @@ export const ElementGroupOf = (
 	);
 
 /**
- * The sixteen ids, in the wall's reading order, without a translator.
+ * The seventeen ids, in the wall's reading order, without a translator.
  *
  * `/Element/[Slug]` expands one path per element, and `getStaticPaths` runs
  * before a page has a translator to resolve copy against. The ids are the
  * records' own `Id`s - the same keys the working register and the locale files
  * are read by - so the route set is derived from the table rather than from a
- * second list of sixteen slugs that could disagree with it.
+ * second list of seventeen slugs that could disagree with it.
  */
 export const ElementIds: readonly string[] = Territories.flatMap((Group) =>
 	Group.Members.map((Member) => Member.Record.Id),
@@ -508,11 +537,11 @@ export const ElementIds: readonly string[] = Territories.flatMap((Group) =>
  * It lives with the records because it is a sentence about this wall, not about
  * collections: `ArchitectureBand` takes the words from its caller, and a wall of
  * none printed with a generic absence would be the block writing the page's
- * copy. The band defaults to this, because the sixteen are this module's own
+ * copy. The band defaults to this, because the seventeen are this module's own
  * set; a wall assembled on another page states its own absence in that page's
  * voice.
  *
- * The homepage never prints it - its sixteen are the territories' own, not a
+ * The homepage never prints it - its seventeen are the territories' own, not a
  * caller's - but the wall accepts an alternate set, and an alternate set of none
  * is a state the band has to be able to state rather than draw as an empty grid.
  */

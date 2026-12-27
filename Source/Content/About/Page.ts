@@ -100,7 +100,7 @@ export const RecordOf = (AsOf: string): Hero => ({
 		{
 			key: "ELEMENTS:",
 
-			value: "16 REPOSITORIES",
+			value: "17 REPOSITORIES",
 
 			note: "compiled into one application",
 		},
@@ -139,14 +139,15 @@ export const RecordOf = (AsOf: string): Hero => ({
  * The identity ledger: what the project says it is, in its own sentences.
  *
  * Six rows, and the source of each is the file that states it. The `UMBRELLA`
- * row is the one that explains the sixteen: this repository carries no editor
- * logic, only the workspaces, the scripts, the documentation and the pins - so
- * a reader who expected the editor's source here learns where it actually is.
+ * row is the one that explains the seventeen: this repository carries no editor
+ * logic, only the workspace manifests, the Maintain build tooling, the
+ * documentation and the pins - so a reader who expected the editor's source
+ * here learns where it actually is.
  *
  * `PRODUCT NAME` is printed because the tree prints it. The footprint calls
- * the product `FIDDEE` and splits its root between `Mountain` and `Air`; the
- * row says so and names the reconciliation candidate rather than resolving it
- * in a page's copy.
+ * the product `FIDDEE`, gives `Mountain` the `~/.fcd/` root and gives `Air` the
+ * uppercase `FIDDEE` roots for update backups; the row says so and names the
+ * reconciliation candidate rather than resolving it in a page's copy.
  */
 export const Identity: readonly LedgerRow[] = [
 	{
@@ -168,7 +169,7 @@ export const Identity: readonly LedgerRow[] = [
 	{
 		key: "RUNTIME:",
 
-		value: "RUST, TAURI AND EFFECT-TS REPLACE THE RUNTIME UNDERNEATH",
+		value: "RUST, TAURI AND NODE.JS EXTENSION-HOST AND WEBVIEW SHELLS REPLACE THE RUNTIME UNDERNEATH",
 
 		note: "the same section; /Experience prints the layer-by-layer substitution",
 	},
@@ -178,7 +179,7 @@ export const Identity: readonly LedgerRow[] = [
 
 		value: "THIS REPOSITORY CARRIES NO EDITOR LOGIC OF ITS OWN",
 
-		note: "it carries the Cargo and pnpm workspaces, the build scripts, the documentation and the submodule pins - the same section",
+		note: "it carries the Cargo.toml and pnpm-workspace.yaml manifests, the Maintain build tooling, the architecture documentation and the submodule pointers that pin every Element at a known revision - the same section",
 	},
 
 	{
@@ -186,7 +187,7 @@ export const Identity: readonly LedgerRow[] = [
 
 		value: "FIDDEE",
 
-		note: `the footprint names the product FIDDEE: Mountain owns ~/.fiddee/ and Air writes <config_dir>/FIDDEE/; the two roots are filed as a reconciliation candidate - ${Quad}${Footprint}`,
+		note: `the footprint names the product FIDDEE: Mountain owns ~/.fcd/, and Air uses <config_dir>/FIDDEE/ plus <data_local_dir>/FIDDEE/ for update backups and rollback; the two roots are filed as a reconciliation candidate - ${Quad}${Footprint}`,
 	},
 
 	{
@@ -221,15 +222,15 @@ export const Principles: readonly LedgerRow[] = [
 
 		value: "NATIVE UNDERNEATH - file I/O, search and process management are native Rust, not a Node main process.",
 
-		note: `SOURCE: ${Readme}${Quad}§ KEY FEATURES - THE MOUNTAIN BACKEND`,
+		note: `SOURCE: ${Readme}${Quad}§ KEY FEATURES AND ARCHITECTURAL HIGHLIGHTS - HIGH-PERFORMANCE BACKEND`,
 	},
 
 	{
 		key: "P3:",
 
-		value: "TYPED EFFECTS - every privileged operation is an ActionEffect in Rust and an Effect in TypeScript: a value the runtime chooses to run.",
+		value: "TYPED EFFECTS - every privileged operation in the Rust half is expressed as an Effect::Action::Struct: a closure plus the capability it needs, held as a value until a runtime chooses to run it; the TypeScript layer stays a thin host and UI layer rather than a second effect runtime.",
 
-		note: `SOURCE: ${Readme}${Quad}§ THE EFFECT SYSTEM IN ONE TYPE${Quad}ELEMENT/COMMON/SOURCE/EFFECT/ACTIONEFFECT.RS`,
+		note: `SOURCE: ${Readme}${Quad}§ THE EFFECT SYSTEM IN ONE TYPE${Quad}ELEMENT/COMMON/CONFIGURATION/SOURCE/RUNTIME/EFFECT/ACTION.RS`,
 	},
 
 	{
@@ -245,7 +246,7 @@ export const Principles: readonly LedgerRow[] = [
 
 		value: "ONE DISPATCHER - a command behaves identically whether the UI or an extension issued it, because one dispatcher serves both callers.",
 
-		note: `SOURCE: ${Readme}${Quad}§ THE REQUEST DISPATCHER${Quad}ELEMENT/MOUNTAIN/SOURCE/TRACK/MOD.RS`,
+		note: `SOURCE: ${Readme}${Quad}§ THE REQUEST DISPATCHER${Quad}ELEMENT/MOUNTAIN/CONFIGURATION/SOURCE/TRACK.RS`,
 	},
 
 	{
@@ -282,7 +283,7 @@ export const PrinciplesRegister = RegisterOf("PRINCIPLES", Principles);
  * names the file or section it was read from. The runtime row is the scoped
  * form the studies ask for: no Electron main process and no bundled Chromium
  * belong to the Mountain-native path, and `Building.md`'s profile table is
- * where the three workbench layouts are listed.
+ * where the shell variants and route profiles are listed.
  */
 export const Pillars: readonly LedgerRow[] = [
 	{
@@ -296,7 +297,7 @@ export const Pillars: readonly LedgerRow[] = [
 	{
 		key: "COMPATIBILITY WITHOUT LOCK-IN:",
 
-		value: "The workbench and the extension API are kept because they are what a reader's hands and an ecosystem already know; the architecture underneath is replaced. Cocoon runs unmodified VS Code extensions over a gRPC contract, and the coverage is measured on a dated matrix rather than promised as a pass rate.",
+		value: "The workbench and the extension API are kept because they are what a reader's hands and an ecosystem already know; the architecture underneath is replaced. Cocoon hosts the vanilla VS Code extension host in a single-process Node.js host and relays its calls to Mountain over Vine's gRPC contract, and the compatibility matrix is dated and records Partial surfaces rather than promising full parity.",
 
 		note: `SOURCE: ${Readme}${Quad}§ KEY FEATURES - HIGH-FIDELITY EXTENSION HOST${Quad}ELEMENT/COCOON/README.MD${Quad}/COMPATIBILITY PRINTS THE MATRIX AND ITS DATE`,
 	},
@@ -304,25 +305,25 @@ export const Pillars: readonly LedgerRow[] = [
 	{
 		key: "COMPOSABLE ARCHITECTURE:",
 
-		value: "Sixteen Element repositories, each its own Git repository and each replaceable: one .proto is the contract both sides of the wire are generated from, every privileged operation is a typed effect, and one dispatcher serves the UI and an extension alike.",
+		value: "Seventeen Element repositories, each its own Git repository and each replaceable, built on a shared Substrate workspace of domain-neutral crates: one .proto is the contract both sides of the wire are generated from, every privileged operation is a typed effect, and one dispatcher serves the UI and an extension alike. An opt-in Reactor/Proactor core is developed in-tree behind the ReactorBackend Cargo feature and the Reactor flavor overlay; no base profile enables it.",
 
-		note: `SOURCE: ${Readme}${Quad}§ THE GRPC CONTRACT${Quad}§ THE EFFECT SYSTEM IN ONE TYPE${Quad}§ THE REQUEST DISPATCHER${Quad}/PROTOCOL AND /ELEMENTS STATE IT IN FULL`,
+		note: `SOURCE: ${Readme}${Quad}§ THE GRPC CONTRACT${Quad}§ THE EFFECT SYSTEM IN ONE TYPE${Quad}§ THE REQUEST DISPATCHER${Quad}LAND/CARGO.TOML${Quad}LAND/DOCUMENTATION/GITHUB/ARCHITECTURE.MD${Quad}LAND/DOCUMENTATION/MANUAL/REACTOR.MD${Quad}/PROTOCOL AND /ELEMENTS STATE IT IN FULL`,
 	},
 
 	{
 		key: "USER CONTROL:",
 
-		value: "The work happens on the device. Telemetry sits behind named Rust feature gates and is emitted by no default, the background daemon is optional, and the website and the portal are not the editor's surfaces - each boundary is a row on /Trust with the file that states it.",
+		value: "The work happens on the device. Telemetry is OTLP-only and dev opt-in: release builds compile the telemetry stack out, the production overlay sets Capture and Emit to false, and the exporter targets only a loopback collector. The Air daemon is optional - Mountain degrades when it is absent - and the website and the portal are not the editor's surfaces; each boundary is a row on /Trust with the file that states it.",
 
-		note: `SOURCE: LAND/DOCUMENTATION/MODULE/TELEMETRY/OVERVIEW.MD${Quad}/TRUST PRINTS THE FOUR FLAGS AND THE SEVEN BOUNDARIES`,
+		note: `SOURCE: LAND/DOCUMENTATION/MODULE/TELEMETRY/OVERVIEW.MD${Quad}LAND/.ENV.LAND.PRODUCTION.TELEMETRY${Quad}ELEMENT/MOUNTAIN/CONFIGURATION/SOURCE/BINARY/SERVICE/AIRSTART/START.RS${Quad}/TRUST PRINTS THE FOUR FLAGS AND THE SEVEN BOUNDARIES`,
 	},
 
 	{
 		key: "REBUILDABILITY AND OPENNESS:",
 
-		value: "Source, profile and artifact are all inspectable: the build runs from the repository with the profiles Profile.sh declares, Land's own code is CC0 1.0 while the upstream keeps its own licence and notices, and the work is funded through a public programme.",
+		value: "Source, profile and artifact are all inspectable: the build runs from the repository through the Maintain CLI, which resolves a shell variant, route preset or profile and generates the Cargo profiles and aliases - 48 base route profiles plus 48 opt-in -reactor variations - while Cargo compiles and Maintain orchestrates packaging. Incrementality is bounded: workspace dev crates compile incrementally, dependencies and release do not, and the build caches have explicit limits. Land's own code is CC0 1.0 while the upstream keeps its own licence and notices, and the work is funded through a public programme.",
 
-		note: `SOURCE: LAND/LICENSE${Quad}LAND/DEPENDENCY/MICROSOFT/DEPENDENCY/EDITOR/PACKAGE.JSON${Quad}/DOWNLOAD, /LICENSE AND /PROGRESS STATE IT IN FULL`,
+		note: `SOURCE: LAND/LICENSE${Quad}LAND/DOCUMENTATION/GITHUB/BUILDING.MD${Quad}LAND/.CARGO/CONFIG.TOML${Quad}LAND/TURBO.JSON${Quad}LAND/.CONFIG/LAND/GENERATED/PROFILES${Quad}/DOWNLOAD, /LICENSE AND /PROGRESS STATE IT IN FULL`,
 	},
 ];
 
@@ -343,7 +344,7 @@ export const PeoplePair: Pair = {
 
 		subject: true,
 
-		body: "Land is built in the open by Source Open and the CodeEditorLand organisation, across sixteen Element repositories that are each their own Git repository and each pinned at a known revision; the site's own footer names PlayForm as the maintainer. The repository publishes one contact for the work - the maintainer line, Source/Open@Editor.Land - and no roster, so this page names the organisation and the address and stops there.",
+		body: "Land is built in the open by Source Open and the CodeEditorLand organisation, across seventeen Element repositories that are each their own Git repository and each pinned at a known revision; the site's own footer names PlayForm as the maintainer. The repository publishes one contact for the work - the maintainer line, Source/Open@Editor.Land - and no roster, so this page names the organisation and the address and stops there.",
 
 		note: `SOURCE: ${Readme}${Quad}§ PROJECT IDENTITY${Quad}§ RELATED DOCUMENTATION${Quad}LAND/DOCUMENTATION/INDEX.MD`,
 	},
@@ -351,7 +352,7 @@ export const PeoplePair: Pair = {
 	right: {
 		label: "WHO PAYS FOR IT",
 
-		body: "The work is funded through the NGI0 Commons Fund, established by NLnet with financial support from the European Commission's Next Generation Internet programme. The repository also acknowledges PlayForm and the upstream projects the editor is built on: Tauri, the VS Code source, Effect-TS, Rust, Tokio, Tonic, Astro and pnpm.",
+		body: "The work is funded through the NGI0 Commons Fund, established by NLnet with financial support from the European Commission's Next Generation Internet programme. The repository also acknowledges PlayForm and the upstream projects the editor is built on: Tauri, the VS Code source, Rust, Tokio, Tonic, Astro and pnpm.",
 
 		note: `SOURCE: ${Readme}${Quad}§ FUNDING AND ACKNOWLEDGEMENTS${Quad}§ TECHNOLOGY ACKNOWLEDGEMENTS`,
 	},
@@ -379,7 +380,7 @@ export const Boundary: readonly LedgerRow[] = [
 
 		value: "NOT CLAIMED",
 
-		note: "Cocoon runs VS Code extensions, and the coverage matrix on /Compatibility carries its own source, its date and its documented gaps",
+		note: "Cocoon hosts the vanilla VS Code extension host, and the coverage matrix on /Compatibility carries its own source, its date and its documented Partial surfaces",
 	},
 
 	{
@@ -411,7 +412,7 @@ export const Boundary: readonly LedgerRow[] = [
 
 		value: "NOT CLAIMED",
 
-		note: `Grove is documented as a long-term vision with work started - not as a delivery date - and the README names none: ${Quad}${Readme}${Quad}§ FUTURE VISION`,
+		note: `the README describes Grove as the Rust/WASM extension host for native extensions and names no delivery date or roadmap milestone: ${Quad}${Readme}${Quad}§ THE GROVE RUST/WASM EXTENSION HOST`,
 	},
 ];
 
@@ -540,7 +541,7 @@ export const AboutOnward = {
 
 			href: "/Progress",
 
-			note: "The engineering record: four kinds of progress as figures, the sixteen evidence rows, and the four claims that page refuses.",
+			note: "The engineering record: four kinds of progress as figures, the seventeen evidence rows, and the four claims that page refuses.",
 		},
 
 		{

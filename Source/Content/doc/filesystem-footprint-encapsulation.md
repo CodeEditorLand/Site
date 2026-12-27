@@ -23,7 +23,7 @@ Eleven candidate directions, sized by effort, impact and risk in the table below
 | F   | Self-uninstall command                       | S      | One-step user-facing cleanup                       | Low                            |
 | G   | Foreign-tool probe tier-gate                 | S      | Stops creating `.claude/agents`, `.copilot/agents` | Low                            |
 | H   | Cocoon `.storage` move out-of-bundle         | S      | Storage survives extension reinstall               | Low (in-host migration needed) |
-| I   | PostHog distinctId unification               | S      | One analytics identity per install                 | Low                            |
+| I   | PostHog distinctId unification (retired)     | S      | Superseded by OTLP-only telemetry                  | —                              |
 | J   | FIDDEE root reconciliation (Air vs Mountain) | M      | One product root across daemon + editor            | Air daemon migration           |
 | K   | OS keychain enumeration                      | M      | Cleanup recipes can clear secrets too              | Per-OS API surface             |
 
@@ -162,9 +162,17 @@ The current `~/.fiddee/extensions/<id>/.storage/` location ties per-extension st
 
 ---
 
-## I. PostHog distinctId Unification 🆔
+## I. PostHog distinctId Unification (Retired) 🆔
 
-Read `<app_data_dir>/<bundle>/machine-id.txt` and use it as the PostHog distinctId, so analytics see one identity per install. Avoid the divergence that today exists between Mountain's `machineId` (server-generated UUID, durable on disk) and Sky's distinctId (Sky-generated, lives in webview localStorage).
+> [!NOTE]
+> This direction is retired. PostHog is no longer a telemetry pipe in the
+> current tree; telemetry is OTLP-only and dev-opt-in. The proposal is kept as
+> a record of the earlier two-identity problem, not as current work.
+
+The former proposal was to read `<app_data_dir>/<bundle>/machine-id.txt` and
+use it as the PostHog distinctId, so analytics saw one identity per install.
+That would have avoided the divergence between Mountain's durable `machineId`
+and Sky's PostHog distinctId in webview localStorage.
 
 ### Touches
 

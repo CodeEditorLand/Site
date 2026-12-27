@@ -7,7 +7,7 @@
  * `/System` owns the responsibility table (which element owns a capability),
  * `/Workflow` owns the call (the two paths across the boundary and their
  * failures), `/Protocol` owns the contract (the Vine methods) and `/Elements`
- * owns the directory of the sixteen. This page answers a different question -
+ * owns the directory of the seventeen. This page answers a different question -
  * what is it LIKE to use - and it borrows their vocabulary without printing
  * their registers. Every claim here is read out of `Land/README.md`, the
  * project's own documentation; the study's illustrative editor frame, its
@@ -108,9 +108,9 @@ export const RecordOf = (AsOf: string): Hero => ({
 		{
 			key: "LOGIC:",
 
-			value: "EFFECT-TS",
+			value: "TYPESCRIPT + NODE.JS",
 
-			note: "Wind and Cocoon",
+			note: "Wind, Sky and Cocoon",
 		},
 
 		{
@@ -150,7 +150,7 @@ export const FamiliarPair: Pair = {
 	right: {
 		label: "WHAT CHANGES",
 
-		body: "The floor. Mountain replaces the runtime underneath with a Tauri application in Rust; Wind re-implements the workbench services in Effect-TS; Cocoon keeps the Node.js extension host and reaches the native host over a gRPC contract rather than Electron IPC. The surface a reader touches is the same surface; the runtime beneath it is not.",
+		body: "The floor. Mountain replaces the runtime underneath with a Tauri application in Rust; Wind is the renderer-side Electron → Tauri compatibility layer and channel bridge, Sky renders the workbench, and Cocoon hosts the vanilla VS Code extension host in a single-process Node.js host that reaches Mountain over Vine's gRPC contract rather than Electron IPC. The surface a reader touches is the same surface; the runtime beneath it is not.",
 
 		note: `SOURCE: ${Readme}${Quad}§ CORE ARCHITECTURE${Quad}§ THE UI BRIDGE`,
 	},
@@ -191,7 +191,7 @@ export const StackRows: readonly MatrixRow[] = [
 	{
 		label: "WORKBENCH SERVICES",
 
-		cells: ["WIND (EFFECT-TS)", "VS/WORKBENCH (TS)"],
+		cells: ["WIND (TYPESCRIPT)", "VS/WORKBENCH (TS)"],
 	},
 
 	{
@@ -208,7 +208,7 @@ export const StackRows: readonly MatrixRow[] = [
 
 	{ label: "THE BOUNDARY", section: true },
 
-	{ label: "TRANSPORT", cells: ["GRPC + TAURI EVENTS", "ELECTRON IPC"] },
+	{ label: "TRANSPORT", cells: ["GRPC + TAURI IPC", "ELECTRON IPC"] },
 
 	{
 		label: "EXTENSION API",
@@ -249,7 +249,7 @@ export const Everyday: readonly LedgerRow[] = [
 
 		value: "VS CODE EXTENSIONS",
 
-		note: `Cocoon runs existing VS Code extensions and proxies privileged calls to Mountain over Vine's gRPC contract; Grove is the native host in progress - ${Quad}${Readme}${Quad}§ KEY FEATURES${Quad}§ FUTURE VISION`,
+		note: `Cocoon hosts the vanilla VS Code extension host in a single-process Node.js host and relays privileged calls to Mountain over Vine's gRPC contract; Grove is the separate Rust/WASM extension host for native extensions - ${Quad}${Readme}${Quad}§ KEY FEATURES${Quad}§ THE GROVE RUST/WASM EXTENSION HOST`,
 	},
 ];
 
@@ -318,7 +318,7 @@ export const Operation: readonly Stage[] = [
 
 		label: "THE SERVICE",
 
-		line: "Wind resolves it against the workbench services, which are Effect-TS values rather than Electron channels.",
+		line: "Wind routes it through the renderer-side TypeScript compatibility layer - the Electron → Tauri channel bridge - rather than Electron channels.",
 	},
 
 	{
@@ -395,7 +395,7 @@ export const Bands = {
 		standfirst:
 			"An editing session is three habits: you change a file, you find something, and you reach for an extension. Each row names the operation as the documentation gives it and the element that serves it, so a reader who wants to change a habit knows where it lives before opening the manual.",
 
-		footnote: `SOURCE: ${Readme}${Quad}§ WORKFLOW INDEX${Quad}§ THE REQUEST DISPATCHER${Quad}§ FUTURE VISION${Quad}THE FOUR STEPS BELOW ARE A ROLE-LEVEL SEQUENCE, NOT A TRANSCRIPT`,
+		footnote: `SOURCE: ${Readme}${Quad}§ WORKFLOW INDEX${Quad}§ THE REQUEST DISPATCHER${Quad}§ THE GROVE RUST/WASM EXTENSION HOST${Quad}THE FOUR STEPS BELOW ARE A ROLE-LEVEL SEQUENCE, NOT A TRANSCRIPT`,
 
 		tone: "paper",
 	} satisfies Band,
@@ -456,7 +456,7 @@ export const ExperienceOnward = {
 		{
 			mark: "/",
 
-			want: "THE SIXTEEN, AS RECORDS",
+			want: "THE SEVENTEEN, AS RECORDS",
 
 			where: "ELEMENTS",
 
@@ -474,7 +474,7 @@ export const ExperienceOnward = {
 
 			href: "/Compatibility",
 
-			note: "The coverage figure with its source and date, the documented gaps, and the line between open-source code and marketplace licensing.",
+			note: "The coverage figure with its source and date, the documented Partial surfaces and gaps, and the line between open-source code and marketplace licensing.",
 		},
 
 		{

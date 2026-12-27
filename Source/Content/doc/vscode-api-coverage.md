@@ -7,8 +7,8 @@ description: "Authoritative map of every top-level vscode.* API surface and its
     Node sidecar), and Mountain (Rust backend). Drives the dual-track strategy."
 ---
 
-The authoritative map covers every top-level `vscode.*` API surface and its
-implementation split across **[Sky](https://github.com/CodeEditorLand/Sky)** (workbench renderer), **[Cocoon](https://github.com/CodeEditorLand/Cocoon)**
+The current authoritative matrix covers headline `vscode.*` API operations and
+their implementation split across **[Sky](https://github.com/CodeEditorLand/Sky)** (workbench renderer), **[Cocoon](https://github.com/CodeEditorLand/Cocoon)**
 (extension-host Node sidecar), and **[Mountain](https://github.com/CodeEditorLand/Mountain)** (Rust backend). The split
 drives the dual-track strategy:
 
@@ -29,6 +29,13 @@ B when a measured benefit exists. The [Cocoon](https://github.com/CodeEditorLand
 documented in [`Cocoon/Source/Services/Handler/VscodeAPI/ROUTING.md`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Handler/VscodeAPI/ROUTING.md) decides
 per-call.
 
+> **Snapshot note (2026-12-27).** The current coverage reading is the
+> 105-operation summary below, checked against Land's
+> `Documentation/GitHub/VSCode-API-Coverage-Matrix.md`. The detailed
+> per-operation tables in sections 1–4 are the earlier 2026-06 audit, retained
+> as historical reference; they are not the current matrix and should not be
+> quoted as current status.
+
 ## Legend
 
 | Track | Meaning                                                                                                                                         |
@@ -48,22 +55,113 @@ Status symbols:
 | ⚪     | Not yet attempted                                                                             |
 | 🟢     | Pure-function lift (stateless, no RPC) already landed via `Cocoon/.../VscodeAPI/StockLift.ts` |
 
+The emoji legend above belongs to the historical 2026-06 detail retained below.
+The current matrix uses plain statuses: `Working`, `Working (limits)`,
+`Working (always undefined)`, `Partial`, `Stubbed`, and `Not attempted`.
+
 ---
 
-## Coverage summary (2026-06)
+## Coverage summary (2026-12-27 snapshot)
 
-| Namespace group  | Coverage |
-| ---------------- | -------- |
-| Overall weighted | ~88%     |
-| TextEditor       | ~95%     |
-| Workspace        | ~96%     |
-| Window + SCM     | ~95%     |
-| LSP / Language   | ~95%     |
-| Debug + Tasks    | ~25%     |
+Land's current matrix tracks **105 headline operations across 16 namespace
+groups**. Counts are recomputed from the matrix's per-operation rows; they are
+not a weighted percentage.
+
+| Status                     | Operations |
+| -------------------------- | ---------- |
+| Working                    | 55         |
+| Working (limits)           | 6          |
+| Working (always undefined) | 1          |
+| Partial                    | 43         |
+
+| Namespace group                                                     | Operations | Working | Working (limits) | Partial |
+| ------------------------------------------------------------------- | ---------- | ------- | ---------------- | ------- |
+| `vscode.commands`                                                   | 4          | 4       | 0                | 0       |
+| `vscode.window` - Editors                                           | 4          | 4       | 0                | 0       |
+| `vscode.window` - Surfaces (TreeView, StatusBar, Webview, Terminal) | 23         | 19      | 2                | 2       |
+| `vscode.workspace`                                                  | 18         | 12      | 0                | 6       |
+| `vscode.languages`                                                  | 18         | 4       | 0                | 14      |
+| `vscode.debug`                                                      | 7          | 1       | 1                | 5       |
+| `vscode.tasks`                                                      | 4          | 1       | 0                | 3       |
+| `vscode.scm`                                                        | 3          | 2       | 0                | 1       |
+| `vscode.env`                                                        | 7          | 3       | 4                | 0       |
+| `vscode.extensions`                                                 | 3          | 3       | 0                | 0       |
+| `vscode.authentication`                                             | 3          | 0       | 0                | 3       |
+| `vscode.notebooks`                                                  | 3          | 0       | 0                | 3       |
+| `vscode.tests`                                                      | 2          | 0       | 0                | 2       |
+| `vscode.chat` / `vscode.lm`                                         | 3          | 0       | 0                | 3       |
+| `vscode.l10n`                                                       | 2          | 2       | 0                | 0       |
+| `vscode.comments`                                                   | 1          | 0       | 0                | 1       |
+
+> `vscode.env` includes one `Working (always undefined)` row
+> (`remoteName`/`remoteAuthority`), counted under `Working (limits)` in the
+> namespace table. The per-operation status in the matrix's section 1 and its
+> gap register in section 6 are authoritative for individual operations.
+
+**What the reading means.** `Working` is the matrix's end-to-end status;
+`Working (limits)` and `Working (always undefined)` are scoped passes, not
+unqualified ones; `Partial` means the RPC is wired but a UI render gap or
+missing sub-method remains. The 43 Partial operations concentrate in
+`vscode.languages` (14 of 18), `vscode.debug` (5 of 7), `vscode.tasks` (3 of 4),
+authentication, notebooks, tests, chat/lm and comments, plus `vscode.workspace`
+(6 of 18). This is not a claim of full VS Code semantic parity.
+
+**What the checker proves - and does not.** From the Land root, run:
+
+```sh
+node Script/CheckCoverageMatrix.mjs
+# equivalent root package script:
+pnpm MatrixCheck
+```
+
+At this snapshot the checker prints
+`Coverage matrix is consistent: 105 operations across 16 namespace groups.`
+It checks the status vocabulary, per-row shape, duplicate operations, the
+top-level and namespace summary tables, and the prose operation count, and
+recomputes the summary from the matrix's section 1 rows. It does **not** verify
+that a status claim matches the implementation, exercise VS Code APIs or run
+extensions, or prove behaviour. It is local-only and not wired into CI: at this
+snapshot the only workflows are `Auto.yml`, `Dependabot.yml` and `GitHub.yml`.
+The matrix is a dated snapshot; rerun the checker after row edits and update
+the date with the counts.
+
+**Behavioural evidence is separate and narrower.** The tracked Mountain
+conformance artifact
+`Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json`
+records **61 suites, 2,645 checks, 2,645 passed, 0 failed, 61 families and
+2,327 certificates**. Only **305 certificates/surfaces are `Exact`**; the other
+2,022 are `Unverified` non-exact structural evidence. Only behavioural suites
+can grant `Exact`, so this is strong evidence for covered state/helper families,
+not a certificate for every API. The generated implementation ledger
+(`Element/Maintain/Model/ImplementationState.json`, 3,913 rows: Authored 411,
+Derived 1,109, Discard 108, Implemented 1,236, Missing 3, Native 77, Passthrough
+176, Relay 793) is broader metadata/routing evidence, not behavioural coverage.
+Its three Missing rows are `ExtHostRPC/MainThreadInteractiveShape`,
+`ExtHostRPC/MainThreadMeteredConnectionShape` and
+`ExtHostRPC/MainThreadThemingShape` (`EmptyShapeMethods` shapes).
+
+### Historical 2026-06 weighted estimates (superseded)
+
+The earlier summary is retained for history only. It is not supported by the
+current matrix/checker and should not be presented as current coverage.
+
+| Namespace group (historical) | 2026-06 estimate |
+| ---------------------------- | ---------------- |
+| Overall weighted             | ~88%             |
+| TextEditor                   | ~95%             |
+| Workspace                    | ~96%             |
+| Window + SCM                 | ~95%             |
+| LSP / Language               | ~95%             |
+| Debug + Tasks                | ~25%             |
 
 ---
 
 ## 1. Top-level namespaces
+
+> **Historical detail (2026-06 audit).** The rows below use the old emoji
+> vocabulary and track labels and have not been re-derived from the current
+> 105-operation matrix. Use the current summary above and Land's matrix for
+> current per-operation status.
 
 ### `vscode.commands`
 
@@ -258,6 +356,12 @@ Status symbols:
 
 ## 2. Domain-grouped preferred-primary matrix
 
+> **Historical planning material (2026-06).** Sections 2–4 preserve the
+> earlier dual-track grouping and bring-up plans for context. Some items have
+> since landed or changed (for example file watching, task process execution
+> and debug adapter transports); do not read these sections as a current gap
+> list or roadmap.
+
 Grouped to highlight where Rust wins vs where Node-stock wins.
 
 ### Rust-native primary (Track B wins)
@@ -390,7 +494,13 @@ Roadmap (concrete, in dependency order):
 6. Once the relay + stock-mainThread loop is green for commands, migrate the
    remaining namespaces namespace-by-namespace. Each migration is a net removal
    of [Cocoon](https://github.com/CodeEditorLand/Cocoon)'s bespoke `<Namespace>.ts` shim in favour of
+   the **historical** import example
    `import { ExtHostX } from '@codeeditorland/output/vs/workbench/api/common/extHostX.js'`.
+   That `@codeeditorland/output` specifier is retired: the Output Element was
+   removed on **2026-12-22**, and **Rest now owns the compiled VS Code tree**.
+   No current Rest-owned package specifier was verified as a replacement for
+   this example, so treat the old import as historical only and do not copy it
+   as a current path.
 
 > **Current status (2026-06):** The [Mountain](https://github.com/CodeEditorLand/Mountain)-relay lane (pattern 1) is
 > implemented and in production. SharedWorker message port remains deferred
@@ -429,15 +539,40 @@ Priority list (ranked by expected impact):
 
 ## 5. Verification
 
-After each namespace migrates:
+**Documentation consistency (current snapshot).** From the Land root run
+`node Script/CheckCoverageMatrix.mjs` or `pnpm MatrixCheck`. At the 2026-12-27
+snapshot it prints `Coverage matrix is consistent: 105 operations across 16
+namespace groups.` This proves the matrix's summary tables and prose count
+agree with its section 1 rows. It does not prove any status claim matches
+implementation. The checker is local-only and not wired into CI.
 
-- `LAND_DEV_LOG=dual-track` line confirms the route decision per op.
-- PostHog `land:dual-track:{shim,stock,mountain}` marks record traffic by tier.
-- Integration test: launch with `LAND_DEV_LOG=short,provider-register`, exercise
-  the feature from the UI, grep for `Activation failed` (must be 0) and
-  `$<method> (no handler)` (must be 0).
+**Behavioural evidence.** The tracked Reactor conformance artifact records 61
+suites, 2,645 checks, 2,645 passed, 0 failed, 61 families and 2,327
+certificates, of which 305 are `Exact`; the remaining 2,022 are non-exact
+structural/unverified evidence. Only behavioural suites can grant `Exact`, and
+this evidence does not cover every API.
+
+**Runtime checks for a claimed operation.** After a namespace changes, these
+dual-track diagnostics remain useful, but they are not substitutes for the
+snapshot above:
+
+- `Trace=dual-track` / `LAND_DEV_LOG=dual-track` confirms the route decision per op.
+- `OTLP` spans record traffic by tier when telemetry is enabled (`Capture=true`, `Emit=true`, non-production).
+- Integration test: launch with `Trace=short,provider-register` / `LAND_DEV_LOG=short,provider-register`, exercise the feature from the UI, grep for `Activation failed` (must be 0) and `$<method> (no handler)` (must be 0).
 
 ## 6. Gap register (highest-priority next items)
+
+**Current scoped reading (2026-12-27 snapshot).** 43 of 105 headline operations
+are `Partial`, with the largest concentrations in `vscode.languages` (14 of 18),
+`vscode.debug` (5 of 7), `vscode.tasks` (3 of 4), `vscode.workspace` (6 of 18),
+and all three operations each in authentication, notebooks and chat/lm.
+`vscode.tests` has 2 of 2 Partial and `vscode.comments` 1 of 1;
+`vscode.window` surfaces has 2 Partial and 2 Working with limits, and
+`vscode.scm` has 1 Partial. The authoritative per-operation gap details live in
+Land's matrix section 6 and its generated facts; they are not reproduced here
+because this page's old detail has not been regenerated.
+
+### Historical 2026-06 gap list (superseded)
 
 - 🟡 `vscode.debug.*` end-to-end - `startDebugging`, `activeDebugSession`,
   `addBreakpoints`/`removeBreakpoints` are all now partial ([Cocoon](https://github.com/CodeEditorLand/Cocoon) shim + [Sky](https://github.com/CodeEditorLand/Sky)

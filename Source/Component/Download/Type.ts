@@ -7,7 +7,7 @@
  * - `ManifestRecord` is the record's own head - its index, its claim, its state
  *   and its two provenance lines. It is the only `h2` on the page.
  * - `PlatformTarget` is one platform's field set: the target, its architecture,
- *   the four artifact fields, the status line, and either the run command that
+ *   the five artifact fields, the status line, and either the run command that
  *   platform documents or the sentence that says it documents none.
  * - `Region` is one part of the artifact after its head: a `/LABEL`, an `h3`
  *   and a body. The page is one record with six parts, not six chapters.
@@ -117,8 +117,8 @@ export interface ManifestRecord {
 }
 
 /**
- * One platform's entry in the record: its target, its three artifact states,
- * its status line, and the run path it documents - or the sentence that says it
+ * One platform's entry in the record: its target, its artifact fields, its
+ * status line, and the run path it documents - or the sentence that says it
  * documents none.
  *
  * `run` is a `Well`, not a string: a command is an object the reader copies, and
@@ -317,16 +317,18 @@ export interface PlatformMatrix {
 }
 
 /**
- * The build-profile register: the profiles the Land repository's own
- * `Maintain/Profile.sh list` names, read as one comparison.
+ * The build-profile register: the base route profiles the Land repository's
+ * generated build manual (`Documentation/Manual/Profiles/README.md`) lists,
+ * read as one comparison.
  *
  * It is the same shape a matrix renders - columns, a named corner, rows, a
  * provenance caption - because the reader's question is a comparison: which
- * profile targets which workbench at which coverage. The rows are
- * `Record/Type.js`'s `MatrixRow`, and the three tier rows are its `section`
- * arm, so the register prints `DEBUG PROFILES`, `RELEASE PROFILES` and
- * `BUNDLER PROFILES` as runs rather than inventing a tier column that repeats
- * the same word four times.
+ * profile resolves to which preset, shell variant, default flavor, icon and
+ * Cargo profile. The rows are `Record/Type.js`'s `MatrixRow`, and the two
+ * Cargo-profile rows are its `section` arm, so the register prints
+ * `DEV CARGO PROFILE` and `RELEASE CARGO PROFILE` as runs rather than
+ * inventing a tier column that repeats the same word on every row. Every base
+ * row also generates a separate `-reactor` variation.
  */
 export interface ProfileRegister {
 	readonly columns: readonly MatrixColumn[];

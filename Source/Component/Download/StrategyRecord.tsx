@@ -4,7 +4,7 @@
  *
  * ─── WHAT THIS REPLACED ────────────────────────────────────────────────────
  *
- * The four strategies used to be one repeated block of utility classes inside
+ * The strategies used to be one repeated block of utility classes inside
  * `DynamicTransparency`: a `TransparencyCard` grid cell whose head was a flex
  * row, whose command was a `bg-secondary` box with a hand-rolled `<button>`
  * calling `navigator.clipboard.writeText` inside an empty `catch`, and whose
@@ -27,8 +27,8 @@
  *   Development                             the name, one level under its set
  *   Change a file, see it instantly...      the description, as written
  *   ┌ COMMAND ────────────────── → COPY ┐   the well's bar: label and receipt
- *   │ bash Maintain/Dev-Mountain.sh     │   the command, verbatim
- *   │ SOURCE: Maintain/Dev-Mountain.sh  │   where the command was read
+ *   │ Maintain Run --Profile debug-mountain │   the command, verbatim
+ *   │ SOURCE: Maintain Run              │   the CLI verb the command invokes
  *   └───────────────────────────────────┘
  *   FEATURES:  [Hot Reload] [Instant Preview] ...
  *
@@ -58,11 +58,11 @@
  * `FeatureTone` names the marks whose ink is the claim's own: `Hot Reload` is
  * the hot channel, `Instant Preview` the IPC channel, `Development Server` the
  * gRPC channel, `Bundle-free`/`No Bundling` the wasm channel. Those are kept
- * verbatim. Everything else - `Debug Symbols`, `3 Profiles`, `Packaged`, `No
- * Install` - states no protocol and no status, so it prints in the badge's
- * `quiet` material: a hairline chip on the card, not a colour chosen by its
- * position in a list. A mark that means nothing must not borrow an ink that
- * means something.
+ * verbatim. Everything else - `Dev Cargo Profile`, `Reactor Icon`, `Local
+ * Packaging`, `Signing Planned` - states no protocol and no status, so it
+ * prints in the badge's `quiet` material: a hairline chip on the card, not a
+ * colour chosen by its position in a list. A mark that means nothing must not
+ * borrow an ink that means something.
  *
  * ─── WHAT THIS RECORD DOES NOT DO ──────────────────────────────────────────
  *
@@ -118,21 +118,23 @@ const FeatureInk = (Feature: string): BadgeTone =>
 	FeatureTone[Feature] ?? "quiet";
 
 /**
- * The script a command names, when it names one.
+ * The Maintain CLI verb a command invokes, when it invokes one.
  *
- * `bash Maintain/Debug/Build.sh --profile debug-mountain` is read from the
- * repository root, and the path in it is where the command was read - the
- * record's scoped source. The first argument that contains a path separator is
- * that script; flags (`--profile`) and bare words (`bash`) are not.
+ * `Maintain Run --Profile debug-mountain` and `Maintain Build --Profile
+ * debug-mountain` are run from the repository root; the record's scoped source
+ * is the `Maintain` verb pair that owns the command, not a removed shell script
+ * path. The first two tokens are that pair; the profile flags and values after
+ * them are arguments, not the source.
  *
- * The path is printed as the command writes it. `mono-meta` uppercases it for
- * the register's voice; the DOM keeps the lower-case spelling, so the reader who
- * selects the line still gets a path they can paste.
+ * The verb pair is printed as the command writes it. `mono-meta` uppercases it
+ * for the register's voice; the DOM keeps the original spelling, so the reader
+ * who selects the line still gets the command they can paste.
  */
-const ScriptOf = (Command: string): string | undefined =>
-	Command.split(/\s+/).find(
-		(Token) => !Token.startsWith("-") && Token.includes("/"),
-	);
+const SourceOf = (Command: string): string | undefined => {
+	const [Program, Verb] = Command.trim().split(/\s+/);
+
+	return Program === "Maintain" && Verb ? `${Program} ${Verb}` : undefined;
+};
 
 export interface StrategyRecordProps {
 	/** The strategy's own data: name, description, icon key, command, features. */
@@ -164,7 +166,7 @@ export const StrategyRecord = ({
 }: StrategyRecordProps) => {
 	const { Name, Description, Command, Feature } = strategy;
 
-	const Script = ScriptOf(Command);
+	const Source = SourceOf(Command);
 
 	/**
 	 * The receipt's payload. `useCopyReceipt` asks for it at press time, so the
@@ -230,10 +232,10 @@ export const StrategyRecord = ({
 					<code className="record-well__line">{Command}</code>
 				</pre>
 
-				{Script ? (
+				{Source ? (
 					<p className="record-well__source">
 						<span className="record-well__source-key">SOURCE:</span>{" "}
-						{Script}
+						{Source}
 					</p>
 				) : null}
 			</figure>

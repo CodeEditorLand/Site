@@ -11,17 +11,19 @@
  * every row checkable against a line of source.
  *
  * ─── THE FIGURES ARE THE FILE'S OWN ───────────────────────────────────────
- * `Land/Element/Vine/Proto/Vine.proto` declares `package Vine`, two services and
- * one message per concept. Every count on this page was read out of that file,
- * not out of a README: 124 `rpc` declarations (4 on `MountainService`, 120 on
- * `CocoonService`), 182 `message` declarations, and 3 `enum`s. The two
- * `OpenChannel*` methods are the only ones that take or return `stream`, which
- * is why the panel separates `STREAMING` from the method count instead of
- * folding it in.
+ * `Land/Element/Vine/Proto/Vine.proto` declares `package Vine`, three services
+ * and one message per concept. Every count on this page was read out of that
+ * file, not out of a README: 13 `rpc` declarations (4 on `MountainService`,
+ * 4 on `CocoonService`, 5 on `RendererService`), 182 `message` declarations,
+ * and 3 `enum`s. The typed per-method RPCs were pruned: every call now travels
+ * through the generic envelopes or the multiplexed `Envelope` stream. Four
+ * declarations stream (`OpenChannelFromCocoon`, `OpenChannelFromMountain`,
+ * `OpenStream`, `Watch`), which is why the panel separates `STREAMING` from
+ * the method count instead of folding it in.
  *
  * ─── ONE CONTRACT, TWO BYTE-IDENTICAL COPIES ──────────────────────────────
  * `Land/Element/Vine/Proto/Vine.proto` and
- * `Land/Element/Mountain/Proto/Vine.proto` are the same 1,729 lines; a byte
+ * `Land/Element/Mountain/Proto/Vine.proto` are the same 1,369 lines; a byte
  * comparison of the two reports no difference. That is a fact worth printing
  * rather than a defect to hide: the crate owns the contract and the host keeps a
  * copy so `Mountain` builds without reaching into a sibling, and a reader who
@@ -68,7 +70,7 @@ export const Measures: readonly Measure[] = [
 	{
 		label: "SERVICES",
 
-		value: "2",
+		value: "3",
 
 		provenance: Proto,
 
@@ -78,7 +80,7 @@ export const Measures: readonly Measure[] = [
 	{
 		label: "METHODS",
 
-		value: "124",
+		value: "13",
 
 		unit: "RPC",
 
@@ -88,7 +90,7 @@ export const Measures: readonly Measure[] = [
 	{
 		label: "STREAMING",
 
-		value: "2",
+		value: "4",
 
 		unit: "METHODS",
 
@@ -163,7 +165,7 @@ export const ContractRows: readonly LedgerRow[] = [
 
 		code: true,
 
-		note: "the crate's own copy, and the file both services are generated from",
+		note: "the crate's own copy, and the file all three services are generated from",
 	},
 
 	{
@@ -208,7 +210,7 @@ export const ContractRows: readonly LedgerRow[] = [
 ];
 
 /**
- * The two services.
+ * The three services.
  *
  * Five columns, because the five are the five questions: which service, which
  * process hosts it, which port it binds, how many methods it declares, and which
@@ -236,13 +238,19 @@ export const ServiceRows: readonly MatrixRow[] = [
 	{
 		label: "CocoonService",
 
-		cells: ["Cocoon", "50052", "120", "1"],
+		cells: ["Cocoon", "50052", "4", "1"],
+	},
+
+	{
+		label: "RendererService",
+
+		cells: ["Mountain", "50051", "5", "2"],
 	},
 
 	{
 		label: "TOTAL",
 
-		cells: ["2 HOSTS", "2 PORTS", "124", "2"],
+		cells: ["3 SERVICES", "2 PORTS", "13", "4"],
 
 		total: true,
 	},
@@ -253,8 +261,8 @@ export const ServiceRows: readonly MatrixRow[] = [
  *
  * Four methods, and they are the whole of the host's own surface: a request, a
  * notification, a cancel and the streaming channel. The `CocoonService` table
- * below is 120 rows compressed into families; this one is short enough to print
- * method by method, which is what a reader checking the channel semantics wants.
+ * below is a compact ledger; this one is short enough to print method by
+ * method, which is what a reader checking the channel semantics wants.
  */
 export const MountainRows: readonly LedgerRow[] = [
 	{
@@ -304,7 +312,66 @@ export const MountainRows: readonly LedgerRow[] = [
 
 		code: true,
 
-		note: "the same four methods exist on `CocoonService` in the other direction, so either side can open the stream",
+		note: "the same four generic RPCs exist on `CocoonService` in the other direction, so either side can open the stream",
+	},
+];
+
+/**
+ * What `RendererService` declares, in full.
+ *
+ * Five generic RPCs on Mountain's server, used by the renderer only when its
+ * route selects `Transport=VineGRPC` or `VineGRPCWeb`; the Tauri invoke
+ * transport stays the default. No typed per-method handler is declared here.
+ */
+export const RendererRows: readonly LedgerRow[] = [
+	{
+		key: "Call:",
+
+		value: "GenericRequest → GenericResponse",
+
+		code: true,
+
+		note: "generic request-response; stubs, tiers and routing are shared with the Tauri transport",
+	},
+
+	{
+		key: "Notify:",
+
+		value: "GenericNotification → Empty",
+
+		code: true,
+
+		note: "fire-and-forget notification from the renderer",
+	},
+
+	{
+		key: "Cancel:",
+
+		value: "CancelOperationRequest → Empty",
+
+		code: true,
+
+		note: "cancels an in-flight request by `RequestIdentifier`",
+	},
+
+	{
+		key: "OpenStream:",
+
+		value: "stream Envelope → stream Envelope",
+
+		code: true,
+
+		note: "bidirectional multiplexed `Envelope` channel",
+	},
+
+	{
+		key: "Watch:",
+
+		value: "GenericNotification → stream Envelope",
+
+		code: true,
+
+		note: "server-streaming event subscription; `Method` filters the channels",
 	},
 ];
 
@@ -314,7 +381,7 @@ export const MountainRows: readonly LedgerRow[] = [
  * This is the page's densest table and its most useful: a reader implementing a
  * client against this contract needs the field names, their wire numbers and
  * their types, in the order the file declares them. `section` rows group the
- * fields under their message, so the table is six messages read as one lookup
+ * fields under their message, so the table is the core messages read as one lookup
  * rather than six tables a reader has to find.
  *
  * `Number` is the protobuf field number, printed as the file writes it. It is
@@ -410,14 +477,24 @@ export const EnvelopeRows: readonly MatrixRow[] = [
 		cells: ["2", "bytes", "JSON-serialised arguments"],
 	},
 
-	{
-		label: "RPCError",
+	{ label: "RPCError", section: true },
 
-		cells: [
-			"-",
-			"message",
-			"the failure, shaped as a JSON-RPC error object",
-		],
+	{
+		label: "Code",
+
+		cells: ["1", "int32", "the numeric error code"],
+	},
+
+	{
+		label: "Message",
+
+		cells: ["2", "string", "the error message"],
+	},
+
+	{
+		label: "Data",
+
+		cells: ["3", "bytes", "optional, additional JSON-serialised data"],
 	},
 
 	{ label: "CancelOperationRequest", section: true },
@@ -426,6 +503,18 @@ export const EnvelopeRows: readonly MatrixRow[] = [
 		label: "RequestIdentifierToCancel",
 
 		cells: ["1", "uint64", "the id of the request to abort"],
+	},
+
+	{ label: "Empty", section: true },
+
+	{
+		label: "(no fields)",
+
+		cells: [
+			"-",
+			"message",
+			"the empty acknowledgement; carries no payload",
+		],
 	},
 ];
 
@@ -463,176 +552,113 @@ export const EnvelopeWell = {
 } as const;
 
 /**
- * The method families, in the contract's own section order.
+ * The RPC declarations, grouped by service in the file's own order.
  *
- * 124 methods do not fit a table as 124 rows, and they are already grouped by
- * the file's own banner comments - so the family is the file's, the count is the
- * file's, and the `FIRST DECLARED` column names three methods per run so a
- * reader can find the section. Nothing here is a taxonomy this page invented;
- * the names in the left column are the section headers `Vine.proto` prints.
- *
- * The two singleton runs are kept rather than folded into a "remainder": a
- * family of one is still the file's own grouping, and a reader looking for
- * `ResizeTerminal` should not have to open the proto to learn it has no
- * siblings.
+ * Thirteen declarations, and every one is generic: the typed per-method RPCs
+ * were pruned and the methods now travel as `GenericRequest.Method` values.
+ * Each row prints the declaration's request and response shape and whether it
+ * streams. A total row counts the declarations so the table cannot drift from
+ * its own rows.
  */
 export const FamilyColumns: readonly MatrixColumn[] = [
-	{ label: "METHODS", align: "center" },
+	{ label: "CARRIES", ink: "MuteForeground" },
 
-	{ label: "FIRST DECLARED", ink: "MuteForeground" },
+	{ label: "STREAMING", align: "center" },
 ];
 
 export const FamilyRows: readonly MatrixRow[] = [
 	{ label: "MountainService", section: true },
 
 	{
-		label: "The channel",
+		label: "ProcessCocoonRequest",
 
-		cells: [
-			"4",
-			"ProcessCocoonRequest, SendCocoonNotification, CancelOperation, OpenChannelFromCocoon",
-		],
+		cells: ["GenericRequest → GenericResponse", "no"],
+	},
+
+	{
+		label: "SendCocoonNotification",
+
+		cells: ["GenericNotification → Empty", "no"],
+	},
+
+	{
+		label: "CancelOperation",
+
+		cells: ["CancelOperationRequest → Empty", "no"],
+	},
+
+	{
+		label: "OpenChannelFromCocoon",
+
+		cells: ["stream Envelope → stream Envelope", "bidirectional"],
 	},
 
 	{ label: "CocoonService", section: true },
 
 	{
-		label: "The channel",
+		label: "ProcessMountainRequest",
 
-		cells: [
-			"4",
-			"ProcessMountainRequest, SendMountainNotification, CancelOperation, OpenChannelFromMountain",
-		],
+		cells: ["GenericRequest → GenericResponse", "no"],
 	},
 
 	{
-		label: "Initialization",
+		label: "SendMountainNotification",
 
-		cells: ["2", "InitialHandshake, InitExtensionHost"],
+		cells: ["GenericNotification → Empty", "no"],
 	},
 
 	{
-		label: "Commands",
+		label: "CancelOperation",
 
-		cells: [
-			"3",
-			"RegisterCommand, ExecuteContributedCommand, UnregisterCommand",
-		],
+		cells: ["CancelOperationRequest → Empty", "no"],
 	},
 
 	{
-		label: "Language Features",
+		label: "OpenChannelFromMountain",
 
-		cells: [
-			"10",
-			"RegisterHoverProvider, ProvideHover, RegisterCompletionItemProvider",
-		],
+		cells: ["stream Envelope → stream Envelope", "bidirectional"],
+	},
+
+	{ label: "RendererService", section: true },
+
+	{
+		label: "Call",
+
+		cells: ["GenericRequest → GenericResponse", "no"],
 	},
 
 	{
-		label: "Language Features (Extended)",
+		label: "Notify",
 
-		cells: [
-			"36",
-			"RegisterDocumentHighlightProvider, ProvideDocumentHighlights, RegisterDocumentSymbolProvider",
-		],
+		cells: ["GenericNotification → Empty", "no"],
 	},
 
 	{
-		label: "Window Operations",
+		label: "Cancel",
 
-		cells: [
-			"9",
-			"ShowTextDocument, ShowInformationMessage, ShowWarningMessage",
-		],
+		cells: ["CancelOperationRequest → Empty", "no"],
 	},
 
 	{
-		label: "Window Operations (Extended)",
+		label: "OpenStream",
 
-		cells: ["7", "ShowQuickPick, ShowInputBox, ShowProgress"],
-	},
-
-	{ label: "File System", cells: ["5", "ReadFile, WriteFile, Stat"] },
-
-	{
-		label: "File System (Extended)",
-
-		cells: ["4", "DeleteFile, RenameFile, CopyFile"],
+		cells: ["stream Envelope → stream Envelope", "bidirectional"],
 	},
 
 	{
-		label: "Workspace Operations",
+		label: "Watch",
 
-		cells: ["7", "FindFiles, FindTextInFiles, OpenDocument"],
+		cells: ["GenericNotification → stream Envelope", "server"],
 	},
-
-	{
-		label: "Terminal",
-
-		cells: ["7", "OpenTerminal, TerminalInput, CloseTerminal"],
-	},
-
-	{ label: "Terminal (Extended)", cells: ["1", "ResizeTerminal"] },
-
-	{
-		label: "Output Channels",
-
-		cells: ["5", "CreateOutputChannel, AppendOutput, ClearOutput"],
-	},
-
-	{
-		label: "Tasks",
-
-		cells: ["3", "RegisterTaskProvider, ExecuteTask, TerminateTask"],
-	},
-
-	{
-		label: "Authentication",
-
-		cells: [
-			"2",
-			"GetAuthenticationSession, RegisterAuthenticationProvider",
-		],
-	},
-
-	{
-		label: "Secret Storage",
-
-		cells: ["3", "GetSecret, StoreSecret, DeleteSecret"],
-	},
-
-	{
-		label: "SCM",
-
-		cells: ["3", "RegisterSCMProvider, UpdateSCMGroup, GitExec"],
-	},
-
-	{
-		label: "Tree View",
-
-		cells: ["2", "RegisterTreeViewProvider, GetTreeChildren"],
-	},
-
-	{ label: "Debug", cells: ["2", "RegisterDebugAdapter, StartDebugging"] },
-
-	{ label: "Debug (Extended)", cells: ["1", "StopDebugging"] },
-
-	{ label: "Extensions", cells: ["2", "GetExtension, GetAllExtensions"] },
-
-	{ label: "Configuration (Extended)", cells: ["1", "GetConfiguration"] },
-
-	{ label: "Save Participants", cells: ["1", "ParticipateInSave"] },
 
 	{
 		label: "TOTAL",
 
-		cells: ["124", "22 named runs plus the two channel runs"],
+		cells: ["13 rpc declarations across three services", "4 streaming"],
 
 		total: true,
 	},
 ];
-
 /**
  * Where the claim can be checked.
  *
@@ -656,7 +682,7 @@ export const SourceTrace: Trace = {
 		{
 			index: "02",
 
-			path: "Land/Element/Vine/Source/Server/Constants.rs",
+			path: "Land/Element/Vine/Configuration/Source/Server/Constants.rs",
 
 			note: "THE THREE PORTS, THE 4 MB CAP, THE 30 S CONNECT BUDGET",
 		},
@@ -664,21 +690,21 @@ export const SourceTrace: Trace = {
 		{
 			index: "03",
 
-			path: "Land/Element/Vine/Source/Error.rs",
+			path: "Land/Element/Vine/Configuration/Source/Error/VineError.rs",
 
-			note: "THE FOURTEEN VARIANTS A CALLER HAS TO HANDLE",
+			note: "THE FIFTEEN VARIANTS A CALLER HAS TO HANDLE",
 		},
 
 		{
 			index: "04",
 
-			path: "Land/Element/Vine/Source/Library.rs",
+			path: "Land/Element/Vine/Configuration/Source/Library.rs",
 
 			note: "PROTOCOL VERSION, DEFAULT ADDRESSES, MESSAGE-SIZE CONSTANT",
 		},
 	],
 
-	source: `${Proto}${Quad}LAND/ELEMENT/VINE/SOURCE/ERROR.RS${Quad}A PATH IS A FILE IN THIS CHECKOUT`,
+	source: `${Proto}${Quad}LAND/ELEMENT/VINE/CONFIGURATION/SOURCE/ERROR/VINEERROR.RS${Quad}A PATH IS A FILE IN THIS CHECKOUT`,
 };
 
 /** The page's artifact record. */
@@ -697,17 +723,17 @@ export const Record: Hero = {
 		{
 			key: "SERVICES:",
 
-			value: "2",
+			value: "3",
 
-			note: "MountainService and CocoonService, one port each",
+			note: "MountainService, CocoonService and RendererService; Mountain hosts two of them on 50051",
 		},
 
 		{
 			key: "METHODS:",
 
-			value: "124",
+			value: "13",
 
-			note: "4 on the host, 120 on the extension host",
+			note: "4 on the host, 4 on the extension host, 5 on the renderer service",
 		},
 
 		{
@@ -721,9 +747,9 @@ export const Record: Hero = {
 		{
 			key: "STREAMING:",
 
-			value: "2",
+			value: "4",
 
-			note: "the two `OpenChannel*` methods, one per direction",
+			note: "two `OpenChannel*` methods, `OpenStream` and `Watch`",
 		},
 
 		{
@@ -772,19 +798,19 @@ export const Rail: readonly RailRow[] = [
 
 		href: "#contractHeading",
 
-		note: "The file, its two copies, its address and its limits",
+		note: "The file, its two byte-identical copies, its address and its limits",
 	},
 
 	{
 		mark: "/",
 
-		label: "THE TWO SERVICES",
+		label: "THE THREE SERVICES",
 
 		meta: String(ServiceRows.length).padStart(2, "0"),
 
 		href: "#servicesHeading",
 
-		note: "Who hosts which port, and the four methods the host declares",
+		note: "Who hosts which port, and the generic RPCs each service declares",
 	},
 
 	{
@@ -792,11 +818,11 @@ export const Rail: readonly RailRow[] = [
 
 		label: "THE ENVELOPE",
 
-		meta: "06",
+		meta: "07",
 
 		href: "#envelopeHeading",
 
-		note: "The six messages a call is made of, field by field",
+		note: "The envelope and the six core messages a call is made of, field by field",
 	},
 
 	{
@@ -810,7 +836,7 @@ export const Rail: readonly RailRow[] = [
 
 		href: "#familiesHeading",
 
-		note: "The 124 methods, in the contract's own section order",
+		note: "The 13 rpc declarations, grouped by service",
 	},
 ];
 
@@ -833,7 +859,7 @@ export const Bands = {
 		heading: "One file, every service",
 
 		standfirst:
-			"Vine is not a library an element links against; it is a `.proto` file two processes compile their own side of. The crate owns it, the host keeps a byte-identical copy, and every message this page prints is a declaration in that file rather than a description of one.",
+			"Vine is not a library an element links against; it is a `.proto` file each process compiles its own side of. The crate owns it, the host keeps a byte-identical copy, and every message this page prints is a declaration in that file rather than a description of one.",
 
 		footnote: `${Quad}THE TWO PROTO FILES ARE BYTE-IDENTICAL${Quad}A COUNT ON THIS PAGE IS THE FILE'S OWN${Quad}NO METHOD IS PRINTED THAT THE CONTRACT DOES NOT DECLARE`,
 
@@ -843,14 +869,14 @@ export const Bands = {
 	Services: {
 		id: "services",
 
-		kicker: "/THE TWO SERVICES",
+		kicker: "/THE THREE SERVICES",
 
 		interval: "break",
 
 		heading: "Who answers, and on which port",
 
 		standfirst:
-			"Two services, one per direction, each hosted by the process that owns the capability. `MountainService` is the host's own surface and it is four methods wide; `CocoonService` is the extension host's and it is a hundred and twenty, because everything an extension can ask the editor for is a method on it.",
+			"Three generic services across two hosts. `MountainService` is the host's own surface and it is four RPCs wide; `CocoonService` is the extension host's and is four RPCs wide in the other direction; `RendererService` adds five RPCs on Mountain for renderer routes that select the Vine gRPC transport instead of the default Tauri invoke. Every method name travels in the request envelope rather than as its own typed RPC.",
 
 		footnote: `SOURCE: ${Proto}${Quad}PORTS FROM LAND/ELEMENT/VINE/SOURCE/SERVER/CONSTANTS.RS${Quad}A METHOD COUNT IS A COUNT OF \`rpc\` DECLARATIONS`,
 
@@ -867,7 +893,7 @@ export const Bands = {
 		heading: "What a call is made of",
 
 		standfirst:
-			"Six messages carry every one of the 124 methods. A request is an identifier, a method name and a JSON byte array; a response is the identifier back, a result or an error; a notification is the same shape without an identifier because nothing answers it. The field numbers are the wire identity and are printed as the file writes them.",
+			"Seven messages carry every one of the 13 RPC declarations. A request is an identifier, a method name and a JSON byte array; a response is the identifier back, a result or an optional error; a notification is the same shape without an identifier because nothing answers it. The field numbers are the wire identity and are printed as the file writes them.",
 
 		footnote: `SOURCE: ${Proto}${Quad}A FIELD NUMBER IS THE WIRE CONTRACT, NOT A SEQUENCE${Quad}THE \`Envelope\` WELL IS THE MESSAGE VERBATIM`,
 
@@ -881,12 +907,12 @@ export const Bands = {
 
 		interval: "beat",
 
-		heading: "A hundred and twenty methods, in the file's own order",
+		heading: "Thirteen generic RPCs, in the file's own order",
 
 		standfirst:
-			"The extension host's service is too wide to print method by method, and it is already grouped: `Vine.proto` prints a banner comment before every run. So the family is the file's grouping, the count is the file's own, and the third column names three methods per run so a reader can find the section and read the rest there.",
+			"Each service's declarations are printed in the order `Vine.proto` declares them. The typed per-method RPCs were pruned; every row is one of the 13 remaining generic declarations, with its request and response shapes and whether it streams. The total row counts the declarations above it.",
 
-		footnote: `SOURCE: ${Proto}${Quad}FAMILY NAMES ARE THE FILE'S SECTION HEADERS${Quad}A RUN OF ONE IS STILL A RUN`,
+		footnote: `SOURCE: ${Proto}${Quad}SERVICE NAMES ARE THE FILE'S OWN${Quad}EVERY DECLARATION IS GENERIC; NO TYPED PER-METHOD RPC REMAINS`,
 
 		tone: "paper",
 	} satisfies Band,

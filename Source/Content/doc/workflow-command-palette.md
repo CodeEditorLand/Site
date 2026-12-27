@@ -9,6 +9,17 @@ description: "How Ctrl+Shift+P fetches the command list from Mountain and routes
 
 ## Workflow Example: Executing a Command from the Command Palette ⌨️
 
+> [!NOTE]
+> **Historical mechanism note (verified 2026-12-27).** "Effect" in this page
+> refers to the Rust `Common` effect system, not Effect-TS; the current Wind
+> package has no `effect` dependency. Wind is now the renderer-side Electron →
+> Tauri compatibility layer, and the workbench loads the Rest-compiled tree.
+> The `Wind/Source/Application/...`, `Mountain/Source/Track/mod.rs` and
+> `Mountain/Source/Environment/CommandProvider.rs` paths are historical: current
+> Mountain modules live under `Configuration/Source/`. The command registry →
+> dispatch concept remains; exact handler names and line numbers are not
+> current claims.
+
 **Goal:** The user opens the Command Palette (`Ctrl+Shift+P`), types the name of
 a command (e.g., "Format Document"), and selects it. The corresponding action is
 executed. This workflow covers both a native command and an extension-provided

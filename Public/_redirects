@@ -9,7 +9,7 @@
 /Contact                  /Contact/Sale/            200
 /Contact/                 /Contact/Sale/            200
 
-# ── VARIANT REWRITES (200) - 796 rules ──
+# ── VARIANT REWRITES (200) - 828 rules ──
 # Case permutations, plurals, aliases → canonical content.
 /about                                /About/                               200
 /ABOUT                                /About/                               200
@@ -61,6 +61,10 @@
 /BLOG\APPLICATIONSTARTUPHANDSHAKE     /Blog\ApplicationStartupHandshake/    200
 /blog\applicationstartuphandshake/    /Blog\ApplicationStartupHandshake/    200
 /BLOG\APPLICATIONSTARTUPHANDSHAKE/    /Blog\ApplicationStartupHandshake/    200
+/blog\buildmanualandprofiles          /Blog\BuildManualAndProfiles/         200
+/BLOG\BUILDMANUALANDPROFILES          /Blog\BuildManualAndProfiles/         200
+/blog\buildmanualandprofiles/         /Blog\BuildManualAndProfiles/         200
+/BLOG\BUILDMANUALANDPROFILES/         /Blog\BuildManualAndProfiles/         200
 /blog\buildsystemdesign               /Blog\BuildSystemDesign/              200
 /BLOG\BUILDSYSTEMDESIGN               /Blog\BuildSystemDesign/              200
 /blog\buildsystemdesign/              /Blog\BuildSystemDesign/              200
@@ -81,6 +85,10 @@
 /BLOG\LOCALFIRSTPHILOSOPHY            /Blog\LocalFirstPhilosophy/           200
 /blog\localfirstphilosophy/           /Blog\LocalFirstPhilosophy/           200
 /BLOG\LOCALFIRSTPHILOSOPHY/           /Blog\LocalFirstPhilosophy/           200
+/blog\reactorproactorbackend          /Blog\ReactorProactorBackend/         200
+/BLOG\REACTORPROACTORBACKEND          /Blog\ReactorProactorBackend/         200
+/blog\reactorproactorbackend/         /Blog\ReactorProactorBackend/         200
+/BLOG\REACTORPROACTORBACKEND/         /Blog\ReactorProactorBackend/         200
 /blog\tauridesktopintegration         /Blog\TauriDesktopIntegration/        200
 /BLOG\TAURIDESKTOPINTEGRATION         /Blog\TauriDesktopIntegration/        200
 /blog\tauridesktopintegration/        /Blog\TauriDesktopIntegration/        200
@@ -343,6 +351,10 @@
 /DOC\ELEMENT-DEPENDENCY-MAP           /Doc\element-dependency-map/          200
 /doc\element-dependency-map/          /Doc\element-dependency-map/          200
 /DOC\ELEMENT-DEPENDENCY-MAP/          /Doc\element-dependency-map/          200
+/doc\exchange                         /Doc\exchange/                        200
+/DOC\EXCHANGE                         /Doc\exchange/                        200
+/doc\exchange/                        /Doc\exchange/                        200
+/DOC\EXCHANGE/                        /Doc\exchange/                        200
 /doc\extension-development            /Doc\extension-development/           200
 /DOC\EXTENSION-DEVELOPMENT            /Doc\extension-development/           200
 /doc\extension-development/           /Doc\extension-development/           200
@@ -435,6 +447,14 @@
 /DOC\QUICKSTART                       /Doc\quickstart/                      200
 /doc\quickstart/                      /Doc\quickstart/                      200
 /DOC\QUICKSTART/                      /Doc\quickstart/                      200
+/doc\reactor                          /Doc\reactor/                         200
+/DOC\REACTOR                          /Doc\reactor/                         200
+/doc\reactor-build                    /Doc\reactor-build/                   200
+/DOC\REACTOR-BUILD                    /Doc\reactor-build/                   200
+/doc\reactor-build/                   /Doc\reactor-build/                   200
+/DOC\REACTOR-BUILD/                   /Doc\reactor-build/                   200
+/doc\reactor/                         /Doc\reactor/                         200
+/DOC\REACTOR/                         /Doc\reactor/                         200
 /doc\reading-the-status-and-release-records /Doc\reading-the-status-and-release-records/ 200
 /DOC\READING-THE-STATUS-AND-RELEASE-RECORDS /Doc\reading-the-status-and-release-records/ 200
 /doc\reading-the-status-and-release-records/ /Doc\reading-the-status-and-release-records/ 200
@@ -455,6 +475,10 @@
 /DOC\SKY                              /Doc\sky/                             200
 /doc\sky/                             /Doc\sky/                             200
 /DOC\SKY/                             /Doc\sky/                             200
+/doc\substrate                        /Doc\substrate/                       200
+/DOC\SUBSTRATE                        /Doc\substrate/                       200
+/doc\substrate/                       /Doc\substrate/                       200
+/DOC\SUBSTRATE/                       /Doc\substrate/                       200
 /doc\telemetry\effect-otel            /Doc\telemetry\effect-otel/           200
 /DOC\TELEMETRY\EFFECT-OTEL            /Doc\telemetry\effect-otel/           200
 /doc\telemetry\effect-otel/           /Doc\telemetry\effect-otel/           200
@@ -483,6 +507,10 @@
 /DOC\VSCODE-API-COVERAGE              /Doc\vscode-api-coverage/             200
 /doc\vscode-api-coverage/             /Doc\vscode-api-coverage/             200
 /DOC\VSCODE-API-COVERAGE/             /Doc\vscode-api-coverage/             200
+/doc\water                            /Doc\water/                           200
+/DOC\WATER                            /Doc\water/                           200
+/doc\water/                           /Doc\water/                           200
+/DOC\WATER/                           /Doc\water/                           200
 /doc\why-cc0                          /Doc\why-cc0/                         200
 /DOC\WHY-CC0                          /Doc\why-cc0/                         200
 /doc\why-cc0/                         /Doc\why-cc0/                         200
@@ -603,6 +631,10 @@
 /ELEMENT\ECHO                         /Element\echo/                        200
 /element\echo/                        /Element\echo/                        200
 /ELEMENT\ECHO/                        /Element\echo/                        200
+/element\exchange                     /Element\exchange/                    200
+/ELEMENT\EXCHANGE                     /Element\exchange/                    200
+/element\exchange/                    /Element\exchange/                    200
+/ELEMENT\EXCHANGE/                    /Element\exchange/                    200
 /element\grove                        /Element\grove/                       200
 /ELEMENT\GROVE                        /Element\grove/                       200
 /element\grove/                       /Element\grove/                       200
@@ -619,10 +651,6 @@
 /ELEMENT\MOUNTAIN                     /Element\mountain/                    200
 /element\mountain/                    /Element\mountain/                    200
 /ELEMENT\MOUNTAIN/                    /Element\mountain/                    200
-/element\output                       /Element\output/                      200
-/ELEMENT\OUTPUT                       /Element\output/                      200
-/element\output/                      /Element\output/                      200
-/ELEMENT\OUTPUT/                      /Element\output/                      200
 /element\rest                         /Element\rest/                        200
 /ELEMENT\REST                         /Element\rest/                        200
 /element\rest/                        /Element\rest/                        200
@@ -639,6 +667,10 @@
 /ELEMENT\VINE                         /Element\vine/                        200
 /element\vine/                        /Element\vine/                        200
 /ELEMENT\VINE/                        /Element\vine/                        200
+/element\water                        /Element\water/                       200
+/ELEMENT\WATER                        /Element\water/                       200
+/element\water/                       /Element\water/                       200
+/ELEMENT\WATER/                       /Element\water/                       200
 /element\wind                         /Element\wind/                        200
 /ELEMENT\WIND                         /Element\wind/                        200
 /element\wind/                        /Element\wind/                        200
@@ -819,11 +851,13 @@
 /Account\SignUp           /Account\SignUp/          200
 /Blog                     /Blog/                    200
 /Blog\ApplicationStartupHandshake /Blog\ApplicationStartupHandshake/ 200
+/Blog\BuildManualAndProfiles /Blog\BuildManualAndProfiles/ 200
 /Blog\BuildSystemDesign   /Blog\BuildSystemDesign/  200
 /Blog\CC0OpenSource       /Blog\CC0OpenSource/      200
 /Blog\EffectTypeScriptArchitecture /Blog\EffectTypeScriptArchitecture/ 200
 /Blog\ExtensionHostDeepDive /Blog\ExtensionHostDeepDive/ 200
 /Blog\LocalFirstPhilosophy /Blog\LocalFirstPhilosophy/ 200
+/Blog\ReactorProactorBackend /Blog\ReactorProactorBackend/ 200
 /Blog\TauriDesktopIntegration /Blog\TauriDesktopIntegration/ 200
 /Blog\VSCodeCompatibility /Blog\VSCodeCompatibility/ 200
 /Compare                  /Compare/                 200
@@ -880,6 +914,7 @@
 /Doc\development-history  /Doc\development-history/ 200
 /Doc\echo                 /Doc\echo/                200
 /Doc\element-dependency-map /Doc\element-dependency-map/ 200
+/Doc\exchange             /Doc\exchange/            200
 /Doc\extension-development /Doc\extension-development/ 200
 /Doc\filesystem-footprint /Doc\filesystem-footprint/ 200
 /Doc\filesystem-footprint-cleanup /Doc\filesystem-footprint-cleanup/ 200
@@ -903,10 +938,13 @@
 /Doc\polyfills            /Doc\polyfills/           200
 /Doc\project-structure    /Doc\project-structure/   200
 /Doc\quickstart           /Doc\quickstart/          200
+/Doc\reactor              /Doc\reactor/             200
+/Doc\reactor-build        /Doc\reactor-build/       200
 /Doc\reading-the-status-and-release-records /Doc\reading-the-status-and-release-records/ 200
 /Doc\rest                 /Doc\rest/                200
 /Doc\sidecar              /Doc\sidecar/             200
 /Doc\sky                  /Doc\sky/                 200
+/Doc\substrate            /Doc\substrate/           200
 /Doc\telemetry\effect-otel /Doc\telemetry\effect-otel/ 200
 /Doc\telemetry\overview   /Doc\telemetry\overview/  200
 /Doc\telemetry\sidecars   /Doc\telemetry\sidecars/  200
@@ -914,6 +952,7 @@
 /Doc\troubleshooting      /Doc\troubleshooting/     200
 /Doc\vine                 /Doc\vine/                200
 /Doc\vscode-api-coverage  /Doc\vscode-api-coverage/ 200
+/Doc\water                /Doc\water/               200
 /Doc\why-cc0              /Doc\why-cc0/             200
 /Doc\why-effect-ts        /Doc\why-effect-ts/       200
 /Doc\why-grpc             /Doc\why-grpc/            200
@@ -940,15 +979,16 @@
 /Element\cocoon           /Element\cocoon/          200
 /Element\common           /Element\common/          200
 /Element\echo             /Element\echo/            200
+/Element\exchange         /Element\exchange/        200
 /Element\grove            /Element\grove/           200
 /Element\maintain         /Element\maintain/        200
 /Element\mist             /Element\mist/            200
 /Element\mountain         /Element\mountain/        200
-/Element\output           /Element\output/          200
 /Element\rest             /Element\rest/            200
 /Element\sidecar          /Element\sidecar/         200
 /Element\sky              /Element\sky/             200
 /Element\vine             /Element\vine/            200
+/Element\water            /Element\water/           200
 /Element\wind             /Element\wind/            200
 /Element\worker           /Element\worker/          200
 /Elements                 /Elements/                200

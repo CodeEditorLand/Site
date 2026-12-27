@@ -7,10 +7,18 @@ description: "How the Extension Development Host model spawns a second isolated
     window."
 ---
 
-> **⚠️ Workflow Status:** The conceptual test runner architecture described here
-> may differ from the current implementation. For the actual implementation, refer to the
-> [`Element/Mountain/Source/Environment/TestProvider/`](https://github.com/CodeEditorLand/Mountain/tree/Current/Source/Environment/TestProvider) module and
-> [`Element/Cocoon/Source/Services/Extension.ts`](https://github.com/CodeEditorLand/Cocoon/tree/Current/Source/Services/Extension.ts) for extension activation.
+> **⚠️ Historical mechanism note (verified 2026-12-27).** This page describes
+> the earlier custom-Cocoon test-host model, including a `RequireInterceptor`
+> that returned a thin `vscode` client and a test-mode Cocoon that skipped the
+> normal gRPC server. The current Cocoon has no `RequireInterceptor` or
+> `ApiFactory`; it hosts the vanilla VS Code extension host compiled by Rest
+> in-process and speaks the stock `RPCProtocol`/`MainContext` protocol (see
+> [Cocoon](/Doc/cocoon)). The old
+> `Element/Cocoon/Source/Services/Extension.ts` and
+> `Mountain/Source/Environment/TestProvider/` paths are historical; current
+> Mountain modules live under `Configuration/Source/`. Treat the phases below
+> as the conceptual Extension Development Host model, not as a file-by-file map
+> of the current implementation. No current test-run result is claimed here.
 
 Extension tests in [Land](https://github.com/CodeEditorLand/Land) use the same Extension Development Host model as VS
 Code: a second, fully isolated [Mountain](https://github.com/CodeEditorLand/Mountain)+[Cocoon](https://github.com/CodeEditorLand/Cocoon) pair is spawned specifically to
@@ -98,10 +106,12 @@ rather than a headless stub.
     });
     ```
 
-    A lightweight `RequireInterceptor` intercepts the `require('vscode')`
-    / `import * as vscode` call. Instead of returning the normal [Cocoon](https://github.com/CodeEditorLand/Cocoon) shim,
-    it returns a thin client that connects back to the **original [Mountain](https://github.com/CodeEditorLand/Mountain)
-    instance's gRPC server** - the one the developer is looking at.
+    In the historical model, a lightweight `RequireInterceptor` intercepted the
+    `require('vscode')` / `import * as vscode` call and returned a thin client
+    that connected back to the original Mountain instance's gRPC server - the
+    one the developer is looking at. Current Cocoon does not install such an
+    interceptor; the hosted vanilla extension host supplies the stock `vscode`
+    API.
 
 12. **gRPC command execution.** When a test calls
     `vscode.commands.executeCommand(...)`, the thin client sends a gRPC request

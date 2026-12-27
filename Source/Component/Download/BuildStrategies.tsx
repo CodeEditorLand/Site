@@ -1,18 +1,19 @@
 /**
- * BuildStrategies - the four ways the Land repository documents running the
- * editor, as one set of records.
+ * BuildStrategies - the ways the Land repository documents running the editor,
+ * as one set of records.
  *
  * ─── WHAT MOVED, AND WHY IT MOVED HERE ────────────────────────────────────
  *
- * These four records were the `/TRANSPARENCY` island's "Deployment Strategies"
+ * These records were the `/TRANSPARENCY` island's "Deployment Strategies"
  * block. They are build-path facts - a dev server, a debug build, a release
- * build, a browser deployment, each with the command that runs it - and a
- * telemetry disclosure is not their owner. They moved to `/BUILD` with their
- * commands corrected against the scripts, and the island kept its own subject.
+ * build, a generated Reactor variation and a browser profile, each with the
+ * command that runs it - and a telemetry disclosure is not their owner. They
+ * moved to `/BUILD` with their commands corrected against the Maintain CLI,
+ * and the island kept its own subject.
  *
  * The island mounted them because it was the page's only hydrated component.
  * A set of static records does not need an island of its own to be read, so this
- * file is the smallest island that carries the set: one root, four records, and
+ * file is the smallest island that carries the set: one root, the records, and
  * the row that decides how many fit. `client:visible` on the mount is the
  * caller's, and the server renders the same markup first - the row and the cards
  * are in the HTML whether or not the island ever hydrates.
@@ -37,21 +38,23 @@
  * `h5` - a card title is not a sibling of the heading that introduces its set.
  * The ladder gives `h3`-`h6` the same step, so the type is unchanged.
  */
-import { Code, Layers, Server, type LucideIcon, Zap } from "lucide-react";
+import { Code, Cpu, Layers, Server, type LucideIcon, Zap } from "lucide-react";
 
 import { StrategyRecord } from "./StrategyRecord";
 
 import type StrategyItem from "../Dynamic/Interface/Item/DeploymentStrategy.js";
 
 /**
- * The four marks, by the key the data names them with.
+ * The marks, by the key the data names them with.
  *
- * Ten named icons rather than a namespace import, for the same reason the
- * island's registry was written that way: the bundle carries the four this set
+ * Named icons rather than a namespace import, for the same reason the island's
+ * registry was written that way: the bundle carries only the marks this set
  * prints, not the library's whole set.
  */
 const IconRegistry: Record<string, LucideIcon> = {
 	Code: Code,
+
+	Cpu: Cpu,
 
 	Layers: Layers,
 

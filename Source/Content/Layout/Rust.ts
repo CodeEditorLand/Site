@@ -1,7 +1,7 @@
 /**
  * Rust - the API surface's workspace copy.
  *
- * A workspace, not a crate grid: the nine crates are the rail's index, the frame
+ * A workspace, not a crate grid: the crates in the rail are the index, the frame
  * is the instrument, and what the frame *is* - its source, its as-of, its
  * failure modes - prints under it as the reference.
  *
