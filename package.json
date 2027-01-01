@@ -86,7 +86,7 @@
 		"@testing-library/user-event": "14.6.15",
 		"@types/postcss-reporter": "7.0.5",
 		"@types/react": "19.3.4",
-		"astro": "7.5.3",
+		"astro": "7.5.5",
 		"astro-capo": "0.0.1",
 		"astrojs-service-worker": "2.0.3",
 		"class-variance-authority": "0.7.1",
